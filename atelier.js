@@ -1,4 +1,4 @@
-/* 전망차의 캔버스와 카메라. 그림은 64x48칸, 색 24가지라서 글자 한 줄로 저장하고 친구에게 보낸다 */
+/* 전망차의 캔버스와 침대차의 카메라. 그림은 64x48칸, 색 24가지라서 글자 한 줄로 저장하고 친구에게 보낸다 */
 const CW=64,CH=48,CN=CW*CH,INK=['#ffffff','#1c1b26','#6f6480','#c9c3d6','#8b2f3a','#d8434c','#ff7a8a','#f2b8c4','#e8853c','#f6b45c','#ffd36b','#fff0b0','#2f6a4a','#5f9a5c','#a8d08a','#d6efc4','#17224a','#2f4f8f','#4f8fd0','#a9dcee','#5a3f8c','#a98ad8','#5b3a26','#c99a63'];
 const inkRgb=INK.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
 const picPack=a=>{let o='';for(let i=0;i<CN;){let j=i;while(j<CN&&a[j]===a[i])j++;o+=String.fromCharCode(97+a[i])+(j-i>1?j-i:'');i=j}return o};
@@ -11,7 +11,6 @@ DRAW.easel=(g,o)=>{px(g,5,0,2,40,'#8a5c3c');px(g,27,0,2,40,'#8a5c3c');px(g,16,28
 const camOn=()=>!!G.cam&&!G.camIn;
 function camFlip(){if(!G.cam)return;G.camIn=G.camIn?0:1;log(G.camIn?'카메라를 소지품에 넣었다.':'카메라를 꺼내 목에 걸었다. C를 누르면 찍는다.');bell(hz(G.camIn?5:9),0,.06,.2);save();pushPresence(1);renderUI()}
 const camLeft=()=>2-(G.cam?1:0)-(live()?.cam?1:0);
-DRAW.camtable=(g,o)=>{px(g,0,12,46,5,'#8a5c3c');px(g,0,12,46,1,'#c99a63');px(g,4,17,4,13,'#5b3a26');px(g,38,17,4,13,'#5b3a26');px(g,3,10,40,3,'#8b3a45');for(let i=0;i<camLeft();i++)icon(g,'camera',8+i*20,2)};
 Object.assign(ACT,{
   easel:o=>[[G.easel[o.i]?'이어서 그린다':'그림을 그린다',()=>{paintAt=o.i;open_('paint')}],['살펴본다',tell(o.n,G.easel[o.i]?'그리다 만 그림이 걸려 있다.':'새하얀 캔버스와 물감 스물네 가지.')]],
   cam:o=>[G.cam?['카메라를 돌려놓는다',()=>{G.cam=0;save();pushPresence(1);say(o.n,'카메라를 제자리에 두었다.')}]:['카메라를 한 대 가져간다',()=>{if(camLeft()<1)return say(o.n,'남은 카메라가 없다.');G.cam=1;G.camIn=0;save();ding();pushPresence(1);say(o.n,'카메라를 목에 걸었다. C를 누르거나 ‘찰칵’ 버튼을 누르면 지금 보이는 화면이 사진으로 남는다. 소지품에 넣었다가 언제든 다시 꺼낼 수 있다.')}],['살펴본다',tell(o.n,`카메라가 ${['없다','한 대 있다','두 대 있다'][Math.max(0,camLeft())]}. 한 사람에 한 대씩 가져가도 된다고 적혀 있다.`)]]});
@@ -48,7 +47,7 @@ function viewUI(){const B=$('pB'),L=viewList(),i=L.findIndex(([k,s])=>k===viewAt
   B.replaceChildren(f,r)}
 const openView=(k,id)=>{if(!playable()&&panel?.t!=='view')return;viewAt=[k,id];panel?viewUI():open_('view')};
 const mediaKey=()=>shots.map(s=>s.id).join()+'|'+G.pics.map(s=>s.id).join();
-function mediaAlbum(){const out=[];for(const [k,t,L,no] of [['shot','사진',shots,'전망차 탁자의 카메라로 찍으면 여기에 모여요.'],['pic','그림',G.pics,'전망차 캔버스에서 그리면 여기에 모여요.']]){out.push(el('h4','',`${t} ${L.length}장`));if(!L.length){out.push(el('p','sub',no));continue}const g=el('div','shots');for(const s of [...L].reverse()){const b=btn('',()=>openView(k,s.id));b.setAttribute('aria-label',k==='pic'?`그림 ${s.t}`:`사진 ${s.cap}`);if(k==='pic'){const c=el('canvas');c.width=CW;c.height=CH;c.getContext('2d').drawImage(picCanvas(s.d),0,0);b.append(c)}else{const m=el('img');m.src=s.src;m.alt='';b.append(m)}g.append(b)}out.push(g)}return out}
+function mediaAlbum(){const out=[];for(const [k,t,L,no] of [['shot','사진',shots,'침대차 탁자의 카메라로 찍으면 여기에 모여요.'],['pic','그림',G.pics,'전망차 캔버스에서 그리면 여기에 모여요.']]){out.push(el('h4','',`${t} ${L.length}장`));if(!L.length){out.push(el('p','sub',no));continue}const g=el('div','shots');for(const s of [...L].reverse()){const b=btn('',()=>openView(k,s.id));b.setAttribute('aria-label',k==='pic'?`그림 ${s.t}`:`사진 ${s.cap}`);if(k==='pic'){const c=el('canvas');c.width=CW;c.height=CH;c.getContext('2d').drawImage(picCanvas(s.d),0,0);b.append(c)}else{const m=el('img');m.src=s.src;m.alt='';b.append(m)}g.append(b)}out.push(g)}return out}
 function picRows(){return[...G.pics].reverse().map(s=>{const d=el('div','it'),c=el('canvas');c.width=CW;c.height=CH;c.getContext('2d').drawImage(picCanvas(s.d),0,0);d.append(c,el('span','',`그림 ‘${s.t}’`),btn('보기',()=>openView('pic',s.id)),F?btn('건네기',()=>givePic(s.id)):el('span'));return d})}
 
 /* ===== 그림 선물: 옆방에 한 장씩 올리고, 친구가 받았다고 알려 오면 내린다 ===== */
