@@ -99,12 +99,33 @@ function chatDraw(k,bub,x,y,c){const n=Date.now(),A=CS[k].a=CS[k].a.filter(q=>n-
 
 /* ===== 뽀뽀 ===== m/f: 뽀뽀한 시각, mb/fb: 받은 사람이 볼을 붉히는 시각 */
 const kAt={m:0,f:0,mb:0,fb:0};let kissAt=0;
-function kiss(g){if(P.lie||P.rid||P.pit||snwIn()||P.nol||fallen()||iced())return emote('kiss');const near_=q=>q&&Math.hypot(q.x-P.x,(q.y-P.y)*1.5)<90,c=g?null:[foc,...crew].find(c=>c&&withF(c,()=>here()&&near_(Fpos)&&!Array.isArray(live().rd))),q=g||(c?posOf(c):ghosts().find(q=>q.room===G.room&&near_(q)&&q.st!=='carried'));if(!q)return emote('kiss');
-  const s=P.x<=q.x?1:-1,go_=()=>{P.face=q.x>=P.x?1:-1;if(c&&crew.includes(c))withF(c,()=>emote('kiss',F.pid));else emote('kiss');if(q.o){q.blushAt=Date.now()+250;q.f=q.x>P.x?-1:1;setTimeout(()=>gSay(q,pick(['///','헤헤…','꺅!'])),500)}};
+/* 가까운 사람 옆으로 다가가서 k(뽀뽀, 딱밤)를 한다. g를 주면 접속하지 않은 친구에게 한다 */
+function closeUp(k,g,onG){if(P.lie||P.rid||P.pit||snwIn()||P.nol||fallen()||iced())return emote(k);const near_=q=>q&&Math.hypot(q.x-P.x,(q.y-P.y)*1.5)<90,c=g?null:[foc,...crew].find(c=>c&&withF(c,()=>here()&&near_(Fpos)&&!Array.isArray(live().rd))),q=g||(c?posOf(c):ghosts().find(q=>q.room===G.room&&near_(q)&&q.st!=='carried'));if(!q)return emote(k);
+  const s=P.x<=q.x?1:-1,go_=()=>{P.face=q.x>=P.x?1:-1;if(c&&crew.includes(c))withF(c,()=>emote(k,F.pid));else emote(k);if(q.o){q.f=q.x>P.x?-1:1;onG(q)}};
   if(!P.sit&&q.st!=='sit'&&Math.abs(Math.abs(q.x-P.x)-30)+Math.abs(q.y-P.y)>7){if(q.o)q.until=Date.now()+4000;const x=q.x-s*30;if(!solid(x,q.y)&&playable()){P.go={pts:[[x,q.y]],x,y:q.y,o:null,t:0};return void setTimeout(go_,Math.min(900,Math.hypot(x-P.x,q.y-P.y)*14+60))}}go_()}
+const kiss=g=>closeUp('kiss',g,q=>{q.blushAt=Date.now()+250;setTimeout(()=>gSay(q,pick(['///','헤헤…','꺅!'])),500)});
 function kissFx(a,me){const n=Date.now(),o=me?Fpos:P,to=me?myEmo?.to:fEmo?.to,ok=F&&to===(me?F.pid:G.pid)&&Fpos&&F.room===G.room&&Math.abs(Fpos.x-P.x)<64&&Math.abs(Fpos.y-P.y)<34;kAt[me?'m':'f']=n;const f=me?P.face:F.f;bell(hz(21),0,.07,.18);bell(hz(26),.07,.06,.25);for(let i=0;i<6;i++)parts.push({x:a.x+f*15+(Math.random()-.5)*10,y:a.y-30,vx:f*8+(Math.random()-.5)*16,vy:-18-Math.random()*12,g:0,l:1.5,c:i%2?'#ff9ab0':'#f0607e',h:1});
   if(!me&&to&&to!==G.pid)withF(byPid(to),()=>{kAt.fb=n+250});
   if(ok&&o){kAt[me?'fb':'mb']=n+250;if(n-kissAt>8000){kissAt=n;friendUp(1);feel(6,8);log(me?`${F.name}에게 뽀뽀했다. 쪽!`:`${josa(F.name,'이','가')} 뽀뽀했다. 쪽!`)}}}
+
+/* ===== 딱밤 ===== flkBy: 때린 사람의 시작 시각, flkOn: 맞은 사람의 시각과 밀리는 쪽(둘 다 pid로 찾는다) */
+const flkBy={},flkOn={},FLKWAIT=420,FLKRED=6000;let flkDone=0;
+const flick=g=>closeUp('flick',g,q=>{flkHit(q.o.pid,q,P.face);flkDone=1;setTimeout(()=>gSay(q,pick(['아야!','으악, 내 이마!','너무해…'])),FLKWAIT)});
+function flkHit(pid,p,d){flkOn[pid]={at:Date.now()+FLKWAIT,d};setTimeout(()=>{if(p===P||p.room===undefined||p.room===G.room)puff(p.x-d*3,p.y-27,'#fff0b0',9);bell(hz(31),0,.1,.07);bell(hz(5),.01,.13,.1);clack(.25)},FLKWAIT)}
+function flickFx(me){const by=me?G.pid:F.pid,to=me?myEmo?.to:fEmo?.to,d=me?P.face:F.f;flkBy[by]=Date.now();if(!to)return;
+  if(to===G.pid){const n=F.name;flkHit(to,P,d);setTimeout(()=>{emote('ouch');log(`${n}에게 딱밤을 맞았다! 아야.`)},FLKWAIT);return}
+  const c=byPid(to);if(!c)return;withF(c,()=>{if(here()&&Fpos)flkHit(to,Fpos,d);if(me){flkDone=1;log(`${F.name}에게 딱밤을 때렸다. 딱!`)}});if(me)feel(4,3)}
+/* 맞은 순간 머리가 뒤로 젖혀졌다가 돌아온다 */
+const flkPush=pid=>{const q=flkOn[pid],e=q?Date.now()-q.at:-1;return e>=0&&e<320?q.d*6*(1-e/320):0};
+/* 때리는 손: 손가락을 이마 앞에서 당겼다가 튕긴다 */
+function flkHand(g,x,y,f,look,e){const S=SKINS[look.s],r=clamp(e/140,0,1),hit=e>FLKWAIT,sh=e>200&&!hit?Math.sin(e/14):0,hx=Math.round(x+f*(10+r*(hit?12:9))+sh),hy=Math.round(y-15-r*11),b=(a,c,w,h,col)=>px(g,f>0?hx+a:hx-a-w,hy+c,w,h,col);
+  const D='#5a3a30',arm=(w,c)=>{for(let i=0;i<5;i++)px(g,Math.round(x+f*(9+i*r*2.4))-w/2,Math.round(y-11-i*r*2.4)-w/2,w,w,c)},fin=hit?[[3,-1,6,2]]:[[2,-4,2,4],[0,-5,3,2]],P_=[[-3,-2,6,6],...fin];
+  arm(6,D);for(const [a,c,w,h] of P_)b(a-1,c-1,w+2,h+2,D);arm(4,S[1]);for(const q of P_)b(...q,S[1])}
+function flkMark(g,x,y,e){const a=clamp((FLKRED-e)/900,0,1);px(g,x-3,y-27,6,4,`rgba(232,72,72,${.8*a})`);px(g,x-2,y-28,4,1,`rgba(232,72,72,${.8*a})`);px(g,x-2,y-27,2,1,`rgba(255,205,195,${a})`);
+  if(e<260){const r=5+e/26;for(let i=0;i<8;i++){const q=i/8*TAU;px(g,x+Math.cos(q)*r,y-26+Math.sin(q)*r,2,2,i%2?'#ffffff':'#ffd75e')}}}
+function flkDraw(g,list,look,x,y,f,o){const n=Date.now(),e=n-(flkBy[o.pid]||0),h=n-(flkOn[o.pid]?.at||0);if(o.lie||o.ride||o.pit||o.fall)return;
+  if(h>=0&&h<FLKRED)list.push({b:y+(o.sit?22:0)+.1,f:()=>flkMark(g,x,y-(o.up||0)+(o.bath?7:o.snow?-6:0),h)});
+  if(e<FLKWAIT+380&&!o.snow)list.push({b:y+30,f:()=>flkHand(g,x,y-(o.up||0)+(o.bath?7:0),f,look,e)})}
 
 /* ===== 낚싯대로 친구 낚기 ===== */
 ITEMS.rod=['낚싯대','손에 들고 F를 누르면 친구를 낚아 당긴다'];ICON.rod=['......nn','.....n.w','....n..w','...n...w','..n....w','.n....rr','nn....ww','n.......'];

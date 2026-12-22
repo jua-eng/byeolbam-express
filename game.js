@@ -290,7 +290,7 @@ const ACT={
   stsign:o=>[['읽는다',tell(o.n,`${VIL[line().k].n}. 다음 역은 ${SCENES[(line().k+1)%4].st}. 열차는 손님이 부탁할 때 떠난다.`)]],
   pick:o=>[['줍는다',()=>{G.picked.ids.push(o.i);add(o.k);log(`${josa(ITEMS[o.k][0],'을','를')} 주웠다.`);bell(hz(19),0,.08)}]],
   event:o=>{const [n,t,x]=EVENTS[o.e],q=evAt(o.i);return q>=GOAL?[...(o.e===3?[jarGot(o.i)?['이 병은 이미 챙겼다',tell(n,'한 병에서 한 병씩만 챙길 수 있다. 다른 병도 채워 보자.')]:['병을 하나 챙긴다',()=>jarTake(o)]]:[]),[x,()=>evTap(o)],['바라본다',tell(n,someF(()=>F.room==='st')?'함께 만들었다. 꽤 그럴듯하다.':'다 만들었다. 꽤 그럴듯하다.',3)]]:[[`${t} (${q} / ${GOAL})`,()=>evTap(o)]]},
-  friend:o=>withF(o?.c||foc,()=>[[`${josa(F.name,'을','를')} 업는다`,()=>pickUp()],['뽀뽀한다',()=>kiss()],['손을 흔든다',()=>emote('wave')],['하이파이브',()=>emote('five')],...(G.snow&&G.room==='st'?[['눈덩이를 던진다',()=>throwBall(o)]]:[]),['선물을 고른다',giftMenu]]).map(([t,fn])=>[t,()=>{setFocus(o?.c);fn()}]),
+  friend:o=>withF(o?.c||foc,()=>[[`${josa(F.name,'을','를')} 업는다`,()=>pickUp()],['뽀뽀한다',()=>kiss()],['손을 흔든다',()=>emote('wave')],['딱밤을 때린다',()=>flick()],...(G.snow&&G.room==='st'?[['눈덩이를 던진다',()=>throwBall(o)]]:[]),['선물을 고른다',giftMenu]]).map(([t,fn])=>[t,()=>{setFocus(o?.c);fn()}]),
   subsign:o=>[['읽는다',tell(o.n,'‘특급. 두 분이 표 한 장.’ 그 아래 작은 글씨로 ‘서두르지 마세요’.')]],subbench:o=>[['살펴본다',tell(o.n,o.d)]],
   machine:o=>[['버튼을 누른다',tell(o.n,G.items.ticket?'‘오늘은 이미 발권되었습니다.’ 손에 든 반쪽 표를 말하는 모양이다.':o.d)]],
   conductor:()=>conductor(),
@@ -367,19 +367,16 @@ function use(k){
 function sit(o){P.go=null;P.fish=null;P.sit={o:o.n,at:Date.now(),win:o.win,room:G.room,back:o.sy,two:o.two&&[o.sx,o.two]};let x=o.sx,f=o.f||1;const on_=q=>namesF(()=>here()&&live().st&&Math.abs(F.x-q)<12&&Math.abs(F.y-(o.ly||o.sy))<12).join(', '),A=on_(o.sx),B=o.two?on_(o.two):'';if(o.two){if(A&&B){P.sit=null;return say(o.n,`${A}, ${josa(B,'이','가')} 앉아 있다. 다른 자리를 찾아보자.`)}if(A||!B&&Math.abs(P.x-o.two)<Math.abs(P.x-o.sx)){x=o.two;f=-1}}else if(A){P.sit=null;return say(o.n,`${josa(A,'이','가')} 앉아 있다. 다른 자리에 앉자.`)}
   P.x=x;P.y=o.ly||o.sy;P.face=f;if(o.win&&!line().sub)say('창밖',pick(LOOKOUT[line().k]));else log(`${o.n}에 앉았다.`)}
 function standUp(){if(!P.sit)return;P.y=P.sit.back||P.y;P.sit=null}
-const EMO={wave:'안녕!',five:'하이파이브!',dance:'♪ ♬ ♪',petal:'',eat:'냠',heart:'',fish:'잡았다!',cam:'찰칵!',cya:'캬~',ouch:'아야!',kiss:'쪽!',roll:'쿵! 아야…',hook:'으악, 낚였다!'};
-let fiveAt=0;
+const EMO={wave:'안녕!',flick:'딱!',dance:'♪ ♬ ♪',petal:'',eat:'냠',heart:'',fish:'잡았다!',cam:'찰칵!',cya:'캬~',ouch:'아야!',kiss:'쪽!',roll:'쿵! 아야…',hook:'으악, 낚였다!'};
 function emote(k,to){myEmo={k,at:Date.now(),...(to?{to}:{})};emoFx(k,true);pushPresence(1)}
 function emoFx(k,me){const a=me?P:Fpos;if(!a||!me&&F.room!==G.room)return;
   if(k==='cam'&&!me){puff(a.x,a.y-28,'#ffffff',10);bell(hz(26),0,.05,.15)}
   if(k==='petal')for(let i=0;i<26;i++)parts.push({x:a.x+(Math.random()-.5)*20,y:a.y-46,vx:(Math.random()-.5)*50,vy:-30-Math.random()*30,g:46,l:2.6,c:pick(['#f3bcc6','#ffe1e6','#ffd98a','#fff'])});
-  if(k==='kiss')kissFx(a,me);
+  if(k==='kiss')kissFx(a,me);if(k==='flick')flickFx(me);
   if(k==='heart')for(let i=0;i<7;i++)parts.push({x:a.x+(Math.random()-.5)*16,y:a.y-46,vx:(Math.random()-.5)*12,vy:-22,g:0,l:1.6,c:'#ef8fa0',h:1});
   me?eachF(()=>pairFx(k)):pairFx(k)}
-/* 하이파이브와 춤은 가까이 있는 사람마다 맞춰 본다 */
-const fiveW={};
+/* 춤은 가까이 있는 사람마다 맞춰 본다 */
 function pairFx(k){const near_=F&&Fpos&&F.room===G.room&&Math.abs(Fpos.x-P.x)<56&&Math.abs(Fpos.y-P.y)<40;
-  if(k==='five'&&near_&&myEmo?.k==='five'&&fEmo?.k==='five'&&Math.abs(myEmo.at-fEmo.at)<4500&&Date.now()-(fiveW[F.pid]||0)>5000){fiveAt=fiveW[F.pid]=Date.now();puff((P.x+Fpos.x)/2,P.y-30,'#ffe9b0',16);friendUp(2);feel(5,8);ding();log(`${josa(F.name,'과','와')} 손바닥을 마주쳤다. 짝!`)}
   if(k==='dance'&&near_&&myEmo?.k==='dance'&&fEmo?.k==='dance')feel(3,5)}
 
 /* ===== 튜토리얼: 지하철 승강장에서 특급 열차에 오르기 ===== */
@@ -707,7 +704,7 @@ function render(t,dt){
   const steam=(x,y,n,a)=>{for(let i=0;i<n;i++){const q=(t/2600+i/n+x*.013)%1;g.fillStyle=`rgba(255,255,255,${a*Math.sin(q*Math.PI)})`;g.beginPath();g.arc(x+(i*13%37)-18+Math.sin(t/500+i*2)*3,y-q*40,2+q*4,0,TAU);g.fill()}};
   const held=(x,y,f,h,look)=>{const q=(Date.now()-h.at)/SIP,on_=q>=0&&q<1,e=on_?clamp(Math.min(q/.22,(1-q)/.2),0,1):0,dr=isDrink(h.k),X=x+f*(13-(dr?5:9)*e),Y=y-9-(dr?3:4)*e+(on_&&!dr&&e===1?Math.sin(q*40):0),c=held[h.k]||=(()=>{const c=mkc(10,10),q=c.getContext('2d'),m=mkc(8,8);icon(m.getContext('2d'),h.k,0,0);for(const [i,j] of [[0,1],[2,1],[1,0],[1,2]])q.drawImage(m,i,j);q.globalCompositeOperation='source-in';px(q,0,0,10,10,'#2a2030');q.globalCompositeOperation='source-over';q.drawImage(m,1,1);return c})(),cut=dr?0:Math.min(5,(h.n-(on_&&q<.4?1:0))*2);
     g.save();g.translate(Math.round(X),Math.round(Y));g.scale(f,1);if(dr)g.rotate(-.95*e);g.drawImage(c,0,cut,10,10-cut,-5,-6+cut,10,10-cut);g.restore();if(e>0)px(g,X-1+f,Y+4,3,4*e,OUTFITS[look.o].top);px(g,X-2+f,Y+2,4,3,SKINS[look.s]?.[1]||'#ffe3d0');if(dr&&e===1){px(g,x+f*17,y-26+Math.sin(t/60),2,1,'#ffffff');px(g,x-f*17,y-24-Math.sin(t/60),2,1,'#ffffff')}};
-  const beds={},bedN={},person=(look,art,x,y,f,o)=>{const sp=sprite(look,art);if(!sp)return;
+  const beds={},bedN={},person=(look,art,x,y,f,o)=>{const sp=sprite(look,art);if(!sp)return;x+=flkPush(o.pid);flkDraw(g,list,look,x,y,f,o);
     if(o.lie){(beds[o.lie]||=[]).push([o.pid||'',sp]);(bedN[o.lie]||=[]).push(o.name||'');return}
     if(o.bath){const bl=sprite({...look,o:TOWEL,t:TOWELHAT,n:0,r:0,x:0,y:0},dressed(art));list.push({b:y,f:()=>{const yy=Math.round(y+Math.sin(t/700+x)),cut=(top,h,a)=>{g.save();g.beginPath();g.rect(x-30,top,60,h);g.clip();g.globalAlpha=a;drawChar(g,bl,x,yy+7,f,t,{noShadow:1});g.restore()};
       cut(yy,14,.4);px(g,x-16,yy+1,32,8,'rgba(150,222,214,.4)');cut(yy-70,70,1);blush(x,yy+7,.75);
@@ -782,7 +779,7 @@ function renderUI(){
   const ks=Object.keys(G.items);set('c2',JSON.stringify(G.items)+(F?F.name+(crew.length>1):'')+P.hold?.k+mediaKey()+G.cam+G.camIn+G.warp,()=>{const L=ks.filter(isEat).concat(ks.filter(k=>!isEat(k)&&k!=='ticket')).slice(0,40);
     $('c2').replaceChildren(...(L.length?L.map(k=>{const d=el('div','it');d.innerHTML=iconSvg(k);d.append(el('span','',`${ITEMS[k][0]} ${G.items[k]}`));const eat=isEat(k)||TOOL(k);d.append(eat?btn(P.hold?.k===k?'들고 있음':'들기',()=>hold(k),'',P.hold?.k===k):FPOW[k]?btn('자랑하기',()=>showOff(k)):el('span'));d.append(F?btn(crew.length>1?`${F.name}에게`:'건네기',()=>give(k)):el('span'));return d}):G.pics.length?[]:[el('p','','가방이 가볍다.')]),...picRows());if(G.cam){const d=el('div','it');d.innerHTML=iconSvg('camera');d.append(el('span','','카메라'),btn(camOn()?'넣기':'꺼내기',camFlip),camOn()?btn('찰칵',takePhoto):el('span'));$('c2').prepend(d);$('c2').querySelector(':scope>p')?.remove()}
     $('inv').replaceChildren(...(G.cam?[(()=>{const b=btn('',()=>{if(playable())camFlip()},camOn()?'on':'');b.innerHTML=iconSvg('camera');b.setAttribute('aria-label',camOn()?'카메라 넣기':'카메라 꺼내기');b.onpointerenter=e=>tipAt(camOn()?'카메라: 클릭하면 넣는다':'카메라: 클릭하면 꺼낸다',e);b.onpointerleave=()=>tipAt('');return b})()]:[]),...(G.warp?[warpSlot()]:[]),...ks.map(k=>{const b=btn('',()=>{if(playable())isEat(k)||TOOL(k)?hold(k):use(k)});b.innerHTML=iconSvg(k);b.append(el('b','',G.items[k]));b.setAttribute('aria-label',`${ITEMS[k][0]} ${G.items[k]}개`);b.onpointerenter=e=>tipAt(`${ITEMS[k][0]}: ${ITEMS[k][1]}`,e);b.onpointerleave=()=>tipAt('');return b}),...Array(Math.max(0,8-ks.length-(G.cam?1:0)-(G.warp?1:0))).fill().map(()=>el('i')))});
-  if(!$('c3').children.length)$('c3').append(...[['손 흔들기','wave'],['하이파이브','five'],['춤추기','dance'],['꽃잎 뿌리기','petal'],['하트','heart']].map(([t,k])=>btn(t,()=>emote(k))),btn('뽀뽀하기',()=>kiss()));
+  if(!$('c3').children.length)$('c3').append(...[['손 흔들기','wave'],['춤추기','dance'],['꽃잎 뿌리기','petal'],['하트','heart']].map(([t,k])=>btn(t,()=>emote(k))),btn('뽀뽀하기',()=>kiss()),btn('딱밤 때리기',()=>flick()));
   noteUI();routeUI();{const w=P.lie?bedMate(P.lie.i)?'밀치기':'':P.hold?.k==='net'?'휘두르기':P.hold?.k==='rod'?'낚기':P.hold?.k==='dipper'?P.hold.w||!dipIn()?'끼얹기':'물 뜨기':P.sit?.bath?'물 뿌리기':G.room==='st'&&G.snow?'던지기':'';$('snowBtn').hidden=!w;$('snowBtn').textContent=w||'던지기'}$('actBtn').textContent=P.nol?'구르기':P.rid||P.pit?'연타!':P.lie?'일어나기':P.fish?'당기기':'조사';
   const h=P.lie&&bedMate(P.lie.i)?'낑겼다! F로 밀친다 · 움직이면 일어난다':P.nol?nolMate()?'판에 닿는 순간 E! · 방향키로 내려온다':'친구를 기다리는 중 · 방향키로 내려온다':P.rid?'E를 연타하면 등에서 내려온다':P.pit?'E를 연타하면 모래에서 빠져나온다':snwIn()?'E를 연타하면 눈을 털고 나온다':P.carry&&!near?`${P.carry.g?.o.name||F?.name||''} 업는 중 · E로 내려놓는다`:P.lie?'누워 있는 동안 기운이 빨리 찬다 · 움직이면 일어난다':iced()?'꽁꽁 얼었다! 잠깐만 기다리자':P.fish?(P.fish.up?'잡았다!':P.fish.key?'E나 클릭을 연타해서 끌어올리자!':fishBite()?'지금! E 또는 클릭':'찌를 지켜보자. 쑥 들어가면 E'):P.sit?P.sit.bath?'F로 물을 뿌린다 · WASD로 돌아다닌다 · E로 나온다':'앉아 있다. 움직이면 일어난다':near?`${near.n} · E 또는 클릭`:'WASD / 방향키 이동 · Shift 달리기';if($('hint').textContent!==h)$('hint').textContent=h;
 }
@@ -820,9 +817,9 @@ setInterval(()=>{if(on){miniDraw();if(panel?.t==='map')mapDraw()}},200);
 
 /* 수첩 */
 let noteTab='todo';
-function todo(){if(G.tut)return[['차장에게 표를 보여 준다',G.tut>2],['특급 열차에 오른다',false]];const A=G.alb,n=o=>Object.keys(o).length;return[['창가에 앉아 풍경 엽서를 받는다',n(A.post)>0],['화덕에서 요리를 하나 만든다',n(A.dish)>0],['온실차 화분에 씨앗을 심는다',G.farm.some(Boolean)||G.alb.grew],['벽의 버튼으로 출발을 부탁한다',G.trn.v>=0],['온천에 몸을 담근다',!!A.bath],['마을에서 무언가를 줍는다',n(A.keep)>0],['마을에서 물고기를 낚는다',n(A.fish)>0],['눈사람, 풍등, 모래성, 반딧불 병 중 하나를 만든다',n(A.event)>0],['마을 의상실에서 옷을 산다',G.own.o.length+G.own.t.length+(G.own.n?.length||0)+(G.own.r?.length||0)>0],['도박차에서 한 번 이긴다',G.luck>0],['캔버스에 그림을 완성한다',G.pics.length+G.picOut.length>0],['카메라로 사진을 찍는다',shots.length>0],['친구를 눈덩이로 맞힌다',G.hits>0],['피아노 한 곡을 끝까지 친다',n(A.song)>0],['별자리를 하나 찾는다',n(A.star)>0],['친구와 하이파이브를 한다',fiveAt>0||G.five],['친구와 ‘길동무’가 된다',Object.values(G.fr).some(v=>v>=15)]]}
+function todo(){if(G.tut)return[['차장에게 표를 보여 준다',G.tut>2],['특급 열차에 오른다',false]];const A=G.alb,n=o=>Object.keys(o).length;return[['창가에 앉아 풍경 엽서를 받는다',n(A.post)>0],['화덕에서 요리를 하나 만든다',n(A.dish)>0],['온실차 화분에 씨앗을 심는다',G.farm.some(Boolean)||G.alb.grew],['벽의 버튼으로 출발을 부탁한다',G.trn.v>=0],['온천에 몸을 담근다',!!A.bath],['마을에서 무언가를 줍는다',n(A.keep)>0],['마을에서 물고기를 낚는다',n(A.fish)>0],['눈사람, 풍등, 모래성, 반딧불 병 중 하나를 만든다',n(A.event)>0],['마을 의상실에서 옷을 산다',G.own.o.length+G.own.t.length+(G.own.n?.length||0)+(G.own.r?.length||0)>0],['도박차에서 한 번 이긴다',G.luck>0],['캔버스에 그림을 완성한다',G.pics.length+G.picOut.length>0],['카메라로 사진을 찍는다',shots.length>0],['친구를 눈덩이로 맞힌다',G.hits>0],['피아노 한 곡을 끝까지 친다',n(A.song)>0],['별자리를 하나 찾는다',n(A.star)>0],['친구에게 딱밤을 때린다',flkDone>0||G.five],['친구와 ‘길동무’가 된다',Object.values(G.fr).some(v=>v>=15)]]}
 function noteUI(force){
-  if(fiveAt&&!G.five)G.five=1;if(G.farm.some(Boolean))G.alb.grew=1;
+  if(flkDone&&!G.five)G.five=1; /* 예전 하이파이브 칸을 그대로 쓴다 */if(G.farm.some(Boolean))G.alb.grew=1;
   set('tabs',noteTab,()=>$('tabs').replaceChildren(...[['todo','할 일'],['album','앨범'],['rec','조합표'],['memo','메모']].map(([k,t])=>{const b=btn(t,()=>{noteTab=k;noteUI(1)});b.setAttribute('aria-pressed',noteTab===k);return b})));
   const key=noteTab+(noteTab==='todo'?todo().map(q=>+!!q[1]).join(''):noteTab==='memo'?'':JSON.stringify(G.alb)+mediaKey());if(force)last.note='';
   set('note',key,()=>{const B=$('noteB');
