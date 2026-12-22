@@ -11,6 +11,7 @@
     auth.languageCode='ko';let u=await new Promise(r=>{const f=auth.onAuthStateChanged(v=>{f();r(v)})});
     if(window.ACCOUNTS){const real=u&&!u.isAnonymous?u:null;if((real?.uid||'')!==(acct?.uid||'')){remember(real);location.reload();return new Promise(()=>{})}}
     u||=(await auth.signInAnonymously()).user;return{db,auth,uid:u.uid}})().catch(e=>{console.warn('firebase',e?.code||e);ready=null;return null});
+  // 여럿이 타면 주고받는 양이 사람 수의 제곱으로 늘어서, 사람이 많을수록 조금 뜸하게 보낸다
   const GAP=120;let PEER=''; // 한 창은 모든 방(위치, 그림, 사진, 선물)에서 같은 이름표를 쓴다. 게임이 이걸로 같은 친구인지 알아본다
   const joinRoom=async(B,name)=>{const base=B.db.ref('live/'+name.replace(/\./g,'_')),me=base.child(PEER||=base.push().key),con=B.db.ref('.info/connected'),peers=new Map();let mine={},on=true,last=0,timer=0,shown=false;
     const put=()=>{timer=0;last=Date.now();return me.set({u:B.uid,p:JSON.stringify(mine)})};
@@ -19,7 +20,7 @@
     // 끊기면 서버가 내 자리를 지우고, 다시 이어지면 되살린다
     con.on('value',s=>{if(!s.val()||!on)return;me.onDisconnect().remove();if(shown)put().catch(()=>{})});
     await Promise.race([base.once('value'),new Promise((_,n)=>setTimeout(()=>n(Error('timeout')),10000))]).catch(e=>{base.off();con.off();throw e});
-    return{presence:async v=>{if(!on)return;mine={...mine,...v};for(const k in mine)if(mine[k]===null)delete mine[k];shown=true;const w=GAP-(Date.now()-last);if(w<=0&&!timer)return put();timer||=setTimeout(()=>put().catch(()=>{}),Math.max(0,w))},
+    return{presence:async v=>{if(!on)return;mine={...mine,...v};for(const k in mine)if(mine[k]===null)delete mine[k];shown=true;const w=GAP+20*Math.max(0,peers.size-1)-(Date.now()-last);if(w<=0&&!timer)return put();timer||=setTimeout(()=>put().catch(()=>{}),Math.max(0,w))},
       peers:()=>[{peer:me.key,sameTab:true,isMe:true,kind:'viewer',by:null,presence:mine},...peers.values()],
       leave:async()=>{on=false;clearTimeout(timer);timer=1;base.off();con.off();peers.clear();await me.remove();me.onDisconnect().cancel()}}};
   const where=p=>{const a=p.split('/');if(a[0]==='data')return`users/${a[2]}/d${a[3]?'/'+a[3]:''}`;return'store/'+a[1]+(a.length===2?'/d':'/p'+(a[3]?'/'+a[3]:''))},read=v=>{try{return JSON.parse(v)}catch{return null}};

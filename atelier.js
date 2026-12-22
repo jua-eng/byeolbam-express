@@ -10,10 +10,10 @@ ICON.camera=['........','..kkk...','kkkkkkkk','kSkcckyk','kSccwckk','kSkcckkk','
 DRAW.easel=(g,o)=>{px(g,5,0,2,40,'#8a5c3c');px(g,27,0,2,40,'#8a5c3c');px(g,16,28,2,10,'#6b4630');px(g,0,2,34,26,'#c99a63');const s=G.easel[o.i];if(s){g.imageSmoothingEnabled=false;g.drawImage(picCanvas(s),1,3,32,24)}else{px(g,1,3,32,24,'#fffdf6');px(g,12,14,10,1,'#e3dccb')}px(g,-1,28,36,3,'#7a5136')};
 const camOn=()=>!!G.cam&&!G.camIn;
 function camFlip(){if(!G.cam)return;G.camIn=G.camIn?0:1;log(G.camIn?'카메라를 소지품에 넣었다.':'카메라를 꺼내 목에 걸었다. C를 누르면 찍는다.');bell(hz(G.camIn?5:9),0,.06,.2);save();pushPresence(1);renderUI()}
-const camLeft=()=>2-(G.cam?1:0)-(live()?.cam?1:0);
+const camLeft=()=>Math.max(0,CREWMAX-(G.cam?1:0)-crew.filter(c=>fOf(c).p.cam).length); // 한 사람에 한 대씩, 모두 여섯 대
 Object.assign(ACT,{
   easel:o=>[[G.easel[o.i]?'이어서 그린다':'그림을 그린다',()=>{paintAt=o.i;open_('paint')}],['살펴본다',tell(o.n,G.easel[o.i]?'그리다 만 그림이 걸려 있다.':'새하얀 캔버스와 물감 스물네 가지.')]],
-  cam:o=>[G.cam?['카메라를 돌려놓는다',()=>{G.cam=0;save();pushPresence(1);say(o.n,'카메라를 제자리에 두었다.')}]:['카메라를 한 대 가져간다',()=>{if(camLeft()<1)return say(o.n,'남은 카메라가 없다.');G.cam=1;G.camIn=0;save();ding();pushPresence(1);say(o.n,'카메라를 목에 걸었다. C를 누르거나 ‘찰칵’ 버튼을 누르면 지금 보이는 화면이 사진으로 남는다. 소지품에 넣었다가 언제든 다시 꺼낼 수 있다.')}],['살펴본다',tell(o.n,`카메라가 ${['없다','한 대 있다','두 대 있다'][Math.max(0,camLeft())]}. 한 사람에 한 대씩 가져가도 된다고 적혀 있다.`)]]});
+  cam:o=>[G.cam?['카메라를 돌려놓는다',()=>{G.cam=0;save();pushPresence(1);say(o.n,'카메라를 제자리에 두었다.')}]:['카메라를 한 대 가져간다',()=>{if(camLeft()<1)return say(o.n,'남은 카메라가 없다.');G.cam=1;G.camIn=0;save();ding();pushPresence(1);say(o.n,'카메라를 목에 걸었다. C를 누르거나 ‘찰칵’ 버튼을 누르면 지금 보이는 화면이 사진으로 남는다. 소지품에 넣었다가 언제든 다시 꺼낼 수 있다.')}],['살펴본다',tell(o.n,`카메라가 ${['없다','한 대 있다','두 대 있다','세 대 있다','네 대 있다','다섯 대 있다','여섯 대 있다'][camLeft()]}. 한 사람에 한 대씩 가져가도 된다고 적혀 있다.`)]]});
 Object.assign(PT,{paint:'캔버스',view:'앨범'});
 
 /* ===== 그리기 ===== */
@@ -51,19 +51,25 @@ function mediaAlbum(){const out=[];for(const [k,t,L,no] of [['shot','사진',sho
 function picRows(){return[...G.pics].reverse().map(s=>{const d=el('div','it'),c=el('canvas');c.width=CW;c.height=CH;c.getContext('2d').drawImage(picCanvas(s.d),0,0);d.append(c,el('span','',`그림 ‘${s.t}’`),btn('보기',()=>openView('pic',s.id)),F?btn('건네기',()=>givePic(s.id)):el('span'));return d})}
 
 /* ===== 그림 선물: 옆방에 한 장씩 올리고, 친구가 받았다고 알려 오면 내린다 ===== */
-let picR=null,picLost=0;
-function pushPic(){const p=G.picOut[0];picR?.presence({g:p?{id:p.gid,d:p.d,t:p.t,by:p.by}:null}).catch(()=>{})}
-function givePic(id){if(!F)return toast('친구가 타면 선물할 수 있어요');const p=G.pics.find(q=>q.id===id);if(!p)return;if(p.d.length>3700)return toast('색이 너무 촘촘한 그림이라 보낼 수 없어요. 조금만 단순하게 그려 주세요');G.pics=G.pics.filter(q=>q!==p);G.picOut.push({...p,gid:uid()});log(`${F.name}에게 그림 ‘${p.t}’을 선물했다.`);save();pushPic();renderUI()}
-function picSync(){if(!on)return;const ak=live()?.pk;if(Array.isArray(ak)&&G.picOut.some(p=>ak.includes(p.gid))){G.picOut=G.picOut.filter(p=>!ak.includes(p.gid));friendUp(5);save();pushPic()}
-  if(!F){if(G.picOut.length){picLost||=Date.now();if(Date.now()-picLost>15000){for(const {gid,...p} of G.picOut)G.pics.push(p);G.picOut=[];picLost=0;log('선물하려던 그림이 돌아왔다.');save();pushPic();renderUI()}}return}
-  picLost=0;const g=picR?.peers().find(q=>q.peer===F.peer)?.presence?.g,id=str(g?.id,12);if(!id||G.picGot.includes(id)||!picRead(g.d))return;
+let picR=null,picUp='';const picLost=new Map();
+/* 한 번에 한 장만 올릴 수 있어서, 받을 친구가 있는 그림부터 올린다 */
+function pushPic(){const p=G.picOut.find(p=>byPid(p.to))||G.picOut[0];picUp=p?.gid||'';picR?.presence({g:p?{id:p.gid,d:p.d,t:p.t,by:p.by,to:p.to}:null}).catch(()=>{})}
+function givePic(id){if(!F)return toast('친구가 타면 선물할 수 있어요');const p=G.pics.find(q=>q.id===id);if(!p)return;if(p.d.length>3700)return toast('색이 너무 촘촘한 그림이라 보낼 수 없어요. 조금만 단순하게 그려 주세요');G.pics=G.pics.filter(q=>q!==p);G.picOut.push({...p,gid:uid(),to:F.pid});log(`${F.name}에게 그림 ‘${p.t}’을 선물했다.`);save();pushPic();renderUI()}
+function picSync(){if(!on)return;const n=Date.now(),back=[];
+  for(const p of G.picOut)if(!p.to&&crew.length)p.to=fOf(crew[0]).pid;
+  eachF(()=>{const ak=live().pk,got=q=>q.to===F.pid&&ak.includes(q.gid);if(Array.isArray(ak)&&G.picOut.some(got)){G.picOut=G.picOut.filter(q=>!got(q));friendUp(5);save();pushPic()}});
+  for(const p of G.picOut){if(byPid(p.to)){picLost.delete(p.gid);continue}const t=picLost.get(p.gid);if(!t)picLost.set(p.gid,n);else if(n-t>15000)back.push(p)}
+  if(back.length){for(const {gid,to,...p} of back){G.pics.push(p);picLost.delete(gid)}G.picOut=G.picOut.filter(p=>!back.includes(p));log('선물하려던 그림이 돌아왔다.');save();pushPic();renderUI()}
+  else if(G.picOut.length&&(G.picOut.find(p=>byPid(p.to))||G.picOut[0]).gid!==picUp)pushPic();
+  eachF(picTake)}
+function picTake(){const g=picR?.peers().find(q=>q.peer===F.peer)?.presence?.g,id=str(g?.id,12);if(!id||g.to&&g.to!==G.pid||G.picGot.includes(id)||!picRead(g.d))return;
   G.picGot=[...G.picGot,id].slice(-20);const p={id:uid(),d:g.d,t:str(g.t,14)||'제목 없는 그림',by:str(g.by,12)||F.name,at:Date.now(),fr:1};G.pics.push(p);friendUp(5);save();ding();toast(`${josa(F.name,'이','가')} 그림 ‘${p.t}’을 선물했어요!`);log(`${F.name}에게 그림 ‘${p.t}’을 선물 받았다. 앨범에서 볼 수 있다.`);pushPresence(1);renderUI()}
 setInterval(picSync,700);
 
 /* ===== 카메라 ===== */
 let shotAt=0;
 function takePhoto(){if(!on||!G.cam||panel||S.busy||Date.now()-shotAt<1100)return;if(G.camIn)return camFlip();if(shots.length>=30)return toast('사진이 30장이나 있어요. 앨범에서 몇 장 정리해 주세요');shotAt=Date.now();
-  const w=Math.min(640,mcv.width),h=Math.round(mcv.height*w/mcv.width),c=mkc(w,h),g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(mcv,0,0,w,h);const near_=F&&F.room===G.room,L=line(),s={id:uid(),src:c.toDataURL('image/jpeg',.84),at:Date.now(),cap:`${G.room==='st'?VIL[L.k].n:rname(G.room)}${near_?`, ${josa(F.name,'과','와')} 함께`:''}`};shots.push(s);
+  const w=Math.min(640,mcv.width),h=Math.round(mcv.height*w/mcv.width),c=mkc(w,h),g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(mcv,0,0,w,h);const near_=namesF(here).join(', '),L=line(),s={id:uid(),src:c.toDataURL('image/jpeg',.84),at:Date.now(),cap:`${G.room==='st'?VIL[L.k].n:rname(G.room)}${near_?`, ${josa(near_,'과','와')} 함께`:''}`};shots.push(s);
   if(!shotSave()){shots.pop();return toast('사진을 저장할 자리가 모자라요. 앨범에서 몇 장 정리해 주세요')}
-  P.shot=Date.now();emote('cam');clack(.8);bell(hz(26),.02,.06,.15);const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');log(`사진을 찍었다. ${s.cap}. 앨범에 넣었다.`);toast('찰칵! 앨범에 넣었어요');if(near_)friendUp(1);noteUI(1);renderUI()}
+  P.shot=Date.now();emote('cam');clack(.8);bell(hz(26),.02,.06,.15);const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');log(`사진을 찍었다. ${s.cap}. 앨범에 넣었다.`);toast('찰칵! 앨범에 넣었어요');nearUp(1);noteUI(1);renderUI()}
 $('camBtn').onclick=takePhoto;

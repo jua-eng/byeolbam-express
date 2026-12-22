@@ -12,7 +12,7 @@ const SPW=240,SPH=140,SPQ=3,SPNEED=[0,3,6,9,12]; // 한 역에서 제대로 받�
 let sg=null;const sgK=new Set();
 PT.spec='특산품 놀이';
 const sgUsed=()=>{const v=line().v;return G.req.v===v?G.req.sp||0:0};
-const sgPal=()=>!!F&&F.room==='st'&&G.room==='st';
+const sgPal=()=>G.room==='st'&&someF(()=>F.room==='st');
 function sgPrize(k,s){const n=SPG[k].sec?SPNEED.filter(q=>s>=q).length:Math.max(1,s);return sgUsed()<SPQ?n+(sgPal()?1:0):1}
 ACT.spec=o=>[[SPG[o.k].a,()=>open_('spec')],[`특산품을 교환한다 · ${ITEMS[SPEC[o.k]][0]} ${G.items[SPEC[o.k]]||0}개`,()=>{tailorAt=10+o.k;open_('tailor')}]];
 
@@ -42,7 +42,7 @@ function sgUI(){const B=$('pB'),q=sg.q,it=ITEMS[SPEC[sg.k]][0],w=el('div','sg'),
   const v=el('div','sgv');v.append(c);if(sg.st==='ready')v.append(btn('시작',sgStart,'go'));w.append(h,v,f);B.replaceChildren(w);sgHud();if(!sg.run){sg.run=1;sg.t0=0;requestAnimationFrame(sgLoop)}}
 function sgHud(){const q=sg.q,a=sg.st==='ready'?`가진 ${ITEMS[SPEC[sg.k]][0]} ${G.items[SPEC[sg.k]]||0}개`:`${q.u} ${sg.s}개`,b=sg.st!=='play'?'':q.sec?`남은 시간 ${Math.max(0,Math.ceil(q.sec-sg.at))}초`:`${Math.min(5,sg.r+1)} / 5`,x=a+'|'+b;if(sg.hx===x&&sg.h.firstChild)return;sg.hx=x;sg.h.replaceChildren(el('b','',a),el('span','',b))}
 function sgStart(){if(sg.st==='play'||sg.st==='end'&&performance.now()-sg.et<600)return;Object.assign(sg,{st:'play',s:0,r:0,at:0,fx:[],mx:SPW/2,my:70,drag:0});sgK.clear();SGP[sg.q.t].init();sgUI();sg.cv.focus({preventScroll:true})}
-function sgEnd(){if(sg.st!=='play')return;const v=line().v,k=SPEC[sg.k];sg.got=sgPrize(sg.k,sg.s);sg.pal=sgUsed()<SPQ&&sgPal();if(G.req.v!==v)G.req={v,i:[]};G.req.sp=(G.req.sp||0)+1;add(k,sg.got);if(sgPal())friendUp(1);feel(3,5);sg.st='end';sg.et=performance.now();log(`${josa(sg.q.n,'으로','로')} ${ITEMS[k][0]} ${sg.got}개를 받았다.`);save();ding();sgUI();renderUI();$('pB').querySelector('.go')?.focus({preventScroll:true})}
+function sgEnd(){if(sg.st!=='play')return;const v=line().v,k=SPEC[sg.k];sg.got=sgPrize(sg.k,sg.s);sg.pal=sgUsed()<SPQ&&sgPal();if(G.req.v!==v)G.req={v,i:[]};G.req.sp=(G.req.sp||0)+1;add(k,sg.got);if(sgPal())nearUp(1);feel(3,5);sg.st='end';sg.et=performance.now();log(`${josa(sg.q.n,'으로','로')} ${ITEMS[k][0]} ${sg.got}개를 받았다.`);save();ding();sgUI();renderUI();$('pB').querySelector('.go')?.focus({preventScroll:true})}
 function sgLoop(t){if(panel?.t!=='spec'||!sg?.cv?.isConnected){if(sg)sg.run=0;return}const dt=Math.min(.05,(t-(sg.t0||t))/1000);sg.t0=t;const G_=SGP[sg.q.t],g=sg.cv.getContext('2d');
   if(sg.st==='play'){sg.at+=dt;G_.step(dt);if(sg.q.sec&&sg.at>=sg.q.sec)sgEnd()}
   g.setTransform(3,0,0,3,0,0);g.imageSmoothingEnabled=false;G_.draw(g,t);

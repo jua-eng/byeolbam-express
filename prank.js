@@ -5,7 +5,7 @@ let mySh=[0,''],myNc=[0,''],seenSh=0,seenNc=0,fShow=null;const NF=new Map();
 
 /* 자랑하기: 물고기를 머리 위로 번쩍 */
 function showOff(k){if(!playable()&&!P.fish?.up)return;if(!G.items[k])return;if(P.carry)return toast('업고 있는 동안에는 자랑할 수 없어요');standUp();P.fish=P.go=null;P.show={k,at:Date.now()};mySh=[mySh[0]+1,k];showPop(P);log(`${josa(ITEMS[k][0],'을','를')} 번쩍 들어 자랑했다. 따란~`);emote('tada');renderUI();
-  if(F&&F.room===G.room)friendUp(1);for(const q of ghosts())if(q.room===G.room&&q.st!=='lie'&&Math.hypot(q.x-P.x,q.y-P.y)<170)setTimeout(()=>gSay(q,pick(['우와!','크다!','멋지다!','나도 잡고 싶다'])),900);
+  nearUp(1);for(const q of ghosts())if(q.room===G.room&&q.st!=='lie'&&Math.hypot(q.x-P.x,q.y-P.y)<170)setTimeout(()=>gSay(q,pick(['우와!','크다!','멋지다!','나도 잡고 싶다'])),900);
   const n=npcs().find(o=>o.t!=='ghost'&&!npcHeld(o)&&Math.hypot(npcAt(o)[0]-P.x,npcAt(o)[1]-P.y)<130);if(n)setTimeout(()=>npcSay(n,pick(['“오, 대단한데요!”','“우와, 싱싱하네요!”','“그걸 직접 잡았다고요?”'])),1000)}
 function showPop(p){[0,4,7,12].forEach((n,i)=>bell(hz(n+5),i*.09+(i===3?.06:0),.1,i===3?1.2:.3));setTimeout(()=>{for(const c of ['#ffe58a','#ff9ab0','#8fd8ff','#ffffff'])puff(p.x,p.y-66,c,6)},380)}
 const showing=s=>s&&Date.now()-s.at<SHOWT?s:null;
@@ -15,7 +15,7 @@ function showDraw(g,x,y,t,s,skin){const ms=Date.now()-s.at,q=clamp(ms/380,0,1),e
   g.save();g.rotate(q<1?(1-q)*-2.5:Math.sin(t/260)*.09);g.scale(z,z);g.drawImage(fishArt(s.k),-14,-10);g.restore();
   if(q===1)for(let i=0;i<5+st;i++){const a=i*TAU/(5+st)-t/1100;if(Math.sin(t/130+i*2)>-.2){const X=Math.cos(a)*35,W=Math.sin(a)*23;px(g,X-2,W,5,1,'#fffbe0');px(g,X,W-2,1,5,'#fffbe0')}}g.restore();
   if(q>.4){px(g,x-15,y-45,5,7,skin);px(g,x+10,y-45,5,7,skin);px(g,x-15,y-39,5,1,'rgba(60,30,30,.25)');px(g,x+10,y-39,5,1,'rgba(60,30,30,.25)')}}
-const use2=use;use=function(k){if(FPOW[k]&&G.items[k])return tipAt(''),say(`${ITEMS[k][0]} ${G.items[k]}${k==='boot'?'짝':'마리'}`,ITEMS[k][1]+'.',[['자랑하기',()=>showOff(k)],...(F?[['친구에게 건넨다',()=>give(k)]]:[])]);return use2(k)};
+const use2=use;use=function(k){if(FPOW[k]&&G.items[k])return tipAt(''),say(`${ITEMS[k][0]} ${G.items[k]}${k==='boot'?'짝':'마리'}`,ITEMS[k][1]+'.',[['자랑하기',()=>showOff(k)],...(F?[[`${F.name}에게 건넨다`,()=>give(k)]]:[])]);return use2(k)};
 
 /* 주민들: 눈덩이에 맞으면 얼고, 잠자리채에는 쏙 들어간다 */
 const npcs=()=>OB.filter(o=>NPCT[o.t]);
@@ -31,9 +31,9 @@ let lastPk='';
 function npcStep(){const n=Date.now();for(const [k,f] of NF)if(f.end&&n>f.to){f.say={t:f.end,at:n,to:n+2200};f.end='';f.m='';lastPk=''}
   const a=near&&NPCT[near.t]?npcHeld(near):'';if(a!==lastPk){lastPk=a;renderUI()}}
 /* 눈덩이가 떨어진 자리에 있는 주민 */
-function npcBall(b){const o=npcs().map(o=>[o,Math.hypot(npcAt(o)[0]-b.x1,npcAt(o)[1]-b.y1)]).filter(q=>q[1]<24&&!(q[0].gh&&!hitG(q[0].gh))).sort((a,b)=>a[1]-b[1])[0]?.[0];if(!o||npcHeld(o)==='ice')return;npcDo(o,'ice');log(`${josa(npcName(o),'이','가')} ${b.mine?'':`${F?.name||'친구'}의 `}눈덩이에 맞고 꽁꽁 얼었다!`)}
+function npcBall(b){const o=npcs().map(o=>[o,Math.hypot(npcAt(o)[0]-b.x1,npcAt(o)[1]-b.y1)]).filter(q=>q[1]<24&&!(q[0].gh&&!hitG(q[0].gh))).sort((a,b)=>a[1]-b[1])[0]?.[0];if(!o||npcHeld(o)==='ice')return;npcDo(o,'ice');log(`${josa(npcName(o),'이','가')} ${b.mine?'':`${b.who||'친구'}의 `}눈덩이에 맞고 꽁꽁 얼었다!`)}
 /* 던질 상대: 바라보는 쪽의 가까운 사람. 친구가 먼저 */
-function ballAim(o){const L=[];if(Fpos&&F.room==='st')L.push([Fpos.x,Fpos.y,-50]);for(const q of o?[o]:npcs())L.push([...npcAt(q),o?-999:0]);const c=L.map(([x,y,w])=>[x,y,Math.hypot(x-P.x,y-P.y),w]).filter(q=>q[2]<230).map(q=>[...q,q[2]+q[3]+((q[0]-P.x)*P.face<-6?110:0)]).sort((a,b)=>a[4]-b[4])[0];return c||null}
+function ballAim(o){const L=[];for(const c of o?.c?[o.c]:crew){const q=posOf(c);if(q&&fOf(c).room==='st')L.push([q.x,q.y,o?.c?-999:c===foc?-60:-50,c])}if(!o?.c)for(const q of o?[o]:npcs())L.push([...npcAt(q),o?-999:0]);const c=L.map(([x,y,w,c])=>[x,y,Math.hypot(x-P.x,y-P.y),w,c]).filter(q=>q[2]<230).map(q=>[...q,q[2]+q[3]+((q[0]-P.x)*P.face<-6?110:0)]).sort((a,b)=>a[5]-b[5])[0];if(!c)return null;const r=[c[0],c[1]];r.c=c[4];return r}
 function npcNet(near_){const o=npcs().filter(o=>o.t!=='ghost'&&npcHeld(o)in{'':1,wet:1}&&near_({x:npcAt(o)[0],y:npcAt(o)[1]},30)).sort((a,b)=>Math.abs(npcAt(a)[0]-P.x)-Math.abs(npcAt(b)[0]-P.x))[0];if(!o)return;npcDo(o,'net');myNc=[myNc[0]+1,npcKey(o)];ding();log(`${josa(npcName(o),'을','를')} 잠자리채로 잡았다! ㅋㅋㅋ`);toast(`${josa(npcName(o),'을','를')} 잡았어요!`)}
 const npcAim=()=>npcs().filter(o=>o.t!=='ghost').map(o=>({x:npcAt(o)[0],y:npcAt(o)[1]}));
 function npcMenu(o,m){if(!NPCT[o.t])return m;const h=npcHeld(o),free=()=>{const f=NF.get(npcKey(o));if(f)f.to=Date.now()-1;npcStep()};return[...(h?[[h==='wet'?'수건으로 닦아 준다':h==='ice'?'호호 불어 얼음을 녹여 준다':'잠자리채에서 놓아준다',free]]:[]),...m,...(G.room==='st'&&G.snow&&!h?[['눈덩이를 던진다',()=>throwBall(o)]]:[])]}

@@ -89,8 +89,8 @@ for(const e of ['pointerdown','keydown'])document.addEventListener(e,()=>{if(!ge
 const bgmUI=()=>$('bgm').setAttribute('aria-pressed',G.bgm);
 $('bgm').onclick=()=>{G.bgm=!G.bgm;if(out)out.gain.setTargetAtTime(G.bgm?.5:0,ac.currentTime,.1);bgmUI();save()};bgmUI();
 
-/* ===== 친구 연결: 방 하나에 둘 ===== */
-let hub=null,hubP=null,room=null,artR=null,photoR=null,code='',joinedAt=0,F=null,Fpos=null,lastPres='',presT=0,mySay=null,myEmo=null,partnerWas=null,frArt='',frPhoto='';
+/* ===== 친구 연결: 방 하나에 여섯까지 ===== */
+let hub=null,hubP=null,room=null,artR=null,photoR=null,code='',joinedAt=0,F=null,Fpos=null,lastPres='',presT=0,mySay=null,myEmo=null,frArt='',frPhoto='';
 const getHub=()=>hubP||=(async()=>{try{return hub=await window.claude?.use?.('room')||null}catch{return null}})();getHub();
 const okArt=s=>typeof s==='string'&&s.length<4000&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+(#[sl](\.-?\d{1,3}){5,18})?$/.test(s)?s:'';
 /* 그림에는 그릴 때의 모습을 함께 적어 둔다. 지운 그림은 artOld에 남겨 되돌릴 수 있게 한다 */
@@ -115,54 +115,58 @@ async function enterRoom(c,typed){
   try{r=await h.join(n)}catch{throw Error('방에 들어가지 못했어요. 잠시 뒤에 다시 눌러 주세요.')}
   joinedAt=Date.now();await r.presence({on:1,t:joinedAt,pid:G.pid});await wait(1300);
   const others=r.peers().filter(q=>!q.sameTab&&q.kind==='viewer'&&q.presence?.on&&q.presence.pid!==G.pid);
-  if(others.length>=2){r.leave();throw Error('지금 두 분이 이미 타고 있는 서버예요. 다른 창에 열어 둔 게임이 있으면 닫고 다시 눌러 주세요.')}
+  if(new Set(others.map(q=>q.presence.pid)).size>=CREWMAX){r.leave();throw Error(`이 방은 ${CREWMAX}명이 모두 찼어요. 다른 창에 열어 둔 게임이 있으면 닫고 다시 눌러 주세요.`)}
   room=r;code=c;lastPres='';offP=null;offs=[];GH.clear();worldTo(c);roomNote(c,{who:G.pid});if(newName)roomNamed(c,newName,Date.now());newName='';const s=await Promise.race([srvLoad(),wait(2500)]);save();setTimeout(()=>{if(typed&&s?.fresh&&code===c&&!F)toast('처음 열린 방이에요. 친구가 알려 준 코드가 맞는지 확인해 주세요')},1500);
   h.join(n+'.a').then(q=>{artR=q;pushArt()}).catch(()=>{});h.join(n+'.p').then(q=>{photoR=q;pushArt()}).catch(()=>{});h.join(n+'.g').then(q=>{picR=q;pushPic()}).catch(()=>{});
 }
 function pushArt(){artR?.presence({a:G.art&&G.art.length<3900?G.art:null}).catch(()=>{});photoR?.presence({p:G.photo&&G.photo.length<3900?G.photo:null}).catch(()=>{})}
-function leaveRoom(){for(const r of [room,artR,photoR,picR])r?.leave?.().catch?.(()=>{});room=artR=photoR=picR=F=null;Fpos=null;partnerWas=null;code=''}
+function leaveRoom(){for(const r of [room,artR,photoR,picR])r?.leave?.().catch?.(()=>{});room=artR=photoR=picR=null;crewClear();code=''}
 const live=()=>F?.p; // 친구의 현재 상태
 function readFriend(){
-  let q=null;
-  if(room)for(const z of room.peers()){if(z.sameTab||z.kind!=='viewer'||!z.presence?.on||!z.presence.pid||!z.presence.name||z.presence.pid===G.pid)continue;if(!q||num(z.presence.t,0,9e15)<num(q.presence.t,0,9e15))q=z}
-  if(!q){if(F){log(`${josa(F.name,'이','가')} 잠시 자리를 비웠다. 자리는 그대로 남아 있다.`);toast(`${josa(F.name,'이','가')} 자리를 비웠어요`);evAbsorb();offMark()}F=null;Fpos=null;refund();return}
-  if(F?.raw===q.presence)return;
+  const L=new Map();
+  if(room)for(const z of room.peers()){const p=z.presence;if(z.sameTab||z.kind!=='viewer'||!p?.on||!p.pid||!p.name||p.pid===G.pid)continue;const o=L.get(p.pid);if(!o||num(p.t,0,9e15)>num(o.presence.t,0,9e15))L.set(p.pid,z)}
+  for(const c of [...crew])if(!L.has(fOf(c).pid)){withF(c,()=>{log(`${josa(F.name,'이','가')} 잠시 자리를 비웠다. 자리는 그대로 남아 있다.`);toast(`${josa(F.name,'이','가')} 자리를 비웠어요`);offMark()});crewDrop(c)}
+  if(L.size>crew.length||[...L.values()].some(z=>!byPid(z.presence.pid)))L.forEach((z,p)=>{if(!byPid(p)&&crew.length<CREWMAX-1)withF(crewAdd(),()=>meet(z))});
+  for(const c of [...crew]){const z=L.get(fOf(c).pid);if(z&&fOf(c).raw!==z.presence)withF(c,()=>meet(z))}
+}
+function meet(q){
   const p=q.presence,first=!F||F.peer!==q.peer;
   F={raw:p,peer:q.peer,p,pid:str(p.pid,16),name:str(p.name,12)||'친구',info:str(p.info,24),look:normLook(p.look),room:str(p.r,8),x:num(p.x,0,720,100),y:num(p.y,90,480,160),f:p.f<0?-1:1,m:[0,1,2].map(i=>num(p.m?.[i],0,100,80)),act:str(p.act,10)};
   if(first)skew=1e15;skew=Math.min(skew,Date.now()-num(p.c,0,9e15,Date.now()));
-  if(first){frArt=frPhoto='';partnerWas=F.pid;roomMet(F.pid,F.name);log(`${josa(F.name,'이','가')} 탔다.`);toast(`${josa(F.name,'이','가')} 탔어요!`);ding()}
+  if(first){frArt=frPhoto='';roomMet(F.pid,F.name);log(`${josa(F.name,'이','가')} 탔다.`);toast(`${josa(F.name,'이','가')} 탔어요!`);ding()}
   onFriend(first);
 }
 function frExtra(){if(!F)return;const a=okArt(artR?.peers().find(q=>q.peer===F.peer)?.presence?.a),p=okArt(photoR?.peers().find(q=>q.peer===F.peer)?.presence?.p);if(a!==frArt||p!==frPhoto){frArt=a;frPhoto=p;last.you=''}}
 let skew=0;
 function trainSync(p){const t=p.tn;if(!Array.isArray(t)||!Number.isInteger(t[0])||t[0]<-1||t[0]>1e7)return;const dep=t[1]?Math.min(Date.now(),num(t[1],0,9e15)+skew):0,me=G.trn;if(t[0]>me.v||t[0]===me.v&&role()===1&&Math.abs(dep-me.dep)>5000){G.trn={v:t[0],dep};save()}}
-const seenF={say:0,ball:'',ice:0,emo:0,act:'',note:0,room:''};
+let seenF=null;
 function onFriend(first){
   const p=F.p,s=p.say;
   trainSync(p);if(Array.isArray(p.rn)&&p.rn[1]>(roomOf(code)?.nt||0)&&roomNamed(code,p.rn[0],p.rn[1])&&!first)toast(roomName(code)?`${josa(F.name,'이','가')} 방 이름을 ‘${roomName(code)}’로 정했어요`:`${josa(F.name,'이','가')} 방 이름을 지웠어요`);
   if(first){seenF.ball=str(p.sb?.id,12);seenF.ice=0;evFirst();seenF.say=num(s?.at,0,9e15);seenF.emo=num(p.emo?.at,0,9e15);seenF.act=F.act;seenF.room=F.room;seenF.note=num(p.pn?.q,0,1e9)}
   if(s&&num(s.at,0,9e15)>seenF.say&&str(s.t,100)){seenF.say=s.at;F.say={t:str(s.t,100),at:Date.now()};fsay=F.say;logC('y',F.name,F.say.t)}
-  const e=p.emo;if(e&&num(e.at,0,9e15)>seenF.emo){seenF.emo=e.at;fEmo={k:str(e.k,8),at:Date.now()};emoFx(fEmo.k,false)}
+  const e=p.emo;if(e&&num(e.at,0,9e15)>seenF.emo){seenF.emo=e.at;fEmo={k:str(e.k,8),at:Date.now(),to:str(e.to,16)};emoFx(fEmo.k,false)}
   if(F.act!==seenF.act){seenF.act=F.act;const w={piano:'피아노 앞에 앉았어요. 이중주를 할 수 있어요',star:'망원경을 들여다보고 있어요',pot:'화덕에 불을 올렸어요',card:'카드 탁자에서 기다려요',gun:'폭죽 룰렛 탁자에서 기다려요',slot:'과일 게임기를 돌리고 있어요',rhy:'리듬 게임기 앞에 섰어요',sit:'자리에 앉았어요'}[F.act];if(w)toast(`${josa(F.name,'이','가')} ${w}`)}
   if(F.room!==seenF.room){seenF.room=F.room;if(F.room===G.room)log(`${josa(F.name,'이','가')} 이쪽으로 왔다.`)}
   // 선물 받기
-  for(const g of Array.isArray(p.gv)?p.gv.slice(0,4):[]){const id=str(g?.id,12),k=str(g?.k,14);const w=wearItem(k);if(!id||!ITEMS[k]&&!w||G.claimed.includes(id))continue;G.claimed.push(id);G.claimed=G.claimed.slice(-60);gain(k);friendUp(2);const nm=w?w.q.n:ITEMS[k][0];toast(`${josa(F.name,'이','가')} ${josa(nm,'을','를')} 건넸어요`);log(`${F.name}에게 ${josa(nm,'을','를')} 받았다.${w?' 꾸미기에서 입어 보자.':''}`);ding();last.c2=''}
+  for(const g of Array.isArray(p.gv)?p.gv.slice(0,4):[]){const id=str(g?.id,12),k=str(g?.k,14);const w=wearItem(k);if(!id||g.to&&g.to!==G.pid||!ITEMS[k]&&!w||G.claimed.includes(id))continue;G.claimed.push(id);G.claimed=G.claimed.slice(-60);gain(k);friendUp(2);const nm=w?w.q.n:ITEMS[k][0];toast(`${josa(F.name,'이','가')} ${josa(nm,'을','를')} 건넸어요`);log(`${F.name}에게 ${josa(nm,'을','를')} 받았다.${w?' 꾸미기에서 입어 보자.':''}`);ding();last.c2=''}
   const ak=Array.isArray(p.ak)?p.ak:[];if(G.out.some(g=>ak.includes(g.id))){G.out=G.out.filter(g=>!ak.includes(g.id));save()}
   if(p.pn&&num(p.pn.q,0,1e9)>seenF.note){seenF.note=p.pn.q;if(F.room===G.room)bell(hz(SCALE[num(p.pn.n,0,7)|0]+12),0,.13)}
-  const sb=p.sb;if(sb&&str(sb.id,12)&&sb.id!==seenF.ball){seenF.ball=str(sb.id,12);if(F.room===G.room&&G.room==='st')balls.push({x0:F.x,y0:F.y,x1:num(sb.x,0,VW),y1:num(sb.y,0,VH),t:Date.now(),d:num(sb.d,150,1500,500)})}
+  const sb=p.sb;if(sb&&str(sb.id,12)&&sb.id!==seenF.ball){seenF.ball=str(sb.id,12);if(F.room===G.room&&G.room==='st')balls.push({x0:F.x,y0:F.y,x1:num(sb.x,0,VW),y1:num(sb.y,0,VH),t:Date.now(),d:num(sb.d,150,1500,500),who:F.name,by:F.pid})}
   {const h=p.hd;if(Array.isArray(h)&&typeof h[0]==='string'&&Object.hasOwn(ITEMS,h[0])){const n=num(h[1],0,3)|0;if(fHold?.k===h[0]&&fHold.n<=n){if(n>fHold.n)fHold={k:h[0],n,at:Date.now()}}else fHold={k:h[0],n,at:0}}else fHold=null}
-  if(p.fz&&!seenF.ice&&F.room===G.room){toast(`명중! ${josa(F.name,'이','가')} 꽁꽁 얼었어요`);ding();G.hits=(G.hits||0)+1;feel(0,4)}seenF.ice=p.fz?1:0;
+  if(p.fz===G.pid&&!seenF.ice&&F.room===G.room){toast(`명중! ${josa(F.name,'이','가')} 꽁꽁 얼었어요`);ding();G.hits=(G.hits||0)+1;feel(0,4)}seenF.ice=p.fz?1:0;
   playFriend(p,first);coSync();
 }
-let fsay=null,fEmo=null,lost=0;
-function refund(){if(!G.out.length)return;if(!lost){lost=Date.now();return}if(Date.now()-lost>15000){for(const g of G.out)gain(g.k);G.out=[];lost=0;log('건네려던 물건이 가방으로 돌아왔다.');save()}}
+let fsay=null,fEmo=null;const outLost=new Map(); // 받을 친구가 사라진 때
+function refund(){const n=Date.now(),back=[];for(const g of G.out){if(!g.to&&crew.length)g.to=fOf(crew[0]).pid;if(byPid(g.to)){outLost.delete(g.id);continue}const t=outLost.get(g.id);if(!t)outLost.set(g.id,n);else if(n-t>15000)back.push(g)}
+  if(!back.length)return;for(const g of back){gain(g.k);outLost.delete(g.id)}G.out=G.out.filter(g=>!back.includes(g));log('건네려던 물건이 가방으로 돌아왔다.');save()}
 const friendPts=()=>F?G.fr[F.pid]||0:0;
 function friendUp(n){if(!F)return;const a=friendPts(),b=Math.min(100,a+n);G.fr[F.pid]=b;for(const [q,t] of FRL)if(a<q&&b>=q){toast(`${josa(F.name,'과','와')} ‘${t}’ 사이가 됐어요`);ding()}save()}
 const FRL=[[0,'낯선 승객'],[15,'길동무'],[40,'좋은 벗'],[80,'단짝']],frName=v=>FRL.filter(q=>v>=q[0]).pop()[1];
 function pushPresence(now){
   if(!room||!on)return;const t=Date.now();if(!now&&t-presT<100)return;
-  const v={on:1,t:joinedAt,pid:G.pid,name:G.name,info:G.info,look:normLook(G.look),r:G.room,x:Math.round(P.x),y:Math.round(P.y),f:P.face,w:P.walk?1:0,st:P.sit?(P.sit.bath?2:1):0,lie:P.lie?P.lie.i:0,fi:fishSt(),fk:P.fish?.key||'',fz:iced()?1:0,hw:warmed()?1:0,tn:[G.trn.v,G.trn.dep],rn:[roomName(code),roomOf(code)?.nt||0],sb:myBall,m:[G.warm,G.calm,G.pep].map(Math.round),tut:G.tut,tk:myTicket?1:0,
-    act:panel?.act||(P.sit?'sit':''),say:mySay&&t-mySay.at<9000?mySay:null,emo:myEmo&&t-myEmo.at<5000?myEmo:null,gv:G.out.slice(0,4),ak:G.claimed.slice(-6),pk:G.picGot.slice(-4),cam:G.cam?1:0,co:camOn()?1:0,...playPub(),...prankPub(),...waterPub(),
+  const v={on:1,t:joinedAt,pid:G.pid,name:G.name,info:G.info,look:normLook(G.look),r:G.room,x:Math.round(P.x),y:Math.round(P.y),f:P.face,w:P.walk?1:0,st:P.sit?(P.sit.bath?2:1):0,lie:P.lie?P.lie.i:0,fi:fishSt(),fk:P.fish?.key||'',fz:iced()?P.iceBy||1:0,hw:warmed()?1:0,tn:[G.trn.v,G.trn.dep],rn:[roomName(code),roomOf(code)?.nt||0],sb:myBall,m:[G.warm,G.calm,G.pep].map(Math.round),tut:G.tut,tk:myTicket?1:0,
+    act:panel?.act||(P.sit?'sit':''),say:mySay&&t-mySay.at<9000?mySay:null,emo:myEmo&&t-myEmo.at<5000?myEmo:null,gv:G.out.slice(0,4),ak:G.claimed.slice(-6),pk:G.picGot.slice(-4),cam:G.cam?1:0,co:camOn()?1:0,cp:duPub(),eo:evPub(),...playPub(),...prankPub(),...waterPub(),
     star:panel?.t==='star'?co.star:null,pn:panel?.t==='piano'?co.pn:null,pot:co.pot.it.length||co.pot.rdy||co.pot.done?co.pot:null,card:panel?.t==='card'?co.card:null,gun:panel?.t==='gun'?co.gun:null,rhy:panel?.t==='rhy'?co.rhy:null,hd:P.hold?[P.hold.k,P.hold.k==='dipper'?DIPMAX-P.hold.w:P.hold.n]:null,ev:co.ev};
   const s=JSON.stringify(v);if(s===lastPres)return;presT=t;lastPres=s;v.c=t;room.presence(v).catch(()=>{lastPres=''});
 }
@@ -195,7 +199,7 @@ const S={train:0,leds:false,busy:false,evDone:0};
 const O=(t,n,d,x,y,w,h,e={})=>({t,n,d,x,y,w,h,...e});
 const DEP=(x,y)=>O('depart','출발 버튼','누르면 기관실에 종이 울린다.',x,y,16,22,{act:'depart',wall:1,ready:()=>!line().moving});
 const FIX={
-  onsen:[O('basket','목욕 바구니','갈아입을 유카타와 수건이 개켜져 있다.',58,89,44,34,{act:'basket'}),O('fridge','우유 냉장고','유리병에 든 바나나우유가 가지런하다.',488,75,30,48,{act:'fridge'}),O('bath','노천 온천탕','창밖을 보며 몸을 담글 수 있다. 넷까지 들어간다.',140,134,280,80,{act:'bath',full:1}),O('bucket','바가지와 의자','먼저 씻고 들어가는 게 예의다.',446,196,36,20,{act:'bucket'}),O('bucket','바가지와 의자','비누에서 유자 냄새가 난다.',80,200,36,20,{act:'bucket'}),DEP(262,66)],
+  onsen:[O('basket','목욕 바구니','갈아입을 유카타와 수건이 개켜져 있다.',58,89,44,34,{act:'basket'}),O('fridge','우유 냉장고','유리병에 든 바나나우유가 가지런하다.',488,75,30,48,{act:'fridge'}),O('bath','노천 온천탕','창밖을 보며 몸을 담글 수 있다. 여섯이 들어가도 넉넉하다.',140,134,280,80,{act:'bath',full:1}),O('bucket','바가지와 의자','먼저 씻고 들어가는 게 예의다.',446,196,36,20,{act:'bucket'}),O('bucket','바가지와 의자','비누에서 유자 냄새가 난다.',80,200,36,20,{act:'bucket'}),DEP(262,66)],
   cabin:[O('bed','아래층 침대','빳빳하게 다린 시트에서 햇볕 냄새가 난다.',56,80,76,43,{act:'bed',c:'#2f4a86',i:1}),O('desk','편지 책상','초록 갓을 씌운 등과 쓰다 만 편지지.',140,87,46,36,{act:'desk'}),
     O('chair','창가 의자','벨벳이 몸에 맞게 꺼져 있다.',190,98,24,37,{act:'seat',f:1,sx:205,sy:134,ly:123,win:1}),O('smalltable','작은 탁자','등불 옆에 카메라가 놓여 있다. 한 사람에 한 대씩.',216,104,24,28,{soft:1,act:'cam'}),O('chair','창가 의자','맞은편 자리다.',242,98,24,37,{act:'seat',f:-1,sx:251,sy:134,ly:123,win:1}),
     O('wardrobe','옷장','문을 열면 갈아입을 옷이 걸려 있다.',376,61,38,62,{act:'wardrobe'}),O('bed','건너편 침대','베개 위에 초콜릿이 하나 놓여 있다.',428,80,76,43,{act:'bed',c:'#8b3a45',i:2}),O('door','승강구','밖으로 내리는 문.',508,40,24,78,{act:'exit',hatch:1,wall:1}),DEP(269,68),
@@ -219,11 +223,10 @@ function spots(){const L=line();if(spotC.v===L.v)return spotC.a;const q=rng((L.v
 const pick2=(a,q)=>a[Math.min(a.length-1,q*a.length|0)];
 /* 마을 곳곳의 만들기: 자리마다 둘의 손길 수를 더한다. GOAL번이면 완성, 한 번 더 하면 부서지거나 날아가고 다시 0부터 */
 const GOAL=10,CYC=GOAL+1;
-const mineEv=v=>co.ev&&co.ev.v===v?co.ev.n:null,evTot=i=>{const L=line(),m=mineEv(L.v),f=live()?.ev;return(m?m[i]||0:0)+(f&&f.v===L.v&&Array.isArray(f.n)?num(f.n[i],0,1e6)|0:0)-(absorbed&&F&&absorbed.peer===F.peer&&absorbed.v===L.v?absorbed.n[i]||0:0)};
+const mineEv=v=>co.ev&&co.ev.v===v?co.ev.n:null,evTot=i=>(mineEv(line().v)?.[i]||0)+evOthers(i);
 const evAt=i=>Math.max(0,evTot(i))%CYC,evDoneN=i=>Math.floor((Math.max(0,evTot(i))+1)/CYC);
-let absorbed=null,evBase={v:null,d:[],s:[]};
+let evBase={v:null,d:[],s:[]};
 const evFirst=()=>{evBase.v=null};
-function evAbsorb(){const L=line(),f=F?.p?.ev;if(!f||f.v!==L.v||!Array.isArray(f.n))return;const n=f.n.slice(0,6).map(q=>num(q,0,1e6)|0),old=absorbed&&absorbed.peer===F.peer&&absorbed.v===L.v?absorbed.n:[];if(!mineEv(L.v))co.ev={v:L.v,n:[]};n.forEach((q,i)=>co.ev.n[i]=(co.ev.n[i]||0)+Math.max(0,q-(old[i]||0)));absorbed={peer:F.peer,v:L.v,n}}
 function objs(r=G.room){
   const L=line();let a;
   if(CARS[r])a=FIX[r].slice();
@@ -234,7 +237,7 @@ function objs(r=G.room){
     if(G.picked.v!==L.v)G.picked={v:L.v,ids:[]};
     for(const s of spots())if(!G.picked.ids.includes(s.i))a.push(O('spark',ITEMS[s.k][0],'반짝이는 것이 있다.',s.x,s.y-7,13,14,{act:'pick',k:s.k,i:s.i,soft:1,c:SPEC.includes(s.k)?'#ffb0dc':''}))}
   if(r==='dining')a.push(waiterObj());for(const q of ghosts())if(q.room===r&&!['lie','carried','pit'].includes(q.st))a.push(O('ghost',q.o.name,'지금은 접속해 있지 않다. 열차 안에서 느긋하게 지내는 중.',q.x-13,q.y-42,26,42,{act:'ghost',soft:1,gh:q}));
-  if(F&&F.room===r&&Fpos&&!carryF()&&!P.rid&&!fPit())a.push(O('friend',F.name,F.info||'같은 열차를 탄 친구.',Fpos.x-13,Fpos.y-42,26,42,{act:'friend',soft:1}));
+  eachF(c=>{if(F.room===r&&Fpos&&!Array.isArray(F.p.rd)&&P.rid?.by!==F.pid&&!fPit())a.push(O('friend',F.name,F.info||'같은 열차를 탄 친구.',Fpos.x-13,Fpos.y-42,26,42,{act:'friend',soft:1,c}))});
   return a;
 }
 let OB=[];
@@ -245,11 +248,11 @@ function solid(x,y){const W=roomW(G.room),car=!!CARS[G.room];if(x<8||x>W-8||y<(c
 const LOOKOUT=[['눈 위에 작은 발자국이 선로와 나란히 이어진다.','산꼭대기부터 천천히 분홍빛이 된다.'],['창문마다 저녁을 먹는 사람들이 보인다. 누군가 손을 흔든다.','등불 하나가 꺼지고, 옆집에 하나가 켜진다.'],['해가 바다에 닿을 듯 말 듯 한참을 머문다.','돛단배가 열차와 나란히 달리려다 웃으며 뒤처진다.'],['반딧불과 별이 섞여서 어느 쪽이 하늘인지 모르겠다.','나무 사이로 별똥별이 하나 지나갔다.']];
 const DREAM=['고래가 열차를 등에 태우고 구름 위를 헤엄치는 꿈을 꿨다.','어릴 때 살던 골목에서 누가 저녁 먹으라고 부르는 꿈을 꿨다.','눈밭에 누워 별을 세다가 백까지 세기 전에 깼다.','창밖 풍경이 책장처럼 넘어가는 꿈을 꿨다.'];
 /* 침대: 누워 있는 동안 기운이 빨리 찬다. 먼저 누운 사람이 있으면 낑겨 눕는다 */
-const bedMate=i=>F?F.room===G.room&&live()?.lie===i?F.name:'':ghosts().find(q=>q.room===G.room&&q.st==='lie'&&q.bed===i)?.o.name||'';
+const bedCrew=i=>crew.filter(c=>{const f=fOf(c);return f.room===G.room&&f.p.lie===i}),bedMate=i=>crew.length?bedCrew(i).map(c=>fOf(c).name).join('·'):ghosts().find(q=>q.room===G.room&&q.st==='lie'&&q.bed===i)?.o.name||'';
 const canRise=()=>on&&P.lie&&!panel&&!S.busy&&$('talk').hidden&&!document.querySelector('dialog[open]')&&Date.now()-P.lieAt>250;
 function getUp(){if(!P.lie)return;const long=Date.now()-P.lieAt>6000;P.lie=null;P.y=134;P.go=null;log(long?pick(DREAM):'이불을 걷고 일어났다.');save();pushPresence(1);renderUI()}
 const ACT={
-  bed:o=>[[bedMate(o.i)?`${bedMate(o.i)} 옆에 낑겨 눕는다`:'눕는다',()=>{const m=bedMate(o.i);P.hold=null;P.lie=o;P.lieAt=Date.now();P.x=o.x+38;P.y=134;log(m?`${m} 옆에 비집고 누웠다. 좁다!`:'이불을 덮고 누웠다. 움직이면 일어난다.');if(m&&F)friendUp(1);pushPresence(1);renderUI()}],['베개를 두드린다',tell(o.n,'폭신하다. 깃털이 하나 떠올랐다가 천천히 내려앉는다.',3)]],
+  bed:o=>[[bedMate(o.i)?`${bedMate(o.i)} 옆에 낑겨 눕는다`:'눕는다',()=>{const m=bedMate(o.i),B=bedCrew(o.i);if(B.length>1)return say(o.n,`${josa(m,'이','가')} 벌써 낑겨 누워 있다. 셋은 무리다.`);P.hold=null;P.lie=o;P.lieAt=Date.now();P.x=o.x+38;P.y=134;log(m?`${m} 옆에 비집고 누웠다. 좁다!`:'이불을 덮고 누웠다. 움직이면 일어난다.');if(B[0])withF(B[0],()=>friendUp(1));pushPresence(1);renderUI()}],['베개를 두드린다',tell(o.n,'폭신하다. 깃털이 하나 떠올랐다가 천천히 내려앉는다.',3)]],
   desk:o=>[['편지를 읽는다',tell('쓰다 만 편지','“도착하면 연락할게, 라고 쓰려다가 그만둔다. 이 열차는 도착하는 것보다 가는 게 좋으니까.”',4)],['메모를 쓴다',()=>{noteTab='memo';noteUI(1);$('memo')?.focus()}]],
   seat:o=>[['앉는다',()=>sit(o)],['살펴본다',tell(o.n,o.d,1)]],
   wardrobe:o=>[['옷을 갈아입는다',()=>open_('studio')],['살펴본다',tell(o.n,o.d)]],
@@ -275,7 +278,7 @@ const ACT={
   piano:o=>[['뚜껑을 열고 앉는다',()=>open_('piano')],['살펴본다',tell(o.n,o.d)]],
   gram:o=>TUNES.map(([n],i)=>[(G.tune%3===i?'듣는 중: ':'')+n,()=>{G.tune=i;bar=0;log(`축음기에 ‘${n}’ 판을 올렸다.`);feel(0,3);save()}]),
   star:o=>[['별자리를 찾는다',()=>open_('star')],['살펴본다',tell(o.n,o.d)]],
-  card:o=>[['인디언 포커를 한다',()=>open_('card')],['카드를 세어 본다',tell(o.n,'쉰두 장. 다시 세도 쉰두 장. 마음이 놓인다.',2)]],cardseat:o=>[['앉아서 카드를 한다',()=>{const taken=F&&F.room===G.room&&live()?.st&&Math.abs(F.x-o.sx)<8;open_('card');if(!taken){P.sit={o:o.n,at:Date.now(),room:G.room,back:194};P.x=o.sx;P.y=o.ly;P.face=o.f}}],['살펴본다',tell(o.n,o.d)]],
+  card:o=>[['인디언 포커를 한다',()=>open_('card')],['카드를 세어 본다',tell(o.n,'쉰두 장. 다시 세도 쉰두 장. 마음이 놓인다.',2)]],cardseat:o=>[['앉아서 카드를 한다',()=>{const taken=someF(()=>here()&&live().st&&Math.abs(F.x-o.sx)<8);open_('card');if(!taken){P.sit={o:o.n,at:Date.now(),room:G.room,back:194};P.x=o.sx;P.y=o.ly;P.face=o.f}}],['살펴본다',tell(o.n,o.d)]],
   table:o=>[['각설탕을 하나 챙긴다',()=>{if(Date.now()-(G.sug||0)<12e4)return say(o.n,'주머니가 아직 달다. 조금 있다가 또 챙기자.');G.sug=Date.now();add('sugar');say(o.n,'각설탕 하나를 냅킨에 싸서 챙겼다.')}],['살펴본다',tell(o.n,o.d)]],
   samovar:o=>[['뜨거운 물을 마신다',()=>{feel(12,3,0);say(o.n,'찻잔을 두 손으로 감쌌다. 손끝부터 풀린다. (온기 +12)');save()}],['찻잎이 있으면 화덕으로',tell(o.n,'찻잎은 옆의 화덕에서 우릴 수 있다. 꿀이 있으면 더 좋다.')]],
   cook:o=>[['요리한다',()=>open_('pot')],['불을 쬔다',()=>{feel(10,4);say(o.n,'장작이 타닥거린다. 볼이 따끈하다. (온기 +10)')}]],
@@ -286,8 +289,8 @@ const ACT={
   reboard:o=>[['열차에 오른다',()=>{go('cabin',520,136);log('열차에 올랐다. 칸마다 벽에 출발 버튼이 있다.')}],['차체를 만져 본다',tell(o.n,'래커를 여러 번 칠한 남색. 얼굴이 비칠 만큼 매끈하다.',2)]],
   stsign:o=>[['읽는다',tell(o.n,`${VIL[line().k].n}. 다음 역은 ${SCENES[(line().k+1)%4].st}. 열차는 손님이 부탁할 때 떠난다.`)]],
   pick:o=>[['줍는다',()=>{G.picked.ids.push(o.i);add(o.k);log(`${josa(ITEMS[o.k][0],'을','를')} 주웠다.`);bell(hz(19),0,.08)}]],
-  event:o=>{const [n,t,x]=EVENTS[o.e],q=evAt(o.i);return q>=GOAL?[...(o.e===3?[jarGot(o.i)?['이 병은 이미 챙겼다',tell(n,'한 병에서 한 병씩만 챙길 수 있다. 다른 병도 채워 보자.')]:['병을 하나 챙긴다',()=>jarTake(o)]]:[]),[x,()=>evTap(o)],['바라본다',tell(n,F&&F.room==='st'?'둘이 만들었다. 꽤 그럴듯하다.':'다 만들었다. 꽤 그럴듯하다.',3)]]:[[`${t} (${q} / ${GOAL})`,()=>evTap(o)]]},
-  friend:o=>[[`${josa(F.name,'을','를')} 업는다`,()=>pickUp()],['뽀뽀한다',()=>kiss()],['손을 흔든다',()=>emote('wave')],['하이파이브',()=>emote('five')],...(G.snow&&G.room==='st'?[['눈덩이를 던진다',throwBall]]:[]),['선물을 고른다',giftMenu]],
+  event:o=>{const [n,t,x]=EVENTS[o.e],q=evAt(o.i);return q>=GOAL?[...(o.e===3?[jarGot(o.i)?['이 병은 이미 챙겼다',tell(n,'한 병에서 한 병씩만 챙길 수 있다. 다른 병도 채워 보자.')]:['병을 하나 챙긴다',()=>jarTake(o)]]:[]),[x,()=>evTap(o)],['바라본다',tell(n,someF(()=>F.room==='st')?'함께 만들었다. 꽤 그럴듯하다.':'다 만들었다. 꽤 그럴듯하다.',3)]]:[[`${t} (${q} / ${GOAL})`,()=>evTap(o)]]},
+  friend:o=>withF(o?.c||foc,()=>[[`${josa(F.name,'을','를')} 업는다`,()=>pickUp()],['뽀뽀한다',()=>kiss()],['손을 흔든다',()=>emote('wave')],['하이파이브',()=>emote('five')],...(G.snow&&G.room==='st'?[['눈덩이를 던진다',()=>throwBall(o)]]:[]),['선물을 고른다',giftMenu]]).map(([t,fn])=>[t,()=>{setFocus(o?.c);fn()}]),
   subsign:o=>[['읽는다',tell(o.n,'‘특급. 두 분이 표 한 장.’ 그 아래 작은 글씨로 ‘서두르지 마세요’.')]],subbench:o=>[['살펴본다',tell(o.n,o.d)]],
   machine:o=>[['버튼을 누른다',tell(o.n,G.items.ticket?'‘오늘은 이미 발권되었습니다.’ 손에 든 반쪽 표를 말하는 모양이다.':o.d)]],
   conductor:()=>conductor(),
@@ -296,28 +299,30 @@ const ACT={
 function menuFor(o){return npcMenu(o,ACT[o.act]?.(o)||[['살펴본다',tell(o.n,o.d)]])}
 function interact(o){if(!playable())return;P.go=null;const m=menuFor(o);if(o.act==='pit'&&(P.carry||pitWho()?.n<PITG)||o.act==='bath'||o.act==='pick'||o.act==='snow'||o.act==='event'&&evAt(o.i)<GOAL)return m[0][1]();if(o.act==='depart'&&!line().moving)return askDepart();say(o.n,o.d||'무엇을 할까?',m)}
 function cool(k,sec,fn,no,who){if(Date.now()-(G.cd[k]||0)<sec*1000)return say(who,no);G.cd[k]=Date.now();fn();save()}
-/* 출발: 방에 둘이 있으면 둘 다 열차에 타야 한다 */
+/* 출발: 접속한 사람이 모두 열차에 타야 한다 */
+const offCrew=()=>crew.filter(c=>!CARS[fOf(c).room]);
 function askDepart(){const L=line(),nx=SCENES[(L.k+1)%4].st;if(L.moving)return;
-  if(F&&!CARS[F.room])return say('출발 버튼',`${josa(F.name,'이','가')} 아직 ${rname(F.room)}에 있다. 둘 다 타야 출발할 수 있다.`,[['얼른 타라고 부른다',()=>{mySay={t:'출발하자! 열차로 와~',at:Date.now()};logC('m',G.name,mySay.t);pushPresence(1)}],['기다린다',null]]);
+  const O_=offCrew();if(O_.length)return say('출발 버튼',`${josa(O_.map(c=>fOf(c).name).join(', '),'이','가')} 아직 ${rname(fOf(O_[0]).room)}에 있다. ${crew.length>1?'모두':'둘 다'} 타야 출발할 수 있다.`,[['얼른 타라고 부른다',()=>{mySay={t:'출발하자! 열차로 와~',at:Date.now()};logC('m',G.name,mySay.t);pushPresence(1)}],['기다린다',null]]);
   say('출발 버튼',`출발해 달라고 부탁할까?\n다음은 ${nx}이다.${code&&!F?offP?` ${josa(offP.name,'은','는')} 열차 안에서 함께 간다.`:' 친구가 나중에 접속하면 같은 역에서 만난다.':''}`,[['출발해 달라고 부탁한다',depart],['조금 더 있는다',null]])}
-function depart(){if(line().moving||F&&!CARS[F.room])return askDepart();G.trn={v:G.trn.v+1,dep:Date.now()};chime();save();pushPresence(1);srvSave();renderUI()}
+function depart(){if(line().moving||offCrew().length)return askDepart();G.trn={v:G.trn.v+1,dep:Date.now()};chime();save();pushPresence(1);srvSave();renderUI()}
 /* 온천 */
-function bathe(){const xs=[200,248,312,360],t=F&&F.room===G.room&&live()?.st===2?F.x:-99,x=xs.filter(q=>Math.abs(q-t)>20).sort((a,b)=>Math.abs(a-P.x)-Math.abs(b-P.x))[0];P.sit={o:'노천 온천탕',at:Date.now(),win:1,bath:1,room:G.room,back:224};P.x=x;P.y=184;P.face=x<280?1:-1;puff(x,180,'#c4ecec',10);log(F&&t>0?`${josa(F.name,'과','와')} 나란히 온천에 몸을 담갔다.`:'온천에 몸을 담갔다. 하아.');save()}
+function bathe(){const xs=[176,216,256,304,344,384],B=crew.filter(c=>fOf(c).room===G.room&&fOf(c).p.st===2),free=q=>Math.min(24,...B.map(c=>Math.abs(q-fOf(c).x))),x=xs.sort((a,b)=>free(b)-free(a)||Math.abs(a-P.x)-Math.abs(b-P.x))[0];P.sit={o:'노천 온천탕',at:Date.now(),win:1,bath:1,room:G.room,back:224};P.x=x;P.y=184;P.face=x<280?1:-1;puff(x,180,'#c4ecec',10);log(B.length?`${josa(B.map(c=>fOf(c).name).join(', '),'과','와')} 나란히 온천에 몸을 담갔다.`:'온천에 몸을 담갔다. 하아.');save()}
 /* 거의 동시에 같은 자리를 고르면 한쪽이 옆으로 비켜 앉는다 */
-function seatSync(){const q=P.sit,f=live();if(!q||!f?.st||F.room!==G.room||role()!==1||Math.abs(F.x-P.x)>8||Math.abs(F.y-P.y)>8)return;if(q.bath){if(!q.mv)P.x+=P.x<300?48:-48;else return}else if(q.two){P.x=q.two[0]===P.x?q.two[1]:q.two[0];P.face=P.x===q.two[0]?1:-1}else return standUp();pushPresence(1)}
+const seatHit=(x,y,all)=>someF(()=>here()&&live().st&&(all||role()===1)&&Math.abs(F.x-x)<=8&&Math.abs(F.y-y)<=8);
+function seatSync(){const q=P.sit;if(!q||!seatHit(P.x,P.y))return;if(q.two&&seatHit(q.two[0]===P.x?q.two[1]:q.two[0],P.y,1))return standUp();if(q.bath){if(!q.mv)P.x+=P.x<300?48:-48;else return}else if(q.two){P.x=q.two[0]===P.x?q.two[1]:q.two[0];P.face=P.x===q.two[0]?1:-1}else return standUp();pushPresence(1)}
 /* 마을 만들기 */
 function evTap(o){const L=line(),i=o.i;if(!mineEv(L.v))co.ev={v:L.v,n:[]};for(let j=0;j<=i;j++)co.ev.n[j]=co.ev.n[j]||0;const q=evAt(i);co.ev.n[i]++;feel(.3,.4);bell(hz(SCALE[q%8]+7),0,.05,.6);if(q<GOAL)puff(P.x+P.face*8,P.y-8,['#ffffff','#ffcf87','#eccb98','#e2f08c'][L.k],3);evSync();pushPresence(1);renderUI()}
 function evSync(){if(G.room!=='st')return;const L=line(),n=EVPOS[L.k].length;if(evBase.v!==L.v){evBase={v:L.v,d:[],s:[]};for(let i=0;i<n;i++){evBase.d[i]=evDoneN(i);evBase.s[i]=evAt(i)}return}
-  for(let i=0;i<n;i++){const d=evDoneN(i),q=evAt(i),[x,y]=EVPOS[L.k][i],both=F&&F.room==='st';
-    if(d>evBase.d[i]&&q>=GOAL){G.alb.event[L.k]=Math.max(G.alb.event[L.k]||0,both?2:1);G.won+=1;feel(6,8);if(both)friendUp(2);log(`${josa(EVENTS[L.k][0],'이','가')} 완성됐다.${both?` ${josa(F.name,'과','와')} 함께.`:''} 은화 한 닢을 주웠다.`);ding();save()}
+  for(let i=0;i<n;i++){const d=evDoneN(i),q=evAt(i),[x,y]=EVPOS[L.k][i],both=namesF(()=>F.room==='st').join(', ');
+    if(d>evBase.d[i]&&q>=GOAL){G.alb.event[L.k]=Math.max(G.alb.event[L.k]||0,both?2:1);G.won+=1;feel(6,8);if(both)nearUp(2);log(`${josa(EVENTS[L.k][0],'이','가')} 완성됐다.${both?` ${josa(both,'과','와')} 함께.`:''} 은화 한 닢을 주웠다.`);ding();save()}
     if(evBase.s[i]>=GOAL&&q<GOAL&&evBase.s[i]!==q){log(EVENTS[L.k][3]);const c=[['#ffffff','#c5d0e6'],['#ffcf87'],['#eccb98','#c99d69'],['#e2f08c','#fff7b0']][L.k];if(L.k===1)floats.push({x:x+22,y:y+20,t:performance.now()});else if(L.k===3)for(let j=0;j<22;j++)parts.push({x:x+22,y:y+24,vx:(Math.random()-.5)*50,vy:-14-Math.random()*26,g:-4,l:3.5,c:pick(c)});else for(let j=0;j<40;j++)parts.push({x:x+6+Math.random()*34,y:y+10+Math.random()*30,vx:(Math.random()-.5)*90,vy:-30-Math.random()*50,g:190,l:.9,c:pick(c)});bell(hz(L.k===1||L.k===3?19:0),0,.1)}
     evBase.d[i]=Math.max(evBase.d[i],d);evBase.s[i]=q}}
 let floats=[];
 /* 눈싸움: 맞았는지는 맞는 쪽이 정한다 */
 let balls=[],myBall=null,ballAt=0;
-function throwBall(to){if(!on||G.room!=='st'||!G.snow||iced()||panel||Date.now()-ballAt<420)return;ballAt=Date.now();G.snow--;let tx=P.x+P.face*120,ty=P.y;const am=ballAim(to);if(am){[tx,ty]=am;P.face=tx>P.x?1:-1}
+function throwBall(to){if(!on||G.room!=='st'||!G.snow||iced()||panel||Date.now()-ballAt<420)return;ballAt=Date.now();G.snow--;let tx=P.x+P.face*120,ty=P.y;const am=ballAim(to);if(am){[tx,ty]=am;if(am.c)setFocus(am.c);P.face=tx>P.x?1:-1}
   const d=Math.max(220,Math.hypot(tx-P.x,ty-P.y)/.3);balls.push({x0:P.x,y0:P.y,x1:tx,y1:ty,t:Date.now(),d,mine:1});myBall={id:uid(),x:Math.round(tx),y:Math.round(ty),d:Math.round(d)};pushPresence(1);bell(hz(7),0,.05,.3);renderUI()}
-function ballStep(){const n=Date.now();balls=balls.filter(b=>{if(n-b.t<b.d)return true;puff(b.x1,b.y1-16,'#ffffff',12);if(G.room==='st')npcBall(b);if(!b.mine&&G.room==='st'&&Math.hypot(P.x-b.x1,P.y-b.y1)<17&&n>P.ice+1200){P.ice=n+2500;P.go=null;P.fish=null;if(P.sit)standUp();G.warm=Math.max(20,G.warm-3);log(`${F?.name||'친구'}의 눈덩이에 맞았다! 꽁꽁.`);bell(hz(26),0,.1);bell(hz(24),.08,.1);pushPresence(1)}return false})}
+function ballStep(){const n=Date.now();balls=balls.filter(b=>{if(n-b.t<b.d)return true;puff(b.x1,b.y1-16,'#ffffff',12);if(G.room==='st')npcBall(b);if(!b.mine&&G.room==='st'&&Math.hypot(P.x-b.x1,P.y-b.y1)<17&&n>P.ice+1200){P.ice=n+2500;P.iceBy=b.by;P.go=null;P.fish=null;if(P.sit)standUp();G.warm=Math.max(20,G.warm-3);log(`${b.who||'친구'}의 눈덩이에 맞았다! 꽁꽁.`);bell(hz(26),0,.1);bell(hz(24),.08,.1);pushPresence(1)}return false})}
 /* 낚시 */
 const fishBite=()=>P.fish&&!P.fish.key&&Date.now()>P.fish.bite&&Date.now()<P.fish.bite+1500;
 function castLine(o){P.x=o.x+8;P.y=o.y+o.h+1;P.face=1;P.fish={k:line().k,bite:Date.now()+2200+R(4500)};bell(hz(2),0,.06,.5);log('낚싯줄을 던졌다. 찌가 쑥 들어가면 낚아채고, 그다음엔 연타!');pushPresence(1);renderUI()}
@@ -325,25 +330,25 @@ function castLine(o){P.x=o.x+8;P.y=o.y+o.h+1;P.face=1;P.fish={k:line().k,bite:Da
 const FPOW={boot:[1,5,.4,6],smelt:[1,8,.6,7],mackerel:[2,14,.9,9],ayu:[2,16,1,9],carp:[3,20,1.1,10],trout:[3,24,1.2,11],goldfish:[4,28,1.3,12],octopus:[4,34,1.4,14],crab:[3,26,1.2,11],starfish:[5,42,1.5,16]};
 const fishSt=()=>!P.fish?0:P.fish.up?4:P.fish.key?3:fishBite()?2:1;
 function reel(){const f=P.fish;if(!f||f.up)return;const n=Date.now();if(f.key)return tug();if(!fishBite()){if(n<f.bite){P.fish=null;log('너무 일찍 당겼다. 빈 바늘이다.')}renderUI();return}
-  const V=VIL[f.k],tg=F&&F.room==='st'&&live()?.fi,q=Math.random(),k=q<.08?'boot':V.fish[2]&&q>.7?V.fish[2]:q<(tg?.5:.35)?V.fish[1]:V.fish[0];Object.assign(f,{key:k,tg:!!tg,got:1,at:n,hit:n});log(`걸렸다! ${FPOW[k][0]>3?'엄청난 힘이다. ':''}E를 연타하자.`);bell(hz(9),0,.1,.3);pushPresence(1);renderUI()}
+  const V=VIL[f.k],tg=someF(()=>F.room==='st'&&live().fi),q=Math.random(),k=q<.08?'boot':V.fish[2]&&q>.7?V.fish[2]:q<(tg?.5:.35)?V.fish[1]:V.fish[0];Object.assign(f,{key:k,tg:!!tg,got:1,at:n,hit:n});log(`걸렸다! ${FPOW[k][0]>3?'엄청난 힘이다. ':''}E를 연타하자.`);bell(hz(9),0,.1,.3);pushPresence(1);renderUI()}
 function tug(){const f=P.fish,n=Date.now();if(n-f.hit<45)return;f.hit=n;f.got++;const q=f.got/FPOW[f.key][1];bell(hz(4+Math.floor(q*12)),0,.05,.18);puff(P.x+27,P.y+18,'#e6f6fb',3);if(q>=1)land()}
 function fishStep(dt){const f=P.fish;if(!f)return;const n=Date.now();if(f.up){if(n-f.up>3000){P.fish=null;pushPresence(1);renderUI()}return}
   if(f.key){const w=FPOW[f.key];f.got=Math.max(0,f.got-w[2]*dt/1000);if(n-f.at>w[3]*1000){P.fish=null;puff(P.x+27,P.y+18,'#cfe6f2',10);log(w[0]>2?'힘이 센 녀석이었다. 줄이 툭 끊어졌다.':'손이 늦었다. 물고기가 바늘을 털고 갔다.');toast('아깝다! 놓쳤어요');bell(hz(0),0,.08,.5);pushPresence(1);renderUI()}return}
   if(n>f.bite+1500){P.fish=null;log('놓쳤다. 물고기가 메롱 하고 갔다.');renderUI()}}
-function land(){const f=P.fish,k=f.key,st=FPOW[k][0];f.up=Date.now();add(k);const sp=k!=='boot'&&Math.random()<(st>2?.6:.25)?SPEC[f.k]:'';if(sp)add(sp);if(k!=='boot')G.alb.fish[k]=1;if(f.tg)friendUp(1);feel(0,6);puff(P.x+27,P.y+16,'#cfe6f2',16);save();pushPresence(1);renderUI();
-  setTimeout(()=>{ding();puff(P.x,P.y-52,st>3?'#ffe58a':'#ffffff',st*4);log(`${josa(ITEMS[k][0],'을','를')} 낚았다!${f.tg?' 둘이 낚으니 더 잘 잡힌다.':''}`);toast(`${'★'.repeat(st)} ${josa(ITEMS[k][0],'을','를')} 낚았어요!`);if(sp){log(`${josa(ITEMS[sp][0],'이','가')} 함께 딸려 올라왔다!`);toast(`${ITEMS[sp][0]} +1`)}emote('fish');renderUI()},700)}
+function land(){const f=P.fish,k=f.key,st=FPOW[k][0];f.up=Date.now();add(k);const sp=k!=='boot'&&Math.random()<(st>2?.6:.25)?SPEC[f.k]:'';if(sp)add(sp);if(k!=='boot')G.alb.fish[k]=1;if(f.tg)eachF(()=>{if(F.room==='st'&&live().fi)friendUp(1)});feel(0,6);puff(P.x+27,P.y+16,'#cfe6f2',16);save();pushPresence(1);renderUI();
+  setTimeout(()=>{ding();puff(P.x,P.y-52,st>3?'#ffe58a':'#ffffff',st*4);log(`${josa(ITEMS[k][0],'을','를')} 낚았다!${f.tg?' 함께 낚으니 더 잘 잡힌다.':''}`);toast(`${'★'.repeat(st)} ${josa(ITEMS[k][0],'을','를')} 낚았어요!`);if(sp){log(`${josa(ITEMS[sp][0],'이','가')} 함께 딸려 올라왔다!`);toast(`${ITEMS[sp][0]} +1`)}emote('fish');renderUI()},700)}
 /* 마을 사람의 부탁: 들를 때마다 하나씩 */
 function folkMenu(o){const L=line(),[n,...T]=VTALK[L.k][o.i],q=rng((L.v+3)*7+o.i*31),oth=[0,1,2,3].filter(z=>z!==L.k),pool=[...VIL[oth[q()*3|0]].seeds,...VIL[oth[q()*3|0]].fish.slice(0,1),...FORAGE[oth[q()*3|0]].slice(0,1),'potato','tea'],w=pick2(pool,q());if(G.req.v!==L.v)G.req={v:L.v,i:[]};const done=G.req.i.includes(o.i),pay=5+Math.round(PRICE[w]*.4);
   return[['말을 건다',()=>say(n,pick(T))],done?['부탁한 건 어땠냐고 묻는다',tell(n,'“덕분에요! 다음에 들르면 또 이야기해요.”',2)]:G.items[w]?[`${josa(ITEMS[w][0],'을','를')} 건넨다`,()=>{add(w,-1);G.won+=pay;add(SPEC[L.k]);G.req.i.push(o.i);feel(5,12);save();ding();say(n,`“어머, 정말 가져왔네요!” 은화 ${pay}닢과 ${josa(ITEMS[SPEC[L.k]][0],'을','를')} 받았다.`)}]:['필요한 게 있냐고 묻는다',tell(n,`“혹시 ${josa(ITEMS[w][0],'이','가')} 하나 있으면 가져다줄래요? 급하지 않아요.” (은화 ${pay}닢, ${ITEMS[SPEC[L.k]][0]} 1개)`)],[`특산품을 교환한다 · ${ITEMS[SPEC[L.k]][0]} ${G.items[SPEC[L.k]]||0}개`,()=>{tailorAt=10+L.k;open_('tailor')}],[`${SPG[L.k].n} 놀이를 한다`,()=>open_('spec')]]}
 /* 옷 선물: 'w:칸:번호'로 건네고, 받은 쪽 옷장으로 옮긴다 */
 const WEARS={o:OUTFITS,t:HATS,n:SCARVES,r:TAILS},wearItem=k=>{const m=/^w:([otnr]):(\d{1,2})$/.exec(k),q=m&&WEARS[m[1]][m[2]];return q&&q.at!==undefined&&q.at!==9?{t:m[1],i:+m[2],q}:null};
 const gain=k=>{const w=wearItem(k);if(!w)return add(k);(G.own[w.t]||=[]).push(w.i);save()};
-function giveWear(t,i){if(!F)return toast('친구가 접속해 있을 때 선물할 수 있어요');if(G.out.length>=4)return toast('잠깐, 건네는 중이에요');const a=G.own[t]||[],j=a.indexOf(i);if(j<0)return;a.splice(j,1);if(!a.includes(i)&&G.look[t]===i){unwear(t);pushArt()}lost=0;G.out.push({id:uid(),k:`w:${t}:${i}`});friendUp(3);const n=WEARS[t][i].n;log(`${F.name}에게 ${josa(n,'을','를')} 선물했다.`);toast(`${josa(n,'을','를')} 선물했어요!`);emote('heart');save();pushPresence(1);renderUI()}
+function giveWear(t,i){if(!F)return toast('친구가 접속해 있을 때 선물할 수 있어요');if(G.out.length>=4)return toast('잠깐, 건네는 중이에요');const a=G.own[t]||[],j=a.indexOf(i);if(j<0)return;a.splice(j,1);if(!a.includes(i)&&G.look[t]===i){unwear(t);pushArt()}G.out.push({id:uid(),k:`w:${t}:${i}`,to:F.pid});friendUp(3);const n=WEARS[t][i].n;log(`${F.name}에게 ${josa(n,'을','를')} 선물했다.`);toast(`${josa(n,'을','를')} 선물했어요!`);emote('heart');save();pushPresence(1);renderUI()}
 const ownedWears=()=>Object.entries(WEARS).flatMap(([t,L])=>[...new Set(G.own[t]||[])].filter(i=>L[i]).map(i=>[t,i,L[i]]));
 function wgiftUI(){const g=el('div','goods wear');for(const [t,i,q] of ownedWears()){const d=el('div'),c=el('canvas');c.width=c.height=50;const sp=sprite({...F?.look,[t]:i,...(t==='t'?{x:0,y:0}:{})},'');if(sp)c.getContext('2d').drawImage(sp.f[0],0,0);const n=el('div','',q.n);n.append(el('small','',wearing(t,i)?'지금 입고 있다':'내 옷장'));d.append(c,n,btn('선물',()=>{giveWear(t,i);wgiftUI()},'go',!F));g.append(d)}
   if(!g.children.length)g.append(el('p','','선물할 옷이 없다. 의상실에서 산 옷만 선물할 수 있다.'));$('pB').replaceChildren(el('p','sub',F?`${F.name}에게 입힌 모습이에요. 선물하면 내 옷장에서 친구 옷장으로 옮겨 가요.`:'친구가 접속해 있을 때 선물할 수 있어요.'),g)}
 function giftMenu(){const ks=Object.keys(G.items).filter(k=>k!=='ticket').slice(0,8);say('선물','무엇을 건넬까?',[...(ownedWears().length?[['옷을 선물한다',()=>open_('wgift')]]:[]),...G.pics.slice(-3).map(p=>[`그림 ‘${p.t}’`,()=>givePic(p.id)]),...ks.map(k=>[ITEMS[k][0],()=>give(k)])])}
-function give(k){if(!F)return toast('친구가 타면 건넬 수 있어요');if(!G.items[k])return;if(G.out.length>=4)return toast('잠깐, 건네는 중이에요');add(k,-1);lost=0;G.out.push({id:uid(),k});friendUp(2);log(`${F.name}에게 ${josa(ITEMS[k][0],'을','를')} 건넸다.`);save();pushPresence(1);renderUI()}
+function give(k){if(!F)return toast('친구가 타면 건넬 수 있어요');if(!G.items[k])return;if(G.out.length>=4)return toast('잠깐, 건네는 중이에요');add(k,-1);G.out.push({id:uid(),k,to:F.pid});friendUp(2);log(`${F.name}에게 ${josa(ITEMS[k][0],'을','를')} 건넸다.`);save();pushPresence(1);renderUI()}
 /* 음식: 가방에서 꺼내 손에 들고, 세 번에 나눠 먹거나 마신다 */
 const isDrink=k=>['cocoa','lemon','milk','coffee','juice','milktea','soup'].includes(k)||k.startsWith('dish')&&/차$|차 |수프|우유|코코아|주스|에이드/.test(ITEMS[k][0]),SIP=1150;
 let fHold=null;
@@ -353,25 +358,28 @@ function sip(){const h=P.hold;if(h?.k==='dipper')return dipBack();if(h&&TOOL(h.k
   setTimeout(()=>{if(P.hold!==h)return;if(h.n>=3){P.hold=null;use(h.k);log(`기운이 난다! (기운 +${h.up})`);save();pushPresence(1)}renderUI()},SIP)}
 function putBack(){if(P.hold&&!P.hold.n)P.hold=null;pushPresence(1);renderUI()}
 function use(k){
-  if(k.startsWith('dish')){const r=RECIPES[k.slice(4)];const f=r?r[2]:[15,5,5];feel(...f);log(`${josa(ITEMS[k][0],'을','를')} 다 ${isDrink(k)?'마셨다':'먹었다'}. ${r?'속이 따뜻해진다.':'무슨 맛인지 설명할 수 없지만 따뜻하다.'}`);if(F&&F.room===G.room)friendUp(1);emote(isDrink(k)?'cya':'eat')}
-  else if(EAT[k]){feel(...EAT[k]);log(`${josa(ITEMS[k][0],'을','를')} 다 ${isDrink(k)?'마셨다. 캬.':'먹었다. 맛있다.'}`);if(F&&F.room===G.room)friendUp(1);emote(isDrink(k)?'cya':'eat')}
+  if(k.startsWith('dish')){const r=RECIPES[k.slice(4)];const f=r?r[2]:[15,5,5];feel(...f);log(`${josa(ITEMS[k][0],'을','를')} 다 ${isDrink(k)?'마셨다':'먹었다'}. ${r?'속이 따뜻해진다.':'무슨 맛인지 설명할 수 없지만 따뜻하다.'}`);nearUp(1);emote(isDrink(k)?'cya':'eat')}
+  else if(EAT[k]){feel(...EAT[k]);log(`${josa(ITEMS[k][0],'을','를')} 다 ${isDrink(k)?'마셨다. 캬.':'먹었다. 맛있다.'}`);nearUp(1);emote(isDrink(k)?'cya':'eat')}
   else if(FOOD.includes(k))return say(ITEMS[k][0],ITEMS[k][1]+'. 식당차 화덕에서 쓴다.');
   else return say(ITEMS[k][0],ITEMS[k][1]+'.');
   save();renderUI();
 }
-function sit(o){P.go=null;P.fish=null;P.sit={o:o.n,at:Date.now(),win:o.win,room:G.room,back:o.sy,two:o.two&&[o.sx,o.two]};let x=o.sx,f=o.f||1;const lx=G.room===F?.room&&live()?.st?F.x:-99;if(o.two){if(Math.abs(lx-o.sx)<12||Math.abs(P.x-o.two)<Math.abs(P.x-o.sx)&&Math.abs(lx-o.two)>12){x=o.two;f=-1}}else if(Math.abs(lx-o.sx)<8&&Math.abs(F.y-o.ly)<8){P.sit=null;return say(o.n,`${josa(F.name,'이','가')} 앉아 있다. 맞은편에 앉자.`)}
+function sit(o){P.go=null;P.fish=null;P.sit={o:o.n,at:Date.now(),win:o.win,room:G.room,back:o.sy,two:o.two&&[o.sx,o.two]};let x=o.sx,f=o.f||1;const on_=q=>namesF(()=>here()&&live().st&&Math.abs(F.x-q)<12&&Math.abs(F.y-(o.ly||o.sy))<12).join(', '),A=on_(o.sx),B=o.two?on_(o.two):'';if(o.two){if(A&&B){P.sit=null;return say(o.n,`${A}, ${josa(B,'이','가')} 앉아 있다. 다른 자리를 찾아보자.`)}if(A||!B&&Math.abs(P.x-o.two)<Math.abs(P.x-o.sx)){x=o.two;f=-1}}else if(A){P.sit=null;return say(o.n,`${josa(A,'이','가')} 앉아 있다. 다른 자리에 앉자.`)}
   P.x=x;P.y=o.ly||o.sy;P.face=f;if(o.win&&!line().sub)say('창밖',pick(LOOKOUT[line().k]));else log(`${o.n}에 앉았다.`)}
 function standUp(){if(!P.sit)return;P.y=P.sit.back||P.y;P.sit=null}
 const EMO={wave:'안녕!',five:'하이파이브!',dance:'♪ ♬ ♪',petal:'',eat:'냠',heart:'',fish:'잡았다!',cam:'찰칵!',cya:'캬~',ouch:'아야!',kiss:'쪽!',roll:'쿵! 아야…',hook:'으악, 낚였다!'};
 let fiveAt=0;
-function emote(k){myEmo={k,at:Date.now()};emoFx(k,true);pushPresence(1)}
+function emote(k,to){myEmo={k,at:Date.now(),...(to?{to}:{})};emoFx(k,true);pushPresence(1)}
 function emoFx(k,me){const a=me?P:Fpos;if(!a||!me&&F.room!==G.room)return;
   if(k==='cam'&&!me){puff(a.x,a.y-28,'#ffffff',10);bell(hz(26),0,.05,.15)}
   if(k==='petal')for(let i=0;i<26;i++)parts.push({x:a.x+(Math.random()-.5)*20,y:a.y-46,vx:(Math.random()-.5)*50,vy:-30-Math.random()*30,g:46,l:2.6,c:pick(['#f3bcc6','#ffe1e6','#ffd98a','#fff'])});
   if(k==='kiss')kissFx(a,me);
   if(k==='heart')for(let i=0;i<7;i++)parts.push({x:a.x+(Math.random()-.5)*16,y:a.y-46,vx:(Math.random()-.5)*12,vy:-22,g:0,l:1.6,c:'#ef8fa0',h:1});
-  const near_=F&&Fpos&&F.room===G.room&&Math.abs(Fpos.x-P.x)<56&&Math.abs(Fpos.y-P.y)<40;
-  if(k==='five'&&near_&&myEmo?.k==='five'&&fEmo?.k==='five'&&Math.abs(myEmo.at-fEmo.at)<4500&&Date.now()-fiveAt>5000){fiveAt=Date.now();puff((P.x+Fpos.x)/2,P.y-30,'#ffe9b0',16);friendUp(2);feel(5,8);ding();log(`${josa(F.name,'과','와')} 손바닥을 마주쳤다. 짝!`)}
+  me?eachF(()=>pairFx(k)):pairFx(k)}
+/* 하이파이브와 춤은 가까이 있는 사람마다 맞춰 본다 */
+const fiveW={};
+function pairFx(k){const near_=F&&Fpos&&F.room===G.room&&Math.abs(Fpos.x-P.x)<56&&Math.abs(Fpos.y-P.y)<40;
+  if(k==='five'&&near_&&myEmo?.k==='five'&&fEmo?.k==='five'&&Math.abs(myEmo.at-fEmo.at)<4500&&Date.now()-(fiveW[F.pid]||0)>5000){fiveAt=fiveW[F.pid]=Date.now();puff((P.x+Fpos.x)/2,P.y-30,'#ffe9b0',16);friendUp(2);feel(5,8);ding();log(`${josa(F.name,'과','와')} 손바닥을 마주쳤다. 짝!`)}
   if(k==='dance'&&near_&&myEmo?.k==='dance'&&fEmo?.k==='dance')feel(3,5)}
 
 /* ===== 튜토리얼: 지하철 승강장에서 특급 열차에 오르기 ===== */
@@ -386,9 +394,9 @@ async function tutIntro(){
   if(G.tut===1)G.tut=2;S.busy=false;save();renderUI();toast('WASD나 바닥 클릭으로 걸어서 차장에게 가 보세요');
 }
 function conductor(){
-  if(G.tut===2){const f=F&&F.room==='sub'&&live().tut>=1,aboard=F&&F.room!=='sub';
+  if(G.tut===2){const f=someF(()=>F.room==='sub'&&live().tut>=1),aboard=someF(()=>F.room!=='sub');
     if(aboard)return[['표를 보여 준다',()=>{log('차장이 표를 맞춰 보았다. 친구가 먼저 타면서 반쪽을 맡겨 두었다.');matched()}]];
-    if(f)return[['표 반쪽을 내민다',()=>{myTicket=true;pushPresence(1);log('표 반쪽을 내밀었다. 친구의 반쪽을 기다린다.');coSync()}],['두 사람이 함께냐고 묻는다',tell('차장','“표 한 장에 두 분. 저희는 늘 그렇게 모십니다. 각자 반쪽을 내밀어 주세요.”')]];
+    if(f)return[['표 반쪽을 내민다',()=>{myTicket=true;pushPresence(1);log('표 반쪽을 내밀었다. 친구의 반쪽을 기다린다.');coSync()}],['일행과 함께 타도 되냐고 묻는다',tell('차장','“물론입니다. 여섯 분까지 모십니다. 각자 가진 반쪽을 내밀어 주세요.”')]];
     return[['표를 보여 준다',()=>say('차장',room?'“나머지 반쪽은 친구분이 가지고 계시군요. 기다리셔도 되고, 먼저 타셔도 됩니다. 자리는 비워 두지요.”':'“반쪽이군요. 나머지는 제가 맡아 두겠습니다. 친구분은 언제 오셔도 됩니다.”',[['먼저 탄다',matched],['조금 기다린다',null]])],['어디로 가는 열차냐고 묻는다',tell('차장','“눈꽃역, 등불역, 바다역, 별숲역. 그리고 다시 눈꽃역입니다. 급한 손님은 태우지 않습니다.”')]]}
   return[['인사한다',tell('차장','“좋은 밤입니다. 열차가 왔으니 천천히 오르시지요.”')]]}
 async function matched(){
@@ -397,46 +405,45 @@ async function matched(){
   log('남색 특급 열차가 섰다. 금빛 손잡이가 달린 문이 열렸다.');toast('왼쪽 승강구로 열차에 올라 보세요');renderUI()}
 async function boardTrain(){
   G.tut=0;delete G.items.ticket;myTicket=false;go('cabin',500,140);save();await wait(500);
-  await sayW('차장','“여기가 두 분의 침대차입니다. 왼쪽 문은 온천칸과 도박차, 오른쪽 문은 전망차. 그 너머가 식당차와 온실차입니다.”');
-  await sayW('차장','“칸마다 벽에 빨간 출발 버튼이 있습니다. 두 분이 다 타신 뒤에 누르시면 출발하지요. 역에서는 얼마든지 머무르셔도 됩니다.”');log('열차에 올랐다. 벽의 빨간 버튼을 누르면 출발한다.')}
+  await sayW('차장','“여기가 손님들의 침대차입니다. 왼쪽 문은 온천칸과 도박차, 오른쪽 문은 전망차. 그 너머가 식당차와 온실차입니다.”');
+  await sayW('차장','“칸마다 벽에 빨간 출발 버튼이 있습니다. 일행이 모두 타신 뒤에 누르시면 출발하지요. 역에서는 얼마든지 머무르셔도 됩니다.”');log('열차에 올랐다. 벽의 빨간 버튼을 누르면 출발한다.')}
 function skipTut(){G.tut=0;delete G.items.ticket;S.busy=false;$('lids').hidden=true;$('led').hidden=true;$('talk').hidden=true;talkDone=null;go('cabin',300,150);log('열차에 올랐다.');save()}
 $('skipBtn').onclick=skipTut;
 /* 마을에 있던 채로 접속을 끊은 사이 열차가 떠났으면, 다음에 접속할 때 침대차 침대에서 눈을 뜬다. G.stAt = 내린 [방, 구간] */
 let beganAt=0;
 const behind=()=>on&&G.room==='st'&&!G.tut&&(Array.isArray(G.stAt)?G.stAt[0]!==code||G.stAt[1]!==G.trn.v:line().moving&&Date.now()-beganAt<20000);
-async function wakeBed(){if(room)readFriend();const same=!G.stAt||G.stAt[0]===code,b=FIX.cabin.find(o=>o.act==='bed'&&o.i===(F?.room==='cabin'&&live()?.lie===1?2:1));close_();closeTalk();go('cabin',b.x+38,134);P.face=1;P.lie=b;P.lieAt=Date.now();S.busy=true;pushPresence(1);renderUI();
+const lieN=i=>crew.filter(c=>fOf(c).room==='cabin'&&fOf(c).p.lie===i).length;
+async function wakeBed(){if(room)readFriend();const same=!G.stAt||G.stAt[0]===code,b=FIX.cabin.find(o=>o.act==='bed'&&o.i===(lieN(1)>lieN(2)?2:1));close_();closeTalk();go('cabin',b.x+38,134);P.face=1;P.lie=b;P.lieAt=Date.now();S.busy=true;pushPresence(1);renderUI();
   const L=$('lids'),[u,d]=L.children,lid=v=>{u.style.height=d.style.height=50-v+'%'};L.hidden=false;lid(0);await wait(900);lid(12);await wait(500);lid(0);await wait(350);lid(50);await wait(450);L.hidden=true;S.busy=false;if(!on)return;
   const t=same?'잠든 사이 열차가 떠났나 보다. 눈을 떠 보니 침대차다.':'깜빡 잠들었나 보다. 눈을 떠 보니 침대차다.';log(t);toast(same?'잠든 사이 열차가 떠났어요. 차장이 침대차로 옮겨 주었어요':'침대차에서 눈을 떴어요');renderUI()}
-function go(r,x,y){P.pit=P.nol=P.yank=null;P.fall=0;G.room=r;if(r==='st')G.stAt=[code,G.trn.v];P.x=x;P.y=y;P.sit=P.lie=P.fish=P.go=null;fade=1;Fpos=null;balls=[];evBase.v=null;OB=objs();save();pushPresence(1);renderUI()}
+function go(r,x,y){P.pit=P.nol=P.yank=null;P.fall=0;G.room=r;if(r==='st')G.stAt=[code,G.trn.v];P.x=x;P.y=y;P.sit=P.lie=P.fish=P.go=null;fade=1;Fpos=null;for(const c of crew)c.Fpos=null;balls=[];evBase.v=null;OB=objs();save();pushPresence(1);renderUI()}
 let fade=0;
 
 /* ===== 함께 하는 놀이의 공유 상태 (각자 자기 몫을 알리고, 합쳐서 본다) ===== */
 const co={star:null,pn:null,pot:{it:[],rdy:'',done:''},card:null,ev:null};
 let potLock=0,starWin=0;
-const duo=t=>!!F&&F.act===t;
 const role=()=>{const me=room?.peers().find(q=>q.sameTab)?.peer||'';return F&&me>F.peer?1:0};
 function coSync(){casinoSync();
-  const p=live();
   // 표 맞추기
-  if(G.tut===2&&myTicket&&p?.tk)matched();
-  evSync();
+  if(G.tut===2&&myTicket&&someF(()=>live().tk))matched();
+  evSync();const p=panel?.act&&duo(panel.act)?duP():null;
   if(panel?.t==='star'&&co.star){const s=p?.act==='star'?p.star:null;if(s&&num(s.e,0,9e15)>co.star.e&&Number.isInteger(s.c)&&CONST[s.c])co.star={e:s.e,c:s.c,ed:[],pt:-1};
     if(s&&s.e===co.star.e&&Array.isArray(s.ed))for(const i of s.ed)if(Number.isInteger(i)&&i>=0&&i<CONST[co.star.c].e.length&&!co.star.ed.includes(i))co.star.ed.push(i);starCheck()}
   if(panel?.t==='piano'&&co.pn){const s=p?.act==='piano'?p.pn:null;if(s){const e=num(s.e,0,9e15);if(e>co.pn.e&&SONGS[s.s]){Object.assign(co.pn,{e,s:s.s,p:num(s.p,0,99)|0});pianoUI()}else if(e===co.pn.e&&s.p>co.pn.p){co.pn.p=num(s.p,0,SONGS[co.pn.s].n.length)|0;pianoStep()}}pianoLane()}
-  potSync();cardSync();
+  potSync();cardSync();if(panel?.act)pushPresence(1);
 }
 
 /* 피아노 */
 const SONGS=[{n:[0,0,4,4,5,5,4,3,3,2,2,1,1,0,4,4,3,3,2,2,1,0,0,4,4,5,5,4,3,3,2,2,1,1,0],t:'반짝반짝 작은 별'},{t:'환희의 송가',n:[2,2,3,4,4,3,2,1,0,0,1,2,2,1,1,2,2,3,4,4,3,2,1,0,0,1,2,1,0,0]},{t:'브람스의 자장가',n:[2,2,4,2,2,4,2,4,7,6,5,5,4,1,2,3,1,1,2,3,1,3,6,5,4,6,7]}];
 const DO=['도','레','미','파','솔','라','시','도′'];
-const ownNote=i=>!duo('piano')||(Math.floor(i/4)%2)===role();
+const ownNote=i=>!duo('piano')||(Math.floor(i/4)%2)===duR();
 function pianoPlay(n){const s=co.pn;if(!s)return;bell(hz(SCALE[n]+12),0,.18);s.n=n;s.q=(s.q||0)+1;
   const N_=SONGS[s.s].n;if(s.p<N_.length&&N_[s.p]===n&&ownNote(s.p)){s.p++;pianoStep()}pianoLane();pushPresence(1)}
-function pianoStep(){const s=co.pn;if(s.p>=SONGS[s.s].n.length&&s.won!==s.e){s.won=s.e;const d=duo('piano');G.alb.song[s.s]=Math.max(G.alb.song[s.s]||0,d?2:1);feel(5,20);if(d)friendUp(5);log(`‘${SONGS[s.s].t}’를 끝까지 연주했다.${d?' 둘이서.':''}`);toast(d?'이중주를 끝까지 연주했어요!':'끝까지 연주했어요!');[0,4,7,12].forEach((q,i)=>bell(hz(q+12),.25+i*.12,.1));save();pianoUI()}}
+function pianoStep(){const s=co.pn;if(s.p>=SONGS[s.s].n.length&&s.won!==s.e){s.won=s.e;const d=duo('piano');G.alb.song[s.s]=Math.max(G.alb.song[s.s]||0,d?2:1);feel(5,20);if(d)duUp(5);log(`‘${SONGS[s.s].t}’를 끝까지 연주했다.${d?' 둘이서.':''}`);toast(d?'이중주를 끝까지 연주했어요!':'끝까지 연주했어요!');[0,4,7,12].forEach((q,i)=>bell(hz(q+12),.25+i*.12,.1));save();pianoUI()}}
 function pianoLane(){const L=$('lane');if(!L||!co.pn)return;const s=co.pn,N_=SONGS[s.s].n;L.replaceChildren(...N_.slice(s.p,s.p+12).map((n,i)=>el('span',ownNote(s.p+i)?'':'t',DO[n])));
   if(s.p>=N_.length)L.textContent='끝! 한 곡 더 고르거나 자유롭게 쳐 보세요.';
   $('keysB')?.childNodes.forEach((b,i)=>b.className=s.p<N_.length&&N_[s.p]===i?(ownNote(s.p)?'mine':'their'):'');
-  const q=$('pnS');if(q)q.textContent=duo('piano')?`${josa(F.name,'과','와')} 이중주. 금색은 내 차례, 분홍은 ${F.name} 차례예요.`:'건반을 누르거나 숫자 1~8을 누르세요. 친구가 앉으면 이중주가 됩니다.'}
+  const q=$('pnS');if(q)q.textContent=duo('piano')?`${josa(duN(),'과','와')} 이중주. 금색은 내 차례, 분홍은 ${duN()} 차례예요.`:'건반을 누르거나 숫자 1~8을 누르세요. 친구가 앉으면 이중주가 됩니다.'}
 function pianoUI(){const B=$('pB'),r=el('div','row');SONGS.forEach((q,i)=>{const b=btn(q.t+(G.alb.song[i]?' ✓':''),()=>{Object.assign(co.pn,{e:Date.now(),s:i,p:0});pianoUI();pushPresence(1)});b.setAttribute('aria-pressed',co.pn.s===i);r.append(b)});
   const l=el('div','lane');l.id='lane';const k=el('div','keys');k.id='keysB';DO.forEach((d,i)=>{const b=el('button','',d);b.type='button';b.append(el('small','',i+1));b.onpointerdown=e=>{e.preventDefault();pianoPlay(i)};b.onclick=e=>{if(!e.detail)pianoPlay(i)};k.append(b)});
   const p=el('p','sub');p.id='pnS';B.replaceChildren(r,l,k,p);pianoLane()}
@@ -444,58 +451,58 @@ function pianoUI(){const B=$('pB'),r=el('div','row');SONGS.forEach((q,i)=>{const
 /* 별자리 */
 const CONST=[{n:'찻주전자자리',s:[[.3,.4],[.45,.28],[.62,.3],[.7,.5],[.6,.72],[.36,.7],[.16,.34]],e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,6]]},{n:'고양이자리',s:[[.2,.7],[.24,.4],[.32,.24],[.42,.4],[.6,.42],[.74,.58],[.7,.8],[.86,.3]],e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[5,7],[0,3]]},{n:'기관차자리',s:[[.18,.72],[.18,.36],[.4,.36],[.42,.54],[.7,.54],[.72,.28],[.82,.72],[.5,.72]],e:[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[6,7],[7,0]]},{n:'고래자리',s:[[.12,.5],[.3,.32],[.54,.34],[.72,.52],[.86,.36],[.9,.6],[.5,.7],[.26,.68]],e:[[0,1],[1,2],[2,3],[3,4],[3,5],[3,6],[6,7],[7,0]]},{n:'손잡은 두 사람자리',s:[[.28,.22],[.26,.46],[.16,.78],[.36,.78],[.5,.5],[.74,.46],[.72,.22],[.64,.78],[.84,.78]],e:[[0,1],[1,2],[1,3],[1,4],[4,5],[5,6],[5,7],[5,8]]}];
 let starSel=-1,starT=0;
-const mineEdge=i=>!duo('star')||i%2===role();
+const mineEdge=i=>!duo('star')||i%2===duR();
 function starNew(){const un=CONST.map((_,i)=>i).filter(i=>!G.alb.star[i]);co.star={e:Date.now(),c:un.length?pick(un):R(CONST.length),ed:[],pt:-1};starSel=-1;starT=Date.now();$('starB').hidden=true;pushPresence(1)}
-function starCheck(){const s=co.star,C=CONST[s.c];if(s.ed.length>=C.e.length&&starWin!==s.e){starWin=s.e;const d=duo('star');G.alb.star[s.c]=Math.max(G.alb.star[s.c]||0,d?2:1);feel(0,25);if(d)friendUp(5);log(`${josa(C.n,'을','를')} 이었다.${d?' 둘이서 찾은 별자리다.':''}`);[0,4,7,11,14].forEach((q,i)=>bell(hz(q+12),i*.12,.09));save()}if($('starB'))$('starB').hidden=s.ed.length<C.e.length}
+function starCheck(){const s=co.star,C=CONST[s.c];if(s.ed.length>=C.e.length&&starWin!==s.e){starWin=s.e;const d=duo('star');G.alb.star[s.c]=Math.max(G.alb.star[s.c]||0,d?2:1);feel(0,25);if(d)duUp(5);log(`${josa(C.n,'을','를')} 이었다.${d?' 둘이서 찾은 별자리다.':''}`);[0,4,7,11,14].forEach((q,i)=>bell(hz(q+12),i*.12,.09));save()}if($('starB'))$('starB').hidden=s.ed.length<C.e.length}
 function starUI(){const B=$('pB'),c=el('canvas');c.id='sky';c.width=640;c.height=360;const p=el('p','sub center');p.id='starP';const b=btn('다른 별자리 찾기',starNew,'go');b.id='starB';b.hidden=true;const r=el('div','row center');r.append(b);B.replaceChildren(c,p,r);
   c.onclick=e=>{const q=c.getBoundingClientRect(),x=(e.clientX-q.left)/q.width,y=(e.clientY-q.top)/q.height,C=CONST[co.star.c];let k=-1,m=.09;C.s.forEach(([a,d],i)=>{const D=Math.hypot(a-x,(d-y)*.56);if(D<m){m=D;k=i}});
     if(k<0){starSel=-1;return}co.star.pt=k;bell(hz(12+k),0,.06);
-    if(starSel>=0&&starSel!==k){const i=C.e.findIndex(([a,d])=>a===starSel&&d===k||a===k&&d===starSel);if(i>=0&&!co.star.ed.includes(i)){if(mineEdge(i)){co.star.ed.push(i);bell(hz(19),.08,.1);starSel=k}else{starSel=k;toast(`그 선은 ${josa(F.name,'이','가')} 이을 수 있어요. 별을 짚어서 알려 주세요`)}}else starSel=k}else starSel=k;
+    if(starSel>=0&&starSel!==k){const i=C.e.findIndex(([a,d])=>a===starSel&&d===k||a===k&&d===starSel);if(i>=0&&!co.star.ed.includes(i)){if(mineEdge(i)){co.star.ed.push(i);bell(hz(19),.08,.1);starSel=k}else{starSel=k;toast(`그 선은 ${josa(duN(),'이','가')} 이을 수 있어요. 별을 짚어서 알려 주세요`)}}else starSel=k}else starSel=k;
     starCheck();pushPresence(1)}}
 function starDraw(t){const c=$('sky');if(!c||!co.star)return;const g=c.getContext('2d'),C=CONST[co.star.c],d=duo('star'),done=co.star.ed.length>=C.e.length,W=640,H=360;
   g.fillStyle='#0b1430';g.fillRect(0,0,W,H);for(const [x,y,p,b] of STARS){g.fillStyle=`rgba(200,215,255,${.15+.3*Math.abs(Math.sin(t/900+p))})`;g.fillRect(x,y*4.6%H,b>.8?3:2,b>.8?3:2)}
   const at=i=>[C.s[i][0]*W,C.s[i][1]*H],hint=Date.now()-starT>45000;
   C.e.forEach(([a,b],i)=>{const dn=co.star.ed.includes(i),see=!d||hint||!mineEdge(i);if(!dn&&!see)return;const [x,y]=at(a),[u,v]=at(b);g.strokeStyle=dn?'#ffe2a0':d&&!mineEdge(i)?'rgba(239,159,174,.6)':'rgba(217,181,109,.45)';g.lineWidth=dn?3:2;g.setLineDash(dn?[]:[4,7]);g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()});g.setLineDash([]);
   C.s.forEach((_,i)=>{const [x,y]=at(i),z=5+Math.sin(t/400+i);g.fillStyle='#fff7de';g.fillRect(x-z/2,y-z/2,z,z);g.fillRect(x-z*1.4,y-1,z*2.8,2);g.fillRect(x-1,y-z*1.4,2,z*2.8);if(i===starSel){g.strokeStyle='#d9b56d';g.lineWidth=2;g.strokeRect(x-13,y-13,26,26)}});
-  const fp=d&&live()?.star?.e===co.star.e?live().star.pt:-1;if(Number.isInteger(fp)&&C.s[fp]){const [x,y]=at(fp);g.strokeStyle='#ef9fae';g.lineWidth=3;g.beginPath();g.arc(x,y,18+Math.sin(t/200)*3,0,TAU);g.stroke()}
+  const fp=d&&duP()?.star?.e===co.star.e?duP().star.pt:-1;if(Number.isInteger(fp)&&C.s[fp]){const [x,y]=at(fp);g.strokeStyle='#ef9fae';g.lineWidth=3;g.beginPath();g.arc(x,y,18+Math.sin(t/200)*3,0,TAU);g.stroke()}
   if(done){g.fillStyle='#ffe2a0';g.font='26px Galmuri11,sans-serif';g.textAlign='center';g.fillText(C.n,W/2,H-22)}
-  const p=done?`${josa(C.n,'이에요','예요')}. 앨범에 붙여 두었어요.`:d?`분홍 점선은 ${josa(F.name,'이','가')} 이을 선이에요. 별을 눌러 짚어 주면 ${F.name} 화면에 분홍 동그라미가 떠요. 내 선은 친구가 알려 줘요.`:'점선을 따라 별 두 개를 차례로 눌러 이어 주세요. 친구가 망원경에 오면 서로의 선을 알려 주는 놀이가 됩니다.';if($('starP').textContent!==p)$('starP').textContent=p}
+  const p=done?`${josa(C.n,'이에요','예요')}. 앨범에 붙여 두었어요.`:d?`분홍 점선은 ${josa(duN(),'이','가')} 이을 선이에요. 별을 눌러 짚어 주면 ${duN()} 화면에 분홍 동그라미가 떠요. 내 선은 친구가 알려 줘요.`:'점선을 따라 별 두 개를 차례로 눌러 이어 주세요. 친구가 망원경에 오면 서로의 선을 알려 주는 놀이가 됩니다.';if($('starP').textContent!==p)$('starP').textContent=p}
 
 /* 화덕 */
-const potF=()=>duo('pot')&&Array.isArray(live().pot?.it)?live().pot.it.filter(k=>FOOD.includes(k)).slice(0,2):[];
+const potF=()=>duo('pot')&&Array.isArray(duP().pot?.it)?duP().pot.it.filter(k=>FOOD.includes(k)).slice(0,2):[];
 const potKey=()=>[...co.pot.it,...potF()].sort().join();
 const recipeAt=k=>{const s=[...new Set(k.split(','))].sort().join();const i=RECIPES.findIndex(r=>r[1]===s);return i<0&&s&&s.split(',').every(q=>FISHES.includes(q))?RECIPES.findIndex(r=>r[0]==='모둠 생선구이'):i<0&&s.includes('honey')?RECIPES.findIndex(r=>r[0]===(s.split(',').every(q=>q==='honey'||FISHES.includes(q))?'꿀 바른 모둠 생선구이':'꿀 바른 모둠 접시')):i};
-function potSync(){const c=co.pot;if(!c.rdy)return potUI();const f=duo('pot')?live().pot:null;
+function potSync(){const c=co.pot;if(!c.rdy)return potUI();const f=duo('pot')?duP().pot:null;
   if(f&&(f.rdy===c.rdy||f.done===c.rdy)||!duo('pot')&&c.rdy===potKey())return potDone(!!f);
   if(potKey()!==c.rdy){c.rdy='';pushPresence(1)}potUI()}
-function potDone(d){const k=co.pot.rdy,i=recipeAt(k);for(const q of co.pot.it)add(q,-1);const id=i<0?'dishx':'dish'+i;add(id);if(i>=0)G.alb.dish[i]=Math.max(G.alb.dish[i]||0,d?2:1);if(d)friendUp(3);co.pot={it:[],rdy:'',done:k};potLock=Date.now()+4000;setTimeout(()=>{co.pot.done='';potUI()},4000);feel(8,5);ding();log(`${josa(ITEMS[id][0],'이','가')} 완성됐다.${d?' 둘이 한 그릇씩.':''}`);toast(`${josa(ITEMS[id][0],'이','가')} 완성됐어요`);save();pushPresence(1);potUI()}
+function potDone(d){const k=co.pot.rdy,i=recipeAt(k);for(const q of co.pot.it)add(q,-1);const id=i<0?'dishx':'dish'+i;add(id);if(i>=0)G.alb.dish[i]=Math.max(G.alb.dish[i]||0,d?2:1);if(d)duUp(3);co.pot={it:[],rdy:'',done:k};potLock=Date.now()+4000;setTimeout(()=>{co.pot.done='';potUI()},4000);feel(8,5);ding();log(`${josa(ITEMS[id][0],'이','가')} 완성됐다.${d?' 둘이 한 그릇씩.':''}`);toast(`${josa(ITEMS[id][0],'이','가')} 완성됐어요`);save();pushPresence(1);potUI()}
 function potUI(){if(panel?.t!=='pot')return;const B=$('pB'),d=duo('pot'),f=potF(),max=d?2:3,c=co.pot;c.it=c.it.filter((k,i)=>c.it.slice(0,i+1).filter(q=>q===k).length<=(G.items[k]||0)).slice(0,max);
   const pot=el('div','pot');for(let i=0;i<max;i++){const k=c.it[i],b=k?btn('',()=>{c.it.splice(i,1);c.rdy='';potUI();pushPresence(1)}):el('i');if(k){b.innerHTML=iconSvg(k);b.title=ITEMS[k][0]+' 빼기';b.setAttribute('aria-label',ITEMS[k][0]+' 빼기')}pot.append(b)}
   if(d)for(let i=0;i<2;i++){const b=el('i','t');if(f[i]){b.innerHTML=iconSvg(f[i]);b.title=ITEMS[f[i]][0]}pot.append(b)}
   const key=potKey(),r=key?recipeAt(key):-1,known=r>=0&&G.alb.dish[r],p=el('p','center',!key?'가진 재료를 냄비에 넣어 주세요.':r<0?'무엇이 될지 모르겠다. 그래도 따뜻할 것 같다.':known?RECIPES[r][0]:'좋은 냄새가 난다. 처음 만드는 요리다!');
   const ing=el('div','ing');for(const k of FOOD.filter(k=>G.items[k])){const n=G.items[k]-c.it.filter(q=>q===k).length,b=btn(`${ITEMS[k][0]} ${n}`,()=>{if(c.it.length>=max)return;c.it.push(k);c.rdy='';potUI();pushPresence(1)},'',n<1||c.it.length>=max);b.insertAdjacentHTML('afterbegin',iconSvg(k));ing.append(b)}
   if(!ing.children.length)ing.append(el('p','sub','쓸 재료가 없다. 온실차에서 키우거나, 역에 섰을 때 주울 수 있다.'));
-  const rf=d&&live().pot?.rdy===key,go_=btn(c.rdy?`${josa(F?.name||'친구','을','를')} 기다리는 중`:rf?'끓인다 (친구는 준비됐어요)':'끓인다',()=>{c.rdy=potKey();pushPresence(1);potSync()},'go',!key||!!c.rdy||Date.now()<potLock||!c.it.length&&!d);const row=el('div','row center');row.append(go_);
-  B.replaceChildren(el('p','sub center',d?`금색 칸은 내 재료, 분홍 칸은 ${F.name}의 재료예요. 둘 다 누르면 한 그릇씩 나와요.`:'친구가 화덕 앞에 오면 재료를 나눠 넣고 한 그릇씩 받을 수 있어요.'),pot,p,row,ing)}
+  const rf=d&&duP().pot?.rdy===key,go_=btn(c.rdy?`${josa(duN(),'을','를')} 기다리는 중`:rf?'끓인다 (친구는 준비됐어요)':'끓인다',()=>{c.rdy=potKey();pushPresence(1);potSync()},'go',!key||!!c.rdy||Date.now()<potLock||!c.it.length&&!d);const row=el('div','row center');row.append(go_);
+  B.replaceChildren(el('p','sub center',d?`금색 칸은 내 재료, 분홍 칸은 ${duN()}의 재료예요. 둘 다 누르면 한 그릇씩 나와요.`:'친구가 화덕 앞에 오면 재료를 나눠 넣고 한 그릇씩 받을 수 있어요.'),pot,p,row,ing)}
 
 /* 인디언 포커 */
 let cardR=null,sugar=0;
 const cardNew=r=>{co.card={r,n:R(1e9),b:'',s:sugar};cardR=null;pushPresence(1)};
-const cardFoe=()=>{const c=duo('card')?live().card:null;return c&&num(c.r,1,1e6)===co.card.r?c:null};
+const cardFoe=()=>{const c=duo('card')?duP().card:null;return c&&num(c.r,1,1e6)===co.card.r?c:null};
 const deal=(a,b,r)=>{const q=rng((a%9973+b%9973+r*131)%1e6+1);q();const x=1+(q()*10|0);let y=1+(q()*9|0);if(y>=x)y++;return[x,y]};
-function cardCards(f){if(!f){if(!co.card.solo)co.card.solo=deal(co.card.n,7,co.card.r);return co.card.solo}const [x,y]=deal(co.card.n,num(f.n,0,1e9),co.card.r);return role()?[y,x]:[x,y]}
-function cardSync(){if(panel?.t!=='card'||!co.card)return;const c=duo('card')?live().card:null;
+function cardCards(f){if(!f){if(!co.card.solo)co.card.solo=deal(co.card.n,7,co.card.r);return co.card.solo}const [x,y]=deal(co.card.n,num(f.n,0,1e9),co.card.r);return duR()?[y,x]:[x,y]}
+function cardSync(){if(panel?.t!=='card'||!co.card)return;const c=duo('card')?duP().card:null;
   if(c&&num(c.r,1,1e6)>co.card.r&&!(co.card.b&&!cardR))cardNew(c.r);
   const f=cardFoe();if(f&&co.card.b&&(f.b==='go'||f.b==='fold')&&!cardR){const [m,y]=cardCards(f);cardEnd(m,y,co.card.b,f.b,true)}cardUI()}
 function cardEnd(m,y,a,b,d){let v=0,t;if(a==='fold'&&b==='fold'){t='둘 다 접었다. 카드를 보고 같이 웃었다.'}else if(a==='fold'){v=-1;t='내가 접었다.'}else if(b==='fold'){v=1;t='상대가 접었다.'}else{v=m>y?2:-2;t=m>y?'내 카드가 더 높다!':'상대 카드가 더 높다.'}
-  sugar+=v;cardR={m,y,t,v,d};co.card.s=sugar;feel(0,4);if(d)friendUp(1);if(v>0){add('sugar',v);ding()}save()}
+  sugar+=v;cardR={m,y,t,v,d};co.card.s=sugar;feel(0,4);if(d)duUp(1);if(v>0){add('sugar',v);ding()}save()}
 function cardPick(b){if(co.card.b)return;co.card.b=b;if(!duo('card')){const [m,y]=cardCards(null);setTimeout(()=>{if(panel?.t!=='card'||cardR)return;cardEnd(m,y,b,m>=7&&Math.random()<.7||m>=4&&Math.random()<.3?'fold':'go',false);cardUI()},900)}pushPresence(1);cardSync()}
-function cardUI(){const B=$('pB'),d=duo('card'),f=cardFoe(),who=d?F.name:'차장',wait_=d&&!f,[m,y]=wait_?[0,0]:cardR?[cardR.m,cardR.y]:cardCards(f);
+function cardUI(){const B=$('pB'),d=duo('card'),f=cardFoe(),who=d?duN():'차장',wait_=d&&!f,[m,y]=wait_?[0,0]:cardR?[cardR.m,cardR.y]:cardCards(f);
   const fig=(n,open,cap)=>{const q=el('figure'),k=el('div','pc'+(open?'':' back'),open?n:'?');q.append(k,el('figcaption','',cap));return q};
   const T=el('div','tablec');T.append(fig(m,!!cardR,`${G.name} (내 이마)`),fig(y,!wait_,who));
   const p=el('p','center',wait_?`${josa(who,'이','가')} 다음 판을 준비하고 있어요.`:cardR?`${cardR.t} ${cardR.v>0?`각설탕 ${cardR.v}개를 얻었다.`:cardR.v<0?'괜찮다. 각설탕은 줄지 않는다.':''}`:co.card.b?`${josa(who,'이','가')} 고민하고 있어요.`:'내 카드만 안 보여요. 상대 카드를 보고 정하세요. 숫자가 높은 쪽이 이깁니다.');
   const r=el('div','row center');if(cardR)r.append(btn('다음 판',()=>{cardNew(co.card.r+1);cardSync()},'go'));else if(!wait_)r.append(btn('맞선다',()=>cardPick('go'),'go',!!co.card.b),btn('접는다',()=>cardPick('fold'),'',!!co.card.b));
-  B.replaceChildren(T,p,r,el('p','sub center',`오늘 점수 ${sugar>0?'+':''}${sugar}${d?` · ${F.name} ${num(live().card?.s,-999,999)}`:' · 친구가 앉으면 친구와 겨룹니다'}`))}
+  B.replaceChildren(T,p,r,el('p','sub center',`오늘 점수 ${sugar>0?'+':''}${sugar}${d?` · ${duN()} ${num(duP().card?.s,-999,999)}`:' · 친구가 앉으면 친구와 겨룹니다'}`))}
 
 /* 매점 */
 let shopTab='buy';
@@ -544,7 +551,7 @@ $('photoIn').onchange=async e=>{const im=await fileImg(e.target.files[0]);e.targ
 let panel=null;
 const XUI={wgift:()=>wgiftUI()};
 const PT={wgift:'옷 선물하기',piano:'피아노',star:'망원경',pot:'화덕',card:'카드 탁자',shop:'고양이 매점',studio:'캐릭터 꾸미기',vshop:'마을 가게',tailor:'의상실',map:'지도'};
-function open_(t){if(!on)return;keys.clear();P.go=null;if(t==='map')return mapOpen();if(t!=='order')standUp();P.fish=null;$('talk').hidden=true;panel={t,act:['piano','star','pot','card','gun','slot','rhy'].includes(t)?t:''};$('panel').hidden=false;$('pT').textContent=t==='tailor'?(tailorAt>9?`${VIL[tailorAt-10].n} 특산품 교환`:tailorAt===5?'고양이 용품':tailorAt===4?'목욕 바구니':VIL[tailorAt].tailor):t==='vshop'?VIL[line().k].shop[0]:PT[t];draw=null;const p=live();
+function open_(t){if(!on)return;keys.clear();P.go=null;if(t==='map')return mapOpen();if(t!=='order')standUp();P.fish=null;$('talk').hidden=true;panel={t,act:['piano','star','pot','card','gun','slot','rhy'].includes(t)?t:''};$('panel').hidden=false;$('pT').textContent=t==='tailor'?(tailorAt>9?`${VIL[tailorAt-10].n} 특산품 교환`:tailorAt===5?'고양이 용품':tailorAt===4?'목욕 바구니':VIL[tailorAt].tailor):t==='vshop'?VIL[line().k].shop[0]:PT[t];draw=null;const p=panel.act&&duo(panel.act)?duP():null;
   if(t==='piano'){co.pn={e:1,s:0,p:0,n:0,q:Date.now()%1e8};pianoUI()}
   if(t==='star'){starUI();starT=Date.now();co.star=p?.act==='star'&&p.star&&CONST[p.star.c]?{e:num(p.star.e,0,9e15),c:p.star.c,ed:[],pt:-1}:null;if(!co.star)starNew();starSel=-1}
   if(t==='card'){sugar=0;cardNew(p?.act==='card'?num(p.card?.r,1,1e6,1):1);cardUI()}
@@ -593,7 +600,7 @@ const atPt=e=>{const b=mcv.getBoundingClientRect(),q=cam.d/cam.s;return[(e.clien
 const hit=e=>{const [x,y]=atPt(e);for(let i=OB.length-1;i>=0;i--){const o=OB[i];if(!o.nohit&&x>=o.x-2&&x<o.x+o.w+2&&y>=o.y-2&&y<o.y+o.h+3)return o}return null};
 mcv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const o=on&&hit(e);mcv.style.cursor=o?'pointer':'default';tipAt(o?o.n:'',e)});mcv.addEventListener('pointerleave',()=>tipAt(''));
 function tipAt(t,e){const d=$('tip');d.hidden=!t;if(!t)return;d.textContent=t;d.style.left=Math.min(innerWidth-d.offsetWidth-8,e.clientX+14)+'px';d.style.top=e.clientY+16+'px'}
-mcv.addEventListener('click',e=>{if(P.nol&&!panel&&$('talk').hidden)return nolPress();if((P.rid||P.pit)&&!panel&&$('talk').hidden)return struggle();if(canRise())return getUp();if(!playable())return;tipAt('');if(P.fish?.up)return Date.now()-P.fish.up>900?showOff(P.fish.key):0;if(P.fish)return reel();const o=hit(e);if(P.hold?.k==='net'&&netClick(...atPt(e),o))return;if(P.hold?.k==='dipper'&&P.hold.w&&o&&(o.act==='friend'||NPCT[o.t])&&Math.hypot(o.x+o.w/2-P.x,(o.y+o.h-P.y)*1.3)<DIPR)return splash(o);if(P.sit?.bath&&o&&(o.act==='friend'||o.gh||NPCT[o.t])&&Math.hypot(o.x+o.w/2-P.x,(o.y+o.h-P.y)*1.3)<DIPR)return tubSplash(o);if(o&&o.act==='friend'&&G.snow&&G.room==='st')return throwBall();if(o===near&&o)return interact(o);const [x,y]=atPt(e),car=CARS[G.room],W=roomW(G.room),H=roomH(G.room);if(P.sit?.bath&&x>150&&x<410&&y>136&&y<206){P.go={pts:[[0,0]],x:clamp(x,167,393),y:clamp(y+8,166,196),o:null,t:0};P.go.pts=[[P.go.x,P.go.y]];return}standUp();
+mcv.addEventListener('click',e=>{if(P.nol&&!panel&&$('talk').hidden)return nolPress();if((P.rid||P.pit)&&!panel&&$('talk').hidden)return struggle();if(canRise())return getUp();if(!playable())return;tipAt('');if(P.fish?.up)return Date.now()-P.fish.up>900?showOff(P.fish.key):0;if(P.fish)return reel();const o=hit(e);if(P.hold?.k==='net'&&netClick(...atPt(e),o))return;if(P.hold?.k==='dipper'&&P.hold.w&&o&&(o.act==='friend'||NPCT[o.t])&&Math.hypot(o.x+o.w/2-P.x,(o.y+o.h-P.y)*1.3)<DIPR)return splash(o);if(P.sit?.bath&&o&&(o.act==='friend'||o.gh||NPCT[o.t])&&Math.hypot(o.x+o.w/2-P.x,(o.y+o.h-P.y)*1.3)<DIPR)return tubSplash(o);if(o&&o.act==='friend'){setFocus(o.c);if(G.snow&&G.room==='st')return throwBall(o)}if(o===near&&o)return interact(o);const [x,y]=atPt(e),car=CARS[G.room],W=roomW(G.room),H=roomH(G.room);if(P.sit?.bath&&x>150&&x<410&&y>136&&y<206){P.go={pts:[[0,0]],x:clamp(x,167,393),y:clamp(y+8,166,196),o:null,t:0};P.go.pts=[[P.go.x,P.go.y]];return}standUp();
   if(o){const base=o.y+o.h,c=o.wall?[[o.x+o.w/2,car?128:135]]:[[o.x+o.w/2,base+6],[o.x+o.w/2,o.full?o.y-6:base-(o.dep||9)-3],[o.x-8,base-2],[o.x+o.w+8,base-2]];route(c.filter(([a,b])=>!solid(a,b)).sort((a,b)=>Math.hypot(a[0]-P.x,a[1]-P.y)-Math.hypot(b[0]-P.x,b[1]-P.y))[0]||c[0],o)}
   else route([clamp(x,car?4:12,car?W-4:W-12),clamp(y,car?128:135,H-11)],null)});
 /* 길 찾기: 8칸 격자에서 가장 짧은 길, 그다음 곧게 편다 */
@@ -611,7 +618,7 @@ $('chat').onsubmit=e=>{e.preventDefault();const i=$('chatIn'),v=str(i.value,100)
 $('chatIn').onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();$('chatIn').value='';chatShow(false)}};$('chatIn').onblur=()=>{if(chatOpen&&!$('chatIn').value.trim())chatShow(false)};
 
 /* ===== 움직임 ===== */
-let near=null,nearKey='';
+let near=null,nearKey='',nearC=null;
 function step(dt){
   if(P.hold&&P.hold.k!=='dipper'&&!P.hold.n&&!G.items[P.hold.k])P.hold=null;
   OB=objs();const L=line();ballStep();if(P.sit&&Date.now()-P.sit.at>500)seatSync();
@@ -620,7 +627,7 @@ function step(dt){
   if(behind()&&(!L.moving||Date.now()-beganAt<20000))wakeBed();else if((G.room==='st'||G.room==='sub'&&!G.tut)&&L.moving){go('cabin',520,136);say('차장','“출발합니다. 발 조심하시고요.”\n차장이 손을 잡아 열차에 태워 주었다.')}
   let dx=0,dy=0;const ok=playable();
   if(ok){dx=keys.has('right')-keys.has('left');dy=keys.has('down')-keys.has('up');
-    if(!dx&&!dy&&P.go){const g=P.go,ex=g.x-P.x,ey=g.y-P.y,d=Math.hypot(ex,ey);g.t+=dt;if(d<3&&g.pts.length>1){g.pts.shift();[g.x,g.y]=g.pts[0]}else if(d<3||g.t>30000||g.stuck>350){P.go=null;if(g.o){const o=OB.find(q=>q.n===g.o.n&&q.x===g.o.x)||OB.find(q=>q.act==='friend'&&g.o.act==='friend');if(o&&dist(o)<34)interact(o)}}else{dx=ex/d;dy=ey/d}}}
+    if(!dx&&!dy&&P.go){const g=P.go,ex=g.x-P.x,ey=g.y-P.y,d=Math.hypot(ex,ey);g.t+=dt;if(d<3&&g.pts.length>1){g.pts.shift();[g.x,g.y]=g.pts[0]}else if(d<3||g.t>30000||g.stuck>350){P.go=null;if(g.o){const o=OB.find(q=>q.n===g.o.n&&q.x===g.o.x)||OB.find(q=>q.act==='friend'&&q.c===g.o.c);if(o&&dist(o)<34)interact(o)}}else{dx=ex/d;dy=ey/d}}}
   if(P.sit?.bath){const q=P.sit;if(dx||dy){const n=Math.hypot(dx,dy),v=.038*dt,x=P.x,y=P.y;q.mv=1;if(Math.abs(dx)>.2)P.face=dx>0?1:-1;P.x=clamp(P.x+dx/n*v,167,393);P.y=clamp(P.y+dy/n*v,166,196);if((q.wv=(q.wv||0)+dt)>170&&(x!==P.x||y!==P.y)){q.wv=0;puff(P.x-P.face*12,P.y+2,'#e6fbf5',2)}
       q.out=dy>0&&P.y>=196&&!P.go?(q.out||0)+dt:0;if(q.out>700)standUp()}else q.out=0;dx=dy=0}
   if(P.fish?.key){dx=dy=0;P.go=null}
@@ -630,10 +637,10 @@ function step(dt){
     if(P.go&&Math.hypot(P.x-x0,P.y-y0)<v*.4)P.go.stuck=(P.go.stuck||0)+dt;
     if(car){const i=ORDER.indexOf(G.room),W=roomW(G.room);if(P.x>W-11){if(i<ORDER.length-1)go(ORDER[i+1],16,P.y);else{P.x=W-11}}else if(P.x<11){if(i>0)go(ORDER[i-1],roomW(ORDER[i-1])-16,P.y);else P.x=11}}else P.x=clamp(P.x,10,SUBW-10)}
   else if(!P.lie&&G.pep<100)G.pep=Math.min(100,G.pep+dt*.003);
-  if(F&&F.room===G.room){if(!Fpos||Math.hypot(Fpos.x-F.x,Fpos.y-F.y)>150)Fpos={x:F.x,y:F.y};const q=1-Math.exp(-dt/90);Fpos.x+=(F.x-Fpos.x)*q;Fpos.y+=(F.y-Fpos.y)*q}else Fpos=null;
+  eachF(()=>{if(F.room===G.room){if(!Fpos||Math.hypot(Fpos.x-F.x,Fpos.y-F.y)>150)Fpos={x:F.x,y:F.y};const q=1-Math.exp(-dt/90);Fpos.x+=(F.x-Fpos.x)*q;Fpos.y+=(F.y-Fpos.y)*q}else Fpos=null});
   playStep(dt);
   near=null;if(ok&&!P.sit&&!P.fish){let b=16;for(const o of OB){if((o.act==='friend'||o.act==='ghost')&&near||!o.act)continue;const d=dist(o);if(d<b){b=d;near=o}if(o.act==='pit'&&d<38&&(P.carry||pitWho())){near=o;break}}}
-  const k=(near?near.n+near.x+menuKey(near):'')+G.room+(P.sit?1:0)+ok+G.tut+fishSt()+(iced()?1:0)+playKey();if(k!==nearKey){nearKey=k;renderUI()}
+  const k=(near?near.n+(near.c?fOf(near.c)?.pid:near.x)+menuKey(near):'')+G.room+(P.sit?1:0)+ok+G.tut+fishSt()+(iced()?1:0)+playKey();if(k!==nearKey){nearKey=k;if(near?.c&&near.c!==nearC)setFocus(near.c);nearC=near?.c||null;renderUI()}
 }
 const menuKey=o=>o.act==='event'?evAt(o.i)+'j'+jarGot(o.i):o.act==='pit'?Math.floor(pitWho()?.n??-1):o.act==='exit'||o.act==='depart'?line().moving:o.act==='plant'?stageOf(G.farm[o.i]):'';
 const dist=o=>Math.hypot(Math.max(o.x-P.x,0,P.x-o.x-o.w),Math.max((o.wall?126:o.t==='bath'?o.y:o.y+o.h-8)-P.y,0,P.y-(o.wall?130:o.y+o.h)));
@@ -663,7 +670,8 @@ function fishUp(g,x,y,t,ms,o,skin){const q=clamp(ms/650,0,1),e=1-(1-q)**2,X=x+(1
   if(q===1)for(let i=0;i<3+st;i++){const a=i*TAU/(3+st)+t/900;if(Math.sin(t/120+i*2)>0){const sx=x+Math.cos(a)*20,sy=y-50+Math.sin(a)*12;px(g,sx-1,sy,3,1,'#fff6c8');px(g,sx,sy-1,1,3,'#fff6c8')}}}
 const PLACE=r=>r==='st'?VIL[line().k].n:r==='sub'?'승강장':CARS[r]?.n||'다른 칸';
 /* 친구가 화면에 보이지 않을 때: 친구의 말을 오른쪽 아래에 띄운다 */
-function awayUI(seen){const B=$('away'),fe=fEmo&&Date.now()-fEmo.at<3200?EMO[fEmo.k]:'',txt=!F||seen?'':fsay&&Date.now()-fsay.at<8000?fsay.t:fe||'';if(!txt){if(!B.hidden)B.hidden=true;return}
+const awayTxt=()=>fsay&&Date.now()-fsay.at<8000?fsay.t:fEmo&&Date.now()-fEmo.at<3200?EMO[fEmo.k]||'':'';
+function awayUI(seen){const B=$('away'),txt=!F||seen?'':awayTxt();if(!txt){if(!B.hidden)B.hidden=true;return}
   const k=txt+F.room+F.name;if(B.dataset.k!==k){B.dataset.k=k;$('awN').textContent=F.name;$('awP').textContent=F.room===G.room?'같은 곳, 화면 밖':PLACE(F.room);$('awT').textContent=txt}face($('awF'),$('awC'),$('awI'),F.look,frArt,frPhoto);B.hidden=false}
 const COND={b:'short',h:3,e:1,s:0,o:2,t:3};
 function render(t,dt){
@@ -694,13 +702,13 @@ function render(t,dt){
   for(const o of OB)if(NPCT[o.t]&&npcHeld(o))list.push({b:npcAt(o)[1]+.2,f:()=>npcFxDraw(g,o,t)});
   waterFloor(list,g);
   const em=(e,at)=>e&&Date.now()-e.at<3200?e.k:'';
-  const me=em(myEmo),fe=em(fEmo);
+  const me=em(myEmo);
   const blush=(x,y,a)=>{px(g,x-11,y-16,5,2,`rgba(240,96,96,${a})`);px(g,x+7,y-16,5,2,`rgba(240,96,96,${a})`)};
   const steam=(x,y,n,a)=>{for(let i=0;i<n;i++){const q=(t/2600+i/n+x*.013)%1;g.fillStyle=`rgba(255,255,255,${a*Math.sin(q*Math.PI)})`;g.beginPath();g.arc(x+(i*13%37)-18+Math.sin(t/500+i*2)*3,y-q*40,2+q*4,0,TAU);g.fill()}};
   const held=(x,y,f,h,look)=>{const q=(Date.now()-h.at)/SIP,on_=q>=0&&q<1,e=on_?clamp(Math.min(q/.22,(1-q)/.2),0,1):0,dr=isDrink(h.k),X=x+f*(13-(dr?5:9)*e),Y=y-9-(dr?3:4)*e+(on_&&!dr&&e===1?Math.sin(q*40):0),c=held[h.k]||=(()=>{const c=mkc(10,10),q=c.getContext('2d'),m=mkc(8,8);icon(m.getContext('2d'),h.k,0,0);for(const [i,j] of [[0,1],[2,1],[1,0],[1,2]])q.drawImage(m,i,j);q.globalCompositeOperation='source-in';px(q,0,0,10,10,'#2a2030');q.globalCompositeOperation='source-over';q.drawImage(m,1,1);return c})(),cut=dr?0:Math.min(5,(h.n-(on_&&q<.4?1:0))*2);
     g.save();g.translate(Math.round(X),Math.round(Y));g.scale(f,1);if(dr)g.rotate(-.95*e);g.drawImage(c,0,cut,10,10-cut,-5,-6+cut,10,10-cut);g.restore();if(e>0)px(g,X-1+f,Y+4,3,4*e,OUTFITS[look.o].top);px(g,X-2+f,Y+2,4,3,SKINS[look.s]?.[1]||'#ffe3d0');if(dr&&e===1){px(g,x+f*17,y-26+Math.sin(t/60),2,1,'#ffffff');px(g,x-f*17,y-24-Math.sin(t/60),2,1,'#ffffff')}};
-  const beds={},person=(look,art,x,y,f,o)=>{const sp=sprite(look,art);if(!sp)return;
-    if(o.lie){(beds[o.lie]||=[]).push([o.pid||'',sp]);return}
+  const beds={},bedN={},person=(look,art,x,y,f,o)=>{const sp=sprite(look,art);if(!sp)return;
+    if(o.lie){(beds[o.lie]||=[]).push([o.pid||'',sp]);(bedN[o.lie]||=[]).push(o.name||'');return}
     if(o.bath){const bl=sprite({...look,o:TOWEL,t:TOWELHAT,n:0,r:0,x:0,y:0},dressed(art));list.push({b:y,f:()=>{const yy=Math.round(y+Math.sin(t/700+x)),cut=(top,h,a)=>{g.save();g.beginPath();g.rect(x-30,top,60,h);g.clip();g.globalAlpha=a;drawChar(g,bl,x,yy+7,f,t,{noShadow:1});g.restore()};
       cut(yy,14,.4);px(g,x-16,yy+1,32,8,'rgba(150,222,214,.4)');cut(yy-70,70,1);blush(x,yy+7,.75);
       const w=Math.sin(t/420+x)*3;px(g,x-17,yy,34,1,'#f2fffb');px(g,x-22-w,yy+3,9,1,'#d2f3ec');px(g,x+13+w,yy+3,9,1,'#d2f3ec');px(g,x-13-w,yy+7,26+w*2,1,'rgba(226,250,244,.7)');steam(x,yy-10,7,.5);if(o.hold)held(x,yy+5,f,o.hold,look)}});return}
@@ -710,12 +718,11 @@ function render(t,dt){
       if(o.fish===3)fishFight(g,x+lean,y,t,o);else if(o.fish===4)fishUp(g,x,y+hop,t,fq,o,SKINS[look.s][1]);else if(o.fish){const bx=x+27,by=y+20+(o.fish>1?3+Math.sin(t/50)*2:Math.sin(t/400));px(g,x+9,y-22,1,14,'#7a5136');for(let i=0;i<18;i++)px(g,x+9+i,y-22-i*.5,2,1,'#7a5136');g.strokeStyle='#e9eef6';g.lineWidth=.6;g.beginPath();g.moveTo(bx,y-31);g.lineTo(bx,by);g.stroke();px(g,bx-1,by,3,2,'#d8434c');px(g,bx-1,by+2,3,2,'#ffffff');if(o.fish>1){px(g,x-1,y-52,3,7,'#ffcf6b');px(g,x-1,y-43,3,3,'#ffcf6b')}}
       if(o.show)showDraw(g,x,y,t,o.show,SKINS[look.s][1]);
       if(o.ice){px(g,x-17,y-43,34,45,'rgba(170,220,255,.5)');px(g,x-17,y-43,34,2,'#e9f7ff');px(g,x-17,y-43,2,45,'#e9f7ff');px(g,x+9,y-36,2,12,'rgba(255,255,255,.8)');px(g,x+12,y-36,1,7,'rgba(255,255,255,.8)')}}})};
-  person(G.look,G.art,P.x,P.y,P.face,{walk:P.walk,dance:me==='dance',lie:P.lie?.i,pid:G.pid,sit:!!P.sit,bath:P.sit?.bath,fish:fishSt(),fk:P.fish?.key,fa:P.fish?.up,pull:P.fish?.hit,ice:iced(),hot:warmed(),dip:dipAt,wet:wetNow(P),show:showing(P.show),hold:P.fish||showing(P.show)?null:P.hold,cam:Date.now()-(P.shot||0)<900,neck:camOn(),ride:rideMe(),pit:pitMe(),up:nolUp(P.nol?.side)||yUp(P.yank),fall:fallen()?P.fall:0,roll:P.roll,sw:P.sw,cast:myCast,kiss:kAt.m,blush:Date.now()-kAt.mb<2600});
-  if(F?.p.fi!==4)fUp=0;else fUp||=Date.now();
-  if(Fpos){const q=F.p,far=Math.hypot(Fpos.x-F.x,Fpos.y-F.y);person(F.look,frArt,Fpos.x,Fpos.y,F.f,{walk:q.w&&far>.6||far>4,dance:fe==='dance',lie:q.lie|0,pid:F.pid,sit:q.st===1,bath:q.st===2,fish:q.fi|0,fk:FPOW[q.fk]?q.fk:'boot',fa:fUp,pull:0,ice:!!q.fz,hot:!!q.hw,dip:fDip,wet:!!q.wt,show:showing(fShow),hold:q.fi||showing(fShow)?null:fHold,cam:fe==='cam'&&Date.now()-fEmo.at<900,neck:!!q.co,dt:700,ride:rideF(),pit:pitF(),up:nolUp(q.nl|0)||yUp(fYank),fall:q.fl?fFall:0,roll:q.fl===2,sw:fSw,cast:fCast,kiss:kAt.f,blush:Date.now()-kAt.fb<2600})}
-  if(r==='onsen'){const q=FIX.onsen.find(q=>q.t==='bath');list.push({b:q.y+q.h-6,f:()=>{const x=q.x+q.w-26,u=[P.sit?.bath?P:0,Fpos&&F.p.st===2?Fpos:0,...ghosts().filter(q=>q.room==='onsen'&&q.st==='bath')].filter(p=>p&&Math.abs(p.x-x)<13&&p.y<188).map(p=>p.y-q.y-29);bathSpout(g,q,t,Math.min(27,...u))}})}
-  const gs=ghosts().filter(q=>q.room===r);for(const q of gs)person(q.o.look,q.o.art,q.x,q.y,q.f,{walk:q.walk,sit:q.st==='sit',bath:q.st==='bath',lie:q.st==='lie'?q.bed:0,pid:q.o.pid,fish:q.st==='fish'?1:0,dance:q.st==='dance',hold:q.hold,wet:wetNow(q),dt:q.dt,ride:rideG(q),pit:pitG(q),up:q.st==='nol'?nolUp(q.side):yUp(q.yank),fall:q.st==='fall'?q.fallAt:0,roll:q.roll,blush:Date.now()-(q.blushAt||0)<2600});
-  for(const bed of FIX.cabin.filter(q=>q.act==='bed'&&beds[q.i]))list.push({b:bed.y+bed.h+.5,f:()=>drawSleeper(g,beds[bed.i].sort((a,b)=>a[0]<b[0]?-1:1).map(q=>q[1]),bed,t)});
+  person(G.look,G.art,P.x,P.y,P.face,{walk:P.walk,dance:me==='dance',lie:P.lie?.i,pid:G.pid,name:G.name,sit:!!P.sit,bath:P.sit?.bath,fish:fishSt(),fk:P.fish?.key,fa:P.fish?.up,pull:P.fish?.hit,ice:iced(),hot:warmed(),dip:dipAt,wet:wetNow(P),show:showing(P.show),hold:P.fish||showing(P.show)?null:P.hold,cam:Date.now()-(P.shot||0)<900,neck:camOn(),ride:rideMe(),pit:pitMe(),up:nolUp(P.nol?.side)||yUp(P.yank),fall:fallen()?P.fall:0,roll:P.roll,sw:P.sw,cast:myCast,kiss:kAt.m,blush:Date.now()-kAt.mb<2600});
+  eachF(()=>{if(F.p.fi!==4)fUp=0;else fUp||=Date.now();if(!Fpos)return;const fe=em(fEmo),q=F.p,far=Math.hypot(Fpos.x-F.x,Fpos.y-F.y);person(F.look,frArt,Fpos.x,Fpos.y,F.f,{walk:q.w&&far>.6||far>4,dance:fe==='dance',lie:q.lie|0,pid:F.pid,name:F.name,sit:q.st===1,bath:q.st===2,fish:q.fi|0,fk:FPOW[q.fk]?q.fk:'boot',fa:fUp,pull:0,ice:!!q.fz,hot:!!q.hw,dip:fDip,wet:!!q.wt,show:showing(fShow),hold:q.fi||showing(fShow)?null:fHold,cam:fe==='cam'&&Date.now()-fEmo.at<900,neck:!!q.co,dt:700,ride:rideF(),pit:pitF(),up:nolUp(q.nl|0)||yUp(fYank),fall:q.fl?fFall:0,roll:q.fl===2,sw:fSw,cast:fCast,kiss:kAt.f,blush:Date.now()-kAt.fb<2600})});
+  if(r==='onsen'){const q=FIX.onsen.find(q=>q.t==='bath');list.push({b:q.y+q.h-6,f:()=>{const x=q.x+q.w-26,u=[P.sit?.bath?P:0,...crew.map(c=>fOf(c).p.st===2&&posOf(c)),...ghosts().filter(q=>q.room==='onsen'&&q.st==='bath')].filter(p=>p&&Math.abs(p.x-x)<13&&p.y<188).map(p=>p.y-q.y-29);bathSpout(g,q,t,Math.min(27,...u))}})}
+  const gs=ghosts().filter(q=>q.room===r);for(const q of gs)person(q.o.look,q.o.art,q.x,q.y,q.f,{walk:q.walk,sit:q.st==='sit',bath:q.st==='bath',lie:q.st==='lie'?q.bed:0,pid:q.o.pid,name:q.o.name,fish:q.st==='fish'?1:0,dance:q.st==='dance',hold:q.hold,wet:wetNow(q),dt:q.dt,ride:rideG(q),pit:pitG(q),up:q.st==='nol'?nolUp(q.side):yUp(q.yank),fall:q.st==='fall'?q.fallAt:0,roll:q.roll,blush:Date.now()-(q.blushAt||0)<2600});
+  for(const bed of FIX.cabin.filter(q=>q.act==='bed'&&beds[q.i]))list.push({b:bed.y+bed.h+.5,f:()=>drawSleeper(g,beds[bed.i].sort((a,b)=>a[0]<b[0]?-1:1).map(q=>q[1]).slice(0,2),bed,t)});
   list.sort((a,b)=>a.b-b.b).forEach(o=>o.f());
   parts=parts.filter(p=>(p.l-=dt/1000)>0);for(const p of parts){p.vy+=p.g*dt/1000;p.x+=p.vx*dt/1000;p.y+=p.vy*dt/1000;if(p.h){px(g,p.x-2,p.y-2,2,2,p.c);px(g,p.x+1,p.y-2,2,2,p.c);px(g,p.x-2,p.y,5,1,p.c);px(g,p.x-1,p.y+1,3,1,p.c);px(g,p.x,p.y+2,1,1,p.c)}else px(g,p.x,p.y,2,2,p.c)}
   for(const b of balls){const q=clamp((Date.now()-b.t)/b.d,0,1),x=b.x0+(b.x1-b.x0)*q,y=b.y0+(b.y1-b.y0)*q-20-Math.sin(q*Math.PI)*22;px(g,x-3,y-2,6,5,'#ffffff');px(g,x-2,y-3,4,7,'#ffffff');px(g,x-2,y+2,5,1,'#b9c8e2')}
@@ -727,7 +734,7 @@ function render(t,dt){
   g.globalAlpha=car?.35:r==='st'?.6:.7;g.fillStyle=r==='sub'||L.sub?'rgba(16,20,60,.22)':SCENES[L.k].amb;g.fillRect(0,0,RW,RH);g.globalAlpha=1;
   if(car){for(const [x,y] of lampsOf(r))glow(g,x,y,56,'#ffc873',.42+Math.sin(t/900+x)*.03)}
   for(const o of OB){if(o.t==='lamp')glow(g,o.x+7,o.y+5,60,'#ffc873',.5);if(o.t==='stove')glow(g,o.x+16,o.y+34,36,'#ff9a4a',.4+Math.sin(t/160)*.06);if(o.t==='spark')glow(g,o.x+6,o.y+7,o.c?18:12,o.c||'#fff2b8',.4);if(o.t==='event'&&o.e===1)glow(g,o.x+22,o.y+20,34,'#ffb45c',.1+o.prog()*.42);if(o.t==='event'&&o.e===3&&o.prog()>0)glow(g,o.x+22,o.y+30,30,'#e2f08c',o.prog()*.5);if(o.t==='campfire')glow(g,o.x+14,o.y+6,L.k?56:30,'#ff9a4a',(L.k?.5:.22)+Math.sin(t/160)*.05);if(o.t==='house'&&r==='st'&&L.k%2)for(const q of [17,o.w-17])glow(g,o.x+q,o.y+o.h-22,24,'#ffc873',.4)}
-  for(const [h,p] of [[P.hold,P],[fHold,Fpos]])if(h?.k==='jar'&&p)glow(g,p.x+p_f(p)*13,p.y-12,46+Math.sin(t/300)*3,'#e2f08c',.34);
+  const jarL=(h,p)=>{if(h?.k==='jar'&&p)glow(g,p.x+p_f(p)*13,p.y-12,46+Math.sin(t/300)*3,'#e2f08c',.34)};jarL(P.hold,P);eachF(()=>jarL(fHold,Fpos));
   festSky(g,r);
   if((r==='sub'&&S.train&&Date.now()-S.train>4200)||r==='st')glow(g,86,90,46,'#ffc873',.45);
   if(near){const x=near.x+near.w/2|0,y=Math.max(cy+10,near.y-9+Math.sin(t/260)*2)|0;px(g,x-4,y,9,2,'#ffe2a0');px(g,x-3,y+2,7,1,'#ffe2a0');px(g,x-2,y+3,5,1,'#ffe2a0');px(g,x-1,y+4,3,1,'#ffe2a0')}
@@ -738,25 +745,27 @@ function render(t,dt){
   const X=x=>(x-cx)*s,Y=y=>(y-cy)*s+oy,fs=v=>Math.round(v*d);
   m.textAlign='center';m.textBaseline='middle';for(const [t_,x,y,z,c] of labels){m.font=`${Math.round(z*s)}px Galmuri11,sans-serif`;m.fillStyle=c;m.fillText(t_,X(x),Y(y))}
   const tag=(n,x,y,c)=>{m.font=`${fs(12)}px Galmuri11,sans-serif`;const w=m.measureText(n).width+fs(10);m.fillStyle='rgba(12,18,40,.78)';m.fillRect(X(x)-w/2,Y(y)+fs(3),w,fs(17));m.fillStyle=c;m.fillText(n,X(x),Y(y)+fs(12))};
-  const cF=carryF(),mTag=(cF?`${G.name}·${F.name}`:P.carry?.g?`${G.name}·${P.carry.g.o.name}`:G.name),mP=rideAt(rideMe()||upAt(P.nol?.side,P.yank),P),fP=Fpos&&rideAt(rideF()||upAt(F.p.nl|0,fYank),Fpos),pY=q=>q?12:0;
-  if(F){if(!P.lie&&!P.rid)tag(mTag,P.x,P.y+pY(P.pit)+(P.sit?P.sit.bath?10:7:0),'#ecc983');if(Fpos&&!F.p.lie&&!cF)tag(P.rid?`${F.name}·${G.name}`:F.name,Fpos.x,Fpos.y+pY(fPit())+(F.p.st===1?7:F.p.st===2?10:0),'#ef9fae')}
+  const cC=P.carry?.id?crew.find(c=>withF(c,carryF)):null,mTag=(cC?`${G.name}·${fOf(cC).name}`:P.carry?.g?`${G.name}·${P.carry.g.o.name}`:G.name),mP=rideAt(rideMe()||upAt(P.nol?.side,P.yank),P),pY=q=>q?12:0;
+  const fAt=()=>rideAt(rideF()||upAt(F.p.nl|0,fYank),Fpos);
+  if(F&&!P.lie&&!P.rid)tag(mTag,P.x,P.y+pY(P.pit)+(P.sit?P.sit.bath?10:7:0),'#ecc983');
+  eachF(c=>{if(!Fpos||F.p.lie||Array.isArray(F.p.rd))return;const on_=riderOf(F.p);tag(on_?`${F.name}·${on_}`:F.name,Fpos.x,Fpos.y+pY(fPit())+(F.p.st===1?7:F.p.st===2?10:0),c.col)});
   const bub=(txt,x,y,c,o)=>{m.font=`600 ${fs(13)}px "IBM Plex Sans KR",sans-serif`;const ls=[];let cur='';for(const q of txt){if(m.measureText(cur+q).width>fs(190)){ls.push(cur);cur=q;if(ls.length===4){cur='';break}}else cur+=q}if(cur)ls.push(cur);const w=Math.max(...ls.map(q=>m.measureText(q).width))+fs(20),h=ls.length*fs(18)+fs(10),bx=clamp(X(x)-w/2,4,Math.max(4,cw-w-4)),by=o?.n?Y(y)-h-fs(8)-o.up:Math.max(4,Y(y)-h-fs(8));if(o){if(by<0)return 0;m.globalAlpha=o.a}m.fillStyle='#fbf2dc';m.strokeStyle=c;m.lineWidth=fs(2);m.beginPath();m.roundRect(bx,by,w,h,fs(9));m.fill();m.stroke();m.fillStyle='#2a2440';ls.forEach((q,i)=>m.fillText(q,bx+w/2,by+fs(14)+i*fs(18)));m.globalAlpha=1;return h+fs(5)};
   const top=q=>q-39;
   if(!F&&gs.length&&!P.lie)tag(mTag,P.x,P.y+pY(P.pit)+(P.sit?P.sit.bath?10:7:0),'#ecc983');for(const q of gs)if(q.st!=='lie'){const gp=rideAt(rideG(q)||upAt(q.st==='nol'?q.side:0,q.yank),q);if(q.st!=='carried')tag(q.o.name,q.x,q.y+pY(q.st==='pit')+(q.st==='sit'?7:q.st==='bath'?10:0),'#e8b9c2');if(q.say&&Date.now()<q.say.to)bub(q.say.t,gp.x,top(gp.y),'#ef9fae')}
   if(!chatDraw('m',bub,mP.x,top(mP.y),'#d9b56d')) if(EMO[me])bub(EMO[me],mP.x,top(mP.y)-(showing(P.show)?52:P.fish?.up?26:0),'#d9b56d');
-  if(Fpos){if(!chatDraw('f',bub,fP.x,top(fP.y),'#ef9fae')) if(EMO[fe])bub(EMO[fe],fP.x,top(fP.y)-(showing(fShow)?52:F.p.fi===4?26:0),'#ef9fae')}
+  eachF(c=>{if(!Fpos)return;const fP=fAt(),fe=em(fEmo);if(!chatDraw('f',bub,fP.x,top(fP.y),c.col)) if(EMO[fe])bub(EMO[fe],fP.x,top(fP.y)-(showing(fShow)?52:F.p.fi===4?26:0),c.col)});
   for(const q of npcSays())bub(q.t,q.x,top(q.y),'#8fd0a5');
   playUI(m,X,Y,fs,cw,t);
-  awayUI(Fpos&&Fpos.x>cx-6&&Fpos.x<cx+vw+6&&Fpos.y>cy&&Fpos.y-46<cy+vh);
+  {const far=findF(()=>!(Fpos&&Fpos.x>cx-6&&Fpos.x<cx+vw+6&&Fpos.y>cy&&Fpos.y-46<cy+vh)&&awayTxt());far?withF(far,()=>awayUI()):awayUI(1)}
   if(P.fish?.key&&!P.fish.up){const f=P.fish,w=FPOW[f.key],q=clamp(f.got/w[1],0,1),l=clamp(1-(Date.now()-f.at)/w[3]/1000,0,1),W=fs(150),x=clamp(X(P.x)-W/2,6,cw-W-6),y=Math.max(fs(78),Y(P.y-52)-fs(44)),b=Date.now()-f.hit<80;m.fillStyle='rgba(12,18,40,.88)';m.strokeStyle='#d9b56d';m.lineWidth=fs(1.5);m.beginPath();m.roundRect(x-fs(8),y-fs(24),W+fs(16),fs(52),fs(9));m.fill();m.stroke();m.fillStyle='#fff3cf';m.font=`${fs(b?14:13)}px Galmuri11,sans-serif`;m.textAlign='left';m.fillText('연타!',x,y-fs(10));m.textAlign='right';m.fillStyle='#ffcf6b';m.fillText('★'.repeat(w[0]),x+W,y-fs(10));m.textAlign='center';m.fillStyle='#2b3763';m.fillRect(x,y,W,fs(13));m.fillStyle=q>.75?'#8fd0a5':q>.4?'#ffcf6b':'#ff9a5c';m.fillRect(x,y,W*q,fs(13));m.fillStyle='#2b3763';m.fillRect(x,y+fs(17),W,fs(4));m.fillStyle=l<.3?'#ff7d7d':'#9fd0f0';m.fillRect(x,y+fs(17),W*l,fs(4))}
-  for(const bed of r==='cabin'?FIX.cabin.filter(q=>q.act==='bed'&&beds[q.i]):[]){const two=beds[bed.i].length>1,mine=P.lie?.i===bed.i;bub(two?['낑겨…','바들바들','좁아…!','바들바들'][Math.floor(t/1600)%4]:'z z z',bed.x+20,bed.y+(two?-14:2),mine?'#d9b56d':'#ef9fae');if(two)tag(`${G.name}·${bedMate(bed.i)||gs.filter(q=>q.st==='lie').map(q=>q.o.name).join('·')}`,bed.x+38,bed.y+bed.h+1,'#ecc983');else if(gs.some(q=>q.st==='lie'&&q.bed===bed.i))tag(bedMate(bed.i),bed.x+38,bed.y+bed.h+1,'#ef9fae');else if(F&&live()?.lie===bed.i&&Fpos)tag(F.name,bed.x+38,bed.y+bed.h+1,'#ef9fae')}
+  for(const bed of r==='cabin'?FIX.cabin.filter(q=>q.act==='bed'&&beds[q.i]):[]){const two=beds[bed.i].length>1,mine=P.lie?.i===bed.i;bub(two?['낑겨…','바들바들','좁아…!','바들바들'][Math.floor(t/1600)%4]:'z z z',bed.x+20,bed.y+(two?-14:2),mine?'#d9b56d':'#ef9fae');if(two||!mine)tag(bedN[bed.i].slice(0,2).join('·'),bed.x+38,bed.y+bed.h+1,mine?'#ecc983':'#ef9fae')}
 }
 
 /* ===== 화면 옆 UI ===== */
 const last={};
 function set(id,key,fn){if(last[id]===key)return;last[id]=key;fn()}
 const meters=m=>[['온기','--warm'],['여유','--sky'],['기운','--mint']].map(([n,c],i)=>`<div class="meter" style="--c:var(${c})"><div><span>${n}</span><span>${Math.round(m[i])}</span></div><i><b style="width:${Math.round(m[i])}%"></b></i></div>`).join('');
-function mood(){const a=[];if(G.warm<35)a.push('손이 시리다. 차나 화덕이 필요하다');else if(warmed())a.push('온천 덕에 몸이 따끈따끈하다');else if(G.warm>75)a.push('포근하다');if(G.calm<35)a.push('마음이 바쁘다. 창가에 앉아 보자');else if(G.calm>75)a.push('마음이 잔잔하다');if(G.pep<25)a.push('숨이 차다');if(iced())a.push('꽁꽁 얼었다!');if(P.sit)a.push(P.sit.bath?'뜨끈한 온천에 몸을 담그는 중':'앉아서 쉬는 중');if(P.fish)a.push('낚시하는 중');if(wetNow(P))a.push('홀딱 젖었다. 온천칸 수건으로 닦을 수 있다');if(P.rid)a.push('업혀서 편하게 가는 중');if(P.pit)a.push('모래찜질 중');if(P.carry)a.push('등이 묵직하다');if(F&&F.room===G.room)a.push('친구와 같은 칸');return a.length?a:['별일 없이 편안하다']}
+function mood(){const a=[];if(G.warm<35)a.push('손이 시리다. 차나 화덕이 필요하다');else if(warmed())a.push('온천 덕에 몸이 따끈따끈하다');else if(G.warm>75)a.push('포근하다');if(G.calm<35)a.push('마음이 바쁘다. 창가에 앉아 보자');else if(G.calm>75)a.push('마음이 잔잔하다');if(G.pep<25)a.push('숨이 차다');if(iced())a.push('꽁꽁 얼었다!');if(P.sit)a.push(P.sit.bath?'뜨끈한 온천에 몸을 담그는 중':'앉아서 쉬는 중');if(P.fish)a.push('낚시하는 중');if(wetNow(P))a.push('홀딱 젖었다. 온천칸 수건으로 닦을 수 있다');if(P.rid)a.push('업혀서 편하게 가는 중');if(P.pit)a.push('모래찜질 중');if(P.carry)a.push('등이 묵직하다');{const w=namesF(here);if(w.length)a.push(w.length>2?`${w.length}명과 같은 칸`:`${josa(w.join(', '),'과','와')} 같은 칸`)}return a.length?a:['별일 없이 편안하다']}
 function face(box,cv,img,look,art,photo){drawFace(cv,sprite(look,art));img.hidden=!photo;if(photo&&img.getAttribute('src')!==photo)img.src=photo}
 function renderUI(){
   if(!on)return;$('wallet').textContent=`은화 ${G.won}닢`;$('codeChip').hidden=!code;$('codeChip').textContent=code?roomName(code)?`${roomName(code)} · ${code}`:`방 ${code}`:'';$('nameBtn').hidden=!code;$('skipBtn').hidden=!G.tut;
@@ -768,26 +777,26 @@ function renderUI(){
   if(P.hold&&!P.fish){const h=P.hold,b=Date.now()-h.at<SIP;menu=h.k==='rod'?[['낚싯줄을 휙 던진다 (F)',castRod],['가방에 넣는다',putBack],...(menu||[])]:h.k==='net'?[['잠자리채를 휘두른다 (F)',swing],['가방에 넣는다',putBack],...(menu||[])]:h.k==='dipper'?[[h.w?`물을 끼얹는다 (F) · ${h.w}번 남음`:dipIn()?'물을 다시 뜬다 (F)':'바가지가 비었다 · 온천칸에서 다시 뜬다',()=>splash()],['바가지를 돌려놓는다',dipBack],...(menu||[]).filter(q=>q[1]!==dipBack)]:h.k==='jar'?[['반딧불이 병을 가방에 넣는다',putBack],...(menu||[])]:[[b?(isDrink(h.k)?'꿀꺽꿀꺽…':'냠냠…'):`${ITEMS[h.k][0]} ${isDrink(h.k)?'마시기':'먹기'} (Q) · ${3-h.n}번 남음`,sip],...(h.n?[]:[['가방에 넣는다',putBack]]),...(menu||[])]}
   menu=playMenu(menu);
   $('camBtn').hidden=!camOn();$('eatBtn').hidden=!P.hold||TOOL(P.hold.k);$('eatBtn').textContent=P.hold&&isDrink(P.hold.k)?'마시기':'먹기';
-  $('c1t').textContent=P.nol?'널뛰기':P.rid?`${F?.name||'친구'}의 등`:P.pit?'모래구멍 속':P.sit?P.sit.o:o?o.n:rname(G.room);
-  set('c1',$('c1t').textContent+(menu?menu.map(q=>q[0]).join('|'):'-')+(o?o.x:'')+playable()+!!P.lie,()=>$('c1').replaceChildren(...(menu?menu.map(q=>btn(q[0],()=>{P.go=null;q[1]();renderUI()})):[el('p','',{sub:'가스등이 켜진 낯선 승강장. 차장이 오른쪽에 서 있다.',casino:'폭죽 룰렛, 과일 게임기, 리듬 게임기가 있는 칸. 은화를 불릴 수 있다.',onsen:'왼쪽 문은 도박차. 뜨거운 물과 큰 창이 있는 칸. 목욕 뒤에는 바나나우유.',cabin:'두 사람의 침대차. 왼쪽 문은 온천칸, 오른쪽 문은 전망차다.',lounge:'창이 가장 큰 칸. 피아노와 망원경, 카드 탁자가 있다.',dining:'화덕과 매점이 있는 칸. 좋은 냄새가 난다.',green:'잎사귀 냄새가 나는 칸. 화분이 열두 개 있다.',st:'아래로 내려가면 마을이다. 가게, 의상실, 낚시터가 있다.'}[G.room])])));
-  const ks=Object.keys(G.items);set('c2',JSON.stringify(G.items)+!!F+P.hold?.k+mediaKey()+G.cam+G.camIn+G.warp,()=>{const L=ks.filter(isEat).concat(ks.filter(k=>!isEat(k)&&k!=='ticket')).slice(0,40);
-    $('c2').replaceChildren(...(L.length?L.map(k=>{const d=el('div','it');d.innerHTML=iconSvg(k);d.append(el('span','',`${ITEMS[k][0]} ${G.items[k]}`));const eat=isEat(k)||TOOL(k);d.append(eat?btn(P.hold?.k===k?'들고 있음':'들기',()=>hold(k),'',P.hold?.k===k):FPOW[k]?btn('자랑하기',()=>showOff(k)):el('span'));d.append(F?btn('건네기',()=>give(k)):el('span'));return d}):G.pics.length?[]:[el('p','','가방이 가볍다.')]),...picRows());if(G.cam){const d=el('div','it');d.innerHTML=iconSvg('camera');d.append(el('span','','카메라'),btn(camOn()?'넣기':'꺼내기',camFlip),camOn()?btn('찰칵',takePhoto):el('span'));$('c2').prepend(d);$('c2').querySelector(':scope>p')?.remove()}
+  $('c1t').textContent=P.nol?'널뛰기':P.rid?`${fOf(byPid(P.rid.by))?.name||'친구'}의 등`:P.pit?'모래구멍 속':P.sit?P.sit.o:o?o.n:rname(G.room);
+  set('c1',$('c1t').textContent+(menu?menu.map(q=>q[0]).join('|'):'-')+(o?o.x:'')+playable()+!!P.lie,()=>$('c1').replaceChildren(...(menu?menu.map(q=>btn(q[0],()=>{P.go=null;q[1]();renderUI()})):[el('p','',{sub:'가스등이 켜진 낯선 승강장. 차장이 오른쪽에 서 있다.',casino:'폭죽 룰렛, 과일 게임기, 리듬 게임기가 있는 칸. 은화를 불릴 수 있다.',onsen:'왼쪽 문은 도박차. 뜨거운 물과 큰 창이 있는 칸. 목욕 뒤에는 바나나우유.',cabin:'침대가 둘 있는 침대차. 왼쪽 문은 온천칸, 오른쪽 문은 전망차다.',lounge:'창이 가장 큰 칸. 피아노와 망원경, 카드 탁자가 있다.',dining:'화덕과 매점이 있는 칸. 좋은 냄새가 난다.',green:'잎사귀 냄새가 나는 칸. 화분이 열두 개 있다.',st:'아래로 내려가면 마을이다. 가게, 의상실, 낚시터가 있다.'}[G.room])])));
+  const ks=Object.keys(G.items);set('c2',JSON.stringify(G.items)+(F?F.name+(crew.length>1):'')+P.hold?.k+mediaKey()+G.cam+G.camIn+G.warp,()=>{const L=ks.filter(isEat).concat(ks.filter(k=>!isEat(k)&&k!=='ticket')).slice(0,40);
+    $('c2').replaceChildren(...(L.length?L.map(k=>{const d=el('div','it');d.innerHTML=iconSvg(k);d.append(el('span','',`${ITEMS[k][0]} ${G.items[k]}`));const eat=isEat(k)||TOOL(k);d.append(eat?btn(P.hold?.k===k?'들고 있음':'들기',()=>hold(k),'',P.hold?.k===k):FPOW[k]?btn('자랑하기',()=>showOff(k)):el('span'));d.append(F?btn(crew.length>1?`${F.name}에게`:'건네기',()=>give(k)):el('span'));return d}):G.pics.length?[]:[el('p','','가방이 가볍다.')]),...picRows());if(G.cam){const d=el('div','it');d.innerHTML=iconSvg('camera');d.append(el('span','','카메라'),btn(camOn()?'넣기':'꺼내기',camFlip),camOn()?btn('찰칵',takePhoto):el('span'));$('c2').prepend(d);$('c2').querySelector(':scope>p')?.remove()}
     $('inv').replaceChildren(...(G.cam?[(()=>{const b=btn('',()=>{if(playable())camFlip()},camOn()?'on':'');b.innerHTML=iconSvg('camera');b.setAttribute('aria-label',camOn()?'카메라 넣기':'카메라 꺼내기');b.onpointerenter=e=>tipAt(camOn()?'카메라: 클릭하면 넣는다':'카메라: 클릭하면 꺼낸다',e);b.onpointerleave=()=>tipAt('');return b})()]:[]),...(G.warp?[warpSlot()]:[]),...ks.map(k=>{const b=btn('',()=>{if(playable())isEat(k)||TOOL(k)?hold(k):use(k)});b.innerHTML=iconSvg(k);b.append(el('b','',G.items[k]));b.setAttribute('aria-label',`${ITEMS[k][0]} ${G.items[k]}개`);b.onpointerenter=e=>tipAt(`${ITEMS[k][0]}: ${ITEMS[k][1]}`,e);b.onpointerleave=()=>tipAt('');return b}),...Array(Math.max(0,8-ks.length-(G.cam?1:0)-(G.warp?1:0))).fill().map(()=>el('i')))});
   if(!$('c3').children.length)$('c3').append(...[['손 흔들기','wave'],['하이파이브','five'],['춤추기','dance'],['꽃잎 뿌리기','petal'],['하트','heart']].map(([t,k])=>btn(t,()=>emote(k))),btn('뽀뽀하기',()=>kiss()));
   noteUI();routeUI();{const w=P.lie?bedMate(P.lie.i)?'밀치기':'':P.hold?.k==='net'?'휘두르기':P.hold?.k==='rod'?'낚기':P.hold?.k==='dipper'?P.hold.w||!dipIn()?'끼얹기':'물 뜨기':P.sit?.bath?'물 뿌리기':G.room==='st'&&G.snow?'던지기':'';$('snowBtn').hidden=!w;$('snowBtn').textContent=w||'던지기'}$('actBtn').textContent=P.nol?'구르기':P.rid||P.pit?'연타!':P.lie?'일어나기':P.fish?'당기기':'조사';
   const h=P.lie&&bedMate(P.lie.i)?'낑겼다! F로 밀친다 · 움직이면 일어난다':P.nol?nolMate()?'판에 닿는 순간 E! · 방향키로 내려온다':'친구를 기다리는 중 · 방향키로 내려온다':P.rid?'E를 연타하면 등에서 내려온다':P.pit?'E를 연타하면 모래에서 빠져나온다':P.carry&&!near?`${P.carry.g?.o.name||F?.name||''} 업는 중 · E로 내려놓는다`:P.lie?'누워 있는 동안 기운이 빨리 찬다 · 움직이면 일어난다':iced()?'꽁꽁 얼었다! 잠깐만 기다리자':P.fish?(P.fish.up?'잡았다!':P.fish.key?'E나 클릭을 연타해서 끌어올리자!':fishBite()?'지금! E 또는 클릭':'찌를 지켜보자. 쑥 들어가면 E'):P.sit?P.sit.bath?'F로 물을 뿌린다 · WASD로 돌아다닌다 · E로 나온다':'앉아 있다. 움직이면 일어난다':near?`${near.n} · E 또는 클릭`:'WASD / 방향키 이동 · Shift 달리기';if($('hint').textContent!==h)$('hint').textContent=h;
 }
 function youUI(){const B=$('you');
-  if(!F)return set('you','none'+code+(offP?offP.pid+offP.name+agoOf(offP.at)+ghostDoing():''),()=>{
-    if(code&&offP){const p=el('div','prof'),f=el('div','photo'),c=el('canvas'),im=el('img'),x=el('div','fields');im.alt='';f.append(c,im);f.style.opacity=.75;face(f,c,im,offP.look,offP.art,offP.photo);x.append(el('b','',offP.name),el('q','',offP.info||'한마디가 없다'));p.append(f,x);const u=el('ul','effects');u.append(el('li','',ghostDoing()||'쉬는 중'),el('li','',`마지막 접속 ${agoOf(offP.at)}`));return B.replaceChildren(p,u,el('p','sub',`친구가 방 ${code}에 들어오면 바로 만나요.`))}
+  if(!F){const offP=offs[deckI()];return set('you','none'+code+deckKey()+(offP?offP.pid+offP.name+agoOf(offP.at)+ghostDoing(deckI()):''),()=>{
+    if(code&&offP){const p=el('div','prof'),f=el('div','photo'),c=el('canvas'),im=el('img'),x=el('div','fields');im.alt='';f.append(c,im);f.style.opacity=.75;face(f,c,im,offP.look,offP.art,offP.photo);x.append(el('b','',offP.name),el('q','',offP.info||'한마디가 없다'));p.append(f,x);const u=el('ul','effects');u.append(el('li','',ghostDoing(deckI())||'쉬는 중'),el('li','',`마지막 접속 ${agoOf(offP.at)}`));return B.replaceChildren(...deck([p,u],'#6a7086'),el('p','sub',`친구가 방 ${code}에 들어오면 바로 만나요.`))}
     const p=el('div','prof'),f=el('div','photo empty','?'),x=el('div','fields');x.append(el('b','','빈 좌석'),el('q','',code?'친구를 기다리는 중':'혼자 여행하는 중'));p.append(f,x);const v=el('div','invite');v.style.marginTop='12px';
     if(code){const c=btn(code,copyCode,'code');c.title='눌러서 복사';v.append(c,el('p','','친구가 같은 페이지에서 이 코드를 넣으면 만나요. 이 방은 계속 남아 있어서, 내가 없을 때도 친구가 들어올 수 있어요.'))}else v.append(btn('서버 고르러 가기',()=>$('leaveBtn').click(),'go'),el('p','','지금까지 모은 것은 이 캐릭터가 그대로 가지고 있어요.'));
-    B.replaceChildren(p,v)});
-  frExtra();const act={piano:'피아노를 치는 중',star:'망원경을 보는 중',pot:'화덕 앞에 있다',card:'카드 탁자에 있다',gun:'폭죽 룰렛을 하는 중',slot:'과일 게임기를 돌리는 중',rhy:'리듬 게임을 하는 중',sit:'자리에 앉아 있다'}[live().st===2?'':F.act]||(live().nl?'널을 뛰는 중':Array.isArray(live().rd)?'업혀 있는 중':fPit()?'모래에 파묻힌 중':live().st===2?'온천을 하는 중':live().lie?'자는 중':live().fi?'낚시하는 중':live().fz?'얼어 있는 중':'돌아다니는 중'),pt=friendPts();
-  set('you',JSON.stringify([F.name,F.info,F.look,frArt.length,frPhoto.length,F.m,F.room,act,pt]),()=>{const p=el('div','prof'),f=el('div','photo'),c=el('canvas'),im=el('img'),x=el('div','fields');im.alt='';f.append(c,im);face(f,c,im,F.look,frArt,frPhoto);x.append(el('b','',F.name),el('q','',F.info||'한마디가 없다'));p.append(f,x);
-    const m=el('div');m.innerHTML=meters(F.m);const u=el('ul','effects');u.append(el('li','',`${rname(F.room)}에서 ${act}`));const r=el('div');r.innerHTML=`<div class="meter" style="--c:var(--rose)"><div><span>우정</span><span>${frName(pt)} · ${pt}</span></div><i><b style="width:${pt}%"></b></i></div>`;B.replaceChildren(p,m,u,r)})}
-function routeUI(){const L=line();set('cars',G.room+(F?.room||''),()=>{$('cars').replaceChildren(...(CARS[G.room]?ORDER:[...ORDER]).map(k=>{const s=el('span',G.room===k?'on':'',CARS[k].n);if(G.room===k)s.append(el('u'));if(F?.room===k)s.append(el('u','y'));return s}))});
-  const q=$('cars').querySelector('u:not(.y)'),y=$('cars').querySelector('u.y');if(q)q.style.left=P.x/roomW(G.room)*92+'%';if(y&&F)y.style.left=F.x/roomW(F.room)*92+'%';
+    B.replaceChildren(p,v)})}
+  eachF(frExtra);const act={piano:'피아노를 치는 중',star:'망원경을 보는 중',pot:'화덕 앞에 있다',card:'카드 탁자에 있다',gun:'폭죽 룰렛을 하는 중',slot:'과일 게임기를 돌리는 중',rhy:'리듬 게임을 하는 중',sit:'자리에 앉아 있다'}[live().st===2?'':F.act]||(live().nl?'널을 뛰는 중':Array.isArray(live().rd)?'업혀 있는 중':riderOf(live())?`${josa(riderOf(live()),'을','를')} 업고 있는 중`:fPit()?'모래에 파묻힌 중':live().st===2?'온천을 하는 중':live().lie?'자는 중':live().fi?'낚시하는 중':live().fz?'얼어 있는 중':'돌아다니는 중'),pt=friendPts();
+  set('you',deckKey()+JSON.stringify([F.name,F.info,F.look,frArt.length,frPhoto.length,F.m,F.room,act,pt]),()=>{const p=el('div','prof'),f=el('div','photo'),c=el('canvas'),im=el('img'),x=el('div','fields');im.alt='';f.append(c,im);face(f,c,im,F.look,frArt,frPhoto);x.append(el('b','',F.name),el('q','',F.info||'한마디가 없다'));p.append(f,x);
+    const m=el('div');m.innerHTML=meters(F.m);const u=el('ul','effects');u.append(el('li','',`${rname(F.room)}에서 ${act}`));const r=el('div');r.innerHTML=`<div class="meter" style="--c:var(--rose)"><div><span>우정</span><span>${frName(pt)} · ${pt}</span></div><i><b style="width:${pt}%"></b></i></div>`;B.replaceChildren(...deck([p,m,u,r],foc.col))})}
+function routeUI(){const L=line();set('cars',G.room+crew.map(c=>fOf(c).room+c.col).join(),()=>{$('cars').replaceChildren(...ORDER.map(k=>{const s=el('span',G.room===k?'on':'',CARS[k].n);if(G.room===k)s.append(el('u'));for(const c of crew)if(fOf(c).room===k){const u=el('u','y');u.dataset.c=c.col;u.style.background=c.col;s.append(u)}return s}))});
+  const q=$('cars').querySelector('u:not(.y)');if(q)q.style.left=P.x/roomW(G.room)*92+'%';for(const c of crew){const u=$('cars').querySelector(`u.y[data-c="${c.col}"]`);if(u)u.style.left=fOf(c).x/roomW(fOf(c).room)*92+'%'}
   const L2=line();$('nextT').textContent=G.tut?'승강장: 특급 열차를 기다리는 중':L.moving?`${SCENES[L.k].n} · ${stName(L)}까지 ${mmss(L.left)}`:`${stName(L)} 정차 중 · 출발 버튼을 누르면 떠나요`;$('nextB').style.width=(L.moving?L2.u/RIDE:1)*100+'%'}
 
 /* ===== 미니맵 ===== */
@@ -799,13 +808,13 @@ function drawRoomMap(g,r,x,y,w,h,big){const L=line(),RW=roomW(r),H=roomH(r),top=
   for(const o of L_){const c=o.shop?'#f2a0b8':MC[o.t];if(o.t==='water')continue;if(o.t==='bath'){px(g,X(o.x),Y(o.y),o.w*z,o.h*z,'#5fb0b8');continue}const hh=Math.min(o.h,o.dep||16);px(g,X(o.x),Y(o.wall?110:o.y+o.h-hh),Math.max(2,o.w*z),Math.max(2,hh*z),c||'#a6764f')}
   if(big&&r==='st'){g.font='13px "IBM Plex Sans KR",sans-serif';g.textAlign='center';for(const [t,a,b] of [[VIL[L.k].shop[0],116,228],[VIL[L.k].tailor,582,214],...VIL[L.k].fishAt.map(q=>['낚시터',q[0]+15,q[1]-16])]){const q=g.measureText(t).width;px(g,X(a)-q/2-4,Y(b)-13,q+8,18,'rgba(12,18,40,.8)');g.fillStyle='#f6efdf';g.fillText(t,X(a),Y(b))}}
   const dot=(p,c)=>{const a=X(p.x),b=Y(p.y),R=big?7:5;g.fillStyle='#0c1228';g.beginPath();g.arc(a,b,R+2,0,TAU);g.fill();g.fillStyle=c;g.beginPath();g.arc(a,b,R,0,TAU);g.fill()};
-  for(const q of ghosts())if(q.room===r)dot(q,'#b98792');if(F&&F.room===r)dot(F,'#ef9fae');if(G.room===r)dot(P,'#ecc983')}
+  for(const q of ghosts())if(q.room===r)dot(q,'#b98792');for(const c of crew)if(fOf(c).room===r)dot(fOf(c),c.col);if(G.room===r)dot(P,'#ecc983')}
 function miniDraw(){const c=$('miniC'),w=c.clientWidth,d=Math.min(2,devicePixelRatio||1);if(!w)return;const W=w*d|0,H=W*.62|0;if(c.width!==W||c.height!==H){c.width=W;c.height=H}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);const w_=W/d,h_=H/d;px(g,0,0,w_,h_,'#0c1228');
   drawRoomMap(g,G.room,0,0,w_,h_-30);
-  // 열차 전체에서 둘의 위치
+  // 열차 전체에서 모두의 위치
   const n=ORDER.length+1,cw=w_/n;[...ORDER,'st'].forEach((r,i)=>{const me=r===G.room||r==='st'&&G.room==='sub',y=h_-24;px(g,i*cw+1,y,cw-3,20,me?'#33427a':'#1e2a57');px(g,i*cw+1,y+18,cw-3,2,me?GOLD:'#33427a');g.fillStyle='#f6efdf';g.font='13px "IBM Plex Sans KR",sans-serif';g.textAlign='center';g.fillText(['도박','온천','침대','전망','식당','온실','밖'][i],i*cw+cw/2-1,y+13);
-    const fh=F&&(r===F.room||r==='st'&&F.room==='sub'),gh=ghosts().some(q=>q.room===r);if(fh||gh){g.fillStyle=fh?'#ef9fae':'#b98792';g.beginPath();g.arc(i*cw+cw-6,y+3,4,0,TAU);g.fill()}if(me){g.fillStyle='#ecc983';g.beginPath();g.arc(i*cw+5,y+3,4,0,TAU);g.fill()}});
-  const t=F?F.room===G.room?`${josa(F.name,'과','와')} 같은 곳에 있어요`:`${josa(F.name,'은','는')} ${rname(F.room)}에 있어요`:ghosts()[0]?`${josa(ghosts()[0].o.name,'은','는')} ${ghostDoing()}`:'친구가 타면 분홍 점으로 보여요';if($('miniT').textContent!==t)$('miniT').textContent=t}
+    const D=[...crew.filter(c=>r===fOf(c).room||r==='st'&&fOf(c).room==='sub').map(c=>c.col),...(ghosts().some(q=>q.room===r)?['#b98792']:[])];D.forEach((c,k)=>{g.fillStyle=c;g.beginPath();g.arc(i*cw+cw-6-k*(D.length>3?5:8),y+3,D.length>3?3:4,0,TAU);g.fill()});if(me){g.fillStyle='#ecc983';g.beginPath();g.arc(i*cw+5,y+3,4,0,TAU);g.fill()}});
+  const near_=namesF(here),t=crew.length>1&&near_.length?`${josa(near_.join(', '),'과','와')} 같은 곳에 있어요`:F?F.room===G.room?`${josa(F.name,'과','와')} 같은 곳에 있어요`:`${josa(F.name,'은','는')} ${rname(F.room)}에 있어요`:ghosts()[0]?`${josa(ghosts()[0].o.name,'은','는')} ${ghostDoing()}`:'친구가 타면 분홍 점으로 보여요';if($('miniT').textContent!==t)$('miniT').textContent=t}
 $('miniC').onclick=()=>{if(playable())open_('map')};
 setInterval(()=>{if(on){miniDraw();if(panel?.t==='map')mapDraw()}},200);
 
@@ -827,10 +836,10 @@ const pcC={};function postcard(i){if(pcC[i])return pcC[i];const c=mkc(220,SH),o=
 
 /* ===== 1초마다 ===== */
 setInterval(()=>{if(!on)return;const L=line();
-  G.warm=clamp(G.warm-(warmed()?0:G.room==='st'&&L.k===0?.12:.03),0,100);if(P.sit&&P.sit.win){G.calm=clamp(G.calm+.6,0,100);G.warm=clamp(G.warm+(P.sit.bath?5:.1),0,100);if(P.sit.bath){G.alb.bath=1;G.pep=100;G.hot=Date.now()+180e3;const s=(Date.now()-P.sit.at)/1000|0;if(s===2||s>9&&s%14===0){mySay={t:pick(['하아… 따숩다~','뜨끈뜨끈하다','노곤노곤…','여기서 살고 싶다']),at:Date.now()};pushPresence(1)}}const s=Date.now()-P.sit.at,tg=F&&F.room===G.room&&live()?.st;
-    if(s>9000&&!L.sub){const v=tg?2:1;if((G.alb.post[L.k]||0)<v){G.alb.post[L.k]=v;log(`‘${SCENES[L.k].n}’ 엽서를 ${v>1?'둘이 함께 본 풍경으로':'앨범에'} 붙였다.`);toast(v>1?`‘${SCENES[L.k].n}’ 엽서에 함께 도장이 찍혔어요`:`‘${SCENES[L.k].n}’ 엽서를 받았어요`);ding();save()}}
-    if(tg&&++sitT%15===0)friendUp(1)}
-  if(room){readFriend();if(F)lost=0}else refund();renderUI()},1000);let sitT=0;
+  G.warm=clamp(G.warm-(warmed()?0:G.room==='st'&&L.k===0?.12:.03),0,100);if(P.sit&&P.sit.win){G.calm=clamp(G.calm+.6,0,100);G.warm=clamp(G.warm+(P.sit.bath?5:.1),0,100);if(P.sit.bath){G.alb.bath=1;G.pep=100;G.hot=Date.now()+180e3;const s=(Date.now()-P.sit.at)/1000|0;if(s===2||s>9&&s%14===0){mySay={t:pick(['하아… 따숩다~','뜨끈뜨끈하다','노곤노곤…','여기서 살고 싶다']),at:Date.now()};pushPresence(1)}}const s=Date.now()-P.sit.at,tg=someF(()=>here()&&live().st);
+    if(s>9000&&!L.sub){const v=tg?2:1;if((G.alb.post[L.k]||0)<v){G.alb.post[L.k]=v;log(`‘${SCENES[L.k].n}’ 엽서를 ${v>1?'함께 본 풍경으로':'앨범에'} 붙였다.`);toast(v>1?`‘${SCENES[L.k].n}’ 엽서에 함께 도장이 찍혔어요`:`‘${SCENES[L.k].n}’ 엽서를 받았어요`);ding();save()}}
+    if(tg&&++sitT%15===0)eachF(()=>{if(here()&&live().st)friendUp(1)})}
+  readFriend();refund();renderUI()},1000);let sitT=0;
 let wasMoving=null;setInterval(()=>{if(!on)return;const m=line().moving;if(wasMoving!==null&&m!==wasMoving&&!G.tut){const L=line();chime();log(m?`열차가 ${josa(SCENES[L.k].st,'을','를')} 향해 떠난다.`:`${stName(L)}에 섰다. 침대차 승강구로 내릴 수 있다.`);toast(m?'출발합니다!':`${stName(L)}에 섰어요. 침대차 승강구로 내려 보세요`);renderUI()}wasMoving=m},500);
 setInterval(()=>{if(on){save()}},8000);
 document.addEventListener('visibilitychange',()=>{if(on&&document.hidden){save();srvSave()}});
@@ -869,7 +878,7 @@ $('roomNo').onclick=()=>$('roomDlg').close('');$('mkRoom').onclick=()=>{if(ready
 $('start').onsubmit=e=>{e.preventDefault();const c=$('inCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==4){$('err').textContent='친구가 알려 준 코드 4자를 넣어 주세요.';return}start(c,!ME.rooms.some(r=>r.c===c))};
 function begin(){on=true;document.body.classList.add('on');$('title').hidden=true;$('app').hidden=false;$('myInfo').value=G.info;for(const k in last)delete last[k];wasMoving=null;
   if(G.tut){G.tut=1;G.room='sub';P.x=150;P.y=164;S.train=0}else{beganAt=Date.now();if(G.room==='sub'||G.room==='st'&&!behind()&&(line().moving||line().sub)||!CARS[G.room]&&G.room!=='st'){G.room='cabin';P.x=300;P.y=150}else{if(G.room==='st'&&!G.stAt)G.stAt=[code,G.trn.v];P.x=G.x;P.y=G.y}}
-  setTimeout(srvSave,800);P.sit=P.lie=P.fish=P.hold=P.carry=P.rid=P.pit=P.nol=P.yank=null;P.ice=P.fall=0;myTicket=false;chatShow(false);co.ev=null;absorbed=null;OB=objs();renderUI();if(code)log(`${roomName(code)?`‘${roomName(code)}’ 방`:`방 ${code}`}에 들어왔다. 이 방은 계속 남아 있어서 언제든 혼자서도, 둘이서도 탈 수 있다.`);if(G.tut)tutIntro();else if(behind())wakeBed();else log('다시 열차에 올랐다.');window.scrollTo(0,0)}
+  setTimeout(srvSave,800);P.sit=P.lie=P.fish=P.hold=P.carry=P.rid=P.pit=P.nol=P.yank=null;P.ice=P.fall=0;myTicket=false;chatShow(false);co.ev=null;evO={v:null,m:{}};OB=objs();renderUI();if(code)log(`${roomName(code)?`‘${roomName(code)}’ 방`:`방 ${code}`}에 들어왔다. 이 방은 계속 남아 있어서 언제든 혼자서도, 여럿이서도 탈 수 있다.`);if(G.tut)tutIntro();else if(behind())wakeBed();else log('다시 열차에 올랐다.');window.scrollTo(0,0)}
 $('myInfo').oninput=e=>{G.info=str(e.target.value,24);save()};
 $('leaveBtn').onclick=()=>{save();srvSave();close_();$('talk').hidden=$('codeChip').hidden=true;talkDone=null;S.busy=false;on=false;leaveRoom();try{sessionStorage.removeItem(SESS)}catch{}document.body.classList.remove('on');$('app').hidden=true;$('title').hidden=false;$('inName').value=G.name;$('inCode').value='';pv();charsUI();roomsUI();srvNames()};
 $('studioBtn').onclick=()=>{if(!S.busy)open_('studio')};$('helpBtn').onclick=()=>$('help').showModal();

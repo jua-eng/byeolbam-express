@@ -30,7 +30,7 @@ XUI.order=()=>{const B=$('pB'),g=el('div','goods'),tabs=el('div','row'),K=Object
 const WAIT={x:392,y:150,f:-1,st:'idle',path:[],k:''},WLOOK={b:'short',h:3,e:0,s:0,o:0,t:0};
 const waiterObj=()=>O('waiter','웨이터','검은 조끼에 하얀 앞치마. 흔들리는 열차에서도 접시를 놓친 적이 없다.',WAIT.x-15,WAIT.y-50,30,50,{act:'waiter',soft:1});
 DRAW.waiter=(g,o,t)=>{drawChar(g,sprite(WLOOK),15,50,WAIT.f,t,{walk:WAIT.path.length>0});px(g,10,43,11,6,'#ffffff');px(g,10,43,11,1,'#cfd8e8');px(g,13,39,2,1,'#1a1a2a');px(g,16,39,2,1,'#1a1a2a');px(g,15,39,1,1,'#d8434c');if(WAIT.k){const x=WAIT.f>0?22:-1;px(g,x,30,11,2,'#dfe6f2');px(g,x+2,32,7,1,'#9aa3bd');icon(g,WAIT.k,x+1,22)}};
-ACT.waiter=()=>[['주문한다',()=>open_('order')],['말을 건다',tell('웨이터',pick(['“오늘은 스테이크가 좋습니다. 어제도 좋았고, 내일도 좋을 겁니다.”','“앉아 계시면 자리로 가져다드리겠습니다.”','“두 분이 한 접시를 나눠 드셔도 포크는 두 개 드리지요.”']),2)]];
+ACT.waiter=()=>[['주문한다',()=>open_('order')],['말을 건다',tell('웨이터',pick(['“오늘은 스테이크가 좋습니다. 어제도 좋았고, 내일도 좋을 겁니다.”','“앉아 계시면 자리로 가져다드리겠습니다.”','“한 접시를 나눠 드셔도 포크는 사람 수만큼 드리지요.”']),2)]];
 const walkOn=(q,v,dt)=>{const p=q.path[0];if(!p)return false;const dx=p[0]-q.x,dy=p[1]-q.y,d=Math.hypot(dx,dy),s=v*dt;if(Math.abs(dx)>.5)q.f=dx>0?1:-1;if(d<=s){q.x=p[0];q.y=p[1];q.path.shift()}else{q.x+=dx/d*s;q.y+=dy/d*s}return true};
 function serveStep(dt){const W=WAIT,n=G.ord||[];if(!n.length&&W.st!=='back'){W.st='idle';W.k='';if(!W.path.length&&Math.random()<dt/9000)W.path=[[200+R(330),150]];walkOn(W,.03,dt);return}
   if(G.room!=='dining'){if(n.length){for(const k of n)add(k);log('웨이터가 주문한 음식을 싸서 가방에 넣어 주었다.');G.ord=[];save()}W.st='idle';W.k='';W.path=[];return}
@@ -53,16 +53,16 @@ XUI.deal=()=>{const B=$('pB'),g=el('div','goods'),row=(k,n,d,b)=>{const q=el('di
 let mapR='cabin';const mapC2=mkc(720,480);
 const mapRooms=()=>[...ORDER,line().sub?'sub':'st'];
 function mapOpen(){keys.clear();P.go=null;$('talk').hidden=true;panel={t:'map',act:''};mapR=G.room;$('mapov').hidden=false;mapTabs();mapDraw();pushPresence(1);renderUI();$('mapX').focus({preventScroll:true})}
-function mapTabs(){$('mapTabs').replaceChildren(...mapRooms().map(r=>{const b=btn(CARS[r]?.n||(r==='sub'?'승강장':VIL[line().k].n),()=>{mapR=r;mapTabs();mapDraw()});b.setAttribute('aria-pressed',mapR===r);if(G.room===r)b.append(el('i'));if(F?.room===r||ghosts().some(q=>q.room===r))b.append(el('i','y'));return b}))}
+function mapTabs(){$('mapTabs').replaceChildren(...mapRooms().map(r=>{const b=btn(CARS[r]?.n||(r==='sub'?'승강장':VIL[line().k].n),()=>{mapR=r;mapTabs();mapDraw()});b.setAttribute('aria-pressed',mapR===r);if(G.room===r)b.append(el('i'));for(const c of crew)if(fOf(c).room===r){const i=el('i','y');i.style.background=c.col;b.append(i)}if(ghosts().some(q=>q.room===r))b.append(el('i','y'));return b}))}
 function mapDraw(){const r=mapR,L=line(),W=roomW(r),H=roomH(r),top=CARS[r]?0:36,c=$('mapC'),t=performance.now();if(c.width!==W||c.height!==H-top){c.width=W;c.height=H-top}c.style.width=`min(100%,${(62*W/(H-top)).toFixed(1)}vh)`;const g=c.getContext('2d');g.setTransform(1,0,0,1,0,-top);g.imageSmoothingEnabled=false;px(g,0,0,W,H,'#0a0e1e');roomPic(g,r,L,t,W,H);g.setTransform(1,0,0,1,0,0);
-  const who=[];if(G.room===r)who.push(G.name);if(F?.room===r)who.push(F.name);for(const q of ghosts())if(q.room===r)who.push(q.o.name);$('mapT').textContent=rname(r);const far=r==='st'&&L.moving,n=who.length?`${who.join(', ')} 여기 있음`:'아무도 없음';$('mapN').textContent=`${n} · ${far?'달리는 중이라 아직 내릴 수 없다':G.room===r?'바닥을 누르면 그곳으로 걸어간다':G.warp?'순간이동 회중시계를 쓸 수 있다':'도박차 딜러가 순간이동 회중시계를 판다'}`;$('mapGo').hidden=!G.warp||G.room===r||far||!!G.tut}
+  const who=[];if(G.room===r)who.push(G.name);who.push(...namesF(()=>F.room===r));for(const q of ghosts())if(q.room===r)who.push(q.o.name);$('mapT').textContent=rname(r);const far=r==='st'&&L.moving,n=who.length?`${who.join(', ')} 여기 있음`:'아무도 없음';$('mapN').textContent=`${n} · ${far?'달리는 중이라 아직 내릴 수 없다':G.room===r?'바닥을 누르면 그곳으로 걸어간다':G.warp?'순간이동 회중시계를 쓸 수 있다':'도박차 딜러가 순간이동 회중시계를 판다'}`;$('mapGo').hidden=!G.warp||G.room===r||far||!!G.tut}
 function roomPic(g,r,L,t,W,H){const car=CARS[r];
   if(car){g.save();g.beginPath();g.rect(0,0,W,140);g.clip();g.translate(0,-CARY);L.sub?drawTunnel(g,W,L.dist,t):drawScene(g,L.k,W,L.dist,t,CARY);g.restore();g.drawImage(carBg(r),0,0);for(const [x,y] of lampsOf(r))wallLamp(g,x,y)}
   else{if(r==='st')drawScene(g,L.k,W,0,t);g.drawImage(platBg(r==='sub'?'sub':L.k),0,0);if(r==='st'){g.drawImage(villageBg(L.k),0,0);villageWater(g,L.k,t)}g.drawImage(trainSide(),-150,36);px(g,81,56,10,52,'#ffdf9b')}
   const a=[];for(const o of objs(r)){if(['friend','ghost'].includes(o.act)||o.t==='water'||o.t==='door'&&!o.hatch)continue;a.push([o.wall?0:['bath','cushion','pit','nol'].includes(o.t)?1:o.y+o.h,()=>{if(o.t==='npc')return drawChar(g,sprite(COND),o.x+15,o.y+50,1,t);if(o.t==='folk')return drawChar(g,sprite(VLOOK[o.k][o.i]),o.x+15,o.y+50,1,t);if(o.hatch){px(g,o.x,o.y,24,78,GOLD);px(g,o.x+1,o.y+1,22,77,'#24366b');px(g,o.x+5,o.y+8,14,28,'#ffdf9b');return}g.save();g.translate(o.x,o.y);DRAW[o.t]?.(g,o,t);g.restore()}])}
   if(r==='onsen'){const q=FIX.onsen.find(q=>q.t==='bath');a.push([q.y+q.h-6,()=>bathSpout(g,q,t)])}
-  const man=(look,art,p,lie,mine)=>{const bed=lie&&FIX.cabin.find(q=>q.act==='bed'&&q.i===lie),x=bed?bed.x+38:p.x,y=bed?bed.y+44:p.y;a.push([bed?bed.y+bed.h+1:y,()=>{const sp=sprite(look,art);if(bed)drawSleeper(g,[sp],bed,t);else drawChar(g,sp,x,y,p.f||p.face||1,t)}]);a.push([9e3,()=>{const Y=y-(bed?62:56)+Math.sin(t/260)*2,c=mine?'#ffcf6b':'#ff9ab0';for(let i=0;i<6;i++)px(g,x-6+i,Y+i,12-i*2,1,c)}])};
-  for(const q of ghosts())if(q.room===r)man(q.o.look,q.o.art,q,q.st==='lie'?q.bed:0);if(F&&F.room===r)man(F.look,frArt,F,F.p.lie|0);if(G.room===r)man(G.look,G.art,P,P.lie?.i,1);
+  const man=(look,art,p,lie,mine,col)=>{const bed=lie&&FIX.cabin.find(q=>q.act==='bed'&&q.i===lie),x=bed?bed.x+38:p.x,y=bed?bed.y+44:p.y;a.push([bed?bed.y+bed.h+1:y,()=>{const sp=sprite(look,art);if(bed)drawSleeper(g,[sp],bed,t);else drawChar(g,sp,x,y,p.f||p.face||1,t)}]);a.push([9e3,()=>{const Y=y-(bed?62:56)+Math.sin(t/260)*2,c=mine?'#ffcf6b':col||'#ff9ab0';for(let i=0;i<6;i++)px(g,x-6+i,Y+i,12-i*2,1,c)}])};
+  for(const q of ghosts())if(q.room===r)man(q.o.look,q.o.art,q,q.st==='lie'?q.bed:0);eachF(c=>{if(F.room===r)man(F.look,frArt,F,F.p.lie|0,0,c.col)});if(G.room===r)man(G.look,G.art,P,P.lie?.i,1);
   a.sort((x,y)=>x[0]-y[0]).forEach(q=>q[1]());
   if(!car){g.globalAlpha=.4;px(g,0,0,W,H,SCENES[L.k].amb);g.globalAlpha=1}}
 $('mapX').onclick=()=>close_();$('mapov').onclick=e=>{if(e.target===$('mapov'))close_()};
@@ -76,7 +76,7 @@ function warpSlot(){const b=btn('',()=>{if(playable())open_('map')});b.innerHTML
    마지막으로 본 모습으로 열차와 마을을 돌아다닌다. 내 화면에서만 움직이고, 친구가 들어오면 사라진다. */
 const GH=new Map(),AIS={casino:144,onsen:228,cabin:153,lounge:143,dining:153,green:153};
 function ghosts(){if(F||!code||G.tut||!offs.length)return[];return offs.map(o=>{let q=GH.get(o.pid);if(!q){const r=pick(['cabin','lounge','dining','onsen']);GH.set(o.pid,q={room:r,x:60+R(400),y:AIS[r],f:1,path:[],st:'',until:0,goal:'',label:'둘러보는 중',dt:R(3000),hold:null})}q.o=o;return q})}
-const ghostDoing=()=>{const q=ghosts()[0];return q?`${rname(q.room)}에서 ${q.label}`:''};
+const ghostDoing=(i=0)=>{const q=ghosts()[i];return q?`${rname(q.room)}에서 ${q.label}`:''};
 const gSay=(q,t,d=2600)=>q.say={t,to:Date.now()+d};
 function gTo(q,x,y){if(CARS[q.room]){const A=AIS[q.room];q.path=[[q.x,A],[x,A],[x,y]]}
   else{const up=v=>v<204,M=322;q.path=up(q.y)&&up(y)?[[q.x,154],[x,154],[x,y]]:up(q.y)?[[q.x,154],[360,154],[360,M],[x,M],[x,y]]:up(y)?[[q.x,M],[360,M],[360,154],[x,154],[x,y]]:[[q.x,M],[x,M],[x,y]]}q.path=q.path.filter((p,i,a)=>Math.hypot(p[0]-(i?a[i-1][0]:q.x),p[1]-(i?a[i-1][1]:q.y))>1)}

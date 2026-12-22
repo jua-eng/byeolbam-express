@@ -30,26 +30,26 @@ function slotUI(){const B=$('pB'),R_=el('div','reels'),msg=el('p','center','같�
 
 /* ===== 폭죽 룰렛 ===== */
 let gn=null,gunLast=[0,0],gunAnim=null,gunBits=[];
-const gunFoe=()=>{const c=gn?.m==='duo'&&duo('gun')?live().gun:null;return c&&c.m==='duo'?c:null};
+const gunFoe=()=>{const c=gn?.m==='duo'&&duo('gun')?duP().gun:null;return c&&c.m==='duo'?c:null};
 const gunPub=()=>{co.gun={m:gn.m,r:gn.r,n:gn.n,b:gn.bet,k:gn.rdy,s:gn.s,p:gn.st?1:0,l:gunLast};pushPresence(1)};
 function gunRound(r){if(gn.st)gunLast=[gn.r,gn.s];Object.assign(gn,{r,n:R(1e8),rdy:0,s:0,st:null});gunAnim=null;gunBits=[];gn.bet=[...GBET].reverse().find(v=>v<=Math.min(gn.bet,G.won))||0;gunPub();gunUI()}
 const GBET=[0,2,5,10,20,50];
 function gunMode(m){gn={m,r:1,n:0,bet:gn?.bet??5,rdy:0,s:0,st:null};const c=gunFoe();gunRound(c?num(c.r,1,1e6,1)+(c.p?1:0):1)}
-function gunOpen(){gn=null;const c=duo('gun')?live().gun:null;gunMode(c?.m==='duo'?'duo':'npc');requestAnimationFrame(gunDraw)}
+function gunOpen(){gn=null;const c=duo('gun')?duP().gun:null;gunMode(c?.m==='duo'?'duo':'npc');requestAnimationFrame(gunDraw)}
 const gunMine=()=>gn.st&&!gn.st.over&&(gn.st.T%2===0)===gn.st.first;
 function gunStart(b,first,stake){gn.st={b,first,stake,T:0,over:''};gunAnim=null;gunBits=[];bell(hz(7),0,.08);if(gn.m==='npc')gunNpc();gunPub();gunUI()}
 function gunNpc(){const st=gn.st;if(!st||st.over||gunMine())return;setTimeout(()=>{if(gn?.st===st&&panel?.t==='gun'&&!st.over&&!gunMine())gunShot()},1700)}
 function gunShot(){const st=gn.st,me=gunMine(),bang=st.T===st.b;st.T++;gunAnim={at:performance.now(),me,bang};if(!bang){bell(hz(-5),.45,.12,.15)}
-  if(bang){st.over=me?'win':'lose';setTimeout(()=>{clack(1);[0,4,7,12].forEach((q,i)=>bell(hz(q+(me?12:5)),i*.07,.12))},450);const d=gn.m==='duo';if(me){G.won+=st.stake;G.luck=(G.luck||0)+1;feel(0,8)}else{G.won=Math.max(0,G.won-st.stake);feel(0,4)}if(d)friendUp(2);const w=d?F?.name||'친구':'딜러';log(me?`폭죽 룰렛에서 ${josa(w,'을','를')} 이겼다!${st.stake?` 은화 ${st.stake}닢을 땄다.`:''}`:`폭죽 룰렛에서 졌다. 머리에 색종이가 잔뜩 붙었다.${st.stake?` 은화 ${st.stake}닢을 냈다.`:''}`);save()}
+  if(bang){st.over=me?'win':'lose';setTimeout(()=>{clack(1);[0,4,7,12].forEach((q,i)=>bell(hz(q+(me?12:5)),i*.07,.12))},450);const d=gn.m==='duo';if(me){G.won+=st.stake;G.luck=(G.luck||0)+1;feel(0,8)}else{G.won=Math.max(0,G.won-st.stake);feel(0,4)}if(d)duUp(2);const w=d?duN():'딜러';log(me?`폭죽 룰렛에서 ${josa(w,'을','를')} 이겼다!${st.stake?` 은화 ${st.stake}닢을 땄다.`:''}`:`폭죽 룰렛에서 졌다. 머리에 색종이가 잔뜩 붙었다.${st.stake?` 은화 ${st.stake}닢을 냈다.`:''}`);save()}
   if(gn.m==='npc')gunNpc();gunUI();renderUI()}
 function gunFire(){if(!gunMine()||gunAnim&&performance.now()-gunAnim.at<900)return;gn.s++;gunShot();gunPub()}
 function gunSync(){if(panel?.t!=='gun'||!gn||gn.m!=='duo')return;const c=gunFoe();if(!c)return gunUI();const r=num(c.r,1,1e6,1),st=gn.st;
-  if(!st&&r===gn.r&&gn.rdy&&c.k){const q=gn.n+num(c.n,0,1e8);gunStart(q%6,(((q/6|0)+gn.r)%2)===role(),Math.min(gn.bet,num(c.b,0,50)));}
+  if(!st&&r===gn.r&&gn.rdy&&c.k){const q=gn.n+num(c.n,0,1e8);gunStart(q%6,(((q/6|0)+gn.r)%2)===duR(),Math.min(gn.bet,num(c.b,0,50)));}
   if(gn.st&&!gn.st.over){const s=r===gn.r?num(c.s,0,3)|0:Array.isArray(c.l)&&c.l[0]===gn.r?num(c.l[1],0,3)|0:-1;if(s<0)return gunRound(r);while(!gn.st.over&&!gunMine()&&gn.st.T-gn.s<s)gunShot()}
   else if(!gn.st&&r>gn.r)gunRound(r);
   gunUI()}
 let gunKey='';
-function gunUI(){if(panel?.t!=='gun'||!gn)return;const B=$('pB'),c=gunFoe(),st=gn.st,duo_=gn.m==='duo',who=duo_?F?.name||'친구':'딜러',k=JSON.stringify([gn,!!c,c?.k,c?.b,G.won,!!F]);if(k===gunKey&&$('gunC'))return;gunKey=k;
+function gunUI(){if(panel?.t!=='gun'||!gn)return;const B=$('pB'),c=gunFoe(),st=gn.st,duo_=gn.m==='duo',who=duo_?duN():'딜러',k=JSON.stringify([gn,!!c,c?.k,c?.b,G.won,!!F]);if(k===gunKey&&$('gunC'))return;gunKey=k;
   let cv=$('gunC');if(!cv){cv=el('canvas');cv.id='gunC';cv.width=240;cv.height=100;cv.setAttribute('aria-label','폭죽 룰렛 장면')}
   const tabs=el('div','row center');for(const [m,t] of [['npc','딜러와'],['duo','친구와']]){const b=btn(t,()=>gunMode(m),'',m==='duo'&&!F||!!(st&&!st.over));b.setAttribute('aria-pressed',gn.m===m);tabs.append(b)}
   const p=el('p','center'),r=el('div','row center');
@@ -65,7 +65,7 @@ function gunDraw(t){if(panel?.t!=='gun'||!gn)return;requestAnimationFrame(gunDra
   px(g,0,0,240,100,'#3a1f3f');for(let x=0;x<240;x+=20)px(g,x,0,1,70,'#4a2850');px(g,0,70,240,30,'#5a2038');px(g,0,70,240,1,GOLD);
   for(let i=0;i<6;i++){const u=st&&i<st.T,b=u&&i===st.b;px(g,84+i*12,6,9,9,b?'#ffd36b':u?'#22152a':'#f6efdf');px(g,86+i*12,8,5,5,b?'#ff6a5a':u?'#3a2a44':'#c9b38a')}
   const A=gunAnim,e=A?t-A.at:9e9,boom=A?.bang&&e>450,sh=A&&e<1000?A.me:st&&!st.over?gunMine():null,rec=boom&&e<700?3:0;
-  const foeS=gn.m==='duo'?(F?sprite(F.look,frArt):null):sprite(DEALER);
+  const foeS=gn.m==='duo'?(duC?sprite(fOf(duC).look,artOf(duC)):null):sprite(DEALER);
   drawChar(g,sprite(G.look,G.art),52-(sh===true?rec:0),88,1,t);if(foeS&&(gn.m==='npc'||fo))drawChar(g,foeS,188+(sh===false?rec:0),88,-1,t+700);
   const gun=(x,y,f)=>{px(g,f>0?x:x-13,y,13,4,'#f6c445');px(g,f>0?x+13:x-17,y-1,4,6,'#ff7a5a');px(g,f>0?x+1:x-5,y+4,4,5,'#3f6fa8');px(g,f>0?x+3:x-9,y+1,6,1,'#fff0b0')};
   if(sh===true)gun(64-rec,75,1);else if(sh===false)gun(176+rec,75,-1);else{px(g,96,84,48,3,'#a02c4c');gun(113,78,1)}
@@ -86,10 +86,10 @@ function chart(s,lv){const S_=RSONG[s],V=RLV[lv],q=rng(s*7+3+lv*13),ms=60e3/(S_.
   for(let r=0;r<V.r;r++)S_.n.forEach((n,i)=>{const d=S_.d(i);put(b*ms,n,n%4);if(d>=1&&q()<V.e)put((b+d/2)*ms,Math.min(7,n+2),(n+1+(q()*2|0))%4);if(d>=2&&lv===3)put((b+1.5)*ms,n,(n+3)%4);b+=d});return{a:a.sort((x,y)=>x.t-y.t),ms,len:b*ms}}
 const rhPay=sc=>Math.floor(sc/PAYPER),rhMax=(s,d)=>{const n=chart(s,d).a.length;return rhPay(n*100+[...Array(n)].reduce((t,_,i)=>t+Math.min(i+1,50),0))};
 function rhStart(e,s,d){const c=chart(s,d);rhSel={s,d};rh={e,s,d,...c,t0:performance.now()+2200,sc:0,cb:0,mx:0,ok:0,end:0,pop:[],msg:null,beat:0,flash:[0,0,0,0],pay:0};co.rhy={e,s,d,sc:0,f:0,j:[0,'',0]};pushPresence(1);rhUI()}
-const rhFoe=()=>{const c=duo('rhy')?live().rhy:null;return c&&num(c.e,0,9e15)?c:null};
-function rhSync(){if(panel?.t!=='rhy')return;const c=rhFoe();if(c&&RSONG[c.s]&&!c.f&&c.e>(rh?.e||0)&&(!rh||rh.end)&&Date.now()-rhOpenAt>300){toast(`${josa(F.name,'과','와')} 함께 시작해요!`);rhStart(c.e,c.s,num(c.d,0,3)|0)}rhDuel()}
+const rhFoe=()=>{const c=duo('rhy')?duP().rhy:null;return c&&num(c.e,0,9e15)?c:null};
+function rhSync(){if(panel?.t!=='rhy')return;const c=rhFoe();if(c&&RSONG[c.s]&&!c.f&&c.e>(rh?.e||0)&&(!rh||rh.end)&&Date.now()-rhOpenAt>300){toast(`${josa(duN(),'과','와')} 함께 시작해요!`);rhStart(c.e,c.s,num(c.d,0,3)|0)}rhDuel()}
 let rhOpenAt=0;
-function rhOpen(){rh=null;rhOpenAt=Date.now();const c=rhFoe();rhUI();if(c&&!c.f)$('rhI').textContent=`${josa(F.name,'이','가')} 연주하는 중이에요. 다음 곡부터 같이 해요.`;if(c)rh={e:c.e,end:1,idle:1};requestAnimationFrame(rhDraw)}
+function rhOpen(){rh=null;rhOpenAt=Date.now();const c=rhFoe();rhUI();if(c&&!c.f)$('rhI').textContent=`${josa(duN(),'이','가')} 연주하는 중이에요. 다음 곡부터 같이 해요.`;if(c)rh={e:c.e,end:1,idle:1};requestAnimationFrame(rhDraw)}
 function rhUI(){const B=$('pB'),play=rh&&!rh.end,r=el('div','row center');RSONG.forEach((q,i)=>{const b=btn(q.t,()=>{rhSel.s=i;rhUI()},'',!!play);b.setAttribute('aria-pressed',rhSel.s===i);r.append(b)});
   const r2=el('div','row center');RLV.forEach((q,i)=>{const b=btn(q.t,()=>{rhSel.d=i;rhUI()},'',!!play);b.setAttribute('aria-pressed',rhSel.d===i);r2.append(b)});r2.append(btn(rh?.end&&!rh.idle?'다시 하기':'시작',()=>rhStart(Math.max(Date.now(),(rh?.e||0)+1),rhSel.s,rhSel.d),'go',!!play));
   let c=$('rhC');if(!c){c=el('canvas');c.id='rhC';c.width=360;c.height=300;c.onpointerdown=e=>{e.preventDefault();const q=c.getBoundingClientRect();rhHit(clamp((e.clientX-q.left)/q.width*4|0,0,3))}}
@@ -97,7 +97,7 @@ function rhUI(){const B=$('pB'),play=rh&&!rh.end,r=el('div','row center');RSONG.
 function rhKey(e){const l=['KeyD','KeyF','KeyJ','KeyK'].indexOf(e.code),a=['ArrowLeft','ArrowDown','ArrowUp','ArrowRight'].indexOf(e.key),k=l>=0?l:a;if(k<0||!rh||rh.end)return false;e.preventDefault();if(!e.repeat)rhHit(k);return true}
 function rhHit(l){if(!rh||rh.end)return;const now=performance.now()-rh.t0;rh.flash[l]=performance.now();let b=null,bd=RLV[rh.d].w[1]+1;for(const n of rh.a){if(n.h||n.l!==l)continue;const d=Math.abs(n.t-now);if(d<bd){bd=d;b=n}}if(!b)return;const p=bd<=RLV[rh.d].w[0];b.h=1;rh.ok+=p?100:60;rh.cb++;rh.mx=Math.max(rh.mx,rh.cb);rh.sc+=(p?100:60)+Math.min(rh.cb,50);rh.msg={t:p?'딱 좋아!':'좋아',at:performance.now(),c:p?'#ffd36b':'#7be0a8'};rh.pop.push({l,at:performance.now()});rhTell(p?0:1);bell(hz(SCALE[b.n]+12),0,.13,.8)}
 function rhEnd(){const q=rh.ok/(rh.a.length*100),k=q>=.9?0:q>=.75?1:q>=.5?2:3,pay=rhPay(rh.sc);rh.end=1;rh.rank='SABC'[k];G.won+=pay;feel(0,10);if(k<2)G.luck=(G.luck||0)+1;co.rhy.sc=rh.sc;co.rhy.f=1;pushPresence(1);rh.txt=`${rh.rank} 등급! ${rh.sc}점, 최고 ${rh.mx}번 연속. 은화 ${pay}닢을 받았어요.`;log(`리듬 게임 ‘${RSONG[rh.s].t}’에서 ${rh.rank} 등급을 받았다. 은화 ${pay}닢.`);ding();save();rhUI();renderUI();rhDuel()}
-function rhDuel(){const c=rhFoe();if(!rh?.end||rh.idle||rh.duel||!c||c.e!==rh.e)return;if(!c.f)return $('rhI')&&($('rhI').textContent=rh.txt+` ${josa(F.name,'은','는')} 아직 연주하는 중이에요.`);rh.duel=1;const f=num(c.sc,0,1e6),w=rh.sc>f;if(w)G.won+=2;friendUp(3);rh.txt+=` ${F.name} ${f}점. ${w?'이겨서 은화 2닢을 더 받았어요!':rh.sc===f?'비겼어요!':'이번엔 친구가 이겼어요.'}`;log(`${josa(F.name,'과','와')} 리듬 대결을 했다. ${w?'이겼다!':rh.sc===f?'비겼다.':'졌다.'}`);save();rhUI();renderUI()}
+function rhDuel(){const c=rhFoe();if(!rh?.end||rh.idle||rh.duel||!c||c.e!==rh.e)return;if(!c.f)return $('rhI')&&($('rhI').textContent=rh.txt+` ${josa(duN(),'은','는')} 아직 연주하는 중이에요.`);rh.duel=1;const f=num(c.sc,0,1e6),w=rh.sc>f;if(w)G.won+=2;duUp(3);rh.txt+=` ${duN()} ${f}점. ${w?'이겨서 은화 2닢을 더 받았어요!':rh.sc===f?'비겼어요!':'이번엔 친구가 이겼어요.'}`;log(`${josa(duN(),'과','와')} 리듬 대결을 했다. ${w?'이겼다!':rh.sc===f?'비겼다.':'졌다.'}`);save();rhUI();renderUI()}
 /* 판정을 옆 친구에게 알린다: [몇 번째, 최근 여섯 개의 판정, 연속] */
 const rhTell=k=>{if(co.rhy)co.rhy.j=[co.rhy.j[0]+1,(co.rhy.j[1]+k).slice(-6),rh.cb]};
 let rhPub=0;
@@ -111,7 +111,7 @@ function rhDraw(t){if(panel?.t!=='rhy')return;requestAnimationFrame(rhDraw);cons
   rh.pop=rh.pop.filter(p=>t-p.at<260);for(const p of rh.pop){const q=(t-p.at)/260;g.globalAlpha=1-q;g.strokeStyle=LC[p.l];g.lineWidth=4;g.strokeRect(p.l*LW+LW/2-30-q*12,Y-10-q*12,60+q*24,20+q*24);g.globalAlpha=1}
   if(rh.msg&&t-rh.msg.at<500){g.font='20px Galmuri11,sans-serif';g.fillStyle=rh.msg.c;g.fillText(rh.msg.t,W/2,190)}
   g.font='16px Galmuri11,sans-serif';g.textAlign='left';g.fillStyle='#f6efdf';g.fillText(`${rh.sc}점`,8,22);g.fillStyle='#ecd08e';g.fillText(`은화 ${rhPay(rh.sc)}닢`,8,42);if(rh.cb>2){g.textAlign='center';g.fillStyle='#ffd36b';g.fillText(`${rh.cb}번 연속`,W/2,22)}
-  const f=rhFoe();if(f&&f.e===rh.e){g.textAlign='right';g.fillStyle='#ef9fae';g.fillText(`${F.name} ${num(f.sc,0,1e6)|0}점`,W-8,22)}
+  const f=rhFoe();if(f&&f.e===rh.e){g.textAlign='right';g.fillStyle='#ef9fae';g.fillText(`${duN()} ${num(f.sc,0,1e6)|0}점`,W-8,22)}
   if(rh.end){g.textAlign='center';g.font='64px Galmuri11,sans-serif';g.fillStyle='#ffd36b';g.fillText(rh.rank,W/2,150)}}
 function casinoSync(){gunSync();rhSync()}
 setInterval(()=>{if(on&&panel?.t==='gun')gunSync()},700);
