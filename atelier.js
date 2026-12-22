@@ -35,7 +35,7 @@ function paintUI(){const B=$('pB'),a=picRead(G.easel[paintAt])||new Uint8Array(C
   tl.append(...tools,undo,clr);sz.append(...sizes);const fin=el('div','row');fin.append(name,done);side.append(pal,tl,sz,fin,el('p','sub','그리다 나가도 캔버스에 그대로 남아요.'));w.append(c,side);B.replaceChildren(w);show();sync()}
 
 /* ===== 앨범에서 크게 보기 ===== */
-let viewAt=['pic',''],shots;const SHOTK='byeolbam.photos.';
+let viewAt=['pic',''],shots;const SHOTK=NSK+'photos.';
 const shotLoad=()=>{const q=lsGet(SHOTK+G.pid);return Array.isArray(q)?q.filter(s=>typeof s?.src==='string'&&s.src.startsWith('data:image/')):[]};shots=shotLoad();
 const shotSave=()=>{try{localStorage.setItem(SHOTK+G.pid,JSON.stringify(shots));return true}catch{return false}};
 const viewList=()=>[...shots.map(s=>['shot',s]),...G.pics.map(s=>['pic',s])];

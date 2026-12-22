@@ -101,7 +101,7 @@ function bodySprite(look,art){
   if(art){const [url,code]=art.split('#'),a=artC.get(url);
     if(!a){artC.set(url,'loading');const im=new Image();im.onload=()=>{const c=mkc(N,N),g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;const z=Math.min(1,N/im.width,N/im.height),w=Math.round(im.width*z),h=Math.round(im.height*z);g.drawImage(im,(N-w)>>1,N-h,w,h);artC.set(url,g.getImageData(0,0,N,N));globalThis.onArt?.()};im.src=url}
     if(!a||a==='loading')return{f:framesOf(paintLook(l))};
-    const c=wearArt(a,code||'',l);s={f:[c,c,c,c],custom:1};sprC.set(key,s)}
+    const c=wearArt(a,code||'',l);s={f:[c,c,c,shutEyes(c,l.t?wearArt(a,code||'',{...l,t:0}):c,code)],custom:1};sprC.set(key,s)}
   else{s={f:framesOf(paintLook(l))};sprC.set(key,s)}
   if(sprC.size>120)sprC.delete(sprC.keys().next().value);
   return s;

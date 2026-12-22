@@ -10,18 +10,18 @@ const KEY='byeolbam.save',SESS='byeolbam.session';
 const fresh=()=>({v:1,at:0,pid:uid(),name:'',info:'',look:{...DEFLOOK,h:R(3),o:1+R(5)},art:'',photo:'',warm:80,calm:80,pep:100,won:30,items:{seed_potato:1,seed_tea:1},farm:Array(12).fill(null),trn:{v:-1,dep:0},own:{o:[],t:[]},hits:0,pics:[],easel:['','',''],picOut:[],picGot:[],cam:0,req:{v:-9,i:[]},cd:{},
   alb:{post:{},star:{},song:{},dish:{},keep:{},event:{},fish:{},bug:{}},fr:{},claimed:[],out:[],picked:{v:0,ids:[]},evd:{},tut:1,seen:0,room:'sub',x:150,y:158,memo:'',bgm:true,tune:0});
 /* 캐릭터는 한 명에 하나씩 따로 저장한다(돈, 가방, 옷, 앨범 모두). ME는 캐릭터 목록과 들렀던 서버 목록 */
-const CK='byeolbam.c.',MEK='byeolbam.me',CMAX=4;
+const NSK=window.SAVE_NS||'byeolbam.',CK=NSK+'c.',MEK=NSK+'me',CMAX=4; // SAVE_NS: 계정으로 로그인하면 계정마다 따로 쓰는 저장 자리
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const fill_=s=>{const f=fresh();return s&&s.v===1?{...f,...s,alb:{...f.alb,...s.alb},farm:[...(s.farm||[]),...f.farm].slice(0,12)}:null};
 const ME={v:1,cur:'',ch:[],rooms:[],del:{},rdel:{}};let meDirty=false;const dirty=new Set();
-const saveMe=()=>{meDirty=true;lsSet(MEK,ME)};
+const saveMe=()=>{if(window.SAVE_STOP)return;meDirty=true;lsSet(MEK,ME)};
 const charOf=pid=>fill_(lsGet(CK+pid));
 let G=(()=>{const m=lsGet(MEK);
   if(m&&m.v===1)Object.assign(ME,m);
-  else{const s=fill_(lsGet(KEY));if(s){if(s.name){ME.ch=[s.pid];ME.cur=s.pid;lsSet(CK+s.pid,s);const q=localStorage.getItem('byeolbam.photos');if(q)try{localStorage.setItem('byeolbam.photos.'+s.pid,q);localStorage.removeItem('byeolbam.photos')}catch{}saveMe()}else return s}}
+  else if(!window.SAVE_NS){const s=fill_(lsGet(KEY));if(s){if(s.name){ME.ch=[s.pid];ME.cur=s.pid;lsSet(CK+s.pid,s);const q=localStorage.getItem('byeolbam.photos');if(q)try{localStorage.setItem('byeolbam.photos.'+s.pid,q);localStorage.removeItem('byeolbam.photos')}catch{}saveMe()}else return s}}
   return charOf(ME.cur)||ME.ch.map(charOf).find(Boolean)||fresh()})();
 let on=false;
-const save=()=>{G.at=Date.now();G.x=P.x;G.y=P.y;if(!G.name&&!ME.ch.includes(G.pid))return;if(!ME.ch.includes(G.pid)||ME.cur!==G.pid){if(!ME.ch.includes(G.pid))ME.ch.push(G.pid);ME.cur=G.pid;saveMe()}dirty.add(G.pid);lsSet(CK+G.pid,G)};
+const save=()=>{if(window.SAVE_STOP)return;G.at=Date.now();G.x=P.x;G.y=P.y;if(!G.name&&!ME.ch.includes(G.pid))return;if(!ME.ch.includes(G.pid)||ME.cur!==G.pid){if(!ME.ch.includes(G.pid))ME.ch.push(G.pid);ME.cur=G.pid;saveMe()}dirty.add(G.pid);lsSet(CK+G.pid,G)};
 /* 서버(방)마다 열차 위치가 다르다. 들어갈 때 그 서버의 것으로 갈아 끼운다 */
 function worldTo(c){if(G.room==='st'&&!G.stAt)G.stAt=[G.wk||'',G.trn.v];const w=G.wr||={},k=G.wk||'';w[k]={trn:G.trn,picked:G.picked,req:G.req};const n=w[c]||{},f=fresh();G.wk=c;G.trn=n.trn||f.trn;G.picked=n.picked||f.picked;G.req=n.req||f.req}
 function roomNote(c,o){let r=ME.rooms.find(q=>q.c===c);if(!r)ME.rooms.push(r={c,w:[]});r.at=Date.now();Object.assign(r,o);saveMe();return r}
@@ -92,12 +92,12 @@ $('bgm').onclick=()=>{G.bgm=!G.bgm;if(out)out.gain.setTargetAtTime(G.bgm?.5:0,ac
 /* ===== 친구 연결: 방 하나에 둘 ===== */
 let hub=null,hubP=null,room=null,artR=null,photoR=null,code='',joinedAt=0,F=null,Fpos=null,lastPres='',presT=0,mySay=null,myEmo=null,partnerWas=null,frArt='',frPhoto='';
 const getHub=()=>hubP||=(async()=>{try{return hub=await window.claude?.use?.('room')||null}catch{return null}})();getHub();
-const okArt=s=>typeof s==='string'&&s.length<4000&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+(#[sl](\.-?\d{1,3}){5,9})?$/.test(s)?s:'';
+const okArt=s=>typeof s==='string'&&s.length<4000&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+(#[sl](\.-?\d{1,3}){5,18})?$/.test(s)?s:'';
 /* 그림에는 그릴 때의 모습을 함께 적어 둔다. 지운 그림은 artOld에 남겨 되돌릴 수 있게 한다 */
 if(G.art&&!G.art.includes('#'))G.art+='#'+lookCode(G.look).split('.').slice(0,6).join('.');
 const artQ=()=>(G.art.split('#')[1]||'').split('.'),putQ=q=>{G.art=G.art.split('#')[0]+'#'+q.join('.')};
 /* own: 밖에서 가져온 그림. 옷과 모자는 그림에 있는 그대로 두고, 고르면 그 위에 입힌다 */
-const setArt=(u,own)=>{if(G.art&&!u)G.artOld=G.art;if(!u)return G.art='';if(own){G.look.t=0;G.look.x=G.look.y=0}if(own)G.look.n=0;const q=[...lookCode(G.look).split('.'),0,normLook(G.look).n];if(own)q[4]=99;G.art=u+'#'+q.join('.')};
+const setArt=(u,own,eye)=>{if(G.art&&!u)G.artOld=G.art;if(!u)return G.art='';if(own){G.look.t=0;G.look.x=G.look.y=0}if(own)G.look.n=0;const q=[...lookCode(G.look).split('.'),0,normLook(G.look).n];if(own)q[4]=99;if(eye?.length)q.push(...eye);G.art=u+'#'+q.join('.')};
 const wearing=(t,i)=>{if(t!=='o'||!G.art)return(G.look[t]||0)===i;const q=artQ();return G.look.o===i&&(q[8]==='1'||+q[4]===i)};
 function wear(t,i){if(t==='t'&&G.look.t!==i)G.look.x=G.look.y=0;G.look[t]=i;if(t==='o'&&G.art){const q=artQ();q[8]=1;putQ(q)}}
 function unwear(t){if(t!=='o'){G.look[t]=0;return}if(!G.art){G.look.o=1;return}const q=artQ();q[8]=0;putQ(q);G.look.o=+q[4]<OUTFITS.length?+q[4]:1}
@@ -856,7 +856,7 @@ function charsUI(){const L=ME.ch.map(p=>p===G.pid?G:charOf(p)).filter(Boolean);i
   $('chars').replaceChildren(...L.map((q,i)=>{const b=btn('',()=>{if(q.pid!==G.pid){delSure='';useChar(q)}}),c=el('canvas');c.width=c.height=50;const s=sprite(q.look,q.art);if(s)c.getContext('2d').drawImage(s.f[0],0,0);b.append(c,el('b','',q.name||'새 승객'),el('small','',`은화 ${q.won}닢`));b.setAttribute('aria-pressed',q.pid===G.pid);b.dataset.pid=q.pid;return b}),
     ...(L.length<CMAX&&ME.ch.includes(G.pid)?[(()=>{const b=btn('',()=>{delSure='';const f=fresh();f.bgm=G.bgm;useChar(f);$('inName').focus()},'add');b.append(el('i','','+'),el('b','','새 캐릭터'),el('small','','처음부터 시작'));return b})()]:[]));
   const d=$('delChar');d.hidden=!ME.ch.includes(G.pid);d.textContent=delSure===G.pid?`정말 지울까요? ${G.name||'이 캐릭터'}의 은화와 가방도 사라져요`:'이 캐릭터 지우기'}
-$('delChar').onclick=()=>{const p=G.pid;if(delSure!==p){delSure=p;return charsUI()}delSure='';ME.del[p]=Date.now();ME.ch=ME.ch.filter(q=>q!==p);dirty.delete(p);try{localStorage.removeItem(CK+p);localStorage.removeItem('byeolbam.photos.'+p)}catch{}for(const r of ME.rooms)srvForget(r.c,p);ME.cur=ME.ch[0]||'';saveMe();const f=fresh();f.bgm=G.bgm;useChar(charOf(ME.cur)||f)};
+$('delChar').onclick=()=>{const p=G.pid;if(delSure!==p){delSure=p;return charsUI()}delSure='';ME.del[p]=Date.now();ME.ch=ME.ch.filter(q=>q!==p);dirty.delete(p);try{localStorage.removeItem(CK+p);localStorage.removeItem(NSK+'photos.'+p)}catch{}for(const r of ME.rooms)srvForget(r.c,p);ME.cur=ME.ch[0]||'';saveMe();const f=fresh();f.bgm=G.bgm;useChar(charOf(ME.cur)||f)};
 /* 서버 고르기 */
 function roomsUI(){const L=[...ME.rooms].sort((a,b)=>b.at-a.at),nm=p=>p===G.pid?G.name:charOf(p)?.name;$('rooms').hidden=!L.length;$('mkRoom').className=L.length?'':'go';
   $('rooms').replaceChildren(...L.map(r=>{const d=el('div','rm'),t=el('div'),w=(r.w||[]).map(q=>q.name).join(', '),x=btn('×',()=>{if(x.dataset.sure){ME.rooms=ME.rooms.filter(q=>q!==r);ME.rdel[r.c]=Date.now();saveMe();return roomsUI()}x.dataset.sure=1;x.textContent='목록에서 빼기'},'x');x.setAttribute('aria-label',`방 ${r.c} 목록에서 빼기`);
@@ -864,7 +864,7 @@ function roomsUI(){const L=[...ME.rooms].sort((a,b)=>b.at-a.at),nm=p=>p===G.pid?
 function ready(){G.name=str($('inName').value,12).trim();if(!G.name){$('err').textContent='이름을 먼저 적어 주세요.';$('inName').focus();return false}save();return true}
 let joining=false;
 async function start(c,typed){if(joining||!ready())return;joining=true;const bs=$('start').querySelectorAll('button');bs.forEach(b=>b.disabled=true);$('err').textContent=c?'승강장으로 가는 중이에요.':'';
-  try{await Promise.race([cloudReady,wait(3000)]);if(c)await enterRoom(c,typed);else worldTo('');$('err').textContent='';sess();begin()}catch(e){$('err').textContent=e.message}joining=false;bs.forEach(b=>b.disabled=false)}
+  try{const got=await Promise.race([cloudReady,wait(window.ACCT?15000:3000)]);if(window.ACCT&&!got)throw Error('계정에 저장된 캐릭터를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');if(c)await enterRoom(c,typed);else worldTo('');$('err').textContent='';sess();begin()}catch(e){$('err').textContent=e.message}joining=false;bs.forEach(b=>b.disabled=false)}
 $('roomNo').onclick=()=>$('roomDlg').close('');$('mkRoom').onclick=()=>{if(ready())askName('새 방의 이름을 정해 주세요','','만들기',n=>{newName=n;start(newCode())})};$('nameBtn').onclick=()=>{if(code)renameRoom(code)};$('solo').onclick=()=>start('');
 $('start').onsubmit=e=>{e.preventDefault();const c=$('inCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==4){$('err').textContent='친구가 알려 준 코드 4자를 넣어 주세요.';return}start(c,!ME.rooms.some(r=>r.c===c))};
 function begin(){on=true;document.body.classList.add('on');$('title').hidden=true;$('app').hidden=false;$('myInfo').value=G.info;for(const k in last)delete last[k];wasMoving=null;
@@ -876,6 +876,7 @@ $('studioBtn').onclick=()=>{if(!S.busy)open_('studio')};$('helpBtn').onclick=()=
 
 /* 로그인한 사람의 캐릭터와 서버 목록을 계정에도 둔다 (다른 기기에서 이어 하기). 안 되면 이 브라우저에만 남는다. */
 const domReady=new Promise(r=>document.readyState==='loading'?document.addEventListener('DOMContentLoaded',r):r());
+let cloudPush=async()=>true;
 const cloudReady=(async()=>{try{await domReady;const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const base=`data/users/${id}`,s=await db.collection(base).get();if(s.metadata?.fromCache)return;
   const seen={};let ch=0;const take=d=>{const o=fill_(JSON.parse(d.json));if(!o||!o.name||ME.del[o.pid])return;const l=o.pid===G.pid?G:charOf(o.pid);if(l&&ME.ch.includes(o.pid)&&l.at>=o.at)return;if(o.pid===G.pid&&on)return;lsSet(CK+o.pid,o);if(!ME.ch.includes(o.pid))ME.ch.push(o.pid);ch=1;if(o.pid===G.pid)useChar(charOf(o.pid)||o)};
   const D=s.docs.map(q=>[q.id,q.data()]),ix=D.find(q=>q[0]==='index')?.[1];
@@ -885,8 +886,8 @@ const cloudReady=(async()=>{try{await domReady;const [db,user]=await Promise.all
   if(ix&&ix.ch)ME.ch.sort((a,b)=>(ix.ch.indexOf(a)+1||99)-(ix.ch.indexOf(b)+1||99));
   saveMe();for(const p of ME.ch)if(!((charOf(p)?.at||0)<=(seen[p]||-1)))dirty.add(p);
   srvNames();if(!on){if(!ME.ch.includes(G.pid)&&!G.name&&ME.ch.length)useChar(ME.ch.map(charOf).filter(Boolean).sort((a,b)=>b.at-a.at)[0]);charsUI();roomsUI()}
-  let busy=false;const push=async()=>{if(busy)return;busy=true;
+  let busy=false;const push=cloudPush=async()=>{if(busy||window.SAVE_STOP)return false;busy=true;
     try{for(const p of [...dirty]){dirty.delete(p);const o=p===G.pid?G:charOf(p);if(o&&!ME.del[p])try{await db.doc(`${base}/c-${p}`).set({at:o.at,name:o.name,json:JSON.stringify(o)})}catch{dirty.add(p)}}
-      if(meDirty){meDirty=false;try{for(const p in ME.del)if(seen[p]){await db.doc(`${base}/c-${p}`).delete();delete seen[p]}}catch{}try{await db.doc(`${base}/index`).set({ch:ME.ch,rooms:ME.rooms,del:ME.del,rdel:ME.rdel,at:Date.now()})}catch{meDirty=true}}}finally{busy=false}};
-  setTimeout(push,1500);setInterval(push,20000)}catch{}})();
+      if(meDirty){meDirty=false;try{for(const p in ME.del)if(seen[p]){await db.doc(`${base}/c-${p}`).delete();delete seen[p]}}catch{}try{await db.doc(`${base}/index`).set({ch:ME.ch,rooms:ME.rooms,del:ME.del,rdel:ME.rdel,at:Date.now()})}catch{meDirty=true}}}finally{busy=false}const ok=!dirty.size&&!meDirty;window.onCloud?.(ok);return ok};
+  setTimeout(push,1500);setInterval(push,20000);return true}catch{}})();
 Promise.all([domReady,basesReady,Promise.race([Promise.all(['8px Galmuri7','12px Galmuri11'].map(f=>document.fonts.load(f,'No 가'))).catch(()=>{}),wait(1500)])]).then(()=>{ready_=1;pv();charsUI();roomsUI();srvNames();requestAnimationFrame(loop)});

@@ -8,9 +8,15 @@
         "$peer": {
           ".write": "auth != null && $room.matches(/^bb-[a-z0-9]{4}(_[apg])?$/) && (!data.exists() || data.child('u').val() === auth.uid) && (!newData.exists() || newData.child('u').val() === auth.uid)",
           ".validate": "newData.hasChildren(['u', 'p'])",
-          "u": { ".validate": "newData.isString()" },
-          "p": { ".validate": "newData.isString() && newData.val().length < 6000" },
-          "$other": { ".validate": false }
+          "u": {
+            ".validate": "newData.isString()"
+          },
+          "p": {
+            ".validate": "newData.isString() && newData.val().length < 6000"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     },
@@ -26,6 +32,40 @@
             ".write": "auth != null && $code.matches(/^[A-Z0-9]{4}$/) && $pid.matches(/^[A-Za-z0-9]{3,16}$/)",
             ".validate": "newData.isString() && newData.val().length < 10000"
           }
+        }
+      }
+    },
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid && auth.token.email != null",
+        ".write": "auth != null && auth.uid === $uid && auth.token.email != null && !newData.exists()",
+        "on": {
+          ".write": "auth != null && auth.uid === $uid && auth.token.email != null",
+          ".validate": "newData.isString() && newData.val().length < 40"
+        },
+        "d": {
+          "$k": {
+            ".write": "auth != null && auth.uid === $uid && auth.token.email != null",
+            ".validate": "newData.isString() && newData.val().length < 600000 && $k.matches(/^(index|c-[a-z0-9]{3,16})$/)"
+          }
+        },
+        "phx": {
+          "$pid": {
+            ".write": "auth != null && auth.uid === $uid && auth.token.email != null",
+            ".validate": "newData.isString() && newData.val().length < 1000 && $pid.matches(/^[a-z0-9]{3,16}$/)"
+          }
+        },
+        "ph": {
+          "$pid": {
+            ".write": "auth != null && auth.uid === $uid && auth.token.email != null && !newData.exists()",
+            "$id": {
+              ".write": "auth != null && auth.uid === $uid && auth.token.email != null",
+              ".validate": "newData.isString() && newData.val().length < 400000 && $pid.matches(/^[a-z0-9]{3,16}$/) && $id.matches(/^[a-z0-9]{3,16}$/)"
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
         }
       }
     }

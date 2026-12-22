@@ -6,3 +6,4 @@ window.FIREBASE_CONFIG={
   projectId:'starry-night-express-train',
   messagingSenderId:'298849542702',
   appId:'1:298849542702:web:657fcd5533b898b920f5bf'};
+window.ACCOUNTS=true; // 이메일 계정 기능
