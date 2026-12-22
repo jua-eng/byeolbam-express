@@ -1,0 +1,9 @@
+# 별밤 특급 열차
+
+친구와 둘이 19세기 특급 열차를 타고 여행하는 2인용 도트 웹게임입니다.
+
+- `index.html`과 `*.js`: 게임
+- `net.js`: 친구 연결과 방 저장 (Firebase Realtime Database, 익명 로그인)
+- `firebase-config.js`: Firebase 웹 설정. `null`이면 혼자 타기만 됩니다.
+- `database.rules.json`: Firebase 콘솔의 Realtime Database 규칙에 붙여넣는 내용
+- `vendor/`: Firebase JavaScript SDK (Apache-2.0)

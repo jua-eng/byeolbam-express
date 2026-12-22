@@ -1,0 +1,16 @@
+/* ===== 캐릭터 옮기기: 다른 주소나 다른 기기에서 이어 하도록 코드로 꺼내고 넣는다 (사진 앨범은 커서 빠진다) ===== */
+const MVH='BYEOL1.';
+const mvPipe=async(b,S)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new S('deflate-raw'))).arrayBuffer());
+async function mvOut(){save();const ch=ME.ch.map(p=>p===G.pid?G:charOf(p)).filter(q=>q?.name);if(!ch.length)return'';const z=await mvPipe(new TextEncoder().encode(JSON.stringify({ch,cur:ME.cur,rooms:ME.rooms})),CompressionStream);let s='';for(let i=0;i<z.length;i+=8192)s+=String.fromCharCode(...z.subarray(i,i+8192));return MVH+btoa(s)}
+async function mvIn(t){t=t.replace(/\s+/g,'');if(!t.startsWith(MVH))throw Error('이 게임의 옮기기 코드가 아니에요. 처음부터 끝까지 모두 복사했는지 확인해 주세요.');let d;
+  try{d=JSON.parse(new TextDecoder().decode(await mvPipe(Uint8Array.from(atob(t.slice(MVH.length)),c=>c.charCodeAt(0)),DecompressionStream)))}catch{throw Error('코드가 중간에 잘린 것 같아요. 다시 복사해서 붙여넣어 주세요.')}
+  const got=[],full=[];for(const q of Array.isArray(d.ch)?d.ch.slice(0,CMAX):[]){const c=fill_(q);if(!c||!/^[a-z0-9]{3,16}$/i.test(c.pid)||!str(c.name,12))continue;c.name=str(c.name,12);c.info=str(c.info,24);c.look=normLook(c.look);c.art=okArt(c.art);c.photo=okArt(c.photo);
+    if(!ME.ch.includes(c.pid)&&ME.ch.length>=CMAX){full.push(c.name);continue}delete ME.del[c.pid];if(!ME.ch.includes(c.pid))ME.ch.push(c.pid);lsSet(CK+c.pid,c);if(!lsGet(CK+c.pid))throw Error('이 브라우저가 저장을 막고 있어요. 시크릿 창이 아닌 보통 창에서 다시 해 주세요.');dirty.add(c.pid);got.push(c)}
+  if(!got.length)throw Error(full.length?`캐릭터는 ${CMAX}명까지예요. 하나를 지우고 다시 해 주세요.`:'코드에 캐릭터가 없어요.');
+  for(const r of Array.isArray(d.rooms)?d.rooms.slice(0,40):[]){const c=str(r?.c,4);if(!/^[A-Z0-9]{4}$/.test(c)||roomOf(c))continue;delete ME.rdel[c];ME.rooms.push({c,at:num(r.at,0,Date.now(),1),who:str(r.who,16),n:str(r.n,12),nt:num(r.nt,0,Date.now()),w:(Array.isArray(r.w)?r.w:[]).slice(0,3).map(q=>({pid:str(q?.pid,16),name:str(q?.name,12)}))})}
+  saveMe();G=got.find(c=>c.pid===d.cur)||got[0];const pick_=G;G=fresh();useChar(pick_);roomsUI();return{got,full}}
+{const d=el('dialog');d.id='moveDlg';d.setAttribute('aria-label','캐릭터 옮기기');const m=el('p','mvm'),a=el('textarea'),b=el('textarea');m.setAttribute('role','status');a.readOnly=true;a.hidden=true;a.setAttribute('aria-label','옮기기 코드');b.placeholder='복사한 코드를 여기에 붙여넣기';b.setAttribute('aria-label','붙여넣을 코드');
+  const out=btn('옮기기 코드 복사',async()=>{let t='';try{t=await mvOut()}catch{}if(!t)return m.textContent=ME.ch.length?'이 브라우저에서는 코드를 만들 수 없어요. 크롬이나 사파리 최신판에서 해 주세요.':'아직 옮길 캐릭터가 없어요.';a.value=t;try{await navigator.clipboard.writeText(t);m.textContent='코드를 복사했어요. 새 주소의 ‘캐릭터 옮기기’에 붙여넣으세요.'}catch{a.hidden=false;a.focus();a.select();m.textContent='아래 글자를 모두 복사해 주세요.'}},'go'),
+  inn=btn('이 코드로 불러오기',async()=>{try{const r=await mvIn(b.value);b.value='';m.textContent=`${r.got.map(c=>c.name).join(', ')} 불러왔어요.${r.full.length?` 자리가 없어서 ${r.full.join(', ')} 캐릭터는 못 가져왔어요.`:''}`}catch(e){m.textContent=e.message}});
+  d.append(el('h3','','캐릭터 옮기기'),el('p','sub','은화, 가방, 옷, 방 목록이 함께 옮겨져요. 사진 앨범은 옮겨지지 않아요. 같은 캐릭터가 이미 있으면 코드의 내용으로 바뀌어요.'),el('h4','','1. 원래 게임에서'),out,a,el('h4','','2. 새로 할 게임에서'),b,inn,m,btn('닫기',()=>d.close()));document.body.append(d);
+  const o=btn('캐릭터 옮기기',()=>{m.textContent='';a.hidden=true;d.showModal()});o.id='moveBtn';$('delChar').before(o)}

@@ -1,0 +1,33 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "live": {
+      "$room": {
+        ".read": "auth != null && $room.matches(/^bb-[a-z0-9]{4}(_[apg])?$/)",
+        "$peer": {
+          ".write": "auth != null && $room.matches(/^bb-[a-z0-9]{4}(_[apg])?$/) && (!data.exists() || data.child('u').val() === auth.uid) && (!newData.exists() || newData.child('u').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['u', 'p'])",
+          "u": { ".validate": "newData.isString()" },
+          "p": { ".validate": "newData.isString() && newData.val().length < 6000" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+    "store": {
+      "$code": {
+        ".read": "auth != null && $code.matches(/^[A-Z0-9]{4}$/)",
+        "d": {
+          ".write": "auth != null && $code.matches(/^[A-Z0-9]{4}$/)",
+          ".validate": "newData.isString() && newData.val().length < 500"
+        },
+        "p": {
+          "$pid": {
+            ".write": "auth != null && $code.matches(/^[A-Z0-9]{4}$/) && $pid.matches(/^[A-Za-z0-9]{3,16}$/)",
+            ".validate": "newData.isString() && newData.val().length < 10000"
+          }
+        }
+      }
+    }
+  }
+}
