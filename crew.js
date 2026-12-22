@@ -4,9 +4,9 @@
    아무도 꺼내지 않은 때의 F는 foc, 곧 오른쪽 프로필 카드에 보이는 친구다. */
 const CREWMAX=6,CCOL=['#ef9fae','#8fd0f0','#b4dc8c','#d3a9f0','#f5b87a'];
 let crew=[],cur=null,foc=null,deep=0;
-const mkCtx=()=>({F:null,Fpos:null,frArt:'',frPhoto:'',fsay:null,fEmo:null,fHold:null,skew:1e15,seenF:{say:0,ball:'',ice:0,emo:0,act:'',note:0,room:''},fUp:0,seenDig:0,fTaps:0,fHit:0,fFly:null,seenJ:0,seenJe:0,seenBk:0,seenSw:0,fSw:0,fFall:0,wasFl:0,seenFw:0,fCast:null,fYank:null,seenHk:0,seenPs:0,seenSh:0,seenNc:0,fShow:null,seenSp:0,fDip:0,cs:{a:[],last:null},kf:0,kfb:0,col:CCOL[0]});
-const stash=c=>Object.assign(c,{F,Fpos,frArt,frPhoto,fsay,fEmo,fHold,skew,seenF,fUp,seenDig,fTaps,fHit,fFly,seenJ,seenJe,seenBk,seenSw,fSw,fFall,wasFl,seenFw,fCast,fYank,seenHk,seenPs,seenSh,seenNc,fShow,seenSp,fDip,cs:CS.f,kf:kAt.f,kfb:kAt.fb});
-const load_=c=>{({F,Fpos,frArt,frPhoto,fsay,fEmo,fHold,skew,seenF,fUp,seenDig,fTaps,fHit,fFly,seenJ,seenJe,seenBk,seenSw,fSw,fFall,wasFl,seenFw,fCast,fYank,seenHk,seenPs,seenSh,seenNc,fShow,seenSp,fDip}=c);CS.f=c.cs;kAt.f=c.kf;kAt.fb=c.kfb};
+const mkCtx=()=>({F:null,Fpos:null,frArt:'',frPhoto:'',fsay:null,fEmo:null,fHold:null,skew:1e15,seenF:{say:0,ball:'',ice:0,emo:0,act:'',note:0,room:''},fUp:0,seenDig:0,fTaps:0,fHit:0,fFly:null,seenJ:0,seenJe:0,seenBk:0,seenSw:0,fSw:0,fFall:0,wasFl:0,seenFw:0,fCast:null,fYank:null,seenHk:0,seenPs:0,seenSh:0,seenNc:0,fShow:null,seenSp:0,fDip:0,seenSd:0,fSnHit:0,fSnT:0,fSnFull:0,cs:{a:[],last:null},kf:0,kfb:0,col:CCOL[0]});
+const stash=c=>Object.assign(c,{F,Fpos,frArt,frPhoto,fsay,fEmo,fHold,skew,seenF,fUp,seenDig,fTaps,fHit,fFly,seenJ,seenJe,seenBk,seenSw,fSw,fFall,wasFl,seenFw,fCast,fYank,seenHk,seenPs,seenSh,seenNc,fShow,seenSp,fDip,seenSd,fSnHit,fSnT,fSnFull,cs:CS.f,kf:kAt.f,kfb:kAt.fb});
+const load_=c=>{({F,Fpos,frArt,frPhoto,fsay,fEmo,fHold,skew,seenF,fUp,seenDig,fTaps,fHit,fFly,seenJ,seenJe,seenBk,seenSw,fSw,fFall,wasFl,seenFw,fCast,fYank,seenHk,seenPs,seenSh,seenNc,fShow,seenSp,fDip,seenSd,fSnHit,fSnT,fSnFull}=c);CS.f=c.cs;kAt.f=c.kf;kAt.fb=c.kfb};
 function swapF(c){if(cur&&c===cur)return;if(cur)stash(cur);cur=c||mkCtx();load_(cur)}
 function withF(c,fn){if(!c)return;const o=cur;swapF(c);deep++;try{return fn(c)}finally{deep--;swapF(deep?o:foc)}}
 const eachF=fn=>{for(const c of [...crew])withF(c,fn)},findF=fn=>crew.find(c=>withF(c,fn))||null,someF=fn=>!!findF(fn);
