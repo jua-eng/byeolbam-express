@@ -7,3 +7,4 @@ window.FIREBASE_CONFIG={
   messagingSenderId:'298849542702',
   appId:'1:298849542702:web:657fcd5533b898b920f5bf'};
 window.ACCOUNTS=true; // 이메일 계정 기능
+window.ASK_URL=''; // 문의가 오면 운영자에게 이메일을 보내 주는 주소 (Google Apps Script 웹 앱). 비어 있으면 Firebase에만 쌓인다

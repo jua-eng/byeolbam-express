@@ -69,22 +69,24 @@ const stName=(L=line())=>L.sub?'지하철 승강장':SCENES[L.k].st;
 const mmss=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
 /* ===== 소리 (WebAudio) ===== */
-let ac=null,out=null,gest=false,beatAt=0,bar=0,clackAt=0,noiseB=null;
+/* out: 전체(음표 버튼으로 끈다) → mus 배경음, sfx 효과음. 크기는 이 기기에 저장한다 */
+const VOLK='byeolbam.vol',VOL={m:70,s:70,...lsGet(VOLK)};let ac=null,out=null,mus=null,sfx=null,bus=null,gest=false,beatAt=0,bar=0,clackAt=0,noiseB=null;
 const TUNES=[['자장가 왈츠',[[0,4,7],[5,9,12],[7,11,14],[0,4,7]],720],['설원의 아침',[[9,12,16],[5,9,12],[0,4,7],[7,11,14]],860],['등불 산책',[[0,4,9],[2,5,9],[7,11,14],[4,7,12]],600]];
 const hz=n=>261.63*2**(n/12),SCALE=[0,2,4,5,7,9,11,12];
-function audio(){if(ac||!gest)return ac;try{ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=G.bgm?.5:0;out.connect(ac.destination);noiseB=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate);const d=noiseB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**2}catch{ac=null}return ac}
-function bell(f,at=0,v=.14,len=1.6){if(!audio()||!G.bgm)return;const n=ac.currentTime+at;for(const [m,q] of [[1,1],[2,.28],[4.02,.09]]){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*m;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v*q,n+.008);g.gain.exponentialRampToValueAtTime(.0001,n+len/m**.4);o.connect(g);g.connect(out);o.start(n);o.stop(n+len+.1)}}
+const volSet=()=>{if(!ac)return;mus.gain.value=clamp(VOL.m,0,100)/70;sfx.gain.value=clamp(VOL.s,0,100)/70};
+function audio(){if(ac||!gest)return ac;try{ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=G.bgm?.5:0;out.connect(ac.destination);mus=ac.createGain();sfx=ac.createGain();mus.connect(out);sfx.connect(out);volSet();noiseB=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate);const d=noiseB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**2}catch{ac=null}return ac}
+function bell(f,at=0,v=.14,len=1.6){if(!audio()||!G.bgm)return;const n=ac.currentTime+at;for(const [m,q] of [[1,1],[2,.28],[4.02,.09]]){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*m;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v*q,n+.008);g.gain.exponentialRampToValueAtTime(.0001,n+len/m**.4);o.connect(g);g.connect(bus||sfx);o.start(n);o.stop(n+len+.1)}}
 const chime=()=>[7,4,0].forEach((n,i)=>bell(hz(n+12),i*.3,.12)),ding=()=>{bell(hz(12),0,.1);bell(hz(16),.1,.1)};
-function clack(v){if(!ac||!G.bgm)return;for(const at of [0,.13]){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseB;f.type='lowpass';f.frequency.value=260;g.gain.value=v;s.connect(f);f.connect(g);g.connect(out);s.start(ac.currentTime+at)}}
+function clack(v){if(!ac||!G.bgm)return;for(const at of [0,.13]){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseB;f.type='lowpass';f.frequency.value=260;g.gain.value=v;s.connect(f);f.connect(g);g.connect(sfx);s.start(ac.currentTime+at)}}
 /* 첫 화면 곡 ‘밤의 승강장’: 단조 오르골. 여덟 마디 선율을 돌리고, 네 번째마다 선율을 쉰다. 0.3초 앞까지 미리 예약해서 박자가 흔들리지 않는다 */
 const NIGHT=[[[-15,-8,-3,0,4,0,-3,-8],[[0,16],[4,14],[6,12]]],[[-19,-12,-7,-3,0,-3,-7,-12],[[0,9],[4,12],[6,14]]],[[-12,-5,0,4,7,4,0,-5],[[0,16],[4,19]]],[[-17,-10,-5,-1,2,-1,-5,-10],[[0,14],[4,11],[6,12]]],
   [[-10,-3,2,5,9,5,2,-3],[[0,17],[4,16],[6,14]]],[[-15,-8,-3,0,4,0,-3,-8],[[0,16],[4,12]]],[[-20,-13,-8,-4,2,-4,-8,-13],[[0,11],[3,8],[4,14],[6,11]]],[[-15,-8,-3,0,4,0,-3,-8],[[0,9]]]];
 let nightI=0,nightAt=0;
 function nightStep(){const n=ac.currentTime;if(nightAt<n)nightAt=n+.06;while(nightAt<n+.3){const at=nightAt-n,k=nightI%64,[arp,mel]=NIGHT[k>>3],s=k%8,pass=(nightI/64|0)%4;bell(hz(arp[s]),at,s?.03:.06,s?2:3.2);if(pass<3)for(const [q,m] of mel)if(q===s){bell(hz(m),at,.075,3);if(pass===2)bell(hz(m+12),at+.02,.02,2.4)}nightI++;nightAt+=.33}}
-setInterval(()=>{if(!ac||!G.bgm||document.hidden)return;if(!on){if(ac.state==='running')nightStep();return}nightI=0;const n=ac.currentTime;
+setInterval(()=>{if(!ac||!G.bgm||document.hidden)return;if(!on){if(ac.state==='running'){bus=mus;nightStep();bus=null}return}nightI=0;const n=ac.currentTime;
   const L=line();if(CARS[G.room]&&L.speed>.15&&n>clackAt){clack(.35*L.speed);clackAt=n+.95/Math.max(.35,L.speed)}
   if(panel?.t==='piano'||panel?.t==='rhy')return;
-  if(n>beatAt){const [,ch,ms]=TUNES[G.tune%3],c=ch[(bar/3|0)%4],i=bar%3;bell(hz(c[0]-(i?0:12)+(i?c[i]-c[0]:0)),0,i?.035:.06,2.4);if(Math.random()<.45)bell(hz(pick(c)+12+(Math.random()<.2?12:0)),Math.random()<.4?ms/2000:0,.04,2.6);bar++;beatAt=n+ms/1000}},90);
+  if(n>beatAt){bus=mus;const [,ch,ms]=TUNES[G.tune%3],c=ch[(bar/3|0)%4],i=bar%3;bell(hz(c[0]-(i?0:12)+(i?c[i]-c[0]:0)),0,i?.035:.06,2.4);if(Math.random()<.45)bell(hz(pick(c)+12+(Math.random()<.2?12:0)),Math.random()<.4?ms/2000:0,.04,2.6);bar++;beatAt=n+ms/1000;bus=null}},90);
 for(const e of ['pointerdown','keydown'])document.addEventListener(e,()=>{if(!gest){gest=true;audio()}ac?.resume?.()},true);
 const bgmUI=()=>$('bgm').setAttribute('aria-pressed',G.bgm);
 $('bgm').onclick=()=>{G.bgm=!G.bgm;if(out)out.gain.setTargetAtTime(G.bgm?.5:0,ac.currentTime,.1);bgmUI();save()};bgmUI();
@@ -768,7 +770,7 @@ const meters=m=>[['온기','--warm'],['여유','--sky'],['기운','--mint']].map
 function mood(){const a=[];if(G.warm<35)a.push('손이 시리다. 차나 화덕이 필요하다');else if(warmed())a.push('온천 덕에 몸이 따끈따끈하다');else if(G.warm>75)a.push('포근하다');if(G.calm<35)a.push('마음이 바쁘다. 창가에 앉아 보자');else if(G.calm>75)a.push('마음이 잔잔하다');if(G.pep<25)a.push('숨이 차다');if(iced())a.push('꽁꽁 얼었다!');if(P.sit)a.push(P.sit.bath?'뜨끈한 온천에 몸을 담그는 중':'앉아서 쉬는 중');if(P.fish)a.push('낚시하는 중');if(wetNow(P))a.push('홀딱 젖었다. 온천칸 수건으로 닦을 수 있다');if(P.rid)a.push('업혀서 편하게 가는 중');if(P.pit)a.push('모래찜질 중');if(P.carry)a.push('등이 묵직하다');{const w=namesF(here);if(w.length)a.push(w.length>2?`${w.length}명과 같은 칸`:`${josa(w.join(', '),'과','와')} 같은 칸`)}return a.length?a:['별일 없이 편안하다']}
 function face(box,cv,img,look,art,photo){drawFace(cv,sprite(look,art));img.hidden=!photo;if(photo&&img.getAttribute('src')!==photo)img.src=photo}
 function renderUI(){
-  if(!on)return;$('wallet').textContent=`은화 ${G.won}닢`;$('codeChip').hidden=!code;$('codeChip').textContent=code?roomName(code)?`${roomName(code)} · ${code}`:`방 ${code}`:'';$('nameBtn').hidden=!code;$('skipBtn').hidden=!G.tut;
+  if(!on)return;$('wallet').textContent=`은화 ${G.won}닢`;$('codeChip').hidden=!code;$('codeChip').textContent=code?roomName(code)?`${roomName(code)} · ${code}`:`방 ${code}`:'';$('skipBtn').hidden=!G.tut;
   set('me',JSON.stringify([G.name,G.look,G.art.slice(-40),G.art.length,G.photo.length]),()=>{$('myName').textContent=G.name;face($('myPhoto'),$('myFace'),$('myImg'),G.look,G.art,G.photo)});
   const m=[G.warm,G.calm,G.pep];set('mm',m.map(Math.round).join(),()=>$('myMeters').innerHTML=meters(m));const md=mood();set('mf',md.join(),()=>$('myFx').replaceChildren(...md.map(t=>el('li','',t))));
   youUI();
@@ -875,7 +877,7 @@ function ready(){G.name=str($('inName').value,12).trim();if(!G.name){$('err').te
 let joining=false;
 async function start(c,typed){if(joining||!ready())return;joining=true;const bs=$('start').querySelectorAll('button');bs.forEach(b=>b.disabled=true);$('err').textContent=c?'승강장으로 가는 중이에요.':'';
   try{const got=await Promise.race([cloudReady,wait(window.ACCT?15000:3000)]);if(window.ACCT&&!got)throw Error('계정에 저장된 캐릭터를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');if(c)await enterRoom(c,typed);else worldTo('');$('err').textContent='';sess();begin()}catch(e){$('err').textContent=e.message}joining=false;bs.forEach(b=>b.disabled=false)}
-$('roomNo').onclick=()=>$('roomDlg').close('');$('mkRoom').onclick=()=>{if(ready())askName('새 방의 이름을 정해 주세요','','만들기',n=>{newName=n;start(newCode())})};$('nameBtn').onclick=()=>{if(code)renameRoom(code)};$('solo').onclick=()=>start('');
+$('roomNo').onclick=()=>$('roomDlg').close('');$('mkRoom').onclick=()=>{if(ready())askName('새 방의 이름을 정해 주세요','','만들기',n=>{newName=n;start(newCode())})};$('solo').onclick=()=>start('');
 $('start').onsubmit=e=>{e.preventDefault();const c=$('inCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==4){$('err').textContent='친구가 알려 준 코드 4자를 넣어 주세요.';return}start(c,!ME.rooms.some(r=>r.c===c))};
 function begin(){on=true;document.body.classList.add('on');$('title').hidden=true;$('app').hidden=false;$('myInfo').value=G.info;for(const k in last)delete last[k];wasMoving=null;
   if(G.tut){G.tut=1;G.room='sub';P.x=150;P.y=164;S.train=0}else{beganAt=Date.now();if(G.room==='sub'||G.room==='st'&&!behind()&&(line().moving||line().sub)||!CARS[G.room]&&G.room!=='st'){G.room='cabin';P.x=300;P.y=150}else{if(G.room==='st'&&!G.stAt)G.stAt=[code,G.trn.v];P.x=G.x;P.y=G.y}}

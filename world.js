@@ -206,8 +206,8 @@ function villageObjs(k){const V=VIL[k],a=[],O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,
   V.fishAt.forEach(([x,y],i)=>O_('fishspot','낚시터','빌려 쓰는 낚싯대와 양동이.',x,y-8,30,15,{act:'fish',soft:1,i}));
   EVPOS[k].forEach(([x,y],i)=>O_('event',['눈사람','풍등','모래성','반딧불 병'][k],'',x,y,46,46,{act:'event',e:k,i,dep:12,prog:()=>evAt(i)/GOAL}));
   O_('spec',SPG[k].o,SPG[k].d,...SPG[k].at,{act:'spec'});
-  // 기차 옆에 하나, 물가 낚시터 옆에 하나
-  for(const [x,y] of [[150,116],[[253,350],[428,404],[20,390],[458,350]][k]])O_('rodbin','낚싯대 거치대','누구나 하나씩 가져가도 되는 낚싯대.',x,y,28,30,{act:'rodbin'});
+  // 물가 낚시터 옆
+  for(const [x,y] of [[[253,350],[428,404],[20,390],[458,350]][k]])O_('rodbin','낚싯대 거치대','누구나 하나씩 가져가도 되는 낚싯대.',x,y,28,30,{act:'rodbin'});
   if(k===0){PILES.forEach(([x,y],i)=>O_('snowpile','눈덩이 더미','뭉쳐서 던지기 딱 좋은 눈이다.',x,y,30,18,{act:'snow',soft:1}));O_('campfire','모닥불','타닥타닥.',430,464,28,18,{act:'fire'});O_('bench','통나무 벤치','호수와 산이 보인다.',600,424,54,30,{act:'seat',sx:614,sy:462,ly:443,win:1,two:642})}
   if(k===1)O_('bench','강가 벤치','강에 등불이 비친다.',330,404,54,30,{act:'seat',sx:344,sy:438,ly:423,win:1,two:372});
   if(k===2)O_('parasol','파라솔 벤치','파도 소리가 가까이 들린다.',392,380,54,38,{act:'seat',sx:406,sy:422,ly:411,win:1,two:434});

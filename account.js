@@ -1,12 +1,34 @@
-/* 깃허브 사이트에만 있는 것: 이메일 계정. 캐릭터, 방 목록, 사진을 계정에 저장해 어느 기기에서든 이어 한다 */
-if(window.ACCOUNTS)(()=>{
-  const A=window.ACCT,BAD={'auth/email-already-in-use':'이미 계정이 있는 이메일이에요. ‘로그인’을 눌러 주세요.','auth/invalid-email':'이메일 주소를 다시 확인해 주세요.','auth/weak-password':'비밀번호는 6자 이상으로 정해 주세요.','auth/too-many-requests':'여러 번 틀려서 잠시 막혔어요. 몇 분 뒤에 다시 해 주세요.','auth/network-request-failed':'인터넷 연결을 확인하고 다시 해 주세요.','auth/operation-not-allowed':'계정 기능이 아직 켜지지 않았어요.','auth/user-disabled':'사용할 수 없는 계정이에요.'};
-  const why=e=>BAD[e?.code]||(/credential|password|user-not-found/i.test(e?.code||'')?'이메일이나 비밀번호가 맞지 않아요.':'잘 안 됐어요. 잠시 뒤에 다시 해 주세요.');
-  const note=t=>{try{sessionStorage.setItem('byeolbam.note',t)}catch{}};
-  /* ----- 첫 화면의 계정 줄 ----- */
-  const bar=el('div');bar.id='acct';const txt=el('div'),b=el('b'),sm=el('small');sm.setAttribute('role','status');txt.append(b,sm);bar.append(txt);$('start').prepend(bar);
+/* 깃허브 사이트에만 있는 것: 회원 계정. 가입해야 탈 수 있고, 캐릭터, 방 목록, 사진을 계정에 저장해 어느 기기에서든 이어 한다.
+   아이디로 로그인한다. 파이어베이스는 이메일로만 로그인할 수 있어서 아이디를 실제로는 없는 주소(idMail)로 바꿔 쓴다.
+   찾기용 이메일을 적으면 그 이메일로 로그인 계정을 하나 더 만들어 같은 회원으로 이어 둔다. 비밀번호를 잊으면 그 이메일로 다시 정하고, 아이디 쪽 비밀번호도 새로 맞춘다.
+   seats/<자리> 회원 번호 · member/<회원> {n 자리, c 초대코드, id 아이디, k 아이디 열쇠, s 아이디 쪽 계정} · ids/<열쇠> {o 회원, v 몇 번째 계정} · acc/<계정> 회원 */
+(async()=>{if(!window.ACCOUNTS)return;
+  const A=window.ACCT,CAP=40; // CAP은 데이터베이스 규칙과 같아야 한다
+  const BAD={'auth/email-already-in-use':'이미 다른 계정에 쓰인 이메일이에요.','auth/invalid-email':'이메일 주소를 다시 확인해 주세요.','auth/weak-password':'비밀번호는 6자 이상으로 정해 주세요.','auth/too-many-requests':'여러 번 틀려서 잠시 막혔어요. 몇 분 뒤에 다시 해 주세요.','auth/network-request-failed':'인터넷 연결을 확인하고 다시 해 주세요.','auth/user-disabled':'사용할 수 없는 계정이에요.'};
+  const why=e=>e?.say||BAD[e?.code]||(/credential|password|user-not-found/i.test(e?.code||'')?'아이디나 비밀번호가 맞지 않아요.':'잘 안 됐어요. 잠시 뒤에 다시 해 주세요.'),oops=t=>Object.assign(Error(t),{say:t});
+  const note=t=>{try{sessionStorage.setItem('byeolbam.note',t)}catch{}},denied=e=>/permission/i.test(`${e?.code} ${e?.message}`);
+  /* ----- 첫 화면의 계정 줄과 창 ----- */
+  const bar=el('div');bar.id='acct';const txt=el('div'),b=el('b'),sm=el('small');sm.setAttribute('role','status');txt.append(b,sm);bar.append(txt);$('start').prepend(bar);const say=t=>sm.textContent=t;
+  const d=el('dialog');d.id='acctDlg';d.setAttribute('aria-label','계정');document.body.append(d);let must=!A;d.addEventListener('cancel',e=>{if(must)e.preventDefault()});d.addEventListener('close',()=>{if(must)d.showModal()});
+  if(!A){b.textContent='가입하면 탈 수 있어요';say('역무원에게 연결하고 있어요.');bar.append(btn('로그인 · 계정 만들기',()=>d.open||d.showModal(),'go'));d.replaceChildren(el('h2','','별밤 특급 열차'),el('p','','연결하고 있어요. 잠시만 기다려 주세요.'));await domReady;d.showModal()}
+  const seats=async B=>{try{const s=await B.db.ref('seats').once('value');return Array.from({length:CAP},(_,i)=>String(i+1)).filter(n=>!s.hasChild(n))}catch(e){if(denied(e))return null;throw e}}; // 빈 자리. 규칙이 아직 없으면 null
+  let B=null,free=null;try{B=await BBACC.boot();if(!B)throw 0;free=await seats(B)}catch{if(!A){d.replaceChildren(el('h2','','연결하지 못했어요'),el('p','','인터넷 연결을 확인하고 다시 해 주세요.'),btn('다시 연결하기',()=>location.reload(),'go'));return}}
+  /* 새 규칙을 아직 넣지 않았으면 예전 방식(이메일 계정)으로 */
+  if(B&&!free){must=false;d.close();d.remove();bar.remove();const s=el('script');s.src='account-old.js';document.body.append(s);return}
   const said=sessionStorage.getItem('byeolbam.note');if(said){sessionStorage.removeItem('byeolbam.note');setTimeout(()=>toast(said),600)}
-  const say=t=>sm.textContent=t;
+  const joined=()=>`가입한 사람 ${CAP-free.length} / ${CAP}명`,FULL_=`가입 인원 ${CAP}명이 다 찼어요.`;
+  const get=async p=>(await B.db.ref(p).once('value')).val(),put=v=>B.db.ref().update(v),rnd=()=>[...crypto.getRandomValues(new Uint8Array(18))].map(v=>v.toString(36).padStart(2,'0')).join('');
+  /* ----- 아이디 ----- */
+  const idOf=v=>v.normalize('NFC').trim(),idBad=v=>/^[0-9A-Za-z가-힣_]{2,12}$/.test(v)?'':'아이디는 한글, 영어, 숫자, _ 로 2자에서 12자까지 정해 주세요.';
+  const keyOf=v=>{let o='',n=0,c=0;for(const q of new TextEncoder().encode(v.toLowerCase())){n=n<<8|q;c+=8;while(c>=5){c-=5;o+='abcdefghijklmnopqrstuvwxyz234567'[n>>c&31];n&=(1<<c)-1}}return c?o+'abcdefghijklmnopqrstuvwxyz234567'[n<<5-c&31]:o};
+  const idMail=(k,v)=>`${k}.${v}@id.byeolbam.invalid`;
+  /* 아이디 쪽 로그인 계정을 만든다. 만들다 만 계정이 자리를 차지하고 있으면 다음 번호로 */
+  async function mkSign(auth,k,pw,v=1){for(let i=0;i<6;i++,v++)try{return{u:(await auth.createUserWithEmailAndPassword(idMail(k,v),pw)).user,v}}catch(e){if(e?.code!=='auth/email-already-in-use')throw e}throw oops('쓸 수 없는 아이디예요. 다른 아이디로 해 주세요.')}
+  const codeOf=v=>v.trim().toUpperCase().replace(/\s+/g,'').slice(0,30),codeOk=async c=>{if(!c||/[.#$[\]/]/.test(c))return false;try{await B.db.ref('invite/'+c).once('value');return true}catch(e){if(denied(e))return false;throw e}};
+  /* ----- 찾기용 이메일 ----- */
+  const rpOf=async o=>{try{return JSON.parse(await get(`users/${o}/rp`))}catch{return null}};
+  async function dropMail(o,r){if(!r)return;if(r.p)try{const s=await BBACC.sub(),u=(await s.signInWithEmailAndPassword(r.e,r.p)).user;await put({['acc/'+u.uid]:null});await u.delete()}catch{}if(r.u&&await get('acc/'+r.u).then(()=>1,()=>0))await put({['acc/'+r.u]:null}).catch(()=>{});await B.db.ref(`users/${o}/rp`).remove()}
+  async function setMail(o,mail){const s=await BBACC.sub(),p=rnd(),old=await rpOf(o),u=(await s.createUserWithEmailAndPassword(mail,p)).user;try{await put({['acc/'+u.uid]:o})}catch(e){await u.delete().catch(()=>{});throw e}if(old)await dropMail(o,old);await B.db.ref(`users/${o}/rp`).set(JSON.stringify({e:mail,p,u:u.uid}));await s.signOut()}
   /* ----- 이 브라우저에만 있던 캐릭터를 계정으로 옮긴다 ----- */
   const guest=()=>{const m=lsGet('byeolbam.me');return{m,ch:(m?.ch||[]).map(p=>lsGet('byeolbam.c.'+p)).filter(c=>c?.name).sort((a,b)=>b.at-a.at)}};
   async function bring(B,uid){const {m,ch}=guest();if(!ch.length)return'';const ns=`byeolbam.u.${uid}.`,raw=(await B.db.ref(`users/${uid}/d/index`).once('value')).val();let have=[];try{have=JSON.parse(raw)?.ch||[]}catch{}
@@ -16,42 +38,54 @@ if(window.ACCOUNTS)(()=>{
     // 다 옮긴 뒤에 원래 자리에서 뺀다. 같은 캐릭터가 두 계정에 생기지 않게
     window.SAVE_STOP=1;const gone=new Set(got.map(c=>c.pid));m.ch=m.ch.filter(p=>!gone.has(p));if(gone.has(m.cur))m.cur=m.ch[0]||'';lsSet('byeolbam.me',m);for(const p of gone){localStorage.removeItem('byeolbam.c.'+p);localStorage.removeItem('byeolbam.photos.'+p)}
     return`${got.map(c=>c.name).join(', ')} 캐릭터를 계정으로 옮겼어요.${left.length?` 자리가 없어서 ${left.join(', ')} 캐릭터는 이 기기에 남겨 두었어요.`:''}`}
-  /* ----- 가입 자리: 초대코드를 아는 사람만, CAP명까지 -----
-     seats/<번호>에 계정 번호를, member/<계정>에 자리 번호와 초대코드를 한꺼번에 적는다. 자리 수와 코드는 데이터베이스 규칙이 지킨다. CAP은 규칙과 같아야 한다 */
-  const CAP=40,denied=e=>/permission/i.test(`${e?.code} ${e?.message}`),FULL_=`가입 인원 ${CAP}명이 다 찼어요. 로그인하지 않아도 친구와 같이 탈 수 있어요.`;
-  const seats=async B=>{try{const s=await B.db.ref('seats').once('value');return Array.from({length:CAP},(_,i)=>String(i+1)).filter(n=>!s.hasChild(n))}catch(e){if(denied(e))return null;throw e}}; // 빈 자리. 규칙이 아직 없으면 null
-  const codeOf=v=>v.trim().toUpperCase().replace(/\s+/g,'').slice(0,30),codeOk=async(B,c)=>{if(!c||/[.#$[\]/]/.test(c))return false;try{await B.db.ref('invite/'+c).once('value');return true}catch(e){if(denied(e))return false;throw e}};
-  const isIn=async(B,u)=>(await B.db.ref('member/'+u).once('value')).exists(),hasOld=async(B,u)=>(await B.db.ref(`users/${u}/d/index`).once('value')).exists();
-  async function takeSeat(B,u,c){for(let i=0;i<5;i++){const L=await seats(B);if(!L)return true;if(!L.length)return false;const n=L[Math.floor(Math.random()*L.length)];try{await B.db.ref().update({['seats/'+n]:u,['member/'+u]:{n,c:c||'-'}});return true}catch(e){if(!denied(e))throw e}}return false}
-  const leaveSeat=async(B,u)=>{if(!await seats(B))return;const n=(await B.db.ref(`member/${u}/n`).once('value')).val();if(n)await B.db.ref().update({['seats/'+n]:null,['member/'+u]:null})};
-  /* ----- 로그인 · 계정 만들기 창 ----- */
-  const d=el('dialog');d.id='acctDlg';d.setAttribute('aria-label','계정');document.body.append(d);let mode='up',busy=false,free=null,needCode=false;
-  const field=(t,type,ac)=>{const l=el('label','f',t),i=el('input');i.type=type;i.autocomplete=ac;i.required=true;l.append(i);return[l,i]};
-  function dlg(m=''){const keep=d.querySelector('input[type=email]')?.value||'';const f=el('form'),up=mode==='up',tab=(k,t)=>{const x=btn(t,()=>{mode=k;dlg()});x.setAttribute('aria-pressed',mode===k);return x},tabs=el('div','tabs');tabs.append(tab('up','계정 만들기'),tab('in','로그인'));
-    const [le,ie]=field('이메일','email','email'),[lp,ip]=field(up?'비밀번호 (6자 이상)':'비밀번호','password',up?'new-password':'current-password');ie.value=keep;if(up)ip.minLength=6;const st=el('p','',m);st.setAttribute('role','status');const names=guest().ch.map(c=>c.name),lc=el('label','c'),cb=el('input');cb.type='checkbox';cb.checked=up;lc.append(cb,el('span','',`이 기기에 있는 캐릭터(${names.join(', ')})를 계정으로 옮기기`));
-    const go=btn(up?'계정 만들기':'로그인',null,'go');go.type='submit';
-    const [lk,ik]=field('가입 초대코드','text','off'),left=el('p','seat');ik.required=false;ik.autocapitalize='characters';ik.spellcheck=false;ik.maxLength=30;const gate=()=>{const on_=!!free&&(up||needCode);lk.hidden=!on_;ik.required=on_;left.hidden=!free||!up;left.textContent=free?.length?`남은 자리 ${free.length} / ${CAP}명`:FULL_;if(free&&up)go.disabled=!free.length};gate();
-    BBACC.boot().then(async B=>{if(B){free=await seats(B);gate()}}).catch(()=>{});
-    f.append(el('h2','',up?'계정 만들기':'로그인'),el('p','','계정으로 로그인하면 캐릭터, 은화, 가방, 옷, 방 목록, 사진이 계정에 저장돼서 다른 컴퓨터나 폰에서도 이어 할 수 있어요.'),tabs,left,lk,le,lp);if(names.length)f.append(lc);f.append(go,st);
-    if(!up)f.append(btn('비밀번호를 잊었어요',async()=>{if(!ie.value||!ie.checkValidity()){st.textContent='위에 이메일을 먼저 적어 주세요.';return ie.focus()}try{const B=await BBACC.boot();if(!B)throw{code:'auth/network-request-failed'};await B.auth.sendPasswordResetEmail(ie.value.trim());st.textContent='비밀번호를 다시 정하는 메일을 보냈어요. 안 보이면 스팸함도 봐 주세요.'}catch(e){st.textContent=/user-not-found/.test(e?.code)?'비밀번호를 다시 정하는 메일을 보냈어요. 안 보이면 스팸함도 봐 주세요.':why(e)}},'link'));
-    f.append(btn('로그인 없이 해 보기',()=>{lsSet('byeolbam.guest',1);d.close()}));
-    f.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;go.disabled=true;st.textContent='잠시만 기다려 주세요.';try{save();const B=await BBACC.boot();if(!B)throw{code:'auth/network-request-failed'};const c=codeOf(ik.value);free=await seats(B);const no=async m=>{st.textContent=m;gate();busy=false;go.disabled=!!free&&up&&!free.length};
-        if(free&&(up||needCode)){if(!free.length)return no('');if(!await codeOk(B,c))return no('초대코드가 맞지 않아요. 운영자에게 다시 확인해 주세요.')}
-        const u=(await B.auth[up?'createUserWithEmailAndPassword':'signInWithEmailAndPassword'](ie.value.trim(),ip.value)).user;let t='';
-        if(free&&(up||!await isIn(B,u.uid)&&!await hasOld(B,u.uid))){const back=async()=>{if(up)await u.delete().catch(()=>{});else await B.auth.signOut();await B.auth.signInAnonymously().catch(()=>{})};
-          if(!up&&!needCode){needCode=true;await back();return no('아직 가입이 끝나지 않은 계정이에요. 초대코드를 적고 다시 로그인해 주세요.')}
-          let got=false;try{got=await takeSeat(B,u.uid,c)}catch(x){await back();throw x}if(!got){free=await seats(B).catch(()=>free);await back();return no(free?.length?'자리를 잡지 못했어요. 잠시 뒤에 다시 해 주세요.':'')}}
-        if(names.length&&cb.checked)try{t=await bring(B,u.uid)}catch{t='이 기기의 캐릭터는 옮기지 못했어요. 이 기기에는 그대로 남아 있어요.'}
-        note(t||(up?'계정을 만들었어요. 이제부터 계정에 저장돼요.':'로그인했어요.'));BBACC.remember(u);location.reload()}catch(x){st.textContent=why(x);go.disabled=false}busy=false};
-    d.replaceChildren(f);if(!d.open)d.showModal();ie.focus()}
-  if(!A){b.textContent='지금은 이 기기에만 저장돼요';say('로그인하면 다른 컴퓨터나 폰에서도 이어 할 수 있어요.');bar.append(btn('로그인 · 계정 만들기',()=>dlg(),'go'));if(!lsGet('byeolbam.guest'))domReady.then(()=>dlg());return}
+  /* ----- 창 만들기 ----- */
+  const field=(t,type,ac,max)=>{const l=el('label','f',t),i=el('input');i.type=type;i.autocomplete=ac;i.required=true;if(max)i.maxLength=max;l.append(i);return[l,i]};
+  const PW=(t,ac)=>{const q=field(t,'password',ac);q[1].minLength=6;return q};
+  /* 칸을 적고 누르면 fn을 한 번만 돌리고, 잘못되면 까닭을 적는다 */
+  function form(title,parts,label,fn){const f=el('form'),st=el('p');st.setAttribute('role','status');const go=btn(label,null,'go');go.type='submit';f.append(el('h2','',title),...parts,go,st);let busy=false;
+    f.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=go.disabled=true;st.textContent='잠시만 기다려 주세요.';try{await fn(t=>st.textContent=t)}catch(x){st.textContent=why(x)}busy=go.disabled=false};d.replaceChildren(f);if(!d.open)d.showModal();return{f,go,st}}
+  const enterAs=(u,o,id,t)=>{note(t);BBACC.remember({uid:u.uid,o,id});location.reload();return new Promise(()=>{})};
+  const anon=()=>B.auth.signInAnonymously().catch(()=>{});
+  let mode='up';
+  function dlg(){const up=mode==='up',tab=(k,t)=>{const x=btn(t,()=>{mode=k;dlg()});x.setAttribute('aria-pressed',mode===k);return x},tabs=el('div','tabs');tabs.append(tab('up','회원가입'),tab('in','로그인'));
+    const [li,ii]=field(up?'아이디 (한글, 영어, 숫자 2~12자)':'아이디','text','username',up?12:80),[lp,ip]=PW(up?'비밀번호 (6자 이상)':'비밀번호',up?'new-password':'current-password'),[lc,ic]=field('초대코드','text','off',30),[lm,im]=field('이메일 (선택)','email','email');im.required=false;ii.spellcheck=ic.spellcheck=false;ii.autocapitalize='off';
+    const names=guest().ch.map(c=>c.name),lk=el('label','c'),cb=el('input');cb.type='checkbox';cb.checked=up;lk.append(cb,el('span','',`이 기기에 있는 캐릭터(${names.join(', ')})를 계정으로 옮기기`));
+    const move=async o=>{if(!names.length||!cb.checked)return'';try{return await bring(B,o)}catch{return'이 기기의 캐릭터는 옮기지 못했어요. 이 기기에는 그대로 남아 있어요.'}};
+    const parts=up?[el('p','','가입하면 친구들과 함께 열차에 탈 수 있어요. 캐릭터와 은화, 옷, 사진이 계정에 저장돼요.'),tabs,el('p','seat',free.length?joined():FULL_),lc,li,lp,lm,el('p','sub','이메일은 아이디나 비밀번호를 잊었을 때 찾는 데에만 써요. 비워 두면 잊었을 때 찾을 수 없어요.')]:[tabs,li,lp];if(names.length)parts.push(lk);
+    const {f,go,st}=form('별밤 특급 열차',parts,up?'가입하기':'로그인',up?async()=>{
+      const id=idOf(ii.value),k=keyOf(id),c=codeOf(ic.value),mail=im.value.trim();if(idBad(id))throw oops(idBad(id));free=await seats(B);if(!free.length)return dlg();if(!await codeOk(c))throw oops('초대코드가 맞지 않아요. 운영자에게 다시 확인해 주세요.');if(await get('ids/'+k))throw oops('이미 있는 아이디예요. 다른 아이디로 해 주세요.');
+      const {u,v}=await mkSign(B.auth,k,ip.value),o=u.uid,back=async()=>{await u.delete().catch(()=>B.auth.signOut());await anon()};
+      try{for(let i=0;;i++){const n=free[R(free.length)];try{await put({['seats/'+n]:o,['member/'+o]:{n,c,id,k,s:o},['ids/'+k]:{o,v},['acc/'+o]:o});break}catch(e){if(!denied(e))throw e;free=await seats(B);if(!free.length)throw oops(FULL_);if(await get('ids/'+k))throw oops('이미 있는 아이디예요. 다른 아이디로 해 주세요.');if(i>4)throw e}}}catch(e){await back();throw e}
+      let t=await move(o)||'가입했어요. 어서 오세요!';if(mail)try{await setMail(o,mail)}catch(e){t+=` 이메일은 등록하지 못했어요. ${why(e)} 설정에서 다시 적을 수 있어요.`}
+      await enterAs(u,o,id,t)}:async say_=>{
+      const v=idOf(ii.value);if(v.includes('@')){ // 이메일로 가입했던 계정, 또는 이메일에서 비밀번호를 새로 정한 뒤
+        const u=(await B.auth.signInWithEmailAndPassword(v,ip.value)).user,o=await get('acc/'+u.uid);if(o)return finishFind(u,o,ip.value);let had=null;try{had=await get(`users/${u.uid}/d/index`)}catch{}if(!had){await B.auth.signOut();await anon();throw oops('가입된 계정이 아니에요. 회원가입을 해 주세요.')}note(await move(u.uid)||'로그인했어요.');BBACC.remember(u);location.reload();return new Promise(()=>{})}
+      const r=idBad(v)?null:await get('ids/'+keyOf(v));if(!r)throw oops('아이디나 비밀번호가 맞지 않아요.');const u=(await B.auth.signInWithEmailAndPassword(idMail(keyOf(v),r.v),ip.value)).user,o=await get('acc/'+u.uid);if(!o){await B.auth.signOut();await anon();throw oops('아이디나 비밀번호가 맞지 않아요.')}
+      const id=await get(`member/${o}/id`);await enterAs(u,o,id,await move(o)||`${id} 님, 어서 오세요!`)});
+    if(up&&!free.length){go.disabled=true;for(const i of f.querySelectorAll('label.f'))i.hidden=true;f.querySelector('.sub').hidden=true}if(!up)f.append(btn('아이디나 비밀번호를 잊었어요',()=>find(),'link'));(up?free.length?ic:go:ii).focus()}
+  /* ----- 아이디 · 비밀번호 찾기 ----- */
+  function find(){const [lm,im]=field('가입할 때 적은 이메일','email','email');const {f}=form('아이디 · 비밀번호 찾기',[el('p','','가입할 때나 설정에서 이메일을 적어 두었으면 찾을 수 있어요. 비밀번호를 새로 정하는 메일을 보내 드려요.'),lm],'메일 보내기',async()=>{const m=im.value.trim();try{await B.auth.sendPasswordResetEmail(m)}catch(e){if(!/user-not-found/.test(e?.code))throw e}find2(m)});f.append(btn('돌아가기',()=>{mode='in';dlg()},'link'));im.focus()}
+  function find2(m){const [lp,ip]=PW('메일에서 새로 정한 비밀번호','current-password');const {f}=form('메일을 확인해 주세요',[el('p','',`${m}에 등록된 계정이 있으면 메일이 도착해요. 안 보이면 스팸함도 봐 주세요.`),el('p','','메일의 링크를 눌러 새 비밀번호를 정한 다음, 그 비밀번호를 아래에 적어 주세요. 아이디도 알려 드려요.'),lp],'확인하기',async()=>{let u;try{u=(await B.auth.signInWithEmailAndPassword(m,ip.value)).user}catch(e){throw/credential|password|user-not-found/i.test(e?.code||'')?oops('비밀번호가 맞지 않아요. 메일의 링크에서 새 비밀번호를 정했는지 확인해 주세요.'):e}
+      const o=await get('acc/'+u.uid);if(!o){BBACC.remember(u);location.reload();return new Promise(()=>{})}await finishFind(u,o,ip.value)});f.append(btn('돌아가기',()=>find(),'link'));ip.focus()}
+  /* 이메일로 들어온 회원: 같은 비밀번호로 아이디 쪽 계정을 새로 만들고 예전 것은 끊는다 */
+  async function finishFind(u,o,pw){const [id,k,s0]=await Promise.all(['id','k','s'].map(q=>get(`member/${o}/${q}`))),r=await get('ids/'+k),s=await BBACC.sub(),{u:n,v}=await mkSign(s,k,pw,r.v+1);
+    await put({['acc/'+n.uid]:o,[`member/${o}/s`]:n.uid,['ids/'+k]:{o,v},...(s0!==u.uid?{['acc/'+s0]:null}:{})});const p=rnd();try{await u.updatePassword(p);await B.db.ref(`users/${o}/rp`).set(JSON.stringify({e:u.email,p,u:u.uid}))}catch{await B.db.ref(`users/${o}/rp`).set(JSON.stringify({e:u.email,u:u.uid})).catch(()=>{})}
+    await s.signOut();const w=(await B.auth.signInWithEmailAndPassword(idMail(k,v),pw)).user;await enterAs(w,o,id,`아이디는 ‘${id}’예요. 비밀번호도 새로 바꿨어요.`)}
+  if(!A){say('초대코드가 있으면 가입할 수 있어요.');dlg();return}
 
   /* ===== 로그인한 상태 ===== */
-  b.textContent=A.email;say('계정에서 캐릭터를 불러오고 있어요.');
+  b.textContent=A.id||A.email;say('계정에서 캐릭터를 불러오고 있어요.');
   window.onCloud=ok=>say(ok?'계정에 저장했어요. 다른 기기에서도 이어 할 수 있어요.':'아직 계정에 저장하지 못했어요. 인터넷 연결을 확인해 주세요.');
-  cloudReady.then(ok=>{if(!ok)say('계정에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');else{photosIn().catch(()=>{});seatOld().catch(()=>{})}});
-  /* 인원 제한이 생기기 전에 가입한 계정도 자리를 하나 차지한다. 자리가 없어도 그대로 쓸 수 있다 */
-  const seatOld=async()=>{const B=await BBACC.boot();if(B&&await seats(B)&&!await isIn(B,A.uid)&&await hasOld(B,A.uid))await takeSeat(B,A.uid,'')};
+  const live_=async()=>{try{if(A.id&&!await get('acc/'+(A.a||A.uid))){note('비밀번호가 바뀌었거나 지워진 계정이에요. 다시 로그인해 주세요.');await out(false)}}catch{}};if(B)live_();
+  cloudReady.then(async ok=>{if(!ok)return say('계정에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');photosIn().catch(()=>{});if(!A.id&&B)try{await seatOld();if(!on)pickId()}catch{}});
+  /* 이메일로 가입했던 사람: 자리를 하나 차지하고(없어도 그대로 쓴다), 아이디를 정하면 이메일은 찾기용이 된다 */
+  async function seatOld(){if(await get('member/'+A.uid))return;for(let i=0;i<4;i++){free=await seats(B);if(!free?.length)return;const n=free[R(free.length)];try{await put({['seats/'+n]:A.uid,['member/'+A.uid]:{n,c:'-'}});return}catch(e){if(!denied(e))throw e}}}
+  function pickId(){const [li,ii]=field('새 아이디 (한글, 영어, 숫자 2~12자)','text','username',12),[lp,ip]=PW('지금 비밀번호','current-password');ii.spellcheck=false;
+    const {f}=form('이제 아이디로 로그인해요',[el('p','',`쓰고 싶은 아이디를 정해 주세요. 캐릭터와 비밀번호는 그대로예요. ${A.email}은 아이디나 비밀번호를 찾을 때만 써요.`),li,lp],'아이디 정하기',async()=>{const id=idOf(ii.value),k=keyOf(id),o=A.uid,pw=ip.value;if(idBad(id))throw oops(idBad(id));if(await get('ids/'+k))throw oops('이미 있는 아이디예요. 다른 아이디로 해 주세요.');
+      const u=B.auth.currentUser;try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(A.email,pw))}catch(e){throw/credential|password/i.test(e?.code||'')?oops('비밀번호가 맞지 않아요.'):e}const s=await BBACC.sub(),{u:n,v}=await mkSign(s,k,pw);
+      try{await put({[`member/${o}/id`]:id,[`member/${o}/k`]:k,[`member/${o}/s`]:n.uid,['ids/'+k]:{o,v},['acc/'+o]:o,['acc/'+n.uid]:o})}catch(e){await n.delete().catch(()=>{});throw e}
+      const p=rnd();try{await u.updatePassword(p);await B.db.ref(`users/${o}/rp`).set(JSON.stringify({e:A.email,p,u:o}))}catch{await B.db.ref(`users/${o}/rp`).set(JSON.stringify({e:A.email,u:o})).catch(()=>{})}await s.signOut();window.SAVE_STOP=1;const w=(await B.auth.signInWithEmailAndPassword(idMail(k,v),pw)).user;await enterAs(w,o,id,`이제 ‘${id}’로 로그인하면 돼요.`)});
+    f.append(btn('나중에 할게요',()=>d.close()));ii.focus()}
   /* 사진: 한 장씩 올리고, 이 기기에 없는 것만 내려받는다 */
   const PS=NSK+'phs.',idOk=/^[a-z0-9]{3,16}$/,local=p=>p===G.pid?shots:lsGet(SHOTK+p)||[],ref=async p=>(await BBACC.boot()).db.ref(`users/${A.uid}/${p}`);let phReady=false,phBusy=false;
   async function photosIn(){const X=(await(await ref('phx')).once('value')).val()||{};for(const p of [...ME.ch]){const far=(X[p]||'').split(',').filter(Boolean),old=lsGet(PS+p)||[],L=local(p),ids=L.map(s=>s.id),need=far.filter(i=>!ids.includes(i)&&!old.includes(i)),gone=ids.filter(i=>old.includes(i)&&!far.includes(i)),got=[];
@@ -68,12 +102,21 @@ if(window.ACCOUNTS)(()=>{
   const flush=async()=>{save();for(let i=0;i<20;i++){if(await cloudPush())break;await wait(250);if(i===19)return false}return await photosOut()};
   document.addEventListener('visibilitychange',()=>{if(document.hidden)flush().catch(()=>{})});
   $('leaveBtn').addEventListener('click',()=>flush().catch(()=>{}));
-  const out=async wipe=>{const B=await BBACC.boot();window.SAVE_STOP=1;if(wipe)BBACC.clear(A.uid);BBACC.remember(null);lsSet('byeolbam.guest',1);await B?.auth.signOut();location.reload()};
+  async function out(wipe){const B=await BBACC.boot();window.SAVE_STOP=1;if(wipe)BBACC.clear(A.uid);BBACC.remember(null);await B?.auth.signOut();location.reload()}
   let sure=0;const lo=btn('로그아웃',async()=>{lo.disabled=true;say('저장하고 로그아웃하는 중이에요.');const ok=sure||await Promise.race([flush().catch(()=>false),wait(12000)]);if(!ok){sure=1;lo.disabled=false;return say('아직 저장하지 못한 내용이 있어요. 한 번 더 누르면 저장하지 않고 로그아웃해요.')}note('로그아웃했어요. 캐릭터는 계정에 안전하게 있어요.');await out(true)});
-  /* 계정 지우기 */
-  const del=btn('계정 지우기',()=>{const f=el('form'),[lp,ip]=field('비밀번호','password','current-password'),st=el('p');st.setAttribute('role','status');const go=btn('영구히 지우기',null);go.type='submit';f.append(el('h2','','계정 지우기'),el('p','',`${A.email} 계정과 그 안의 캐릭터, 은화, 가방, 사진이 모두 지워져요. 되돌릴 수 없어요.`),lp,go,st,btn('취소',()=>d.close(),'go'));
-    f.onsubmit=async e=>{e.preventDefault();go.disabled=true;st.textContent='잠시만 기다려 주세요.';try{const B=await BBACC.boot(),u=B.auth.currentUser;await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(A.email,ip.value));window.SAVE_STOP=1;await B.db.ref('users/'+A.uid).remove();await leaveSeat(B,A.uid).catch(()=>{});await u.delete();note('계정을 지웠어요.');await out(true)}catch(x){st.textContent=why(x);go.disabled=false}};d.replaceChildren(f);d.showModal();ip.focus()});
-  del.className='link';bar.append(lo,del);
+  bar.append(lo,btn('설정',()=>$('setBtn').click()));
+  /* ----- 설정 창: 계정과 문의 ----- */
+  const cur=()=>B.auth.currentUser,again=async pw=>{try{await cur().reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(cur().email,pw))}catch(e){throw/credential|password/i.test(e?.code||'')?oops('비밀번호가 맞지 않아요.'):e}},done=t=>{d.close();toast(t)},cancel=f=>f.append(btn('취소',()=>d.close()));
+  const mailForm=r=>{const [l,i]=field('이메일','email','email');if(r)i.value=r.e;const {f}=form(r?'이메일 바꾸기':'이메일 적기',[el('p','','아이디나 비밀번호를 잊었을 때 찾는 데에만 써요.'),l],'저장하기',async()=>{const m=i.value.trim();if(m!==r?.e)await setMail(A.uid,m);done('이메일을 저장했어요')});if(r)f.append(btn('이메일 지우기',async()=>{await dropMail(A.uid,r).catch(()=>{});done('이메일을 지웠어요')}));cancel(f);i.focus()};
+  const pwForm=()=>{const [l1,a]=PW('지금 비밀번호','current-password'),[l2,n]=PW('새 비밀번호 (6자 이상)','new-password');const {f}=form('비밀번호 바꾸기',[l1,l2],'바꾸기',async()=>{await again(a.value);await cur().updatePassword(n.value);done('비밀번호를 바꿨어요')});cancel(f);a.focus()};
+  const delForm=()=>{const [l,i]=PW('비밀번호','current-password');const {f}=form('계정 지우기',[el('p','',`‘${A.id}’ 계정과 그 안의 캐릭터, 은화, 가방, 사진이 모두 지워져요. 되돌릴 수 없어요.`),l],'영구히 지우기',async()=>{const o=A.uid,u=cur();await again(i.value);window.SAVE_STOP=1;const [m,r]=await Promise.all([Promise.all(['n','k'].map(q=>get(`member/${o}/${q}`))),rpOf(o)]);await dropMail(o,r).catch(()=>{});await B.db.ref('users/'+o).remove();await put({...(m[0]?{['seats/'+m[0]]:null}:{}),['member/'+o]:null,['ids/'+m[1]]:null,['acc/'+u.uid]:null});await u.delete();note('계정을 지웠어요.');await out(true)});cancel(f);i.focus()};
+  setParts.push(()=>{const go_=fn=>()=>{setDlg.close();fn()},p=el('p','',`가입한 사람을 세고 있어요.`),m=el('p','sub',''),r=el('div','row');const s=setBox('계정',el('p','',`아이디 ${A.id||'(아직 없음)'}`),m,r,p);if(!B){p.textContent='지금은 계정에 연결하지 못했어요.';return s}
+    seats(B).then(L=>{free=L;p.textContent=joined()}).catch(()=>p.textContent='');if(!A.id){m.textContent=A.email;r.append(btn('아이디 정하기',go_(pickId)));return s}
+    r.append(btn('비밀번호 바꾸기',go_(pwForm)));rpOf(A.uid).then(q=>{m.textContent=q?`찾기용 이메일 ${q.e}`:'찾기용 이메일이 없어요. 비밀번호를 잊으면 찾을 수 없으니 적어 두면 좋아요.';r.append(btn(q?'이메일 바꾸기':'이메일 적기',go_(()=>mailForm(q))),btn('계정 지우기',go_(delForm),'link'))});return s});
+  /* 문의: ask/<회원>에 쌓이고, ASK_URL이 있으면 운영자에게 이메일도 간다. 20초에 하나씩 */
+  setParts.push(()=>{if(!B||!A.id)return null;const t=el('textarea'),m=el('input'),st=el('p','sub','운영자에게 보내요. 버그나 하고 싶은 말을 편하게 적어 주세요.');st.setAttribute('role','status');t.rows=4;t.maxLength=1000;t.setAttribute('aria-label','문의 내용');t.placeholder='문의 내용';m.type='email';m.placeholder='답장받을 이메일 (선택)';m.setAttribute('aria-label','답장받을 이메일');
+    const go=btn('문의 보내기',async()=>{const v=t.value.trim(),mail=m.value.trim();if(!v){st.textContent='내용을 적어 주세요.';return t.focus()}if(!m.checkValidity()){st.textContent='이메일 주소를 다시 확인해 주세요.';return m.focus()}go.disabled=true;st.textContent='보내는 중이에요.';const now=firebase.database.ServerValue.TIMESTAMP;
+      try{await put({[`ask/${A.uid}/${B.db.ref().push().key}`]:{id:A.id,t:v,at:now,...(mail?{mail}:{})},['askt/'+A.uid]:now});if(window.ASK_URL)fetch(ASK_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({id:A.id,t:v,mail})}).catch(()=>{});t.value='';st.textContent='문의를 보냈어요. 고마워요!'}catch(e){st.textContent=denied(e)?'조금 전에 보냈어요. 20초 뒤에 다시 보내 주세요.':why(e)}go.disabled=false});return setBox('문의하기',t,m,go,st)});
   /* 다른 기기에서 같은 계정을 열었을 때 */
-  window.onKicked=async()=>{const was=on;if(was)save();await Promise.all([cloudPush(),photosOut()]).catch(()=>{});window.SAVE_STOP=1;if(on)$('leaveBtn').click();const f=el('form');f.append(el('h2','','다른 곳에서 이어 하고 있어요'),el('p','','같은 계정을 다른 기기나 다른 창에서 열어서 여기는 멈췄어요. 여기까지 한 것은 저장했어요.'),btn('여기서 이어 하기',()=>location.reload(),'go'));d.replaceChildren(f);d.oncancel=e=>e.preventDefault();if(!d.open)d.showModal()};
+  window.onKicked=async()=>{const was=on;if(was)save();await Promise.all([cloudPush(),photosOut()]).catch(()=>{});window.SAVE_STOP=1;if(on)$('leaveBtn').click();const f=el('form');f.append(el('h2','','다른 곳에서 이어 하고 있어요'),el('p','','같은 계정을 다른 기기나 다른 창에서 열어서 여기는 멈췄어요. 여기까지 한 것은 저장했어요.'),btn('여기서 이어 하기',()=>location.reload(),'go'));must=true;d.replaceChildren(f);if(!d.open)d.showModal()};
 })();

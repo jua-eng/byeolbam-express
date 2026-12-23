@@ -1,15 +1,20 @@
 /* 깃허브 사이트용 연결부: 게임이 쓰는 room(지금 접속한 사람)과 db(방 저장)를 파이어베이스 실시간 데이터베이스로 잇는다.
-   로그인하지 않으면 익명으로 접속하고 캐릭터는 이 브라우저에 남는다. 계정으로 로그인하면 users/<계정>에 저장된다. */
+   가입한 사람만 탈 수 있고 users/<회원 번호>에 저장된다. 회원 번호(acct.uid)는 처음 가입할 때의 계정 번호이고,
+   비밀번호를 찾아 새 로그인 계정이 생기면 acc/<계정 번호>=회원 번호 로 이어 준다(acct.a가 지금 로그인한 계정 번호). 로그인 전에는 익명으로 접속해 빈자리와 초대코드만 확인한다 */
 (()=>{
   const cfg=window.FIREBASE_CONFIG,AK='byeolbam.acct';let ready=null;
   const acct=(()=>{try{const a=JSON.parse(localStorage.getItem(AK));return a?.uid&&window.ACCOUNTS?a:null}catch{return null}})();
   if(acct){window.ACCT=acct;window.SAVE_NS=`byeolbam.u.${acct.uid}.`}
-  const remember=u=>{try{u?localStorage.setItem(AK,JSON.stringify({uid:u.uid,email:u.email})):localStorage.removeItem(AK)}catch{}};
+  const remember=u=>{try{u?localStorage.setItem(AK,JSON.stringify(u.o?{uid:u.o,a:u.uid,id:u.id}:{uid:u.uid,email:u.email})):localStorage.removeItem(AK)}catch{}};
+  /* 로그인은 되어 있는데 이 브라우저의 기록이 없을 때: 어느 회원인지 찾는다. 가입이 끝나지 않은 계정이면 로그아웃한다 */
+  const whose=async(db,auth,u)=>{if(!u)return null;const get=async p=>{try{return(await db.ref(p).once('value')).val()}catch(e){return e}},o=await get('acc/'+u.uid);if(o instanceof Error)return u;if(o)return{uid:u.uid,o,id:await get(`member/${o}/id`)};const d=await get(`users/${u.uid}/d/index`);if(d&&!(d instanceof Error))return u;await auth.signOut();return null};
+  /* 지금 로그인을 건드리지 않고 다른 계정을 만들거나 지울 때 쓰는 두 번째 연결 */
+  let sub_=null;const sub=async()=>{if(!sub_){const a=firebase.initializeApp(cfg,'sub').auth();if(window.FIREBASE_EMU)a.useEmulator('http://127.0.0.1:9099',{disableWarnings:true});a.languageCode='ko';await a.setPersistence('none');sub_=a}return sub_};
   const boot=()=>ready||=(async()=>{if(!cfg?.databaseURL||!window.firebase)return null;
     const app=firebase.initializeApp(cfg),auth=app.auth(),db=app.database();
     if(window.FIREBASE_EMU){auth.useEmulator('http://127.0.0.1:9099',{disableWarnings:true});db.useEmulator('127.0.0.1',9000)}
     auth.languageCode='ko';let u=await new Promise(r=>{const f=auth.onAuthStateChanged(v=>{f();r(v)})});
-    if(window.ACCOUNTS){const real=u&&!u.isAnonymous?u:null;if((real?.uid||'')!==(acct?.uid||'')){remember(real);location.reload();return new Promise(()=>{})}}
+    if(window.ACCOUNTS){const real=u&&!u.isAnonymous?u:null;if((real?.uid||'')!==(acct?.a||acct?.uid||'')){remember(await whose(db,auth,real));location.reload();return new Promise(()=>{})}}
     u||=(await auth.signInAnonymously()).user;return{db,auth,uid:u.uid}})().catch(e=>{console.warn('firebase',e?.code||e);ready=null;return null});
   // 여럿이 타면 주고받는 양이 사람 수의 제곱으로 늘어서, 사람이 많을수록 조금 뜸하게 보낸다
   const GAP=120;let PEER=''; // 한 창은 모든 방(위치, 그림, 사진, 선물)에서 같은 이름표를 쓴다. 게임이 이걸로 같은 친구인지 알아본다
@@ -30,10 +35,10 @@
   const save_=({filename,data})=>{const a=document.createElement('a'),u=URL.createObjectURL(data);a.href=u;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(u),2e4)};
   /* 한 계정은 한 곳에서만 이어 한다. 다른 기기에서 열면 먼저 열린 쪽은 저장하고 멈춘다 */
   const SID=Math.random().toString(36).slice(2,12);let claimed=null;
-  const claim=B=>claimed||=(async()=>{const me=B.db.ref(`users/${B.uid}/on`),was=(await me.once('value')).val();await me.set(SID);if(was)await new Promise(r=>setTimeout(r,1500));let out=false;
+  const claim=B=>claimed||=(async()=>{const me=B.db.ref(`users/${acct.uid}/on`),was=(await me.once('value')).val();await me.set(SID);if(was)await new Promise(r=>setTimeout(r,1500));let out=false;
     const kick=async()=>{if(out)return;out=true;me.off();con.off();await me.onDisconnect().cancel().catch(()=>{});window.onKicked?.()},con=B.db.ref('.info/connected');
     me.on('value',s=>{if(s.val()&&s.val()!==SID)kick()});
     con.on('value',async s=>{if(!s.val()||out)return;const v=(await me.once('value')).val();if(v&&v!==SID)return kick();if(!out){me.onDisconnect().remove();if(!v)me.set(SID).catch(()=>{})}})})();
-  window.BBACC={boot,remember,clear:uid=>{const k=`byeolbam.u.${uid}.`;for(const q of Object.keys(localStorage))if(q.startsWith(k))localStorage.removeItem(q)}};
-  window.claude={use:async n=>{if(n==='downloads')return{save:async o=>save_(o)};if(n==='user'){const B=acct&&await boot();return B?{id:async()=>{await claim(B);return B.uid}}:null}if(n!=='room'&&n!=='db')return null;const B=await boot();return B&&(n==='room'?{join:c=>joinRoom(B,c)}:mkDb(B))}};
+  window.BBACC={boot,sub,remember,clear:uid=>{const k=`byeolbam.u.${uid}.`;for(const q of Object.keys(localStorage))if(q.startsWith(k))localStorage.removeItem(q)}};
+  window.claude={use:async n=>{if(n==='downloads')return{save:async o=>save_(o)};if(n==='user'){const B=acct&&await boot();return B?{id:async()=>{await claim(B);return acct.uid}}:null}if(n!=='room'&&n!=='db')return null;const B=await boot();return B&&(n==='room'?{join:c=>joinRoom(B,c)}:mkDb(B))}};
 })();
