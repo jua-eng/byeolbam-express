@@ -9,7 +9,7 @@ let srvOk=''; // 저장소에서 읽어 온 방 코드. 읽기 전에는 쓰지 
 async function srvLoad(){const c=code;srvFail=0;await Promise.race([srvReady,wait(4000)]);if(!srvDb||!c||code!==c)return;try{const [w,q]=await Promise.race([Promise.all([srvDb.doc('rooms/'+c).get(),srvDb.collection(`rooms/${c}/p`).get()]),wait(6000).then(()=>[])]);if(!q||code!==c||q.metadata?.fromCache||w.metadata?.fromCache)return;
   const d=w.exists?w.data():null;if(d&&Number.isInteger(d.v)&&d.v>G.trn.v&&d.v<1e7){G.trn={v:d.v,dep:Math.min(Date.now(),num(d.dep,0,9e15))};save()}
   if(d)roomNamed(c,d.n,d.nt);
-  for(const s of q.docs||[]){const n=palRead(s.data());if(n){palAdd(n);srvSeen[`rooms/${c}/p/${n.pid}`]={k:JSON.stringify(palSnap(n)),at:Date.now()};continue}const o=offRead(s.data());if(o&&o.name!==G.name&&!offs.some(q=>(q.pid===o.pid||q.name===o.name)&&q.at>=o.at))offAdd(o)}
+  for(const s of q.docs||[]){dzHome(s.data());const n=palRead(s.data());if(n){palAdd(n);srvSeen[`rooms/${c}/p/${n.pid}`]={k:JSON.stringify(palSnap(n)),at:Date.now()};continue}const o=offRead(s.data());if(o&&o.name!==G.name&&!offs.some(q=>(q.pid===o.pid||q.name===o.name)&&q.at>=o.at))offAdd(o)}
   for(const o of [...offs].reverse())roomMet(o.pid,o.name);srvOk=c;last.you='';renderUI();return{fresh:!d&&!offs.length}}catch{}}
 // 첫 화면에서 이름을 고치면 저장소에도 바로 남기고, 목록을 열 때는 친구가 고친 이름을 받아 온다
 async function srvName(c){if(on)return srvSave();if(!srvDb)return;try{const s=await srvDb.doc('rooms/'+c).get(),d=s.exists?s.data():null,r=roomOf(c);if(d&&r&&!s.metadata?.fromCache&&!((d.nt||0)>=r.nt))await srvDb.doc('rooms/'+c).set({...d,n:r.n,nt:r.nt})}catch{}}
