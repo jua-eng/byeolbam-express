@@ -876,7 +876,7 @@ function titleDraw(t){const c=$('titlecv'),g=c.getContext('2d'),k=STOPS[Math.flo
 
 /* ===== 타이틀 ===== */
 const newCode=()=>Array.from({length:4},()=>pick([...'ABCDEFGHJKMNPQRSTUVWXYZ23456789'])).join('');
-const sess=()=>{try{sessionStorage.setItem(SESS,code)}catch{}};
+const sess=()=>{try{sessionStorage.setItem(SESS,JSON.stringify({c:code,p:G.pid,at:Date.now()}))}catch{}};
 async function copyCode(){try{await navigator.clipboard.writeText(code);toast('방 코드를 복사했어요')}catch{toast(`방 코드는 ${code}예요`)}}$('codeChip').onclick=copyCode;
 function pv(){const g=$('pv').getContext('2d');g.clearRect(0,0,50,50);const s=sprite(G.look,G.art);if(s)g.drawImage(s.f[0],0,0)}
 $('rnd').onclick=()=>{setArt('');const own=(L,t)=>pick(L.map((_,i)=>i).filter(i=>owned(L[i],i,t)));G.look={...lkRnd(),h:R(HAIRS.length),e:R(EYES.length),s:R(SKINS.length),o:own(OUTFITS,'o'),t:own(HATS,'t'),n:own(SCARVES,'n'),r:own(TAILS,'r'),x:0,y:0};save();pv();charsUI()};

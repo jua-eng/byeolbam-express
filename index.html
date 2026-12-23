@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="game-ver" content="6eed608655ec">
+<meta name="game-ver" content="10657ca5d6f6">
 <title>별밤 특급 열차</title>
 <meta name="description" content="친구들과 19세기 특급 열차를 타고 여행하는 도트 힐링 게임. 한 방에 여섯 명까지">
 <meta property="og:title" content="별밤 특급 열차">
 <meta property="og:description" content="혼자서도, 친구 여럿과도 타는 밤 열차. 한 방에 여섯 명까지">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
-<link rel="stylesheet" href="style.css?v=6eed608655ec">
-<link rel="stylesheet" href="site.css?v=6eed608655ec">
+<link rel="stylesheet" href="style.css?v=10657ca5d6f6">
+<link rel="stylesheet" href="site.css?v=10657ca5d6f6">
 </head>
 <body>
 <div class="wrap">
@@ -31,6 +31,11 @@
   <button type="button" id="inviteBtn" class="ingame">초대 링크</button>
 </header>
 
+<script>
+/* 게임을 하다가 새로고침한 것이면 첫 화면을 건너뛴다 (back.js) */
+try{const s=JSON.parse(sessionStorage.getItem('byeolbam.session')),n=performance.getEntriesByType('navigation')[0];if(s&&s.p&&/^([A-Z0-9]{4})?$/.test(s.c)&&(n&&n.type==='reload'||self!==top&&Date.now()-s.at<6e4)){window.BACK=s;document.documentElement.classList.add('back')}}catch(e){}
+</script>
+<p id="backNote" role="status">타고 있던 열차로 돌아가는 중이에요.</p>
 <main id="title">
   <canvas id="titlecv" width="480" height="200" aria-hidden="true"></canvas>
   <div class="in">
@@ -126,31 +131,31 @@
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-auth-compat.js"></script>
 <script src="vendor/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=6eed608655ec"></script>
-<script src="net.js?v=6eed608655ec"></script>
-<script src="art.js?v=6eed608655ec"></script>
-<script src="hair.js?v=6eed608655ec"></script><script src="blink.js?v=6eed608655ec"></script>
-<script src="world.js?v=6eed608655ec"></script>
-<script src="wear.js?v=6eed608655ec"></script><script src="wear2.js?v=6eed608655ec"></script>
-<script src="game.js?v=6eed608655ec"></script>
-<script src="casino.js?v=6eed608655ec"></script>
-<script src="life.js?v=6eed608655ec"></script>
-<script src="pet.js?v=6eed608655ec"></script><script src="play.js?v=6eed608655ec"></script><script src="fest.js?v=6eed608655ec"></script>
-<script src="atelier.js?v=6eed608655ec"></script>
-<script src="dot.js?v=6eed608655ec"></script>
-<script src="spec.js?v=6eed608655ec"></script><script src="town.js?v=6eed608655ec"></script>
-<script src="angler.js?v=6eed608655ec"></script>
-<script src="prank.js?v=6eed608655ec"></script>
-<script src="water.js?v=6eed608655ec"></script>
-<script src="crew.js?v=6eed608655ec"></script>
-<script src="snow.js?v=6eed608655ec"></script>
-<script src="server.js?v=6eed608655ec"></script>
-<script src="npc.js?v=6eed608655ec"></script>
-<script src="make.js?v=6eed608655ec"></script>
-<script src="move.js?v=6eed608655ec"></script>
-<script src="fun.js?v=6eed608655ec"></script><script src="spa.js?v=6eed608655ec"></script><script src="sea.js?v=6eed608655ec"></script><script src="ride.js?v=6eed608655ec"></script><script src="pile.js?v=6eed608655ec"></script><script src="tipsy.js?v=6eed608655ec"></script><script src="float.js?v=6eed608655ec"></script><script src="whale.js?v=6eed608655ec"></script><script src="board.js?v=6eed608655ec"></script><script src="zooart.js?v=6eed608655ec"></script><script src="zoo.js?v=6eed608655ec"></script><script src="coin.js?v=6eed608655ec"></script><script src="dress.js?v=6eed608655ec"></script><script src="dive.js?v=6eed608655ec"></script><script src="bug.js?v=6eed608655ec"></script><script src="book.js?v=6eed608655ec"></script><script src="dex.js?v=6eed608655ec"></script><script src="bloom.js?v=6eed608655ec"></script><script src="ver.js?v=6eed608655ec"></script><script src="notice.js?v=6eed608655ec"></script><script src="updlog.js?v=6eed608655ec"></script>
-<script src="set.js?v=6eed608655ec"></script>
-<script src="site.js?v=6eed608655ec"></script>
-<script src="account.js?v=6eed608655ec"></script>
+<script src="firebase-config.js?v=10657ca5d6f6"></script>
+<script src="net.js?v=10657ca5d6f6"></script>
+<script src="art.js?v=10657ca5d6f6"></script>
+<script src="hair.js?v=10657ca5d6f6"></script><script src="blink.js?v=10657ca5d6f6"></script>
+<script src="world.js?v=10657ca5d6f6"></script>
+<script src="wear.js?v=10657ca5d6f6"></script><script src="wear2.js?v=10657ca5d6f6"></script>
+<script src="game.js?v=10657ca5d6f6"></script>
+<script src="casino.js?v=10657ca5d6f6"></script>
+<script src="life.js?v=10657ca5d6f6"></script>
+<script src="pet.js?v=10657ca5d6f6"></script><script src="play.js?v=10657ca5d6f6"></script><script src="fest.js?v=10657ca5d6f6"></script>
+<script src="atelier.js?v=10657ca5d6f6"></script>
+<script src="dot.js?v=10657ca5d6f6"></script>
+<script src="spec.js?v=10657ca5d6f6"></script><script src="town.js?v=10657ca5d6f6"></script>
+<script src="angler.js?v=10657ca5d6f6"></script>
+<script src="prank.js?v=10657ca5d6f6"></script>
+<script src="water.js?v=10657ca5d6f6"></script>
+<script src="crew.js?v=10657ca5d6f6"></script>
+<script src="snow.js?v=10657ca5d6f6"></script>
+<script src="server.js?v=10657ca5d6f6"></script>
+<script src="npc.js?v=10657ca5d6f6"></script>
+<script src="make.js?v=10657ca5d6f6"></script>
+<script src="move.js?v=10657ca5d6f6"></script>
+<script src="fun.js?v=10657ca5d6f6"></script><script src="spa.js?v=10657ca5d6f6"></script><script src="sea.js?v=10657ca5d6f6"></script><script src="ride.js?v=10657ca5d6f6"></script><script src="pile.js?v=10657ca5d6f6"></script><script src="tipsy.js?v=10657ca5d6f6"></script><script src="float.js?v=10657ca5d6f6"></script><script src="whale.js?v=10657ca5d6f6"></script><script src="board.js?v=10657ca5d6f6"></script><script src="zooart.js?v=10657ca5d6f6"></script><script src="zoo.js?v=10657ca5d6f6"></script><script src="coin.js?v=10657ca5d6f6"></script><script src="dress.js?v=10657ca5d6f6"></script><script src="dive.js?v=10657ca5d6f6"></script><script src="bug.js?v=10657ca5d6f6"></script><script src="book.js?v=10657ca5d6f6"></script><script src="dex.js?v=10657ca5d6f6"></script><script src="bloom.js?v=10657ca5d6f6"></script><script src="ver.js?v=10657ca5d6f6"></script><script src="notice.js?v=10657ca5d6f6"></script><script src="updlog.js?v=10657ca5d6f6"></script>
+<script src="set.js?v=10657ca5d6f6"></script><script src="back.js?v=10657ca5d6f6"></script>
+<script src="site.js?v=10657ca5d6f6"></script>
+<script src="account.js?v=10657ca5d6f6"></script>
 </body>
 </html>
