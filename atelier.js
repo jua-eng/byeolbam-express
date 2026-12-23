@@ -68,8 +68,8 @@ setInterval(picSync,700);
 
 /* ===== 카메라 ===== */
 let shotAt=0;
-function takePhoto(){if(!on||!G.cam||panel||S.busy||Date.now()-shotAt<1100)return;if(G.camIn)return camFlip();if(shots.length>=30)return toast('사진이 30장이나 있어요. 앨범에서 몇 장 정리해 주세요');shotAt=Date.now();
+function takePhoto(auto){auto=auto===1;if(!on||!G.cam&&!auto||panel||S.busy||Date.now()-shotAt<1100)return;if(G.camIn&&!auto)return camFlip();if(shots.length>=30)return toast('사진이 30장이나 있어요. 앨범에서 몇 장 정리해 주세요');shotAt=Date.now();
   const w=Math.min(640,mcv.width),h=Math.round(mcv.height*w/mcv.width),c=mkc(w,h),g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(mcv,0,0,w,h);const near_=namesF(here).join(', '),L=line(),s={id:uid(),src:c.toDataURL('image/jpeg',.84),at:Date.now(),cap:`${G.room==='st'?VIL[L.k].n:rname(G.room)}${near_?`, ${josa(near_,'과','와')} 함께`:''}`};shots.push(s);
   if(!shotSave()){shots.pop();return toast('사진을 저장할 자리가 모자라요. 앨범에서 몇 장 정리해 주세요')}
-  P.shot=Date.now();emote('cam');clack(.8);bell(hz(26),.02,.06,.15);const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');log(`사진을 찍었다. ${s.cap}. 앨범에 넣었다.`);toast('찰칵! 앨범에 넣었어요');nearUp(1);noteUI(1);renderUI()}
+  if(!auto){P.shot=Date.now();emote('cam')}clack(.8);bell(hz(26),.02,.06,.15);const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');log(`사진을 찍었다. ${s.cap}. 앨범에 넣었다.`);toast('찰칵! 앨범에 넣었어요');nearUp(1);noteUI(1);renderUI()}
 $('camBtn').onclick=takePhoto;
