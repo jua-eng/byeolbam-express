@@ -3,7 +3,7 @@
    찾기용 이메일을 적으면 그 이메일로 로그인 계정을 하나 더 만들어 같은 회원으로 이어 둔다. 비밀번호를 잊으면 그 이메일로 다시 정하고, 아이디 쪽 비밀번호도 새로 맞춘다.
    seats/<자리> 회원 번호 · member/<회원> {n 자리, c 초대코드, id 아이디, k 아이디 열쇠, s 아이디 쪽 계정} · ids/<열쇠> {o 회원, v 몇 번째 계정} · acc/<계정> 회원 */
 (async()=>{if(!window.ACCOUNTS)return;
-  const A=window.ACCT,CAP=30; // CAP은 데이터베이스 규칙의 새 자리 번호와 같아야 한다
+  const A=window.ACCT,CAP=20; // CAP은 데이터베이스 규칙의 새 자리 번호와 같아야 한다
   const BAD={'auth/email-already-in-use':'이미 다른 계정에 쓰인 이메일이에요.','auth/invalid-email':'이메일 주소를 다시 확인해 주세요.','auth/weak-password':'비밀번호는 6자 이상으로 정해 주세요.','auth/too-many-requests':'여러 번 틀려서 잠시 막혔어요. 몇 분 뒤에 다시 해 주세요.','auth/network-request-failed':'인터넷 연결을 확인하고 다시 해 주세요.','auth/user-disabled':'사용할 수 없는 계정이에요.'};
   const why=e=>e?.say||BAD[e?.code]||(/credential|password|user-not-found/i.test(e?.code||'')?'아이디나 비밀번호가 맞지 않아요.':'잘 안 됐어요. 잠시 뒤에 다시 해 주세요.'),oops=t=>Object.assign(Error(t),{say:t});
   const note=t=>{try{sessionStorage.setItem('byeolbam.note',t)}catch{}},denied=e=>/permission/i.test(`${e?.code} ${e?.message}`);
