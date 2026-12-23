@@ -16,18 +16,23 @@
     auth.languageCode='ko';let u=await new Promise(r=>{const f=auth.onAuthStateChanged(v=>{f();r(v)})});
     if(window.ACCOUNTS){const real=u&&!u.isAnonymous?u:null;if((real?.uid||'')!==(acct?.a||acct?.uid||'')){remember(await whose(db,auth,real));location.reload();return new Promise(()=>{})}}
     u||=(await auth.signInAnonymously()).user;return{db,auth,uid:u.uid}})().catch(e=>{console.warn('firebase',e?.code||e);ready=null;return null});
+  // 걷는 동안에는 자리만 따로 담은 작은 쪽지(내 이름표+'~')를 보내고, 다른 것이 바뀔 때만 전부 다시 보낸다. 주고받는 양이 크게 줄어든다
+  const LITE=['x','y','f','w','c'],LT='~';
   // 여럿이 타면 주고받는 양이 사람 수의 제곱으로 늘어서, 사람이 많을수록 조금 뜸하게 보낸다
   const GAP=120;let PEER=''; // 한 창은 모든 방(위치, 그림, 사진, 선물)에서 같은 이름표를 쓴다. 게임이 이걸로 같은 친구인지 알아본다
-  const joinRoom=async(B,name)=>{const base=B.db.ref('live/'+name.replace(/\./g,'_')),me=base.child(PEER||=base.push().key),con=B.db.ref('.info/connected'),peers=new Map();let mine={},on=true,last=0,timer=0,shown=false;
-    const put=()=>{timer=0;last=Date.now();return me.set({u:B.uid,p:JSON.stringify(mine)})};
-    const take=s=>{if(s.key===me.key)return;let p=null;try{p=JSON.parse(s.val()?.p)}catch{}if(!p||typeof p!=='object')return peers.delete(s.key);peers.set(s.key,{peer:s.key,sameTab:false,isMe:s.val().u===B.uid,kind:'viewer',by:null,presence:p,updatedAt:Date.now()})};
-    base.on('child_added',take);base.on('child_changed',take);base.on('child_removed',s=>peers.delete(s.key));
+  const joinRoom=async(B,name)=>{const base=B.db.ref('live/'+name.replace(/\./g,'_')),me=base.child(PEER||=base.push().key),con=B.db.ref('.info/connected'),peers=new Map(),lites=new Map(),mv=base.child(me.key+LT);let mine={},sent='',lv=false,on=true,last=0,timer=0,shown=false;
+    const put=all=>{timer=0;last=Date.now();const rest={...mine},x=typeof mine.x==='number'&&{};if(x)for(const k of LITE){x[k]=mine[k];delete rest[k]}const k=JSON.stringify(rest);
+      if(x&&all!==1&&k===sent){const was=lv,v=JSON.stringify(x);lv=true;return(was?mv.child('p').set(v):mv.set({u:B.uid,p:v})).catch(e=>{lv=false;sent='';throw e})}sent=k;return me.set({u:B.uid,p:JSON.stringify(mine)}).catch(e=>{sent='';throw e})};
+    // 자리 쪽지가 더 새것이면 그 자리로 바꿔 둔다. 바뀔 때만 새로 만든다(게임은 같은 것인지로 새 소식을 가린다)
+    const join=k=>{const q=peers.get(k),m=lites.get(k);if(!q||!m||!(m.c>=(q.presence.c||0)))return;const p={...q.presence};for(const i of LITE)if(m[i]!==undefined)p[i]=m[i];peers.set(k,{...q,presence:p,updatedAt:Date.now()})};
+    const take=s=>{if(s.key===me.key||s.key===mv.key)return;let p=null;try{p=JSON.parse(s.val()?.p)}catch{}if(s.key.endsWith(LT)){if(p&&typeof p==='object'){lites.set(s.key.slice(0,-1),p);join(s.key.slice(0,-1))}return}if(!p||typeof p!=='object')return peers.delete(s.key);peers.set(s.key,{peer:s.key,sameTab:false,isMe:s.val().u===B.uid,kind:'viewer',by:null,presence:p,updatedAt:Date.now()});join(s.key)};
+    base.on('child_added',take);base.on('child_changed',take);base.on('child_removed',s=>{lites.delete(s.key.replace(LT,''));peers.delete(s.key)});
     // 끊기면 서버가 내 자리를 지우고, 다시 이어지면 되살린다
-    con.on('value',s=>{if(!s.val()||!on)return;me.onDisconnect().remove();if(shown)put().catch(()=>{})});
+    con.on('value',s=>{if(!s.val()||!on)return;me.onDisconnect().remove();mv.onDisconnect().remove();lv=false;if(shown)put(1).catch(()=>{})});
     await Promise.race([base.once('value'),new Promise((_,n)=>setTimeout(()=>n(Error('timeout')),10000))]).catch(e=>{base.off();con.off();throw e});
     return{presence:async v=>{if(!on)return;mine={...mine,...v};for(const k in mine)if(mine[k]===null)delete mine[k];shown=true;const w=GAP+20*Math.max(0,peers.size-1)-(Date.now()-last);if(w<=0&&!timer)return put();timer||=setTimeout(()=>put().catch(()=>{}),Math.max(0,w))},
       peers:()=>[{peer:me.key,sameTab:true,isMe:true,kind:'viewer',by:null,presence:mine},...peers.values()],
-      leave:async()=>{on=false;clearTimeout(timer);timer=1;base.off();con.off();peers.clear();await me.remove();me.onDisconnect().cancel()}}};
+      leave:async()=>{on=false;clearTimeout(timer);timer=1;base.off();con.off();peers.clear();lites.clear();await Promise.all([me.remove(),mv.remove()]);me.onDisconnect().cancel();mv.onDisconnect().cancel()}}};
   const where=p=>{const a=p.split('/');if(a[0]==='data')return`users/${a[2]}/d${a[3]?'/'+a[3]:''}`;return'store/'+a[1]+(a.length===2?'/d':'/p'+(a[3]?'/'+a[3]:''))},read=v=>{try{return JSON.parse(v)}catch{return null}};
   const snap=(id,v)=>{const d=read(v);return{id,exists:!!d,data:()=>d,metadata:{fromCache:false}}};
   const mkDb=B=>({doc:p=>({get:async()=>snap(p.split('/').pop(),(await B.db.ref(where(p)).once('value')).val()),set:async v=>{await B.db.ref(where(p)).set(JSON.stringify(v))},delete:async()=>{await B.db.ref(where(p)).remove()}}),
