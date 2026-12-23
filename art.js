@@ -42,7 +42,7 @@ function paintLook(l,shut){
   const im=BASE_IMG[l.m?'short':l.b],c=mkc(N,N),g=c.getContext('2d',{willReadFrequently:true}),out=new ImageData(N,N);if(!im)return c;
   const O=OUTFITS[l.o],hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
   const H=HAIRS[l.h][1],SK=SKINS[l.s][1];
-  const C={h0:hx(H),h1:hx(mix(H,'#000000',.38)),line:hx(mix(H,'#000000',.72)),top:hx(O.top),topD:hx(mix(O.top,'#000000',.32)),leg:hx(O.leg),legD:hx(mix(O.leg,'#000000',.32)),eye:hx(EYES[l.e][1]),eyeL:hx(mix(EYES[l.e][1],'#ffffff',.45)),lash:[26,20,24],white:[255,255,255],gray:[211,211,211],shine:hx(mix(SK,'#ffffff',.75)),edge:hx(mix(SK,'#3a1c18',l.s===3?.72:.78)),tie:l.h===4||l.h===6?[92,158,206]:[224,92,110],skin:hx(SK),skinD:hx(mix(SK,'#7a4a3a',.22))};
+  const C={h0:hx(H),h1:hx(mix(H,'#000000',.38)),line:hx(mix(H,'#000000',.72)),top:hx(O.top),topD:hx(mix(O.top,'#000000',.32)),leg:hx(O.bare?SK:O.leg),legD:hx(O.bare?mix(SK,'#7a4a3a',.22):mix(O.leg,'#000000',.32)),eye:hx(EYES[l.e][1]),eyeL:hx(mix(EYES[l.e][1],'#ffffff',.45)),lash:[26,20,24],white:[255,255,255],gray:[211,211,211],shine:hx(mix(SK,'#ffffff',.75)),edge:hx(mix(SK,'#3a1c18',l.s===3?.72:.78)),tie:l.h===4||l.h===6?[92,158,206]:[224,92,110],skin:hx(SK),skinD:hx(mix(SK,'#7a4a3a',.22))};
   const put=(n,k)=>out.data.set([...C[k],255],n*4),eyeOwn=l.m||l.v||shut;if(l.m)hairHead(l,'back',put);
   for(let y=l.m?38:0;y<N;y++)for(let x=0;x<N;x++){
     const i=(y*N+x)*4,r=im.data[i],a=im.data[i+3];if(!a)continue;
@@ -56,7 +56,7 @@ function paintLook(l,shut){
     out.data.set([...q,255],i);
   }
   if(eyeOwn){const s=C.skin,d=out.data;eyePaint(l,shut,(n,k)=>{const i=n*4;if(d[i]===s[0]&&d[i+1]===s[1]&&d[i+2]===s[2]&&d[i+3])put(n,k)})}if(l.m)hairHead(l,'front',put);
-  g.putImageData(out,0,0);O.x?.(g);SCARVES[l.n].x?.(g);paintHat(g,l);return c;
+  g.putImageData(out,0,0);O.x?.(g,l);SCARVES[l.n].x?.(g);paintHat(g,l);return c;
 }
 /* 직접 그리거나 넣은 그림: "그림주소#그릴 때의 모습.덧입기". 옷 번호 99는 밖에서 가져온 그림, 덧입기 1은 고른 옷을 그림 위에 입힌 상태 */
 const lookCode=l=>{l=normLook(l);return[l.b[0]+(l.m||l.v?l.m+'_'+l.v:''),l.h,l.e,l.s,l.o,l.t,l.x,l.y].join('.')};
@@ -64,8 +64,8 @@ const lookKey=l=>lookCode(l)+'.'+normLook(l).n;
 const codeLook=c=>{const q=(c||'').split('.'),z=q[0].slice(1).split('_');return normLook({b:q[0][0]==='l'?'long':'short',m:+z[0]||0,v:+z[1]||0,h:+q[1],e:+q[2],s:+q[3],o:+q[4],t:+q[5],x:+q[6],y:+q[7],n:+q[9]})}; // q[8]은 덧입기, q[9]는 목도리
 const artC=new Map(),dataOf=c=>c.getContext('2d').getImageData(0,0,N,N).data;
 /* 숏컷 그림의 38줄 아래에는 몸과 옷만 있다: 그대로 떼면 치마와 망토까지 온전한 옷 한 벌 */
-function garment(l,skin){const d=dataOf(paintLook({...l,b:'short',m:0,v:0,t:0,n:0})),p=dataOf(paintLook({...l,b:'short',m:0,v:0,t:0,o:0,n:0})),o=new ImageData(N,N);
-  for(let i=38*N*4;i<d.length;i+=4){if(!d[i+3])continue;const bare=bodyAt(i)&&!clothAt(i)&&d[i]===p[i]&&d[i+1]===p[i+1]&&d[i+2]===p[i+2];if(bare&&!skin)continue;o.data.set(bare?[...skin,255]:[d[i],d[i+1],d[i+2],255],i)}
+function garment(l,skin){const d=dataOf(paintLook({...l,b:'short',m:0,v:0,t:0,n:0})),BR=OUTFITS[l.o].bare&&skin&&[1,3,5].map(i=>parseInt(SKINS[l.s][1].slice(i,i+2),16)),p=dataOf(paintLook({...l,b:'short',m:0,v:0,t:0,o:0,n:0})),o=new ImageData(N,N);
+  for(let i=38*N*4;i<d.length;i+=4){if(!d[i+3])continue;const bare=bodyAt(i)&&!clothAt(i)&&d[i]===p[i]&&d[i+1]===p[i+1]&&d[i+2]===p[i+2];if(bare&&!skin)continue;o.data.set(bare||BR&&d[i]===BR[0]&&d[i+1]===BR[1]&&d[i+2]===BR[2]?[...skin,255]:[d[i],d[i+1],d[i+2],255],i)}
   const c=mkc(N,N);c.getContext('2d').putImageData(o,0,0);return c}
 /* 모자만 따로 칠한 자국: [칸, 색] */
 const hatC=new Map(),hatPx=t=>{let s=hatC.get(t);if(!s){const c=mkc(N,N),g=c.getContext('2d',{willReadFrequently:true});s=[];HATS[t].x?.(g);const d=dataOf(c);for(let i=0;i<d.length;i+=4)if(d[i+3]>200)s.push([i/4,d[i],d[i+1],d[i+2]]);hatC.set(t,s)}return s};

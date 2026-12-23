@@ -1,4 +1,4 @@
-/* 업기, 모래구멍, 리듬 판정 보여 주기, 반딧불이 병.
+/* 업기, 모래구멍, 리듬 판정 보여 주기, 별빛 병.
    업힌 사람과 묻힌 사람의 상태는 본인 화면이 정한다: 업는 쪽은 ca=[번호, 던졌나, 업힌 사람], 업힌 쪽은 rd=[번호, 버둥댄 횟수], 내려온 번호는 rx로 알린다 */
 Object.assign(ICON,{jar:['..nnnn..','..wwww..','.w..y.w.','.wy..Gw.','.w.yy.w.','.wG..yw.','.w.y..w.','..wwww..']});
 const PITS=[126,188,250,312],PITG=10,DOWN=12,OUTN=5; // 구멍 가운데, 다 묻히는 횟수, 등에서 내려오는 횟수, 구멍에서 나오는 횟수
@@ -111,6 +111,6 @@ function playUI(m,X,Y,fs,cw,t){judges=judges.filter(j=>t-j.at<1000).slice(-10);
   m.fillStyle='rgba(12,18,40,.88)';m.strokeStyle='#d9b56d';m.lineWidth=fs(1.5);m.beginPath();m.roundRect(x-fs(8),y-fs(24),W+fs(16),fs(44),fs(9));m.fill();m.stroke();m.fillStyle='#fff3cf';m.font=`${fs(b?14:13)}px Galmuri11,sans-serif`;m.textAlign='center';m.fillText(P.rid?'E 연타! 내려가기':'E 연타! 빠져나가기',x+W/2,y-fs(10));m.fillStyle='#2b3763';m.fillRect(x,y,W,fs(12));m.fillStyle=q>.7?'#8fd0a5':'#ffcf6b';m.fillRect(x,y,W*clamp(q,0,1),fs(12))}
 function playMenu(menu){if(P.nol)return[['발을 구른다 (E)',nolPress],...(nolMate()||!ghosts().length?[]:[['친구 캐릭터를 부른다',nolCall]]),['널에서 내려온다',nolOff]];if(P.rid)return[['버둥거린다 (E 연타)',struggle]];if(P.pit)return P.pit.hide?[['꽃잎더미에서 나온다 (E)',struggle]]:[[`${josa(pitS().m,'을','를')} 헤친다 (E 연타)`,struggle]];if(P.kt)return[['미역 줄기를 뜯어낸다 (E 연타)',struggle]];if(snwIn())return[['눈을 털어 낸다 (E 연타)',struggle]];return P.carry&&!P.carry.th?[...(menu||[]),['내려놓는다',putDown]]:menu}
 
-/* ===== 반딧불이 병: 다 채운 병마다 한 사람이 하나씩 ===== */
+/* ===== 별빛 병: 다 채운 병마다 한 사람이 하나씩 ===== */
 const jarGot=i=>G.jar?.v===line().v&&G.jar.i.includes(i);
-function jarTake(o){const v=line().v;if(jarGot(o.i)||evAt(o.i)<GOAL)return;if(G.jar?.v!==v)G.jar={v,i:[]};G.jar.i.push(o.i);add('jar');ding();log('반딧불이 병을 하나 챙겼다. 가방에서 꺼내 들면 주변이 밝아진다.');toast('반딧불이 병을 챙겼어요');save();renderUI()}
+function jarTake(o){const v=line().v;if(jarGot(o.i)||evAt(o.i)<GOAL)return;if(G.jar?.v!==v)G.jar={v,i:[]};G.jar.i.push(o.i);add('jar');ding();log('별빛 병을 하나 챙겼다. 가방에서 꺼내 들면 주변이 밝아진다.');toast('별빛 병을 챙겼어요');save();renderUI()}

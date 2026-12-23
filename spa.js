@@ -69,7 +69,7 @@ FRS.push(p=>{const d=Array.isArray(p.dk)?p.dk:null;if(!d)return;const n=num(d[0]
 DRAW.duck=(g,o,t)=>{const b=Math.round(Math.sin(t/520)),r=clamp(DK.vx/200,-.16,.16)+Math.sin(t/800)*.04;px(g,-1,11+b,18,1,'rgba(255,255,255,.45)');g.save();g.translate(8,10+b);if(DK.f<0)g.scale(-1,1);g.rotate(r*DK.f);{const q=Date.now()-qkAt;if(q<380){const s=Math.sin(q/380*TAU)*.28;g.scale(1+s,1-s)}}
   rowsAt(g,-7,-10,['.......ooo....','......oylyo...','......oyykyrr.','......oyyyyRR.','oo....opyyyo..','oyo..oyyyyo...','oyyooyyyyyyo..','oylyyyyyyyyo..','.oyyddddyyyo..','.odyyyyyyddo..','..oooooooo....'],{o:'#8a5a18',y:'#ffd75e',l:'#fff0a8',d:'#e0a62e',k:'#2a2020',r:'#f08a3c',R:'#c8602a',p:'#ffb0a0'});px(g,-6,0,12,1,'rgba(255,255,255,.75)');g.restore()};
 
-/* 물건과 사람 위에 덧그리는 것: 배쓰밤이 날아가는 모습, 달걀 껍데기, 반딧불이 옷의 불빛 */
+/* 물건과 사람 위에 덧그리는 것: 배쓰밤이 날아가는 모습, 달걀 껍데기, 별빛 옷의 불빛 */
 let shT=0;
 function funDraw(g,t,r){const dt=Math.min(.05,(t-shT)/1000);shT=t;
   bbShow=bbShow.filter(b=>t-b.at<350);if(r==='onsen')for(const b of bbShow){const q=(t-b.at)/350;icon(g,b.k,b.x0+(b.x-b.x0)*q-4,b.y0+(b.y-b.y0)*q-Math.sin(q*Math.PI)*22-4)}

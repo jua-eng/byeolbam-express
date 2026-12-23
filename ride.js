@@ -1,4 +1,4 @@
-/* ===== 여럿이 타는 놀이기구: 꽃바람 빙글이, 꽃잎 바이킹(벚꽃마을), 반딧불이 관람차(별숲마을) =====
+/* ===== 여럿이 타는 놀이기구: 꽃바람 빙글이, 꽃잎 바이킹(벚꽃마을), 별빛 관람차(별숲마을) =====
    한 사람이 밀면 [회차, 각도, 빠르기, 목표 빠르기, 시각]만 보내고, 각도는 저마다 시각으로 계산한다.
    밀어도 빠르기가 서서히 바뀌고, 친구가 보낸 값과 어긋난 만큼은 조금씩 따라가서 튀지 않는다. */
 const RDT=.6; // 밀었을 때 목표 빠르기까지 가는 시간(초)
@@ -12,10 +12,10 @@ const RIDES={
     pos(i,s){const h=s.w*Math.sin(s.a),u=(i-2.5)*19;return{x:180+u*Math.cos(h)-80*Math.sin(h),y:576+u*Math.sin(h)+80*Math.cos(h),f:u<0?1:-1,h,u}},
     err(i,s){const e=Math.abs(rdWrap(2*s.a-Math.PI))/2;return e<.34?0:e<.75?1:2},gap:()=>Math.PI/2.3*550,
     tip:'양쪽 끝까지 올라간 순간 E! 움직이면 내려와요',on:'꽃잎 바이킹에 올라탔다. 배가 양쪽 끝까지 올라간 순간 E를 누르면 더 높이 흔들린다.',top:'배가 하늘까지 올라간다! 꽃잎이 우수수 쏟아진다.',off:'다리가 아직도 후들거린다.',c:'#ffc2d4'},
-  fw:{k:3,n:'반딧불이 관람차',x:196,y:672,max:2.2,K:.06,up:[.32,.17,-.1],low:.35,st:.8,by:.45,out:10,hi:1.9,verb:'밀기',cy:578,
+  fw:{k:3,n:'별빛 관람차',x:196,y:672,max:2.2,K:.06,up:[.32,.17,-.1],low:.35,st:.8,by:.45,out:10,hi:1.9,verb:'밀기',cy:578,
     pos(i,s){const q=s.a+i*TAU/6;return{x:196+Math.cos(q)*60,y:602+Math.sin(q)*60,f:i%2?-1:1,q}},
     err(i,s){const e=Math.abs(rdWrap(2*(s.a+i*TAU/6)-Math.PI))/2;return e<Math.max(.24,s.w*.13)?0:e<Math.max(.55,s.w*.28)?1:2},gap:s=>Math.PI/s.w*550,
-    tip:'맨 위 별과 맨 아래 등을 지날 때 E! 움직이면 내려와요',on:'반딧불이 관람차에 올라탔다. 내 칸이 맨 위 별이나 맨 아래 등을 지날 때 E를 누르면 전구가 켜지며 더 빨리 돈다.',top:'전구가 모두 켜졌다! 숲속 반딧불이가 한꺼번에 날아오른다.',off:'눈앞에 별이 빙글빙글 돈다.',c:'#e2f08c'}};
+    tip:'맨 위 별과 맨 아래 등을 지날 때 E! 움직이면 내려와요',on:'별빛 관람차에 올라탔다. 내 칸이 맨 위 별이나 맨 아래 등을 지날 때 E를 누르면 전구가 켜지며 더 빨리 돈다.',top:'전구가 모두 켜졌다! 숲속 별빛이 한꺼번에 날아오른다.',off:'눈앞에 별이 빙글빙글 돈다.',c:'#e2f08c'}};
 RIDES.vk.cam=[180,650];RIDES.fw.cam=[196,602];RIDES.fw.vh=208;
 const rdNew=()=>({n:0,a:0,w:0,g:0,t:0,oa:0,ow:0,ot:0,ht:0,dw:0,my:0}),RS={mg:rdNew(),vk:rdNew(),fw:rdNew()};let rdV=null,rdLast='';
 /* 화면이 그려지는 시각에 맞춘다. 함수가 불린 시각을 쓰면 프레임마다 간격이 들쭉날쭉해진다 */
@@ -80,7 +80,7 @@ DRAW.vkf=(g,o,t)=>{g.save();g.translate(-o.x,-o.y);let sw;vkIn(g,s=>{sw=s;g.draw
   rdFlower(g,88,600,on_&&!R);rdFlower(g,272,600,on_&&R);for(const x of [88,272]){px(g,x-1,606,3,76,'#8a5866');px(g,x-1,606,1,76,'#c99aa4')}g.restore()};
 RIDES.vk.draw=(g,sp,i,f,t)=>vkIn(g,()=>drawChar(g,sp,(i-2.5)*19,73,f,t+i*400,{noShadow:1}));
 
-/* ---------- 반딧불이 관람차 그림 ---------- */
+/* ---------- 별빛 관람차 그림 ---------- */
 const FWCL=['#e8606a','#f0b84a','#7cc46a','#5cbcc0','#8a7ad8','#e88ab8'];
 const fwRim=(g,a)=>{const C=70,ln=(x0,y0,x1,y1,c,w)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0));for(let i=0;i<=n;i++)px(g,Math.round(x0+(x1-x0)*i/n)-(w>>1),Math.round(y0+(y1-y0)*i/n)-(w>>1),w,w,c)};
   for(const [r,w,c] of [[61,4,'#3c2c22'],[61,2,'#b58a58'],[46,3,'#3c2c22'],[46,1,'#8a6a48']])for(let i=0;i<420;i++){const q=i/420*TAU;px(g,Math.round(C+Math.cos(q)*r)-(w>>1),Math.round(C+Math.sin(q)*r)-(w>>1),w,w,c)}
@@ -105,7 +105,7 @@ DRAW.fwf=(g,o,t)=>{g.save();g.translate(-o.x,-o.y);const s=rdAt('fw');for(let i=
 {const base=villageObjs;villageObjs=k=>{const a=base(k),O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,x,y,w,h,k,...e}),T=(n,L)=>{for(const [x,y,alt] of L)O_('tree',n,'가지가 천천히 흔들린다.',x,y,30,56,{alt,soft:0})};
   if(k===4){O_('mgr','꽃바람 빙글이','여섯 명까지 올라타는 회전 놀이기구. 앞쪽 꽃 표시를 지날 때 밀면 점점 빨라진다.',576,490,108,42,{act:'rdmg',dep:36});O_('mgp','꽃바람 빙글이','',618,452,24,56,{act:'rdmg',soft:1,nohit:1});T('벚나무',[[547,446],[686,446],[18,612],[300,606],[404,622],[472,590],[548,618],[620,596],[676,626]]);
     const d='여섯 명까지 타는 꽃배 그네. 양쪽 끝까지 올라간 순간에 구르면 점점 높이 흔들린다. 여럿이 동시에 구르면 하트가 터진다.';O_('vk','꽃잎 바이킹',d,106,570,148,110,{act:'rdvk',dep:12});O_('vkf','꽃잎 바이킹',d,106,570,148,110.5,{act:'rdvk',soft:1,nohit:1})}
-  if(k===3){const d='버섯 지붕 칸 여섯 개가 도는 관람차. 맨 위 별과 맨 아래 등을 지날 때 밀면 전구가 켜지며 빨라진다.';O_('fwb','반딧불이 관람차',d,140,500,112,172,{act:'rdfw',dep:12});O_('fwf','반딧불이 관람차',d,140,500,112,172.5,{act:'rdfw',soft:1,nohit:1});
+  if(k===3){const d='버섯 지붕 칸 여섯 개가 도는 관람차. 맨 위 별과 맨 아래 등을 지날 때 밀면 전구가 켜지며 빨라진다.';O_('fwb','별빛 관람차',d,140,500,112,172,{act:'rdfw',dep:12});O_('fwf','별빛 관람차',d,140,500,112,172.5,{act:'rdfw',soft:1,nohit:1});
     T('별숲 나무',[[24,500],[70,590,1],[292,498,1],[400,494],[470,520,1],[560,496],[640,512,1],[684,560],[420,594,1],[520,596],[610,604]])}
   return a}}
 Object.assign(MC,{mgr:'#f79ab6',mgp:'#ffd3e0',vk:'#f28aa8',vkf:'#f28aa8',fwb:'#e2f08c',fwf:'#e2f08c'});

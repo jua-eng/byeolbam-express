@@ -5,32 +5,32 @@ const BUGX=[['눈꽃나비','#e8f6ff','#9cc4ee',5],['등불나비','#ffb04a','#c
   ['잠자리','#e86a4a','#bfe4f4',5],['눈벌레','#ffffff','#a8c4e4',4],['반딧불이','#e6f56a','#3a3040',7],['꿀벌','#ffd24a','#3a2a20',5],['눈톡토기','#a8c8f0','#5f86c0',4]];
 BUGS.push(...BUGX);
 /* 곤충 그림. 오른쪽을 본다. A와 B는 번갈아 보이는 두 모습의 다리 */
-const BGC={k:'#2a2028',w:'#ffffff',h:'#ffffff'},BGS={
-  9:{c:{a:'#7a4630',b:'#a86a48',l:'#e0a880'},r:['..............k.k','..............kk.','..aaa......aaa...','.albba.aa.alkba..','.abbbbabbbabkbba.','..abba.aa..abba..'],l:[['....k..k..k......','...k..k....k.....'],['....k..k..k......','....k...k..k.....']]},
-  10:{c:{r:'#e84a48',R:'#b02e38',p:'#ff9a90'},r:['..........k.k','....rrkrr..k.','...rprrkrrkk.','..rrkkrkkrkwk','..rrrrrkrrrkk','..Rkkrrkkrkk.','...RRRRRRR...'],l:[['...k..k..k...'],['..k..k..k....']]},
-  11:{c:{g:'#3fae72',G:'#25754e',l:'#a6f0b8',y:'#e0f08a'},r:['.............','....ggGgg.k.k','...gllGgggkk.','..ggllGgggGGk','..ggggGgggGwk','..GgggGgggGG.','...GGGGGGGG..'],l:[['..k...k..k...'],['...k..k...k..']]},
-  12:{c:{g:'#8ed062',G:'#548f3c',p:'#ffb0a0',l:'#c8f098'},r:['.........k.....k','..........k...k.','..........ggggg.','.........wkgggwk','.........kkgpgkk','...........ggg..','.....l....Gg.gg.','..lllgg..GggGG.g','.ggggggGGgg..Ggg','..GGGGGG........'],l:[['...G..G...G.....','..G...G...G.....'],['...G..G...G.....','...G...G..G.....']]},
-  13:{c:{g:'#a8d050',G:'#6a9434',l:'#dcf08a'},r:['............k.k','....G........k.','...GG.....gggk.','..G.G...ggggwk.','.G.lllllgggggg.','G.gggggggggppg.','..GGGGGGGGGG...'],c2:{p:'#ffb0a0'},l:[['.G...G...G.....'],['.G..G....G.....']]},
-  14:{c:{n:'#9a6a44',N:'#5e3c28',l:'#c89468',p:'#ffb0a0'},r:['..........k...k','...N.......k.k.','..NN.....nnnk..','.N.N.lllnnnnwk.','N..nnnnnnnnnpn.','N.NNNNNNNNNNN..'],l:[['N...N...N......'],['N..N...N.......']]},
-  15:{c:{n:'#8a4a2c',N:'#5a2c1c',l:'#c88058'},r:['..............k.k','...............k.','..............kk.','....nnNnn....k...','...nllNnnnNNkk...','..nnllNnnnNNNk...','..nnnnNnnnNNwkkkk','..NnnnNnnnNNN....','...NNNNNNNNN.....'],l:[['..k...k...k......','.k...k.....k.....'],['...k..k....k.....','..k...k...k......']]},
-  16:{c:{n:'#54445c',N:'#30263a',l:'#9a86ac',m:'#8a4a3a'},r:['..............mm.','.............m..m','.............m.m.','....nnNnn...mm...','...nllNnnnNNmm...','..nnllNnnnNNNmm..','..nnnnNnnnNNwm.m.','..NnnnNnnnNNN.mm.','...NNNNNNNNN.....'],l:[['..k...k...k......','.k...k.....k.....'],['...k..k....k.....','..k...k...k......']]},
-  17:{fly:1,c:{r:'#e86a4a',R:'#a83c30',b:'rgba(200,236,250,.9)',B:'rgba(130,190,220,.9)'},r:['...............','...............','...............','rRrRrRrrrrrrkkw','.........RRrrkk'],w:[['.....bbb..bbb..','......bbB.bbB..','.......bB.bB...'],['...............','.....BBBB.BBB..','...bbbbb.bbbb..']]},
-  18:{fly:1,c:{w:'#ffffff',b:'#cfe2f6',B:'#8fb0d8'},r:['..........','.wwww..k.k','wwwwww..k.','wbwwwwBBBk','bbbwwbBBwk','.bbbb.BBB.'],w:[['....bb....'],['.bb.......']]},
-  19:{fly:1,glow:1,c:{y:'#f4ff8a',Y:'#c8e04a',n:'#4a3a48',r:'#e8705a'},r:['..........','.........k','....nnn.k.','.yynnnnrr.','yyyynnnrwk','YyyY.nnnn.'],w:[['...www....'],['..........']]},
-  20:{fly:1,c:{y:'#ffd24a',Y:'#e0a030',n:'#3a2a20',b:'rgba(220,244,255,.92)',p:'#ffb0a0'},r:['...........','...........','.......k.k.','..ynyn.yyk.','.nynynyyyy.','nnynynyywk.','.nynynyyyp.','..YnYn.YY..'],w:[['...bb.bb...','..bbb.bbb..','...bb.bb...'],['...........','...........','..bbbbbb...']]},
-  21:{c:{b:'#a8c8f0',B:'#6a92cc',l:'#e4f2ff',p:'#ffb0c0'},r:['.........k..k','....bbbb..kk.','..bblllbbbbb.','.bbblbbbbbwk.','Bbbbbbbbbbbp.','BBBBBBBBBBB..'],l:[['..B..B..B....'],['...B..B..B...']]}};
+/* 그림은 일부러 아주 단순하게: 다리와 더듬이 없이 동글동글한 몸과 점 하나짜리 눈 */
+const BGC={k:'#3a3040',w:'#ffffff'},BGS={
+  9:{o:'#5a3828',c:{a:'#a8755a'},r:['.aa.aa..','aaaaaaka','.aa.aaaa']},
+  10:{o:'#8a2a34',c:{r:'#f0686a',K:'#7a3040'},r:['..rrrr..','.rKrrKrr','rrrrrrrk','rrKrrKrr','.rrrrrr.']},
+  11:{o:'#2c6a4c',c:{g:'#6cc890',l:'#b4ecc4'},r:['..gggg..','.gllgggg','ggggggkg','gggggggg','.gggggg.']},
+  12:{o:'#4a7a3c',c:{g:'#a4dc7c',l:'#d0f2b4'},r:['....ggg.','...gkgkg','...ggggg','.gggllg.','ggggggg.','.ggggg..']},
+  13:{o:'#6a8c3a',c:{g:'#c4e078',l:'#e6f4b4'},r:['....ggg.','.gggggkg','gglllggg','.gggggg.']},
+  14:{o:'#6a4a34',c:{g:'#c09a78',l:'#e0c4a4'},r:['....ggg.','.gggggkg','gglllggg','.gggggg.']},
+  15:{o:'#6a3a28',c:{n:'#b87850',l:'#e0ac84',h:'#fff0d8'},r:['.......h','..nnnn.h','.nllnnnh','nnnnnnkn','nnnnnnnn','.nnnnnn.']},
+  16:{o:'#4a3a5c',c:{n:'#8a78a8',l:'#b8a8d0',h:'#fff0d8'},r:['.......h','..nnnn..','.nllnnnh','nnnnnnkn','nnnnnnnn','.nnnnnn.']},
+  17:{fly:1,o:'#a85a4a',c:{r:'#f49a80',b:'#d4eefa'},r:['..bb.bb..','..bbbbb..','rrrrrrrrk','....bbb..']},
+  18:{fly:1,o:'#8fb0d8',c:{w:'#ffffff',b:'#dceafa'},r:['..www..','.wwwwww','wwwwwkw','.bbwbb.']},
+  20:{fly:1,o:'#8a6430',c:{y:'#ffdc70',n:'#8a6440',b:'#e4f4fc'},r:['..bb.b..','..bbbb..','.ynyyyyy','ynynyyky','.ynyyyyy']},
+  21:{o:'#6f8fbc',c:{b:'#c4dcf8',l:'#eaf4ff'},r:['..bbbb..','.bllbbbb','bbbbbbkb','.bbbbbb.']}};
 const bgFly=k=>k<9||!!BGS[k]?.fly;
 /* 두 모습을 미리 그려 둔 그림. 바깥에 어두운 테두리를 둘러 어느 바닥에서도 잘 보인다 */
 const bgC={};
 function bugArt(k,f=0){const id=k+'_'+f;if(bgC[id])return bgC[id];const c=mkc(24,20),g=c.getContext('2d');if(!BGS[k]){bugDraw(g,12,10,k,f?180:0);return bgC[id]=c}
-  const S=BGS[k],C={...BGC,...S.c,...S.c2},L=[...S.r,...(S.l?S.l[f]:[])],W=L[0].length,x=12-W/2|0,y=(20-L.length)/2|0;rowsAt(g,x,y,L,C);if(S.w)rowsAt(g,x,y,S.w[f],C);
-  const o=mkc(24,20),h=o.getContext('2d');for(const [a,b] of [[-1,0],[1,0],[0,-1],[0,1]])h.drawImage(c,a,b);h.globalCompositeOperation='source-in';px(h,0,0,24,20,k===18||k===21?'#6f8fbc':'#2a2028');h.globalCompositeOperation='source-over';h.drawImage(c,0,0);return bgC[id]=o}
-function bugSprite(g,x,y,k,t,a,b){if(k===9&&b){g.save();g.globalAlpha=a;for(let i=0;i<4;i++)antS(g,Math.round(x)-b.f*i*8,Math.round(y)+3+(i%2),b.mv?t+i*70:0,b.f);g.restore();return}const S=BGS[k],mv=b?.mv??1,f=S.fly?Math.floor(t/70)%2:mv?Math.floor(t/150)%2:0;g.save();g.globalAlpha=a;if(S.glow)glow(g,x-3,y,20,'#e6f56a',a*(.4+.35*Math.sin(t/380)));g.translate(Math.round(x),Math.round(y));if((b?.f??1)<0)g.scale(-1,1);g.drawImage(bugArt(k,f),-12,-10);
+  const S=BGS[k],L=S.r,W=L[0].length,x=12-(W>>1),y=(20-L.length>>1)+(S.fly&&f?1:0);rowsAt(g,x,y,L,{...BGC,...S.c});
+  const o=mkc(24,20),h=o.getContext('2d');for(const [a,b] of [[-1,0],[1,0],[0,-1],[0,1]])h.drawImage(c,a,b);h.globalCompositeOperation='source-in';px(h,0,0,24,20,S.o);h.globalCompositeOperation='source-over';h.drawImage(c,0,0);return bgC[id]=o}
+function bugSprite(g,x,y,k,t,a,b){if(k===9&&b){g.save();g.globalAlpha=a;for(let i=0;i<4;i++)antS(g,Math.round(x)-b.f*i*8,Math.round(y)+3+(i%2),b.mv?t+i*70:0,b.f);g.restore();return}const S=BGS[k],mv=b?.mv??1,f=S.fly?Math.floor(t/70)%2:mv?Math.floor(t/150)%2:0;g.save();g.globalAlpha=a;g.translate(Math.round(x),Math.round(y));if((b?.f??1)<0)g.scale(-1,1);g.drawImage(bugArt(k,f),-12,-10);
 g.restore()}
 /* 땅에서는 조그만 개미 네 마리가 줄지어 간다 */
-const antS=(g,x,y,t,f)=>{const q=Math.floor(t/130)%2,K='#4a2a1e',C='#8a5038',R=(a,b,w,h,c)=>px(g,f>0?x+a:x-a-w,y+b,w,h,c);R(-3,-2,2,2,K);R(-1,-2,1,1,C);R(0,-3,2,2,K);R(0,-3,1,1,C);R(2,-4,1,1,K);R(q?-3:-2,0,1,1,K);R(q?-1:0,-1,1,q?1:2,K);R(q?1:2,-1,1,1,K)};
+const antS=(g,x,y,t,f)=>{const q=Math.floor(t/160)%2,R=(a,b,w,h,c)=>px(g,f>0?x+a:x-a-w,y+b,w,h,c);R(-3,-2+q,2,2,'#8a5c46');R(-1,-2,2,2,'#a8755a');R(1,-3+q,2,2,'#8a5c46')};
 /* 마을마다 사는 곤충 [번호, 흔한 정도] */
-const BGT=[[[18,30],[21,26],[5,22],[0,16]],[[9,22],[14,22],[6,18],[10,14],[11,12],[12,10]],[[0,20],[1,20],[2,13],[3,9],[4,4],[17,14],[13,10],[9,10]],[[19,18],[12,14],[13,14],[11,13],[8,11],[9,10],[3,8],[15,6],[16,6]],[[20,18],[7,17],[10,16],[17,13],[1,12],[9,12],[11,12]]];
+const BGT=[[[18,30],[21,26],[5,22],[0,16]],[[9,22],[14,22],[6,18],[10,14],[11,12],[12,10]],[[0,20],[1,20],[2,13],[3,9],[4,4],[17,14],[13,10],[9,10]],[[12,14],[13,14],[11,13],[8,11],[9,10],[3,8],[15,6],[16,6]],[[20,18],[7,17],[10,16],[17,13],[1,12],[9,12],[11,12]]];
 const bugTown=k=>BGT.map((L,i)=>L.some(q=>q[0]===k)?i:-1).filter(i=>i>=0);
 const bugKind=(key,v,k)=>{const L=BGT[k],S=L.reduce((s,q)=>s+q[1],0);let q=((key*7919+v*31)%997+997)%997/997*S;for(const [i,w] of L)if((q-=w)<0)return i;return L[0][0]};
 /* 땅에 다니는 곤충이 나올 만한 빈 땅 */
@@ -46,11 +46,14 @@ function bugs(){if(!inTown())return[];const {v,k:K}=line(),T=(Date.now()-G.trn.d
 /* 땅 위의 곤충은 사람과 물건 사이에 끼워 그린다 */
 {const base=waterFloor;waterFloor=function(list,g){base(list,g);if(G.room==='st')for(const b of bugs())if(b.gr)list.push({b:b.y,f:()=>{if(b.k!==9)px(g,b.x-6,b.y,12,2,`rgba(30,24,30,${.2*b.a})`);bugSprite(g,b.x,b.y-b.z,b.k,performance.now()+b.key*70,b.a,b)}})}}
 /* 가방에 들어가는 그림 */
-const BGI={5:['........','bb....bb','bwb..bwb','bbbkkbbb','.wbkkbw.','.bbkkbb.','.bw..wb.','........'],6:['........','oo....oo','oyo..oyo','oookkooo','.rokkor.','.rrkkrr.','.or..ro.','........'],7:['........','pp....pp','pwp..pwp','pppkkppp','.rpkkpr.','.ppkkpp.','.rp..pr.','........'],8:['........','VV....VV','VbV..VbV','bbVkkVbb','.bVkkVb.','.VVkkVV.','.Vy..yV.','........'],
-  9:['........','.....k.k','......k.','nn.nnkk.','nnnnnkwk','.k.kk.k.','k..k..k.','........'],10:['........','..rrkrr.','.rkrkrkk','rrrrkrkw','rkrrkrrk','.rkrkrk.','..k.k.k.','........'],11:['......k.','..GGGGk.','.GlGDGGk','GlGGDGkw','GGGGDGGk','.GGGDGG.','..k.k.k.','........'],12:['.....k.k','.....GGG','.....kGk','.....GG.','.GG.GG.G','GGGGG.GG','.G.G.G..','G..G..G.'],
-  13:['........','..G...k.','.GG..kk.','G.G.GGw.','.lGGGGGG','GGGGGGG.','.G.G.G..','........'],14:['........','..n...k.','.nn..kk.','n.n.nnw.','.nnnnnnn','nnnnnnn.','.k.k.k..','........'],15:['......kk','.....k..','.nnnkk..','nOnknnk.','nnnknwkk','nnnknnn.','.k.k.k..','........'],16:['.....k.k','.....k.k','.gggkkk.','gwgkggk.','gggkgwk.','gggkgggk','.k.k.k..','........'],
-  17:['...bb.b.','...bbbb.','....bb..','rrrrrrkw','....bbkk','...bbbb.','...bb.b.','........'],18:['........','.www....','wwwww.k.','wbwwwBk.','.bwwBBw.','..bb.BB.','........','........'],19:['........','...ww...','..wwkk.k','yykkkrk.','yyykkrw.','yy.kkk..','........','........'],20:['..bb.b..','..bbbb..','.ykykyk.','kykykyyw','kykykyyy','.ykyk.y.','........','........'],21:['........','.....k.k','..bbb.k.','.bwbbbb.','bbbbbbwk','BBBBBBB.','.B.B.B..','........']};
+const BGI={5:['........','bb....bb','bwb..bwb','bbbkkbbb','.wbkkbw.','.bbkkbb.','.bw..wb.','........'],6:['........','oo....oo','oyo..oyo','oookkooo','.rokkor.','.rrkkrr.','.or..ro.','........'],7:['........','pp....pp','pwp..pwp','pppkkppp','.rpkkpr.','.ppkkpp.','.rp..pr.','........'],8:['........','VV....VV','VbV..VbV','bbVkkVbb','.bVkkVb.','.VVkkVV.','.Vy..yV.','........']};
+/* 나머지 곤충은 마을에서 보이는 단순한 그림을 8칸으로 줄여 쓴다. 쓰는 글자만 색표에 맞춘다 */
+const BGL={9:{a:'n'},10:{r:'r',K:'k'},11:{g:'G',l:'w'},12:{g:'G',l:'w'},13:{g:'y',l:'w'},14:{g:'n',l:'y'},15:{n:'n',l:'y',h:'w'},16:{n:'v',l:'w',h:'w'},17:{r:'o',b:'b'},18:{w:'w',b:'b'},19:{},20:{y:'y',n:'n',b:'w'},21:{b:'b',l:'w'}};
+for(const k in BGL){const S=BGS[k],L=(S?S.r:['y']).map(r=>[...r.slice(0,8).padEnd(8,'.')].map(q=>q==='.'||q==='k'?q:BGL[k][q]||q).join('')),t=8-L.length>>1;BGI[k]=[...Array(t).fill('........'),...L,...Array(8-L.length-t).fill('........')]}
 BUGX.forEach(([n,,,p],i)=>{const k='bug'+(i+5),T=bugTown(i+5).map(q=>VIL[q].n);ITEMS[k]=[n,`${T.join(', ')}에서 잡은 곤충. 가방에서 누르면 놓아준다`];PRICE[k]=p;ICON[k]=BGI[i+5]});
+/* 반딧불이는 뺐다. 번호가 밀리지 않게 자리만 남기고, 가방에 있던 것은 값을 돌려준다 */
+const BUGL=BUGS.map((_,i)=>i).filter(i=>i!==19);
+STEPS.push(()=>{const n=G.items?.bug19;if(!on||!n)return;delete G.items.bug19;G.won+=n*PRICE.bug19;save();renderUI();log(`반딧불이 ${n}마리를 숲으로 돌려보내고 은화 ${n*PRICE.bug19}닢을 받았다.`)});
 /* 잠자리채 통은 마을마다 낚싯대 거치대 옆에 있다 */
 {const base=villageObjs;villageObjs=k=>{const a=base(k);if(k!==2){const [x,y]=NBN[k];a.push({t:'netbin',n:'잠자리채 통',d:'누구나 하나씩 가져가도 되는 잠자리채.',x,y,w:26,h:30,k,act:'netbin'})}return a}}
 const NBN={0:[284,350],1:[342,403],3:[426,350],4:[162,700]};
