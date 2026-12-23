@@ -11,3 +11,4 @@ s=s.replace(a,''.join(f'<script src="{f}"></script>\n' for f in ['vendor/firebas
 s=s.replace('</body>','<script src="site.js"></script>\n<script src="account.js"></script>\n</body>')
 a='<link rel="stylesheet" href="style.css">';assert a in s;s=s.replace(a,a+'\n<link rel="stylesheet" href="site.css">')
 (out/'index.html').write_text(s)
+from stamp import stamp;print('version',stamp(out))

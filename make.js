@@ -4,8 +4,8 @@ const SNOWN=['모자 눈사람','토끼 눈사람','고양이 눈사람','곰 �
   CASTN=['모래성','케이크 모래성','뾰족탑 모래성','모래 요새','둥근 지붕 모래성','모래 거북이','모래 고래','모래 등대','모래 고양이','모래 피라미드'],
   LANTN=['꽃','초승달','별','물고기','나비','하트','토끼','고양이','구름','나뭇잎','단풍','새'];
 /* i번 자리의 지금 모양: k 종류(바로 앞에 만든 것, 옆 자리의 것과 겹치지 않는다), q 자잘한 무늬를 정하는 난수의 씨앗 */
-function evLook(i,back=0){const L=line(),K=[SNOWN,LANTN,CASTN][L.k]?.length||1,n=Math.floor(Math.max(0,evTot(i))/CYC)-back,s=EVPOS[L.k].length;return{k:(((L.v*5+i+n*(K%(s+1)?s+1:s))%K)+K)%K,q:Math.abs(L.v*131+i*37+n*11)+1}}
-const evName=(i,back)=>{const L=line().k;return L===3?EVENTS[3][0]:L===1?`${LANTN[evLook(i,back).k]} 그림 풍등`:[SNOWN,,CASTN][L][evLook(i,back).k]};
+function evLook(i,back=0){const L=line(),K=[SNOWN,LANTN,CASTN,,FLOWN][L.k]?.length||1,n=Math.floor(Math.max(0,evTot(i))/CYC)-back,s=EVPOS[L.k].length;return{k:(((L.v*5+i+n*(K%(s+1)?s+1:s))%K)+K)%K,q:Math.abs(L.v*131+i*37+n*11)+1}}
+const evName=(i,back)=>{const L=line().k;return L===3?EVENTS[3][0]:L===4?FLOWN[evLook(i,back).k]:L===1?`${LANTN[evLook(i,back).k]} 그림 풍등`:[SNOWN,,CASTN][L][evLook(i,back).k]};
 
 const dot_=(g,x,y,r,c,hi)=>{for(let j=-r;j<=r;j++){const w=Math.round(Math.sqrt(Math.max(0,1-(j/(r+.4))**2))*r);px(g,x-w,y+j,w*2+1,1,c);if(hi)px(g,x-w,y+j,Math.max(1,w>>1),1,hi)}};
 const SCARF_=[['#a53a3a','#d86a62'],['#2f6fae','#6ba6dc'],['#3f8a5a','#79c08e'],['#c98a2a','#f2c35e'],['#7a559c','#ae8bd0'],['#c4577c','#f09ab4']];
@@ -77,7 +77,7 @@ function sandArt(k,s){const key=k+'.'+s;if(sandC.has(key))return sandC.get(key);
 function castleDraw(g,p,k,s,t){const a=sandArt(k,s),h=Math.round(7+p*(a.th-7));px(g,0,42,44,4,SAND[1]);px(g,2,40,40,3,SAND[0]);const top_=Math.max(0,56-h);g.drawImage(a.c,0,top_,52,56-top_,-4,top_-10,52,56-top_);if(p<1){for(let i=0;i<4;i++)px(g,8+i*8,top_-11+(i%2),5,2,SAND[0]);return}
   for(const [x,y,c] of a.pts){px(g,x-4,y-10,3,2,c);px(g,x-3,y-11,1,1,c)}
   for(const [x,y] of a.fl){const X=x-4,Y=y-10,w=Math.floor(t/350)%2;px(g,X,Y-10,1,10,'#7a5136');if(a.tail===0)px(g,X+1,Y-10+w,7,4,a.f);else if(a.tail===1)for(let i=0;i<5;i++)px(g,X+1,Y-10+i,[3,6,8,6,3][i]-w,1,a.f);else{px(g,X+1,Y-10+w,7,4,a.f);px(g,X+3,Y-9+w,2,2,'#fff6ea')}}}
-{const base=DRAW.event;DRAW.event=(g,o,t)=>{if(o.e===3)return base(g,o,t);const p=o.prog(),{k,q}=evLook(o.i);if(o.e===0)snowmanDraw(g,p,k,q);else if(o.e===1)lanternDraw(g,8,18-(p>=1?3+Math.sin(t/500+o.x)*2:0),p,k,q);else castleDraw(g,p,k,q,t)}}
+{const base=DRAW.event;DRAW.event=(g,o,t)=>{if(o.e===3)return base(g,o,t);const p=o.prog(),{k,q}=evLook(o.i);if(o.e===0)snowmanDraw(g,p,k,q);else if(o.e===1)lanternDraw(g,8,18-(p>=1?3+Math.sin(t/500+o.x)*2:0),p,k,q);else if(o.e===4)flowerCart(g,p,k,q,t);else castleDraw(g,p,k,q,t)}}
 
 /* ===== 가져가는 폭죽 ===== */
 const FWP=2;

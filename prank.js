@@ -4,7 +4,7 @@ EMO.tada='따란~!';
 let mySh=[0,''],myNc=[0,''],seenSh=0,seenNc=0,fShow=null;const NF=new Map();
 
 /* 자랑하기: 물고기를 머리 위로 번쩍 */
-function showOff(k){if(!playable()&&!P.fish?.up)return;if(!G.items[k])return;if(P.carry)return toast('업고 있는 동안에는 자랑할 수 없어요');standUp();P.fish=P.go=null;P.show={k,at:Date.now()};mySh=[mySh[0]+1,k];showPop(P);log(`${josa(ITEMS[k][0],'을','를')} 번쩍 들어 자랑했다. 따란~`);emote('tada');renderUI();
+function showOff(k){if(!playable()&&!P.fish?.up)return;if(!G.items[k])return;if(P.carry)return toast('업고 있는 동안에는 자랑할 수 없어요');P.fish=P.go=null;P.show={k,at:Date.now()};mySh=[mySh[0]+1,k];showPop(P);log(`${josa(ITEMS[k][0],'을','를')} 번쩍 들어 자랑했다. 따란~`);emote('tada');renderUI();
   nearUp(1);for(const q of ghosts())if(q.room===G.room&&q.st!=='lie'&&Math.hypot(q.x-P.x,q.y-P.y)<170)setTimeout(()=>gSay(q,pick(['우와!','크다!','멋지다!','나도 잡고 싶다'])),900);
   const n=npcs().find(o=>o.t!=='ghost'&&!npcHeld(o)&&Math.hypot(npcAt(o)[0]-P.x,npcAt(o)[1]-P.y)<130);if(n)setTimeout(()=>npcSay(n,pick(['“오, 대단한데요!”','“우와, 싱싱하네요!”','“그걸 직접 잡았다고요?”'])),1000)}
 function showPop(p){[0,4,7,12].forEach((n,i)=>bell(hz(n+5),i*.09+(i===3?.06:0),.1,i===3?1.2:.3));setTimeout(()=>{for(const c of ['#ffe58a','#ff9ab0','#8fd8ff','#ffffff'])puff(p.x,p.y-66,c,6)},380)}

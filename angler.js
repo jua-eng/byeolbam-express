@@ -8,7 +8,7 @@ DRAW.rodbin=g=>{for(const [x,h,c] of [[5,34,'#8a5c3c'],[13,40,'#a6764f'],[21,32,
 
 const REACH=36,SHOFF=(()=>{const a=[];for(let x=-REACH;x<=REACH;x+=4)for(let y=-REACH;y<=REACH;y+=4){const d=Math.hypot(x,y);if(d<=REACH)a.push([x,y,d])}return a.sort((p,q)=>p[2]-q[2])})();
 /* 물 위인가: 눈꽃마을과 별숲마을은 둥근 연못, 나머지는 강과 바다 */
-function onWater(x,y){const k=line().k,[a,b,w,h]=VIL[k].water;return k===0||k===3?((x-a-w/2)/(w/2))**2+((y-b-h/2)/(h/2))**2<.88:x>a+4&&x<a+w-4&&y>b+6&&y<b+h-2}
+function onWater(x,y){if(onPier(x,y))return false;const k=line().k,[a,b,w,h]=VIL[k].water;return k===0||k===3?((x-a-w/2)/(w/2))**2+((y-b-h/2)/(h/2))**2<.88:x>a+4&&x<a+w-4&&y>b+6&&y<b+h-2}
 /* 선 자리에서 찌를 던질 쪽(f)과 찌가 뜨는 높이(dy). 보고 있는 쪽을 먼저 본다 */
 function fishDir(x,y,face){const v=face<0?-1:1;for(const f of [v,-v])for(const dy of [20,0,-14])if(onWater(x+27*f,y+dy))return{f,dy};return null}
 let shoreC={k:'',s:null};

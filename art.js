@@ -96,7 +96,7 @@ function framesOf(src){ // 서기, 왼발, 오른발, 눈 감기
 function belled(s,B){return s.belled||={...s,tails:null,f:s.f.map((im,i)=>{const c=mkc(N,N),g=c.getContext('2d');g.drawImage(im,0,0);B(g,[0,-2,2,0][i]);return c})}}
 /* 토끼 꼬리: 잠깐 가만히 있다가 짧게 두 번 쫑긋. 걸을 때는 더 자주 */
 const twitch=(t,walk)=>{const q=t%(walk?520:1500);return q<130||q>250&&q<380};
-function sprite(look,art){const r=normLook(look).r,B=SCARVES[normLook(look).n].bell;let s=bodySprite(look,art);if(s&&B)s=belled(s,B);if(!r||!s)return s;const m=s.tails||={};return m[r]||={...s,tw:TAILS[r].tw,...Object.fromEntries(['f','g'].map((k,w)=>[k,s.f.map(im=>{const c=mkc(N,N),g=c.getContext('2d');TAILS[r].x(g,w);g.drawImage(im,0,0);return c})]))}}
+function sprite(look,art){const r=normLook(look).r,B=SCARVES[normLook(look).n].bell;let s=bodySprite(look,art);if(s&&B)s=belled(s,B);const T=r?TAILS[r]:OUTFITS[normLook(look).o].rear&&{x:OUTFITS[normLook(look).o].rear};if(!T||!s)return s;const m=s.tails||={},rk=r||'o'+normLook(look).o;return m[rk]||={...s,tw:T.tw,...Object.fromEntries(['f','g'].map((k,w)=>[k,s.f.map(im=>{const c=mkc(N,N),g=c.getContext('2d');T.x(g,w);g.drawImage(im,0,0);return c})]))}}
 function bodySprite(look,art){
   const l=normLook(look),key=(art||'')+lookKey(l);let s=sprC.get(key);if(s)return s;
   if(!BASE_IMG.short)return null;
@@ -130,7 +130,10 @@ const SCENES=[
   {n:'등불 마을',st:'등불역',sky:['#101a3a','#1c2c5a','#34467d','#5c6496'],light:'#ffcf87',amb:'rgba(12,20,60,.20)'},
   {n:'노을 바다',st:'바다역',sky:['#5a4a86','#c46a78','#f39a68','#ffd08a'],light:'#ffb570',amb:'rgba(120,50,40,.10)'},
   {n:'별숲',st:'별숲역',sky:['#0b1430','#12264a','#1b4058','#2b5f66'],light:'#a9e0d0',amb:'rgba(6,20,50,.24)'},
+  {n:'벚꽃 들판',st:'벚꽃역',sky:['#86bfe8','#b4dcf0','#f3e2ee','#ffd3de'],light:'#ffe3ec',amb:'rgba(255,190,210,.10)'},
 ];
+/* 열차가 서는 차례. 숫자는 SCENES와 VIL의 번호 */
+const STOPS=[0,4,1,2,3],nextStop=k=>STOPS[(STOPS.indexOf(k)+1)%STOPS.length];
 const wave=(x,seed,parts)=>{let v=0;const r=rng(seed);for(const [k,a] of parts)v+=Math.sin(x/SW*TAU*k+r()*9)*a;return v};
 const layerCache={};
 function layers(k){
@@ -170,6 +173,15 @@ function layers(k){
     px(c,0,SH-6,SW,6,'#0c2230');
     for(let i=0;i<24;i++){const x=r()*SW|0,y=SH-7;px(c,x,y-3,1,3,'#cfe8dc');px(c,x-1,y-4,3,2,'#7ec4c4')}
   }
+  if(k===4){
+    for(let x=0;x<SW;x++){const h=36+wave(x,4,[[2,11],[5,6],[9,3]]);px(a,x,SH-26-h,1,h+30,'#b9c6e2');px(a,x,SH-26-h,1,3,'#d6dcf0')}
+    for(let x=0;x<SW;x++){const h=16+wave(x,6,[[2,6],[5,4]]);px(b,x,SH-14-h,1,h+20,'#a8cf94');px(b,x,SH-14-h,1,2,'#c8e4ae')}
+    const cherry=(g,x,y,R,C)=>{for(const o of [0,SW,-SW]){const X=x+o;px(g,X-1,y-R,R>9?4:2,R,'#7a4f52');for(const [dx,dy,q] of [[0,-R*1.7,1],[-R*.8,-R*1.25,.75],[R*.8,-R*1.3,.75],[0,-R*1.05,.8]]){const s=R*q;for(let j=-s;j<=s;j++){const w=Math.sqrt(s*s-j*j);px(g,X+dx-w,y+dy+j,w*2,1,j<-s*.35?C[0]:j<s*.4?C[1]:C[2])}}for(let i=0;i<R;i++)px(g,X-R+(i*7)%(R*2),y-R*2+(i*5)%(R*1.3),2,1,C[3])}};
+    for(let i=0;i<26;i++)cherry(b,r()*SW|0,SH-10-r()*8|0,7+r()*3|0,['#ffdbe6','#f6b8cb','#dd93b0','#fff2f6']);
+    for(let x=0;x<SW;x++){const h=10+wave(x,9,[[3,2],[8,2]]);px(c,x,SH-h,1,h+4,'#8fc07c');px(c,x,SH-h,1,2,'#b4dc98')}
+    for(let i=0;i<9;i++)cherry(c,i*72+r()*30|0,SH-5,15+r()*4|0,['#ffe3ec','#f9b4ca','#df87a8','#fff6fa']);
+    for(let i=0;i<120;i++)px(c,r()*SW,SH-9+r()*8,2,1,i%3?'#ffd3e0':'#ffffff');
+  }
   return layerCache[k]={sky,L};
 }
 const STARS=(()=>{const r=rng(77);return Array.from({length:110},()=>[r()*SW|0,r()*78|0,r()*6,r()])})();
@@ -185,6 +197,7 @@ function drawScene(g,k,w,dist,t,lift=0){
   [.07,.28,1].forEach((v,i)=>{const o=-(((dist*v)%SW+SW)%SW)|0;for(let x=o;x<w;x+=SW)g.drawImage(L[i],x,0);
     if(k===2&&i===1){const X=w*.55|0;for(let y=0;y<30;y+=2){const n=6+y*.5;px(g,X-n/2+Math.sin(t/300+y)*4,SH-49+y,n,1,'#ffdf9e')}}});
   if(k===0){g.fillStyle='#ffffff';for(let i=0;i<60;i++){const y=(t/38*(.6+i%5*.15)+i*i*31)%SH,x=(((i*i*17+i*61+Math.sin(t/900+i)*8-dist*.5)%w)+w)%w;g.fillRect(x|0,y|0,i%6?1:2,i%6?1:2)}}
+  if(k===4)for(let i=0;i<46;i++){const y=(t/52*(.6+i%5*.14)+i*i*31)%SH,x=(((i*i*17+i*61+Math.sin(t/700+i)*14-dist*.5-t/40)%w)+w)%w,f=Math.floor(t/260+i)%2;px(g,x|0,y|0,f?3:2,f?1:2,i%3?'#ffc2d4':'#fff0f5')}
   if(k===3)for(let i=0;i<16;i++){const x=(((i*71+Math.sin(t/1300+i*2)*16-dist*.4)%w)+w)%w,y=84+Math.sin(t/1000+i*3)*16+i%4*5,a=.4+.6*Math.abs(Math.sin(t/600+i));g.fillStyle=`rgba(226,240,140,${a})`;g.fillRect(x|0,y|0,2,2);g.fillStyle=`rgba(226,240,140,${a*.2})`;g.fillRect((x|0)-2,(y|0)-2,6,6)}
 }
 function drawTunnel(g,w,dist,t){px(g,0,0,w,SH+40,'#1c2236');const o=-((dist%90)+90)%90;for(let y=0;y<SH+40;y+=8)for(let x=((dist*1)%14)*-1-(y/8%2)*7;x<w;x+=14)px(g,x,y,13,7,(y/8*7+Math.floor((x+dist)/14)*3)%5?'#cfc6ae':'#bdb49c');px(g,0,64,w,5,'#2d4a86');for(let x=o;x<w;x+=90){px(g,x,0,8,SH+40,'#8f8a7c');px(g,x+2,0,2,SH+40,'#b8b19d');px(g,x+40,44,14,5,'#fff1c9')}g.fillStyle='rgba(16,20,50,.34)';g.fillRect(0,0,w,SH+40)}
@@ -270,7 +283,7 @@ function platBg(k){ // k: 0~3 역, 'sub' 지하철 승강장. 위쪽은 비워 �
     for(let x=20;x<W;x+=180){px(g,x,14,12,86,'#8f8a7c');px(g,x+2,14,3,86,'#b8b19d');px(g,x-3,14,18,4,'#a49d8a');px(g,x-2,96,16,4,'#6e6a5f')}
     px(g,0,96,W,32,'#0d101c');px(g,0,112,W,2,'#4a5268');px(g,0,122,W,2,'#4a5268');for(let x=0;x<W;x+=14)px(g,x,114,6,8,'#2b2430');
   }else{px(g,0,96,W,34,'#191a26');px(g,0,116,W,2,'#6a7086');for(let x=0;x<W;x+=14)px(g,x,118,7,8,'#3a2f35')}
-  const F={sub:['#8d8a94','#7c7985','#6a6773'],0:['#e9edf6','#d3daea','#b6c0d8'],1:['#6b5a72','#5d4d65','#4b3e55'],2:['#e2bd8f','#d5ab7b','#bd9267'],3:['#4d6b5a','#42604f','#355042']}[k];
+  const F={sub:['#8d8a94','#7c7985','#6a6773'],0:['#e9edf6','#d3daea','#b6c0d8'],1:['#6b5a72','#5d4d65','#4b3e55'],2:['#e2bd8f','#d5ab7b','#bd9267'],3:['#4d6b5a','#42604f','#355042'],4:['#e6d3cc','#d9c0ba','#bd9f9c']}[k];
   px(g,0,128,W,PH-128,F[0]);
   for(let y=134;y<PH;y+=11)for(let x=(y%2)*14;x<W;x+=28){px(g,x,y,28,1,F[2]);px(g,x,y,1,11,F[2]);if(r()<.35)px(g,x+1,y+1,27,10,F[1])}
   for(let i=0;i<420;i++)px(g,r()*W,130+r()*(PH-132),2,1,r()<.5?F[1]:F[2]);
@@ -279,6 +292,7 @@ function platBg(k){ // k: 0~3 역, 'sub' 지하철 승강장. 위쪽은 비워 �
   if(k===0)for(let i=0;i<40;i++)px(g,r()*W,140+r()*56,8+r()*16,2,'#ffffff');
   if(k===3)for(let i=0;i<90;i++){const x=r()*W,y=140+r()*56;px(g,x,y,1,3,'#6f9a72');px(g,x+2,y+1,1,2,'#86b088')}
   if(k===2)for(let i=0;i<30;i++)px(g,r()*W,142+r()*52,3,1,'#fff0d2');
+  if(k===4)for(let i=0;i<110;i++)px(g,r()*W,138+r()*58,2,1,i%3?'#f7a8c0':'#fff0f5');
   return platC[k]=c;
 }
 
