@@ -10,7 +10,7 @@ DRAW.neon=(g,o,t)=>{const a=Math.floor(t/600)%4;px(g,0,0,o.w,24,'#1a0f24');px(g,
 FIX.casino=[O('neon','','',245,26,110,24,{soft:1,wall:1,text:'행운의 칸',nohit:1}),...[0,1,2].map(i=>O('slotm','과일 게임기','같은 과일 세 개가 나오면 은화가 쏟아진다.',118+i*38,72,34,52,{act:'slot'})),O('dealer','딜러','조끼를 반듯하게 입은 딜러. 손에 폭죽총을 들고 있다.',285,122,30,50,{act:'gun',soft:1}),O('guntable','폭죽 룰렛 탁자','여섯 발 중 한 발에만 폭죽이 들어 있다.',260,166,80,34,{act:'gun'}),...[0,1].map(i=>O('rhym','리듬 게임기','네 줄로 내려오는 별을 박자에 맞춰 누른다.',420+i*52,64,40,60,{act:'rhy'})),O('guest','단골 손님','체리만 노리는 손님.',84,164,30,50,{act:'guest',soft:1}),DEP(374,66)];
 Object.assign(ACT,{
   slot:o=>[['게임기 앞에 앉는다',()=>open_('slot')],['살펴본다',tell(o.n,o.d)]],
-  gun:()=>[['폭죽 룰렛을 한다',()=>open_('gun')],['진열장을 구경한다',()=>open_('deal')],['규칙을 묻는다',tell('딜러','“번갈아 가며 상대에게 쏩니다. 여섯 발 중 한 발에만 색종이 폭죽이 들어 있지요. 그 한 발을 상대에게 터뜨리는 분이 이깁니다. 하나도 안 아파요.”')],...(G.won<2?[['주머니가 비었다고 말한다',()=>cool('pity',180,()=>{G.won+=5;save();say('딜러','“저런. 이건 제가 내지요.” 은화 5닢을 받았다.')},'“조금 전에 드렸잖아요. 낚시라도 하고 오세요.”','딜러')]]:[])],
+  gun:()=>[['폭죽 룰렛을 한다',()=>open_('gun')],['진열장을 구경한다',()=>open_('deal')],['규칙을 묻는다',tell('딜러','“번갈아 가며 쏩니다. 여섯 발 중 한 발에만 색종이 폭죽이 들어 있고, 맞은 분이 집니다. 자신을 쏠 수도 있지요. 안 터지면 한 번 더 쏠 기회를 드립니다. 하나도 안 아파요.”')],...(G.won<2?[['주머니가 비었다고 말한다',()=>cool('pity',180,()=>{G.won+=5;save();say('딜러','“저런. 이건 제가 내지요.” 은화 5닢을 받았다.')},'“조금 전에 드렸잖아요. 낚시라도 하고 오세요.”','딜러')]]:[])],
   rhy:o=>[['리듬 게임을 한다',()=>open_('rhy')],['살펴본다',tell(o.n,o.d)]],
   guest:o=>[['말을 건다',tell(o.n,pick(['“체리는 자주 나오고 수박은 전설이야. 나는 한 번 봤어.”','“폭죽 룰렛은 져도 머리에 색종이가 붙어서 예뻐.”','“은화가 떨어지면 딜러한테 말해 봐. 의외로 마음이 약해.”']),3)]]});
 Object.assign(PT,{slot:'과일 게임기',gun:'폭죽 룰렛',rhy:'리듬 게임'});
@@ -29,23 +29,27 @@ function slotUI(){const B=$('pB'),R_=el('div','reels'),msg=el('p','center','같�
   r.append(...bets,go_);B.replaceChildren(R_,msg,r,coin,odds);draw_()}
 
 /* ===== 폭죽 룰렛 ===== */
-let gn=null,gunLast=[0,0],gunAnim=null,gunBits=[];
+/* 번갈아 쏘되 자신을 쏴서 안 터지면 한 번 더 쏜다. st: b 폭죽이 든 칸, T 쏜 수, mine 내 차례, f 상대가 쏜 수. a는 이 판에서 내가 누구를 쐈는지(o 상대, s 자신) 차례로 적은 것 */
+let gn=null,gunLast=[0,0,''],gunAnim=null,gunBits=[];
 const gunFoe=()=>{const c=gn?.m==='duo'&&duo('gun')?duP().gun:null;return c&&c.m==='duo'?c:null};
-const gunPub=()=>{co.gun={m:gn.m,r:gn.r,n:gn.n,b:gn.bet,k:gn.rdy,s:gn.s,p:gn.st?1:0,l:gunLast};pushPresence(1)};
-function gunRound(r){if(gn.st)gunLast=[gn.r,gn.s];Object.assign(gn,{r,n:R(1e8),rdy:0,s:0,st:null});gunAnim=null;gunBits=[];gn.bet=[...GBET].reverse().find(v=>v<=Math.min(gn.bet,G.won))||0;gunPub();gunUI()}
+const gunPub=()=>{co.gun={m:gn.m,r:gn.r,n:gn.n,b:gn.bet,k:gn.rdy,s:gn.s,p:gn.st?1:0,l:gunLast,a:gn.a};pushPresence(1)};
+function gunRound(r){if(gn.st)gunLast=[gn.r,gn.s,gn.a];Object.assign(gn,{r,n:R(1e8),rdy:0,s:0,a:'',st:null});gunAnim=null;gunBits=[];gn.bet=[...GBET].reverse().find(v=>v<=Math.min(gn.bet,G.won))||0;gunPub();gunUI()}
 const GBET=[0,2,5,10,20,50];
-function gunMode(m){gn={m,r:1,n:0,bet:gn?.bet??5,rdy:0,s:0,st:null};const c=gunFoe();gunRound(c?num(c.r,1,1e6,1)+(c.p?1:0):1)}
+function gunMode(m){gn={m,r:1,n:0,bet:gn?.bet??5,rdy:0,s:0,a:'',st:null};const c=gunFoe();gunRound(c?num(c.r,1,1e6,1)+(c.p?1:0):1)}
 function gunOpen(){gn=null;const c=duo('gun')?duP().gun:null;gunMode(c?.m==='duo'?'duo':'npc');requestAnimationFrame(gunDraw)}
-const gunMine=()=>gn.st&&!gn.st.over&&(gn.st.T%2===0)===gn.st.first;
-function gunStart(b,first,stake){gn.st={b,first,stake,T:0,over:''};gunAnim=null;gunBits=[];bell(hz(7),0,.08);if(gn.m==='npc')gunNpc();gunPub();gunUI()}
-function gunNpc(){const st=gn.st;if(!st||st.over||gunMine())return;setTimeout(()=>{if(gn?.st===st&&panel?.t==='gun'&&!st.over&&!gunMine())gunShot()},1700)}
-function gunShot(){const st=gn.st,me=gunMine(),bang=st.T===st.b;st.T++;gunAnim={at:performance.now(),me,bang};if(!bang){bell(hz(-5),.45,.12,.15)}
+const gunMine=()=>!!gn.st&&!gn.st.over&&gn.st.mine;
+/* 상대가 쏜 순서. 예전 화면의 친구는 수만 알려 주므로 모두 상대를 쏜 것으로 본다 */
+const gunActs=(s,a)=>typeof a==='string'&&/^[os]{0,6}$/.test(a)?a:'o'.repeat(num(s,0,6)|0);
+function gunStart(b,first,stake){gn.st={b,mine:first,f:0,stake,T:0,over:''};gunAnim=null;gunBits=[];bell(hz(7),0,.08);if(gn.m==='npc')gunNpc();gunPub();gunUI()}
+function gunNpc(){const st=gn.st;if(!st||st.over||gunMine())return;setTimeout(()=>{if(gn?.st===st&&panel?.t==='gun'&&!st.over&&!gunMine()){const n=6-st.T;gunShot(n>1&&Math.random()<(n%2?.12:.45))}},1700)}
+/* self면 자신에게 쏜다. 터지면 맞은 쪽이 진다 */
+function gunShot(self){const st=gn.st,by=gunMine(),bang=st.T===st.b,me=by!==!!self;st.T++;if(!by)st.f++;if(!self&&!bang)st.mine=!by;gunAnim={at:performance.now(),me:by,self:!!self,bang};if(!bang){bell(hz(-5),.45,.12,.15)}
   if(bang){st.over=me?'win':'lose';setTimeout(()=>{clack(1);[0,4,7,12].forEach((q,i)=>bell(hz(q+(me?12:5)),i*.07,.12))},450);const d=gn.m==='duo';if(me){G.won+=st.stake;G.luck=(G.luck||0)+1;feel(0,8)}else{G.won=Math.max(0,G.won-st.stake);feel(0,4)}if(d)duUp(2);const w=d?duN():'딜러';log(me?`폭죽 룰렛에서 ${josa(w,'을','를')} 이겼다!${st.stake?` 은화 ${st.stake}닢을 땄다.`:''}`:`폭죽 룰렛에서 졌다. 머리에 색종이가 잔뜩 붙었다.${st.stake?` 은화 ${st.stake}닢을 냈다.`:''}`);save()}
   if(gn.m==='npc')gunNpc();gunUI();renderUI()}
-function gunFire(){if(!gunMine()||gunAnim&&performance.now()-gunAnim.at<900)return;gn.s++;gunShot();gunPub()}
+function gunFire(self){self=self===true;if(!gunMine()||gunAnim&&performance.now()-gunAnim.at<900)return;gn.s++;gn.a+=self?'s':'o';gunShot(self);gunPub()}
 function gunSync(){if(panel?.t!=='gun'||!gn||gn.m!=='duo')return;const c=gunFoe();if(!c)return gunUI();const r=num(c.r,1,1e6,1),st=gn.st;
-  if(!st&&r===gn.r&&gn.rdy&&c.k){const q=gn.n+num(c.n,0,1e8);gunStart(q%6,(((q/6|0)+gn.r)%2)===duR(),Math.min(gn.bet,num(c.b,0,50)));}
-  if(gn.st&&!gn.st.over){const s=r===gn.r?num(c.s,0,3)|0:Array.isArray(c.l)&&c.l[0]===gn.r?num(c.l[1],0,3)|0:-1;if(s<0)return gunRound(r);while(!gn.st.over&&!gunMine()&&gn.st.T-gn.s<s)gunShot()}
+  if(!st&&r===gn.r&&gn.rdy&&c.k){const q=gn.n+num(c.n,0,1e8);gunStart(q%6,(((q/6|0)+gn.r)%2)===duR(),Math.min(gn.bet,num(c.b,0,50)))}
+  if(gn.st&&!gn.st.over){const s=r===gn.r?gunActs(c.s,c.a):Array.isArray(c.l)&&c.l[0]===gn.r?gunActs(c.l[1],c.l[2]):null;if(s===null)return gunRound(r);while(!gn.st.over&&!gunMine()&&gn.st.f<s.length)gunShot(s[gn.st.f]==='s')}
   else if(!gn.st&&r>gn.r)gunRound(r);
   gunUI()}
 let gunKey='';
@@ -57,23 +61,23 @@ function gunUI(){if(panel?.t!=='gun'||!gn)return;const B=$('pB'),c=gunFoe(),st=g
     else p.textContent=gn.rdy?`${josa(who,'을','를')} 기다리고 있어요.`:duo_?`걸 은화를 정하세요. 둘 중 적은 쪽으로 겨뤄요.${c?.k?` ${josa(who,'은','는')} ${num(c.b,0,50)}닢을 걸고 준비했어요.`:''}`:'걸 은화를 정하세요. 이기면 건 만큼 따고, 지면 건 만큼 내요.';
     for(const v of GBET){const b=btn(v?v+'닢':'재미로',()=>{gn.bet=v;gunPub();gunUI()},'',v>G.won||!!gn.rdy);b.setAttribute('aria-pressed',gn.bet===v);r.append(b)}
     r.append(btn(duo_?'준비':'시작',()=>{if(duo_){gn.rdy=1;gunPub();gunSync();gunUI()}else gunStart(R(6),R(2)===0,gn.bet)},'go',!!gn.rdy))}
-  else if(st.over){p.textContent=st.over==='win'?`펑! ${who}에게 폭죽이 터졌어요. ${st.stake?`은화 ${st.stake}닢을 땄어요!`:'이겼어요!'}`:`펑! 색종이를 뒤집어썼어요. ${st.stake?`은화 ${st.stake}닢을 냈어요.`:'다음엔 이길 거예요.'}`;r.append(btn('한 판 더',()=>gunRound(Math.max(gn.r+1,num(gunFoe()?.r,1,1e6,1))),'go'))}
+  else if(st.over){p.textContent=st.over==='win'?`${gunAnim?.self?`펑! ${josa(who,'이','가')} 자신을 쏘다 터졌어요.`:`펑! ${who}에게 폭죽이 터졌어요.`} ${st.stake?`은화 ${st.stake}닢을 땄어요!`:'이겼어요!'}`:`${gunAnim?.self?'펑! 나에게 쏜 폭죽이 터졌어요.':'펑! 색종이를 뒤집어썼어요.'} ${st.stake?`은화 ${st.stake}닢을 냈어요.`:'다음엔 이길 거예요.'}`;r.append(btn('한 판 더',()=>gunRound(Math.max(gn.r+1,num(gunFoe()?.r,1,1e6,1))),'go'))}
   else if(duo_&&!c){p.textContent=`${josa(who,'이','가')} 자리를 떠났어요. 이 판은 없던 일로 해요.`;r.append(btn('새 판',()=>gunRound(gn.r+1),'go'))}
-  else{p.textContent=`${gunMine()?'내 차례예요.':`${who}의 차례예요.`} 남은 ${6-st.T}발 중 한 발에 폭죽이 있어요.${st.stake?` 건 은화 ${st.stake}닢.`:''}`;r.append(btn(`${who}에게 쏜다`,gunFire,'go',!gunMine()))}
+  else{const A=gunAnim,ag=A?.self&&!A.bang;p.textContent=`${gunMine()?ag&&A.me?'틱! 안 터졌으니 한 번 더 쏴요.':'내 차례예요.':ag&&!A.me?`${josa(who,'이','가')} 자신을 쐈는데 안 터졌어요. 한 번 더 쏴요.`:`${who}의 차례예요.`} 남은 ${6-st.T}발 중 한 발에 폭죽이 있어요.${st.stake?` 건 은화 ${st.stake}닢.`:''}`;r.append(btn(`${who}에게 쏜다`,()=>gunFire(),'go',!gunMine()),btn('나에게 쏜다',()=>gunFire(true),'',!gunMine()));if(gunMine())r.append(el('small','sub','나에게 쏴서 안 터지면 한 번 더 쏠 수 있어요. 터지면 져요.'))}
   const keep=document.activeElement?.closest?.('#pB');B.replaceChildren(tabs,cv,p,r,el('p','sub center',`가진 은화 ${G.won}닢`));if(keep)r.querySelector('.go:not(:disabled)')?.focus({preventScroll:true})}
 function gunDraw(t){if(panel?.t!=='gun'||!gn)return;requestAnimationFrame(gunDraw);const c=$('gunC');if(!c)return;const g=c.getContext('2d'),st=gn.st,fo=gunFoe();g.imageSmoothingEnabled=false;
   px(g,0,0,240,100,'#3a1f3f');for(let x=0;x<240;x+=20)px(g,x,0,1,70,'#4a2850');px(g,0,70,240,30,'#5a2038');px(g,0,70,240,1,GOLD);
   for(let i=0;i<6;i++){const u=st&&i<st.T,b=u&&i===st.b;px(g,84+i*12,6,9,9,b?'#ffd36b':u?'#22152a':'#f6efdf');px(g,86+i*12,8,5,5,b?'#ff6a5a':u?'#3a2a44':'#c9b38a')}
-  const A=gunAnim,e=A?t-A.at:9e9,boom=A?.bang&&e>450,sh=A&&e<1000?A.me:st&&!st.over?gunMine():null,rec=boom&&e<700?3:0;
+  const A=gunAnim,e=A?t-A.at:9e9,boom=A?.bang&&e>450,sh=A&&e<1000?A.me:st&&!st.over?gunMine():null,rec=boom&&e<700?3:0,slf=!!A?.self&&e<1000,hitMe=A&&A.me===!!A.self,bx=A?.self?hitMe?68:172:A?.me?86:154;
   const foeS=gn.m==='duo'?(duC?sprite(fOf(duC).look,artOf(duC)):null):sprite(DEALER);
   drawChar(g,sprite(G.look,G.art),52-(sh===true?rec:0),88,1,t);if(foeS&&(gn.m==='npc'||fo))drawChar(g,foeS,188+(sh===false?rec:0),88,-1,t+700);
   const gun=(x,y,f)=>{px(g,f>0?x:x-13,y,13,4,'#f6c445');px(g,f>0?x+13:x-17,y-1,4,6,'#ff7a5a');px(g,f>0?x+1:x-5,y+4,4,5,'#3f6fa8');px(g,f>0?x+3:x-9,y+1,6,1,'#fff0b0')};
-  if(sh===true)gun(64-rec,75,1);else if(sh===false)gun(176+rec,75,-1);else{px(g,96,84,48,3,'#a02c4c');gun(113,78,1)}
-  if(A&&!A.bang&&e>400&&e<1100){g.fillStyle='#f6efdf';g.font='11px Galmuri11,sans-serif';g.textAlign='center';g.fillText('틱!',A.me?96:144,70)}
-  if(boom&&!A.done){A.done=1;for(let i=0;i<110;i++){const f=A.me?1:-1;gunBits.push({x:A.me?84:156,y:76,vx:f*(40+Math.random()*330),vy:-40-Math.random()*80,c:pick(['#ff7a8a','#ffd36b','#7be0a8','#7ab8ff','#ffffff','#c8b4ec']),l:88+Math.random()*8})}}
-  if(boom&&e<620){g.fillStyle='rgba(255,244,200,.8)';g.beginPath();g.arc(A.me?86:154,76,10,0,TAU);g.fill()}
+  if(sh===true)slf?gun(85+rec,63,-1):gun(64-rec,75,1);else if(sh===false)slf?gun(155-rec,63,1):gun(176+rec,75,-1);else{px(g,96,84,48,3,'#a02c4c');gun(113,78,1)}
+  if(A&&!A.bang&&e>400&&e<1100){g.fillStyle='#f6efdf';g.font='11px Galmuri11,sans-serif';g.textAlign='center';g.fillText('틱!',A.self?A.me?84:156:A.me?96:144,A.self?52:70)}
+  if(boom&&!A.done){A.done=1;for(let i=0;i<110;i++){const f=hitMe?-1:1;gunBits.push({x:bx,y:A.self?64:76,vx:f*(40+Math.random()*330),vy:-40-Math.random()*80,c:pick(['#ff7a8a','#ffd36b','#7be0a8','#7ab8ff','#ffffff','#c8b4ec']),l:88+Math.random()*8})}}
+  if(boom&&e<620){g.fillStyle='rgba(255,244,200,.8)';g.beginPath();g.arc(bx,A.self?65:76,10,0,TAU);g.fill()}
   for(const b of gunBits){if(b.y<b.l){b.vy+=2.2;b.vx*=.97;b.x+=b.vx/60;b.y+=b.vy/60}px(g,b.x,b.y,2,2,b.c)}
-  if(boom){const x=A.me?188:52;const q=rng(gn.r+5);for(let i=0;i<14;i++)px(g,x-15+q()*30,46+q()*13+q()*5,2,2,['#ff7a8a','#ffd36b','#7be0a8','#7ab8ff'][i%4])}}
+  if(boom){const x=hitMe?52:188;const q=rng(gn.r+5);for(let i=0;i<14;i++)px(g,x-15+q()*30,46+q()*13+q()*5,2,2,['#ff7a8a','#ffd36b','#7be0a8','#7ab8ff'][i%4])}}
 
 /* ===== 리듬 게임 ===== */
 const LC=['#ff7a8a','#ffd36b','#7be0a8','#7ab8ff'],LK=['D','F','J','K'];

@@ -68,12 +68,12 @@ DRAW.nol=(g,o,t)=>{const c=52,y=14,d=NBS[o.i|0].down;px(g,c-9,y-2,18,7,'#b8473f'
 /* ===== 폭죽 ===== */
 let fires=[],myFw=0,seenFw=0,fwAt=0,fFwAt=0,fFwC=null;
 const FWC=['#ff7a8a','#ffd36b','#7be0a8','#7ab8ff','#d9a0ff','#ff9ad0'];
-function addFire(x,c){fires.push({x,c,y:332+R(22),at:performance.now(),s:R(999)});bell(hz(16),0,.05,.5);setTimeout(()=>{clack(.7);bell(hz(9+c),0,.06,1)},700)}
-ACT.fwbox=()=>[['폭죽을 쏘아 올린다',fireUp]];
-function fireUp(){const n=Date.now();if(n-fwAt<600)return;fwAt=n;const c=R(5);myFw=[(myFw?.[0]||0)+1,c];addFire(P.x+P.face*8,c);feel(0,2);fireDuo();pushPresence(1)}
-function fireDuo(){if(Math.abs(fwAt-fFwAt)<1500&&fOf(fFwC)?.room==='st'&&G.room==='st'){const c=fFwC;fwAt-=1500;fFwAt=0;setTimeout(()=>{addFire(583,5);log(`${josa(fOf(c)?.name||'친구','과','와')} 동시에 쏘아 올렸다. 하트 불꽃이다!`);withF(c,()=>friendUp(1));ding()},350)}}
+/* y0: 쏘아 올리는 높이. 거기서 위로 올라가 터진다 */
+function addFire(x,c,y0=404){fires.push({x,c,y0,y:Math.max(60,y0-72)+R(22),at:performance.now(),s:R(999)});bell(hz(16),0,.05,.5);setTimeout(()=>{clack(.7);bell(hz(9+c),0,.06,1)},700)}
+function fireUp(){const n=Date.now();if(n-fwAt<600)return;fwAt=n;const c=R(5);myFw=[(myFw?.[0]||0)+1,c];addFire(P.x+P.face*8,c,P.y-14);feel(0,2);fireDuo();pushPresence(1)}
+function fireDuo(){if(Math.abs(fwAt-fFwAt)<1500&&fOf(fFwC)?.room==='st'&&G.room==='st'){const c=fFwC;fwAt-=1500;fFwAt=0;setTimeout(()=>{addFire((P.x+(fOf(c)?.x??P.x))/2,5,Math.min(P.y,fOf(c)?.y??P.y)-14);log(`${josa(fOf(c)?.name||'친구','과','와')} 동시에 쏘아 올렸다. 하트 불꽃이다!`);withF(c,()=>friendUp(1));ding()},350)}}
 DRAW.fwbox=(g,o,t)=>{for(const [x,c] of [[4,'#ff7a8a'],[11,'#ffd36b'],[18,'#7ab8ff'],[25,'#d9a0ff']]){px(g,x,2,5,12,c);px(g,x,6,5,2,'#ffffff');px(g,x+1,0,3,2,mix(c,'#000000',.2));px(g,x+2,-3,1,3,'#fff3cf')}px(g,0,10,34,16,'#8a4a3a');px(g,0,10,34,2,'#b8705a');px(g,0,18,34,1,'#5f2f26');px(g,11,13,12,9,'#f6cf5e');px(g,15,15,4,5,'#b23c40')};
-function festSky(g,r){const t=performance.now();fires=fires.filter(f=>t-f.at<2500);if(r!=='st')return;for(const f of fires){const e=t-f.at;if(e<700){const q=e/700,y=404-(404-f.y)*(1-(1-q)**2);for(let i=0;i<5;i++)px(g,f.x+Math.sin(e/40+i)*1,y+i*4,2,3,i?'rgba(255,220,140,'+(.7-i*.13)+')':'#ffffff');glow(g,f.x,y,14,'#ffcf87',.6);continue}
+function festSky(g,r){const t=performance.now();fires=fires.filter(f=>t-f.at<2500);if(r!=='st')return;for(const f of fires){const e=t-f.at;if(e<700){const q=e/700,y=f.y0-(f.y0-f.y)*(1-(1-q)**2);for(let i=0;i<5;i++)px(g,f.x+Math.sin(e/40+i)*1,y+i*4,2,3,i?'rgba(255,220,140,'+(.7-i*.13)+')':'#ffffff');glow(g,f.x,y,14,'#ffcf87',.6);continue}
     const q=(e-700)/1800,d=1-(1-q)**3,heart=f.c===5,a=q>.55?(1-q)/.45:1,c=FWC[f.c];glow(g,f.x,f.y,heart?90:70,c,.16*a);g.globalAlpha=a;for(let i=0;i<48;i++){const w=i/48*TAU,l=heart?1:i%3?1:.6;let X=Math.cos(w)*46*l,Y=Math.sin(w)*46*l;if(heart){X=16*Math.sin(w)**3*3.4;Y=-(13*Math.cos(w)-5*Math.cos(2*w)-2*Math.cos(3*w)-Math.cos(4*w))*3.4}for(let j=0;j<3;j++){const k=d-j*.07;if(k<=0)continue;px(g,f.x+X*k,f.y+Y*k+q*q*16,j?1:2,j?1:2,j?c:(i+Math.floor(t/90))%4?c:'#ffffff')}}g.globalAlpha=1}}
 
 /* ===== 그리기, 매 프레임 ===== */
@@ -91,7 +91,7 @@ function festFriend(p,first){const B=Array.isArray(p.bk)?p.bk:[0],bk=num(B[0],0,
   toolFriend(p);prankFriend(p,first);waterFriend(p,first);
   if(sw>seenSw)fSw=Date.now();seenSw=sw;if(p.fl&&!wasFl)fFall=Date.now();wasFl=p.fl;
   if(bk>seenBk&&F.room===G.room){if(B.includes(G.pid)&&!fallen())fallDown();for(const c of crew)if(c!==cur&&B.includes(fOf(c).pid)&&posOf(c))bonk(posOf(c))}seenBk=bk;
-  if(fw&&fw[0]>seenFw){seenFw=num(fw[0],0,1e9);if(F.room==='st'&&G.room==='st'){addFire(F.x+F.f*8,num(fw[1],0,5)|0);fFwAt=Date.now();fFwC=cur;fireDuo()}}
+  if(fw&&fw[0]>seenFw){seenFw=num(fw[0],0,1e9);if(F.room==='st'&&G.room==='st'){addFire(F.x+F.f*8,num(fw[1],0,5)|0,F.y-14);fFwAt=Date.now();fFwC=cur;fireDuo()}}
   if(P.nol?.i===nI&&F.room==='st'&&p.nl===P.nol.side&&role()===1){if(crew.some(c=>c!==cur&&fOf(c).room==='st'&&nolI(fOf(c).x)===nI&&fOf(c).p.nl===-P.nol.side)){P.nol=null;P.y=NY+11;toast('두 사람이 먼저 올라섰어요')}else{P.nol.side*=-1;B_.down*=-1}pushPresence(1)}
   if(nj&&p.nl&&F.room==='st'){const s=num(nj[0],0,1e9),on_=P.nol?.i===nI,tie=on_&&s===B_.seq&&B_.seq&&Array.isArray(myNj)&&myNj[0]===s&&role()===1&&B_.fly&&B_.fly.side!==P.nol.side;if(s>B_.seq||tie){B_.seq=s;const h=num(nj[1],10,80,18),cb=num(nj[2],0,1e6)|0,k=num(nj[3],0,2)|0;if(on_){B_.h=h;B_.cb=cb;P.nol.press=P.nol.land=0;if(tie)myNj=0;judge(nolPosOf(nI,-P.nol.side),k,cb);nolLaunch(nI,P.nol.side,h);nolBonus(nI)}
     else if(!first&&G.room==='st'){B_.h=h;B_.cb=cb;const s_=nj[4]===-p.nl?-p.nl:p.nl;judge(nolPosOf(nI,s_),k,cb);nolLaunch(nI,-s_,h);nolBonus(nI)}}}}
@@ -129,7 +129,7 @@ function flkDraw(g,list,x,y,o){const h=Date.now()-(flkOn[o.pid]?.at||0);if(o.lie
 ITEMS.rod=['낚싯대','손에 들고 F를 누르면 친구를 낚아 당긴다'];ICON.rod=['......nn','.....n.w','....n..w','...n...w','..n....w','.n....rr','nn....ww','n.......'];
 const YD=650,FLY=260,RODR=190;let castAt=0,myCast=null,fCast=null,fYank=null,myHk=0,seenHk=0,myPs=[0],seenPs=0,pushAt=0,jingT=0;
 const yUp=y=>{if(!y)return 0;const e=(Date.now()-y.at)/YD;return e>0&&e<1?Math.max(1,Math.sin(e*Math.PI)*30):0};
-function toolUse(){if(P.lie){pushOut();return true}const k=P.hold?.k;if(k==='net'){swing();return true}if(k==='rod'){castRod();return true}if(k==='dipper'){splash();return true}if(P.sit?.bath){tubSplash();return true}return false}
+function toolUse(){if(P.lie){pushOut();return true}const k=P.hold?.k;if(k==='net'){swing();return true}if(k==='rod'){castRod();return true}if(k==='dipper'){splash();return true}if(k==='fwork'){fwUse();return true}if(P.sit?.bath){tubSplash();return true}return false}
 const canHook=()=>{const p=live();return p&&!p.fl&&!p.lie&&!p.nl&&!p.rd&&p.st!==2&&!p.tut};
 const byMe=(p,f)=>{const x=clamp(p.x+f*28,14,roomW(G.room)-14);return[solid(x,p.y)?p.x:x,p.y]};
 function castRod(){const n=Date.now();if(P.hold?.k!=='rod'||!playable()||n-castAt<1200)return;castAt=n;P.go=null;const fr=new Map(crew.filter(c=>withF(c,()=>Fpos&&here()&&canHook())).map(c=>[posOf(c),c])),c=[...fr.keys(),...ghosts().filter(q=>q.room===G.room&&(hitG(q)||q.st==='pit'||q.st==='snow'))].map(q=>[q,Math.hypot(q.x-P.x,(q.y-P.y)*1.2)]).filter(q=>q[1]<RODR).sort((a,b)=>a[1]-b[1])[0]?.[0];
