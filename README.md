@@ -4,6 +4,7 @@
 
 - `index.html`과 `*.js`: 게임
 - `notice.txt`: 게임 위쪽 메가폰에 보이는 공지사항. 이 파일만 고치면 모두에게 보입니다.
+- `updates.txt`: 메가폰 옆 책 버튼에 보이는 업데이트 기록. 게임을 고칠 때마다 맨 위에 새 글을 적습니다.
 - `net.js`: 친구 연결과 방 저장 (Firebase Realtime Database)
 - `account.js`: 이메일 계정과 저장
 - `firebase-config.js`: Firebase 웹 설정. `null`이면 혼자 타기만 됩니다.

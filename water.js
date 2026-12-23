@@ -21,12 +21,12 @@ function splash(to){const h=P.hold,n=Date.now();if(h?.k!=='dipper'||!playable()|
 /* 물줄기와 소리, 바닥에 남는 물웅덩이 */
 function pour(x,y,f,x1,y1,up,wc){const c=bbHex(wc);waters.push({c,x0:x+f*14,y0:y-14,x1,y1:y1-(up||2),at:Date.now()});[0,.03,.07].forEach((q,i)=>bell(hz(14-i*5),q,.045,.12));setTimeout(()=>{puff(x1,y1-(up||4),c||'#bfe9f5',14);puff(x1,y1-(up||4),'#ffffff',8);bell(hz(-7),0,.08,.18);bell(hz(19),.05,.04,.2);if(!inTub(x1,y1)){puddles.push({c,x:x1,y:y1,at:Date.now()});puddles=puddles.slice(-8)}},DIPFLY)}
 /* 온천탕 안에서는 맨손으로 물을 뿌린다. 옆에 있는 사람이 맞으면 찰랑 밀려난다 */
-const inTub=(x,y)=>G.room==='onsen'&&x>150&&x<410&&y>136&&y<206,WETS=['wet5','wet2','wet3','wet4'];Object.assign(EMO,{wet2:'어푸어푸!',wet3:'푸하하!',wet4:'두고 봐!',wet5:'앗, 뜨거!'});
-const tubAim=()=>P.sit?.bath?dipAim():null,aimName=c=>c.f?fOf(c.f)?.name:c.q?c.q.o.name:npcName(c.o);let tubNear='';
-function tubSplash(to){const n=Date.now();if(!P.sit?.bath||!playable()||n-dipAt<420)return;dipAt=n;P.go=null;const c=dipAim(to);if(c&&Math.abs(c.x-P.x)>3)P.face=c.x>P.x?1:-1;
+const inTub=(x,y)=>G.room==='onsen'?x>150&&x<410&&y>136&&y<206:G.room==='st'&&onSea(x,y),WETS=['wet5','wet2','wet3','wet4'];Object.assign(EMO,{wet2:'어푸어푸!',wet3:'푸하하!',wet4:'두고 봐!',wet5:'앗, 뜨거!'});
+const tubAim=()=>P.sit?.bath||P.sit?.tub?dipAim():null,aimName=c=>c.f?fOf(c.f)?.name:c.q?c.q.o.name:npcName(c.o);let tubNear='';
+function tubSplash(to){const n=Date.now();if(!P.sit?.bath&&!P.sit?.tub||!playable()||n-dipAt<420)return;dipAt=n;P.go=null;const c=dipAim(to);if(c&&Math.abs(c.x-P.x)>3)P.face=c.x>P.x?1:-1;
   const x1=c?c.x:clamp(P.x+P.face*46,10,roomW(G.room)-10),y1=c?c.y:P.y,up=c?.f||c?.q?26:c?22:0;mySp=[mySp[0]+1,c?.f?fOf(c.f).pid:0,c?.o?npcKey(c.o):'',Math.round(x1),Math.round(y1),bbNow()];puff(P.x+P.face*14,P.y-2,bbNow()?mix(bbHex(bbNow()),'#ffffff',.5):'#e6fbf5',7);pour(P.x,P.y+4,P.face,x1,y1,up,bbNow());
-  if(c)setTimeout(()=>{if(!on)return;const q=c.q;if(q){if(q.st!=='bath')q.wet=Date.now()+WETT;gSay(q,pick(['어푸어푸!','푸하하!','두고 봐!','앗, 뜨거워!']),1600);if(q.st==='bath'&&R(5)<3)setTimeout(()=>{if(!on||!P.sit?.bath||q.st!=='bath')return;pour(q.x,q.y+4,P.x>q.x?1:-1,P.x,P.y,26,bbNow());setTimeout(()=>{if(on)soaked(q.o.name,q.x)},DIPFLY)},700)}else if(c.o&&npcHeld(c.o)!=='ice')npcDo(c.o,'wet')},DIPFLY);
-  G.calm=clamp(G.calm+1,0,100);if(c?.f){setFocus(c.f);withF(c.f,()=>friendUp(1))}log(c?`${aimName(c)}에게 온천물을 촥 뿌렸다! ㅋㅋㅋ`:'첨벙첨벙 물장구를 쳤다.');pushPresence(1);renderUI()}
+  if(c)setTimeout(()=>{if(!on)return;const q=c.q;if(q){if(q.st!=='bath')q.wet=Date.now()+WETT;gSay(q,pick(['어푸어푸!','푸하하!','두고 봐!','앗, 뜨거워!']),1600);if(q.st==='bath'&&R(5)<3)setTimeout(()=>{if(!on||!(P.sit?.bath||P.sit?.tub)||q.st!=='bath')return;pour(q.x,q.y+4,P.x>q.x?1:-1,P.x,P.y,26,bbNow());setTimeout(()=>{if(on)soaked(q.o.name,q.x)},DIPFLY)},700)}else if(c.o&&npcHeld(c.o)!=='ice')npcDo(c.o,'wet')},DIPFLY);
+  G.calm=clamp(G.calm+1,0,100);if(c?.f){setFocus(c.f);withF(c.f,()=>friendUp(1))}log(c?`${aimName(c)}에게 ${G.room==='onsen'?'온천물':'바닷물'}을 촥 뿌렸다! ㅋㅋㅋ`:'첨벙첨벙 물장구를 쳤다.');pushPresence(1);renderUI()}
 /* 내가 맞았을 때 */
 function soaked(who,from){const nm=who||'친구';if(P.sit?.bath){const x=from??P.x;P.sit.mv=1;P.go=null;P.x=clamp(P.x+(x>P.x?-9:9),167,393);puff(P.x,P.y-2,'#e6fbf5',10);emote(pick(WETS));log(`${nm}에게 온천물을 맞았다! F로 되갚아 주자.`);pushPresence(1);return}
   if(P.pit){emote('wet');log(`${nm}에게 물벼락을 맞았다. 모래가 축축하다.`);return}

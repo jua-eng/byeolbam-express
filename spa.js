@@ -1,4 +1,4 @@
-/* ===== 온천칸: 자판기, 배쓰밤, 구운달걀, 오리배 ===== */
+/* ===== 온천칸: 자판기, 배쓰밤, 구운달걀, 미니 오리 ===== */
 const BOMBS={bbr:['#f58aa8','#ffd3e0'],bbl:['#f2cf4a','#fff6c0'],bbs:['#3f9fe0','#c8ecff'],bbg:['#8a6ae0','#ffe58a']},BBT=150e3;
 Object.assign(ITEMS,{bbr:['장미 배쓰밤','온천탕에 풀면 물이 분홍빛이 된다'],bbl:['유자 배쓰밤','온천탕에 풀면 물이 노란빛이 된다'],bbs:['바다 배쓰밤','온천탕에 풀면 물이 새파래진다'],bbg:['은하수 배쓰밤','온천탕에 풀면 물빛이 계속 바뀌고 별이 반짝인다'],egg:['구운달걀','머리에 톡 깨서 까먹는 온천 달걀'],eggp:['깐 구운달걀','껍데기를 깐 달걀. 이제 먹을 수 있다'],sikhye:['식혜','밥알이 동동 뜬 온천 음료'],ion:['이온 음료','땀 흘린 뒤에 마시는 시원한 캔']});
 const ball8=(a,b,c)=>['..aaaa..','.abbaaa.','abbaaaca','abaacaaa','aaaaaaaa','acaaacaa','.aaaaaa.','..aaaa..'].map(r=>r.replace(/[abc]/g,q=>({a,b,c}[q])));
@@ -10,7 +10,7 @@ Object.assign(EMO,{egg1:'톡! 아야…',egg2:'아얏! 내 머리!',bomb:'와, �
 FIX.onsen.push(O('vend','온천 자판기','배쓰밤과 구운달걀, 식혜가 나란히 들어 있다.',442,66,38,58,{act:'vend'}));Object.assign(MC,{vend:'#e8606a',duck:'#ffd75e'});
 DRAW.vend=(g,o,t)=>{px(g,0,0,38,56,'#a8323e');px(g,0,0,38,2,'#e8747c');px(g,0,0,2,56,'#d8505a');px(g,36,0,2,56,'#7a2230');px(g,3,4,25,34,'#fff3da');px(g,3,4,25,1,'#ffffff');for(const [y,ks] of [[6,['bbr','bbl','bbs']],[17,['bbg','egg','egg']],[28,['sikhye','ion','ion']]]){ks.forEach((k,i)=>icon(g,k,4+i*8,y));px(g,3,y+9,25,1,'#c9a35a')}px(g,30,7,5,8,'#1c2246');px(g,31,8,3,1+(t/700|0)%3*2,'#8fe0a8');for(let i=0;i<4;i++)px(g,31,18+i*4,3,2,(t/500|0)%4===i?'#ffe58a':'#f2b8c4');px(g,31,35,3,1,'#1a1020');px(g,5,42,22,8,'#4a1420');px(g,7,44,18,4,'#6d2230');px(g,3,56,6,2,'#4a1420');px(g,29,56,6,2,'#4a1420')};
 ACT.vend=o=>[['자판기를 본다',()=>open_('vend')],['살펴본다',tell(o.n,'‘배쓰밤은 탕에 하나씩. 달걀은 머리에 하나씩.’이라고 적혀 있다.')]];PT.vend='온천 자판기';
-XUI.vend=()=>{const g=el('div','goods');for(const [k,c] of [['bbr',6],['bbl',6],['bbs',6],['bbg',12],['egg',2],['sikhye',3],['ion',3]]){const d=el('div'),t=el('div','',`${ITEMS[k][0]}${G.items[k]?` (${G.items[k]}개)`:''}`);d.innerHTML=iconSvg(k);t.append(el('small','',ITEMS[k][1]));d.append(t,btn(`${c}닢에 산다`,()=>{if(G.won<c)return;G.won-=c;add(k);clack(.4);bell(hz(9),.1,.08,.3);save();XUI.vend();renderUI()},'go',G.won<c));g.append(d)}$('pB').replaceChildren(el('p','sub',`가진 은화 ${G.won}닢. 배쓰밤은 온천칸에서 가방을 눌러 푼다. 구운달걀은 손에 들고 머리에 톡 깬 다음 먹는다.`),g)};
+XUI.vend=()=>{const g=el('div','goods');for(const [k,c] of [['bbr',6],['bbl',6],['bbs',6],['bbg',12],['egg',2],['sikhye',3],['ion',3],['dtube',20]]){const d=el('div'),t=el('div','',`${ITEMS[k][0]}${G.items[k]?` (${G.items[k]}개)`:''}`);d.innerHTML=iconSvg(k);t.append(el('small','',ITEMS[k][1]));d.append(t,btn(`${c}닢에 산다`,()=>{if(G.won<c)return;G.won-=c;add(k);clack(.4);bell(hz(9),.1,.08,.3);save();XUI.vend();renderUI()},'go',G.won<c));g.append(d)}$('pB').replaceChildren(el('p','sub',`가진 은화 ${G.won}닢. 배쓰밤은 온천칸에서 가방을 눌러 푼다. 구운달걀은 손에 들고 머리에 톡 깬 다음 먹는다. 오리 튜브는 온천탕이나 바다마을 바닷가에서 가방을 눌러 띄운다.`),g)};
 
 /* 배쓰밤: 가장 나중에 푼 것이 물빛을 정한다 */
 let BB={id:'',k:'',at:0},bbShow=[];
@@ -48,18 +48,18 @@ function eggCrack(me){if(P.hold?.k!=='egg'||!playable()||!G.items.egg)return;con
 PUBS.push(()=>({eg:myEg[0]?myEg:null}));
 FRS.push((p,first)=>{const e=Array.isArray(p.eg)?p.eg:[0],n=num(e[0],0,1e9),was=egSeen.get(F.pid)||0;egSeen.set(F.pid,n);if(first||n<=was||F.room!==G.room)return;const me=e[1]===G.pid;eggFx(me?P.x:num(e[2],0,720,F.x),(me?P.y:num(e[3],90,640,F.y))-44);if(me){const nm=F.name;log(`${josa(nm,'이','가')} 내 머리에 구운달걀을 깼다!`);emote('egg2')}});
 
-/* 오리배: 탕 안에서 몸으로 밀면 물 위를 떠다닌다. 가장 나중에 민 사람의 것을 모두가 따른다 */
-const DK={n:0,x:226,y:178,vx:0,vy:0,f:1,at:0},duckO=O('duck','오리배','탕에 떠 있는 작은 오리배. 물속에서 몸으로 밀면 둥실둥실 떠간다.',DK.x-16,DK.y-20,32,24,{act:'duck',soft:1});FIX.onsen.push(duckO);
-ACT.duck=o=>[['손으로 톡 민다',()=>{duckGo(DK.x>=P.x?1:-1,(Math.random()-.5)*.8,46);log('오리배를 톡 밀었다. 둥실.')}],['살펴본다',tell(o.n,o.d)]];
-function duckGo(dx,dy,v,quiet){const d=Math.hypot(dx,dy)||1;DK.vx=dx/d*v;DK.vy=dy/d*v*.6;if(Math.abs(DK.vx)>4)DK.f=DK.vx>0?1:-1;if(quiet)return;const n=Date.now();if(n-DK.at<160)return;DK.at=n;DK.n++;puff(DK.x-DK.f*14,DK.y,'#e6fbf5',3);pushPresence(1)}
+/* 미니 오리: 탕 안에서 몸으로 밀면 물 위를 떠다닌다. 가장 나중에 민 사람의 것을 모두가 따른다 */
+const DK={n:0,x:226,y:178,vx:0,vy:0,f:1,at:0},duckO=O('duck','미니 오리','탕에 떠 있는 손바닥만 한 고무 오리. 물속에서 몸으로 밀면 둥실둥실 떠간다.',DK.x-8,DK.y-10,16,13,{act:'duck',soft:1});FIX.onsen.push(duckO);
+ACT.duck=o=>[['손으로 톡 민다',()=>{duckGo(DK.x>=P.x?1:-1,(Math.random()-.5)*.8,46);log('미니 오리를 톡 밀었다. 둥실.')}],['살펴본다',tell(o.n,o.d)]];
+function duckGo(dx,dy,v,quiet){const d=Math.hypot(dx,dy)||1;DK.vx=dx/d*v;DK.vy=dy/d*v*.6;if(Math.abs(DK.vx)>4)DK.f=DK.vx>0?1:-1;if(quiet)return;const n=Date.now();if(n-DK.at<160)return;DK.at=n;DK.n++;puff(DK.x-DK.f*7,DK.y,'#e6fbf5',3);pushPresence(1)}
 let dkL=[0,0];
-STEPS.push(dt=>{const s=Math.min(.05,dt/1000);if(G.room==='onsen'&&P.sit?.bath){const dx=DK.x-P.x,dy=DK.y-P.y;if(Math.abs(dx)<27&&Math.abs(dy)<12){if(Math.hypot(P.x-dkL[0],P.y-dkL[1])>.15)duckGo(dx||P.face,dy*1.4,56);else if(Math.abs(dx)<20)duckGo(dx||1,dy,14,1)}}dkL=[P.x,P.y];
-  DK.x+=DK.vx*s;DK.y+=DK.vy*s;const q=Math.exp(-s*.85);DK.vx*=q;DK.vy*=q;if(DK.x<172||DK.x>390){DK.x=clamp(DK.x,172,390);DK.vx*=-.7;DK.f=DK.vx>0?1:-1}if(DK.y<160||DK.y>196){DK.y=clamp(DK.y,160,196);DK.vy*=-.7}duckO.x=Math.round(DK.x)-16;duckO.y=Math.round(DK.y)-20});
+STEPS.push(dt=>{const s=Math.min(.05,dt/1000);if(G.room==='onsen'&&P.sit?.bath){const dx=DK.x-P.x,dy=DK.y-P.y;if(Math.abs(dx)<20&&Math.abs(dy)<9){if(Math.hypot(P.x-dkL[0],P.y-dkL[1])>.15)duckGo(dx||P.face,dy*1.4,56);else if(Math.abs(dx)<14)duckGo(dx||1,dy,14,1)}}dkL=[P.x,P.y];
+  DK.x+=DK.vx*s;DK.y+=DK.vy*s;const q=Math.exp(-s*.85);DK.vx*=q;DK.vy*=q;if(DK.x<172||DK.x>390){DK.x=clamp(DK.x,172,390);DK.vx*=-.7;DK.f=DK.vx>0?1:-1}if(DK.y<160||DK.y>196){DK.y=clamp(DK.y,160,196);DK.vy*=-.7}duckO.x=Math.round(DK.x)-8;duckO.y=Math.round(DK.y)-10});
 PUBS.push(()=>({dk:DK.n?[DK.n,Math.round(DK.x),Math.round(DK.y),Math.round(DK.vx),Math.round(DK.vy)]:null}));
 FRS.push(p=>{const d=Array.isArray(p.dk)?p.dk:null;if(!d)return;const n=num(d[0],0,1e9);if(n<=DK.n)return;DK.n=n;DK.x=num(d[1],172,390,226);DK.y=num(d[2],160,196,178);DK.vx=num(d[3],-90,90);DK.vy=num(d[4],-90,90);if(Math.abs(DK.vx)>4)DK.f=DK.vx>0?1:-1});
 {const base=pour;pour=function(x,y,f,x1,y1,up,wc){base(x,y,f,x1,y1,up,wc);if(G.room==='onsen'&&Math.abs(x1-DK.x)<30&&Math.abs(y1-DK.y)<22)setTimeout(()=>duckGo(DK.x-x||f,DK.y-y,58,1),DIPFLY)}}
-DRAW.duck=(g,o,t)=>{const b=Math.round(Math.sin(t/620)*1.2),r=clamp(DK.vx/220,-.14,.14)+Math.sin(t/900)*.03;g.save();g.translate(16,20+b);if(DK.f<0)g.scale(-1,1);g.rotate(r*DK.f);const Y='#ffd75e',D='#e0a62e',L='#fff0a8',o_='#8a5a18';
-  rowsAt(g,-15,-20,['.................oooooo.......','................oyyyyyyo......','...............oylyyyyyyo.....','...............oyyyykkyyo.....','...............oyyyykwyyrrrr..','...............oyyyyyyyyrRRr..','...............oyyppyyyoorro..','.oo.............oyyyyyyo......','oyyoo..........oyyyyyyo.......','oyyyyooo.....ooyyyyyyyo.......','oylyyyyyooooooyyyyyyyyyo......','.oyyyyyyyyyyyyyyyyyyyyyyo.....','.oyyyyydddddddyyyyyyyyyyo.....','.oyyyydyyyyyyydyyyyyyyyyo.....','..oyyydyyyyyyydyyyyyyyydo.....','..odyyydddddddyyyyyyyyddo.....','...oddyyyyyyyyyyyyyydddo......','....ooddddddddddddddooo.......'],{o:o_,y:Y,l:L,d:D,k:'#2a2020',w:'#ffffff',r:'#f08a3c',R:'#c8602a',p:'#ffb0a0'});px(g,-13,-1,28,2,'rgba(255,255,255,.75)');px(g,-16,1,34,1,'rgba(255,255,255,.4)');g.restore()};
+DRAW.duck=(g,o,t)=>{const b=Math.round(Math.sin(t/520)),r=clamp(DK.vx/200,-.16,.16)+Math.sin(t/800)*.04;px(g,-1,11+b,18,1,'rgba(255,255,255,.45)');g.save();g.translate(8,10+b);if(DK.f<0)g.scale(-1,1);g.rotate(r*DK.f);
+  rowsAt(g,-7,-10,['.......ooo....','......oylyo...','......oyykyrr.','......oyyyyRR.','oo....opyyyo..','oyo..oyyyyo...','oyyooyyyyyyo..','oylyyyyyyyyo..','.oyyddddyyyo..','.odyyyyyyddo..','..oooooooo....'],{o:'#8a5a18',y:'#ffd75e',l:'#fff0a8',d:'#e0a62e',k:'#2a2020',r:'#f08a3c',R:'#c8602a',p:'#ffb0a0'});px(g,-6,0,12,1,'rgba(255,255,255,.75)');g.restore()};
 
 /* 물건과 사람 위에 덧그리는 것: 배쓰밤이 날아가는 모습, 달걀 껍데기, 반딧불이 옷의 불빛 */
 let shT=0;
