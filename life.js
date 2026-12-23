@@ -27,9 +27,9 @@ XUI.order=()=>{const B=$('pB'),g=el('div','goods'),tabs=el('div','row'),K=Object
   for(const k of L){const q=CARTE[k]||GOODS[k],food=!!CARTE[k],d=el('div');d.innerHTML=iconSvg(k);const t=el('div','',q[0]);t.append(el('small','',food?q[3]:q[2]));d.append(t,btn(`${q[1]}닢`,()=>{if(G.won<q[1])return;if(food&&(G.ord||[]).length>=4)return toast('웨이터 손이 모자라요. 먼저 나온 것부터 드세요');G.won-=q[1];
     if(food){(G.ord||=[]).push(k);log(`${josa(q[0],'을','를')} 주문했다.`);save();close_();toast('웨이터가 주문을 받았어요')}else{add(k);ding();log(`${josa(q[0],'을','를')} 샀다.`);XUI.order();renderUI()}},'go',G.won<q[1]));g.append(d)}
   B.replaceChildren(tabs,el('p','sub',`가진 은화 ${G.won}닢. ${ordTab==='goods'?'산 물건은 바로 가방에 들어온다.':P.sit?'웨이터가 자리로 가져다준다.':'앉아서 주문하면 자리로 가져다준다. 서 있어도 찾아와 건네준다.'}`),g)};
-const WAIT={x:392,y:150,f:-1,st:'idle',path:[],k:''},WLOOK={b:'short',h:3,e:0,s:0,o:0,t:0};
+const WAIT={x:392,y:150,f:-1,st:'idle',path:[],k:''},WLOOK={b:'short',h:3,e:0,s:0,o:OUTFITS.findIndex(o=>o.n==='웨이터 턱시도'),t:0};
 const waiterObj=()=>O('waiter','웨이터','검은 조끼에 하얀 앞치마. 흔들리는 열차에서도 접시를 놓친 적이 없다.',WAIT.x-15,WAIT.y-50,30,50,{act:'waiter',soft:1});
-DRAW.waiter=(g,o,t)=>{drawChar(g,sprite(WLOOK),15,50,WAIT.f,t,{walk:WAIT.path.length>0});px(g,10,43,11,6,'#ffffff');px(g,10,43,11,1,'#cfd8e8');px(g,13,39,2,1,'#1a1a2a');px(g,16,39,2,1,'#1a1a2a');px(g,15,39,1,1,'#d8434c');if(WAIT.k){const x=WAIT.f>0?22:-1;px(g,x,30,11,2,'#dfe6f2');px(g,x+2,32,7,1,'#9aa3bd');icon(g,WAIT.k,x+1,22)}};
+DRAW.waiter=(g,o,t)=>{drawChar(g,sprite(WLOOK),15,50,WAIT.f,t,{walk:WAIT.path.length>0});if(WAIT.k){const x=WAIT.f>0?22:-1;px(g,x,30,11,2,'#dfe6f2');px(g,x+2,32,7,1,'#9aa3bd');icon(g,WAIT.k,x+1,22)}};
 ACT.waiter=()=>[['주문한다',()=>open_('order')],['말을 건다',tell('웨이터',pick(['“오늘은 스테이크가 좋습니다. 어제도 좋았고, 내일도 좋을 겁니다.”','“앉아 계시면 자리로 가져다드리겠습니다.”','“한 접시를 나눠 드셔도 포크는 사람 수만큼 드리지요.”']),2)]];
 const walkOn=(q,v,dt)=>{const p=q.path[0];if(!p)return false;const dx=p[0]-q.x,dy=p[1]-q.y,d=Math.hypot(dx,dy),s=v*dt;if(Math.abs(dx)>.5)q.f=dx>0?1:-1;if(d<=s){q.x=p[0];q.y=p[1];q.path.shift()}else{q.x+=dx/d*s;q.y+=dy/d*s}return true};
 function serveStep(dt){const W=WAIT,n=G.ord||[];if(!n.length&&W.st!=='back'){W.st='idle';W.k='';if(!W.path.length&&Math.random()<dt/9000)W.path=[[200+R(330),150]];walkOn(W,.03,dt);return}

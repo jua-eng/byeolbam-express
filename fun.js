@@ -112,7 +112,7 @@ STEPS.push(()=>{const t=performance.now();if(t-whA.at>WHT||G.room!=='casino')ret
 
 /* ---------- 도박차와 식당차의 옷걸이 ---------- */
 FIX.casino.push(O('rack','무대 의상 옷걸이','바니복과 긴 셔츠, 산타 드레스가 걸려 있다.',548,150,44,48,{act:'rack',a:7}));
-FIX.dining.push(O('rack','유니폼 옷장','메이드복과 머리띠가 걸려 있다.',246,176,44,48,{act:'rack',a:8}));
+FIX.dining.push(O('rack','유니폼 옷장','메이드복과 웨이터 턱시도, 머리띠가 걸려 있다.',246,176,44,48,{act:'rack',a:8}));
 ACT.rack=o=>[['옷을 구경한다',()=>{tailorAt=o.a;open_('tailor')}],['살펴본다',tell(o.n,o.d)]];
 DRAW.rack=(g,o)=>{px(g,2,2,3,44,'#a37e3d');px(g,39,2,3,44,'#a37e3d');px(g,2,2,1,44,'#ecd08e');px(g,0,0,44,3,'#c9a35a');px(g,0,0,44,1,'#f3dca0');px(g,0,45,9,3,'#5b3a26');px(g,35,45,9,3,'#5b3a26');const H=(x,c,d,s)=>{px(g,x+5,3,1,3,'#cfd8e8');px(g,x+2,6,7,2,c);px(g,x,8,11,8,c);px(g,x+1,16,9,s?16:12,c);px(g,x+7,8,3,s?24:20,d)};
   if(o.a===7){H(6,'#ffffff','#cfd8ea');px(g,9,10,5,14,'#262330');px(g,10,8,3,2,'#d8434c');H(17,'#ffffff','#cfd4e0',1);px(g,16,24,13,4,'#d6323e');px(g,16,27,13,2,'#ffffff');H(28,'#262330','#15131c');for(const x of [30,35]){px(g,x,-12,3,13,'#262330');px(g,x+1,-10,1,9,'#f08aa8')}}

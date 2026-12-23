@@ -107,9 +107,12 @@ const framesL=l=>framesOf(paintLook(l),l.m||l.v?paintLook(l,1):null);
 /* 꼬리와 날개는 몸 뒤에. 두 자세를 번갈아 살랑인다 */
 /* 방울 목걸이: 걸을 때마다 방울이 좌우로 흔들린다 */
 function belled(s,B){return s.belled||={...s,tails:null,f:s.f.map((im,i)=>{const c=mkc(N,N),g=c.getContext('2d');g.drawImage(im,0,0);B(g,[0,-2,2,0][i]);return c})}}
+/* 앞치마: 걸을 때마다 밑단이 좌우로 흔들린다. sway=[왼쪽 칸, 너비, 첫 줄, 끝 줄, 앞치마에 가려 있던 옷 색]. 아래로 갈수록 더 밀린다 */
+function swayed(s,[x,w,y0,y1,c]){return s.swayed||={...s,tails:null,f:s.f.map((im,i)=>{const d=[0,-1,1,0][i];if(!d)return im;const o=mkc(N,N),g=o.getContext('2d');g.drawImage(im,0,0);
+  for(let y=y0;y<=y1;y++){const k=d*Math.ceil((y-y0+1)/2);g.clearRect(x,y,w,1);for(let X=x;X<x+w;X++)if(bodyAt((y*N+X)*4))px(g,X,y,1,1,c);g.drawImage(im,x,y,w,1,x+k,y,w,1)}return o})}}
 /* 토끼 꼬리: 잠깐 가만히 있다가 짧게 두 번 쫑긋. 걸을 때는 더 자주 */
 const twitch=(t,walk)=>{const q=t%(walk?520:1500);return q<130||q>250&&q<380};
-function sprite(look,art){const r=normLook(look).r,B=SCARVES[normLook(look).n].bell;let s=bodySprite(look,art);if(s&&B)s=belled(s,B);const o=normLook(look).o,B0=OUTFITS[o].flip&&r&&!/날개$|^토끼 꼬리$/.test(TAILS[r].n)?null:OUTFITS[o].rear,B_=B0&&(normLook(look).b==='long'&&!OUTFITS[o].dive?(g,w)=>{g.save();g.translate(-5,0);B0(g,w);g.restore()}:B0),R_=r&&!(OUTFITS[o].flip&&TAILS[r].n==='토끼 꼬리')&&TAILS[r],T=R_&&B_?{tw:R_.tw,x:(g,w)=>{if(/날개$/.test(R_.n)){B_(g,w);R_.x(g,w)}else{R_.x(g,w);B_(g,w)}}}:R_||B_&&{x:B_};if(!T||!s)return s;const m=s.tails||={},rk=r+'o'+o;return m[rk]||={...s,tw:T.tw,...Object.fromEntries(['f','g'].map((k,w)=>[k,s.f.map(im=>{const c=mkc(N,N),g=c.getContext('2d');T.x(g,w);g.drawImage(im,0,0);return c})]))}}
+function sprite(look,art){const r=normLook(look).r,B=SCARVES[normLook(look).n].bell;let s=bodySprite(look,art);if(s&&B)s=belled(s,B);const o=normLook(look).o,q=(art||'').split('#')[1]?.split('.')||[];if(s&&OUTFITS[o].sway&&(q[4]!=='99'||q[8]==='1'))s=swayed(s,OUTFITS[o].sway);const B0=OUTFITS[o].flip&&r&&!/날개$|^토끼 꼬리$/.test(TAILS[r].n)?null:OUTFITS[o].rear,B_=B0&&(normLook(look).b==='long'&&!OUTFITS[o].dive?(g,w)=>{g.save();g.translate(-5,0);B0(g,w);g.restore()}:B0),R_=r&&!(OUTFITS[o].flip&&TAILS[r].n==='토끼 꼬리')&&TAILS[r],T=R_&&B_?{tw:R_.tw,x:(g,w)=>{if(/날개$/.test(R_.n)){B_(g,w);R_.x(g,w)}else{R_.x(g,w);B_(g,w)}}}:R_||B_&&{x:B_};if(!T||!s)return s;const m=s.tails||={},rk=r+'o'+o;return m[rk]||={...s,tw:T.tw,...Object.fromEntries(['f','g'].map((k,w)=>[k,s.f.map(im=>{const c=mkc(N,N),g=c.getContext('2d');T.x(g,w);g.drawImage(im,0,0);return c})]))}}
 function bodySprite(look,art){
   const l=normLook(look),key=(art||'')+lookKey(l);let s=sprC.get(key);if(s)return s;
   if(!BASE_IMG.short)return null;
