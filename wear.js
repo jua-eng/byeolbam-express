@@ -11,9 +11,9 @@ const furEars=(g,c,ear,tip)=>{const C={o:mix(c,'#1a1020',.62),c,l:mix(c,'#ffffff
   for(let x=11;x<21;x++){const b=Math.round(13+((x-24.5)/13.5)**2*7);for(let y=15;y<b;y++){const e=y<17?11:12;if(x<e)continue;const q=x===e?C.o:x>18?C.d:C.c;px(g,x,y,1,1,q);px(g,49-x,y,1,1,q)}}band(g,c)};
 const bow=(g,x,y,c)=>{const o=mix(c,'#000000',.5);rowsAt(g,x,y,['.oo...oo.','occo.occo','ocllollco','occcoccdo','.oodcdoo.','..odood..'],{o,c,l:mix(c,'#ffffff',.4),d:mix(c,'#000000',.2)})};
 HATS.push(
-  {n:'까만 고양이 머리띠',at:5,cost:9,x:g=>{furEars(g,'#3a3644','#f2a2b6');rowsAt(g,33,14,['.y.','yyy','yky'],{y:'#ecc568',k:'#5b3a26'})}},
-  {n:'치즈 고양이 머리띠',at:5,cost:9,x:g=>{furEars(g,'#eda04e','#ffd2c4');for(const x of [21,24,27])px(g,x,13,1,2,'#c8752c')}},
-  {n:'하얀 고양이 머리띠',at:5,cost:9,x:g=>{furEars(g,'#f4f1f6','#f7b6c6');bow(g,30,12,'#e2607c')}},
+  {n:'까만 고양이 머리띠',at:5,cost:14,x:g=>{furEars(g,'#3a3644','#f2a2b6');rowsAt(g,33,14,['.y.','yyy','yky'],{y:'#ecc568',k:'#5b3a26'})}},
+  {n:'치즈 고양이 머리띠',at:5,cost:14,x:g=>{furEars(g,'#eda04e','#ffd2c4');for(const x of [21,24,27])px(g,x,13,1,2,'#c8752c')}},
+  {n:'하얀 고양이 머리띠',at:5,cost:14,x:g=>{furEars(g,'#f4f1f6','#f7b6c6');bow(g,30,12,'#e2607c')}},
   {n:'얼음꽃 머리핀',at:10,sp:3,x:g=>{rowsAt(g,30,11,['....b....','.b..w..b.','..bcwcb..','..cwswc..','bwwsYswwb','..cwswc..','..bcwcb..','.b..w..b.','....b....'],{b:'#4f8fc4',c:'#9fd4ee',w:'#ffffff',s:'#d2effb',Y:'#ffe9a0'});for(const [x,y,h] of [[33,20,3],[36,19,5]]){px(g,x,y,1,h,'#9fd4ee');px(g,x,y+h,1,2,'#ffffff')}}},
   {n:'눈꽃 왕관',at:10,sp:6,x:g=>{band(g,'#a9c6e4','#ffffff');for(const [x,h] of [[14,4],[18,6],[24,10],[30,6],[34,4]]){const b=x===24?12:x===14||x===34?16:14;for(let i=0;i<h;i++){const w=1+(i/h*3|0);px(g,x-(w>>1)-1,b-h+i,w+2,1,'#5c86b4');px(g,x-(w>>1),b-h+i,w,1,i%3?'#d2e6f6':'#ffffff')}px(g,x,b-2,1,2,'#4fa3e0')}px(g,23,8,3,3,'#4fa3e0');px(g,23,8,1,1,'#ffffff')}},
   {n:'달토끼 비녀',at:11,sp:3,x:g=>{rowsAt(g,30,9,['..ooooo..','.oyyyyYo.','oyyyoooYo','oyyo.ww..','oyyo.wwo.','oyyowwwwo','oyyowkwwo','.oyyoooyo','.ooyyyyo.','...oooo..'],{o:'#8a5a20',y:'#f6cf5e',Y:'#fff0b0',w:'#ffffff',k:'#d8434c'});for(const [x,h] of [[32,5],[35,8],[38,6]]){px(g,x,19,1,h,'#d8b25c');px(g,x,19+h,1,3,'#e2505f');px(g,x,19+(h>>1),1,1,'#fff0b0')}}},
@@ -33,7 +33,7 @@ SCARVES.push(
   {n:'진주 목걸이',at:12,sp:4,x:g=>{for(const [x,y] of [[17,37],[19,38],[21,39],[23,40],[25,40],[27,39],[29,38],[31,37]]){px(g,x,y,2,2,'#c9b4d6');px(g,x,y,2,1,'#ffffff');px(g,x,y,1,2,'#ffffff')}rowsAt(g,22,41,['.ooo.','opspo','.opo.'],{o:'#a85a78',p:'#f7b6c6',s:'#ffffff'})}},
   {n:'은하수 목도리',at:13,sp:6,x:g=>{wrap(g,'#3a3a86',{dots:'#ffe58a',fringe:'#c8b4ec'});px(g,16,40,17,1,'#6a5ab4');px(g,27,44,4,1,'#6a5ab4');px(g,20,38,1,1,'#ffffff');px(g,30,39,1,1,'#ffffff')}});
 /* 고양이 매점의 방울 목걸이 */
-for(const [n,c,b] of [['빨간 방울 목걸이','#d8434c','#f6c445'],['파란 방울 목걸이','#3f78cc','#e9eef6'],['까만 방울 목걸이','#2a2734','#f6c445']])SCARVES.push({n,at:5,cost:9,x:g=>{for(let x=17;x<33;x++){const y=37+Math.round(1.6-((x-24.5)/8)**2*1.6);px(g,x,y,1,3,mix(c,'#000000',.4));px(g,x,y,1,2,c);if(x%4===1)px(g,x,y,1,1,mix(c,'#ffffff',.45))}},
+for(const [n,c,b] of [['빨간 방울 목걸이','#d8434c','#f6c445'],['파란 방울 목걸이','#3f78cc','#e9eef6'],['까만 방울 목걸이','#2a2734','#f6c445']])SCARVES.push({n,at:5,cost:14,x:g=>{for(let x=17;x<33;x++){const y=37+Math.round(1.6-((x-24.5)/8)**2*1.6);px(g,x,y,1,3,mix(c,'#000000',.4));px(g,x,y,1,2,c);if(x%4===1)px(g,x,y,1,1,mix(c,'#ffffff',.45))}},
   bell:(g,d)=>{const o=mix(b,'#3a2010',.62),X=22+d,Y=40-(d?1:0);px(g,24+Math.sign(d),39,2,2,o);px(g,X+1,Y,4,1,o);px(g,X,Y+1,6,4,o);px(g,X+1,Y+5,4,1,o);px(g,X+1,Y+1,4,4,b);px(g,X+1,Y+1,2,1,'#ffffff');px(g,X+1,Y+3,4,1,mix(b,'#3a2010',.3));px(g,X+2+(d>0)*1,Y+4,1,1,o)}});
 /* 꼬리와 날개: 몸 뒤, 왼쪽에 그린다(얼굴이 오른쪽을 본다). w = 살랑이는 자세(0, 1) */
 const tail=(pts,cols,rad,k=1)=>(G_,w)=>{const cv=mkc(50,50),g=cv.getContext('2d');const P=[],n=36;for(let i=0;i<=n;i++){const q=i/n,s=q*(pts.length-1),a=Math.min(pts.length-2,s|0),f=s-a,p=pts[a],r=pts[a+1];P.push([p[0]+(r[0]-p[0])*f+(w?q*q*3*k:0),p[1]+(r[1]-p[1])*f+(w?q*q*k:0),rad(q),q])}
@@ -42,10 +42,10 @@ const tail=(pts,cols,rad,k=1)=>(G_,w)=>{const cv=mkc(50,50),g=cv.getContext('2d'
 const CATP=[[28,41],[34,41],[39,39],[41,35],[40,30],[42,26]],catR=()=>.5;
 const wing=(g,w)=>{for(const s of [-1,1])for(const [cx,cy,rx,ry,a] of [[13,32,10,7,-.55],[11,42,7,5,.35]]){const A=a*s+(w?.16*s:0),X=24.5+s*(cx+(w?-1:0)),C=Math.cos(A),S=Math.sin(A);for(let y=cy-12;y<=cy+12;y++)for(let x=Math.round(X-13);x<=X+13;x++){const dx=x-X,dy=y-cy,u=(dx*C+dy*S)/rx,v=(-dx*S+dy*C)/ry,d=u*u+v*v;if(d<=1)px(g,x,y,1,1,d>.76?'#7d6cc0':d>.55?'#e8e0ff':Math.abs(v)<.12||Math.abs(u*.7-v)<.1?'#b9a8ee':(x+y)%7===0?'#ffffff':v<0?'#cfeef6':'#dccffa')}}};
 TAILS.push(
-  {n:'까만 고양이 꼬리',at:5,cost:8,x:tail(CATP,{o:'#17141f',f:()=>'#3a3644'},catR)},
-  {n:'치즈 고양이 꼬리',at:5,cost:8,x:tail(CATP,{o:'#7a4420',f:q=>q>.88?'#fff0d8':(q*9|0)%2?'#c8752c':'#eda04e'},catR)},
-  {n:'하얀 고양이 꼬리',at:5,cost:8,x:tail(CATP,{o:'#8d7f98',f:q=>q>.88?'#f7c6d4':'#f4f1f6'},catR)},
+  {n:'까만 고양이 꼬리',at:5,cost:12,x:tail(CATP,{o:'#17141f',f:()=>'#3a3644'},catR)},
+  {n:'치즈 고양이 꼬리',at:5,cost:12,x:tail(CATP,{o:'#7a4420',f:q=>q>.88?'#fff0d8':(q*9|0)%2?'#c8752c':'#eda04e'},catR)},
+  {n:'하얀 고양이 꼬리',at:5,cost:12,x:tail(CATP,{o:'#8d7f98',f:q=>q>.88?'#f7c6d4':'#f4f1f6'},catR)},
   {n:'여우 꼬리',at:11,sp:6,x:tail([[28,41],[34,41],[39,38],[41,32],[40,25]],{o:'#6a2f1c',f:q=>q>.72?'#fff3e2':'#d9703a'},q=>1.2+Math.sin(Math.min(1,q*1.12)*Math.PI*.86+.1)*3.2,.8)},
   {n:'요정 날개',at:13,sp:8,x:wing},
   // 토끼 꼬리: 동그란 솜뭉치. tw가 있으면 천천히 살랑이는 대신 쫑긋쫑긋 두 번씩 튄다
-  {n:'토끼 꼬리',at:0,cost:6,tw:1,x:(g,w)=>rowsAt(g,34,w?34:36,w?['...oooo...','..owwwwo..','.owwwwwwo.','owwwwwwwso','owwwwwwwso','owwpwwwsso','owwwwwpsso','.owwwwsso.','..osssso..','...oooo...']:['..oo.oo...','.owwowwoo.','owwwwwwwwo','owwwwwwwso','owwpwwwwso','owwwwwpsso','.owwwwssso','..ossssoo.','...oooo...'],{o:'#8d7f98',w:'#ffffff',s:'#d9d3e6',p:'#f7d3dd'})});
+  {n:'토끼 꼬리',at:0,cost:9,tw:1,x:(g,w)=>rowsAt(g,34,w?34:36,w?['...oooo...','..owwwwo..','.owwwwwwo.','owwwwwwwso','owwwwwwwso','owwpwwwsso','owwwwwpsso','.owwwwsso.','..osssso..','...oooo...']:['..oo.oo...','.owwowwoo.','owwwwwwwwo','owwwwwwwso','owwpwwwwso','owwwwwpsso','.owwwwssso','..ossssoo.','...oooo...'],{o:'#8d7f98',w:'#ffffff',s:'#d9d3e6',p:'#f7d3dd'})});

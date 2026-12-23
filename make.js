@@ -80,7 +80,7 @@ function castleDraw(g,p,k,s,t){const a=sandArt(k,s),h=Math.round(7+p*(a.th-7));p
 {const base=DRAW.event;DRAW.event=(g,o,t)=>{if(o.e===3)return base(g,o,t);const p=o.prog(),{k,q}=evLook(o.i);if(o.e===0)snowmanDraw(g,p,k,q);else if(o.e===1)lanternDraw(g,8,18-(p>=1?3+Math.sin(t/500+o.x)*2:0),p,k,q);else if(o.e===4)flowerCart(g,p,k,q,t);else castleDraw(g,p,k,q,t)}}
 
 /* ===== 가져가는 폭죽 ===== */
-const FWP=2;
+const FWP=3;
 Object.assign(ICON,{fwork:['.....y..','....y.y.','...rr...','...ww...','...rr...','...ww...','...rr...','....n...']});
 ITEMS.fwork=['폭죽','등불마을에서 산 폭죽. 손에 들고 어느 마을에서든 F로 쏘아 올린다'];
 function fwBuy(n){const c=FWP*n;if(G.won<c)return toast(`은화가 모자라요. ${n}개에 ${c}닢이에요`);G.won-=c;add('fwork',n);bell(hz(16),0,.08,.4);log(`폭죽 ${n}개를 은화 ${c}닢에 샀다.`);toast(`폭죽 ${n}개를 가방에 넣었어요. 들고 F로 쏘아 올려요`);save();renderUI()}

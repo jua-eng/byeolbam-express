@@ -164,7 +164,7 @@ function castRod(){const n=Date.now();if(P.hold?.k!=='rod'||!playable()||n-castA
   myHk=[(myHk?.[0]||0)+1,cF?fOf(cF).pid:0];pushPresence(1);renderUI()}
 function yankStep(dt){const n=Date.now();if(P.yank){const y=P.yank,e=clamp((n-y.at)/YD,0,1);if(e>0){P.x=y.x0+(y.x1-y.x0)*e;P.y=y.y0+(y.y1-y.y0)*e}if(e>=1){P.yank=null;P.face=P.x<y.cx?1:-1;clack(.3);save();pushPresence(1);renderUI()}}
   eachF(()=>{if(!fYank)return;const y=fYank,e=(n-y.at)/YD;if(e>1.5)fYank=null;else if(Fpos&&e>0&&F.room===G.room)Fpos={x:y.x0+(y.x1-y.x0)*Math.min(1,e),y:y.y0+(y.y1-y.y0)*Math.min(1,e)}});
-  jingT+=dt;if(jingT>300){const a=P.walk&&SCARVES[normLook(G.look).n].bell,b=someF(()=>Fpos&&F.p.w&&SCARVES[F.look.n]?.bell);if(a||b){jingT=0;bell(hz(33+R(3)*2),0,a?.014:.009,.25)}}}
+  const jingS=n=>SCARVES[n]?.bell&&!SCARVES[n].soft;jingT+=dt;if(jingT>300){const a=P.walk&&jingS(normLook(G.look).n),b=someF(()=>Fpos&&F.p.w&&jingS(F.look.n));if(a||b){jingT=0;bell(hz(33+R(3)*2),0,a?.014:.009,.25)}}}
 function hooked(){if(P.rid||P.nol||P.lie||P.sit?.bath||iced()||P.yank||!Fpos)return;if(P.carry)putDown();standUp();P.snw=P.pit=P.fish=P.go=null;P.fall=0;keys.clear();const [x1,y1]=byMe({x:F.x,y:F.y},F.f);P.yank={at:Date.now()+FLY,x0:P.x,y0:P.y,x1,y1,cx:F.x};emote('hook');log(`${F.name}의 낚싯바늘에 걸려 끌려갔다!`);bell(hz(9),FLY/1000,.09,.3);renderUI()}
 function rodDraw(g,x,y,f,c,look,t){const n=Date.now(),e=c?n-c.at:9e9,on_=e<FLY+YD,b=e<140?-10*(1-e/140):on_&&c.hit&&e>FLY?-6:0,X=i=>x+f*(12+i+b*i/18),Y=i=>y-10-i*(1.2+(e<140?.3:0))+(on_&&c?.hit&&e>FLY?i*i*.02:0);
   for(let i=0;i<20;i++)px(g,X(i),Y(i),2,i<6?3:2,i<6?'#4a2f22':i%6?'#8a5c3c':'#d9b56d');px(g,x+f*12-2,y-11,4,4,SKINS[look.s]?.[1]||'#ffe3d0');const tx=X(19),ty=Y(19);let hx=tx,hy=ty+13+Math.sin(t/300)*1.5;

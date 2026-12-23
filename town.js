@@ -11,7 +11,7 @@ Object.assign(ICON,{blos:['..rppr..','.pwwppr.','pwwppppr','pwpyyppr','pppyyppr'
   petalf:['........','..ppp..p','.pwpppp.','pkppwpp.','ppppppp.','.pwpppp.','..ppp..p','........'],koi:['........','..wwo..o','.wooww.o','wkwwoow.','wwwowww.','.owwwo.o','..oww..o','........'],hwajeon:['........','..wwww..','.wwprww.','.wpyyrw.','.wrypww.','.wwGwww.','..wwww..','........'],
   cherry:['.....G..','....GG..','...G..G.','..G...G.','.rr..rrr','rwrr.rwr','rrrr.rrr','.rr.....'],mugw:['...G....','.G.GG.G.','.GGGGGG.','..GlGG..','G.GGlG.G','.GGGGGG.','...GD...','...D....']});
 ICON.seed_cherry=['.wwwwww.','.wrrrrw.','.wwwwww.','.wwGwww.','.wGwGww.','.wrwrrw.','.wwwwww.','........'];ICON.seed_mugw=['.wwwwww.','.wDDDDw.','.wwwwww.','.wGwGww.','.wwGGww.','.wwDwww.','.wwwwww.','........'];
-CROPS.cherry=[5,9];CROPS.mugw=[3,5];Object.assign(SEEDP,{cherry:5,mugw:3});Object.assign(PRICE,{blos:3,petal:3,clover:5,petalf:7,koi:14,cherry:9,mugw:5,hwajeon:4});
+CROPS.cherry=[5,9];CROPS.mugw=[3,5];Object.assign(SEEDP,{cherry:7,mugw:4});Object.assign(PRICE,{blos:3,petal:3,clover:5,petalf:7,koi:14,cherry:9,mugw:5,hwajeon:4});
 EAT.hwajeon=[10,30,10];FOOD.push('cherry','mugw','petal','petalf');FISHES.push('petalf','koi');
 Object.assign(FPOW,{petalf:[2,16,1,9],koi:[4,32,1.35,13]});FISHLOOK.petalf=[16,5.5,'#d8708f','#ffe3ec','#f7a8c0','scale'];FISHLOOK.koi=[22,5.5,'#e8743a','#ffffff','#f6efe8','dot'];
 /* 새 요리: 번호가 저장되므로 뒤에 더한다 */

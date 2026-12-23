@@ -17,8 +17,25 @@ function zPad(){const A=Array(ZW*ZH).fill(null);let L=null;
     p(P,c,o={}){const R=zR(c),X=P.map(q=>q[0]),Y=P.map(q=>q[1]);for(let y=Math.floor(Math.min(...Y));y<=Math.max(...Y);y++)for(let x=Math.floor(Math.min(...X));x<=Math.max(...X);x++){let k=0;for(let i=0,j=P.length-1;i<P.length;j=i++){const [a,b]=P[i],[d,e]=P[j];if(b>y+.5!==e>y+.5&&x+.5<(d-a)*(y+.5-b)/(e-b)+a)k=!k}if(k)put(x,y,[R[o.t??1],0,0,R[3]],o.on)}return z},
     // 점. 묶음 밖에서도 쓴다
     d(x,y,w,h,c,on){x=Math.round(x);y=Math.round(y);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const q=[c,0,0,zR(c)[3]];if(L)put(x+i,y+j,q,on);else if(x+i>=0&&y+j>=0&&x+i<ZW&&y+j<ZH&&(!on||A[(y+j)*ZW+x+i]))A[(y+j)*ZW+x+i]=q}return z}};return z}
+/* ---------- 산타모자와 솜털 목도리 ---------- zGear: 1 모자, 2 목도리. 머리 그림이 남긴 자리(zHd, zE1)에 맞춰 씌운다 */
+let zGear=0,zHd=null,zE1=null;const ZRED='#dc3a44',ZWH='#ffffff';
+/* 모자: 흰 털단의 가운데 (x, y)와 너비 w. 고깔은 뒤쪽으로 접혀 늘어진다 */
+function zSanta(z,x,y,w){const r=Math.max(w<9?1.25:1.5,w*.13),h=w*.92,p=Math.max(1.7,w*.16);
+  z.g(()=>{z.p([[x-w*.42,y+r*.4],[x-w*.38,y-h*.3],[x-w*.2,y-h*.62],[x+w*.12,y-h*.6],[x+w*.36,y-h*.28],[x+w*.42,y+r*.4]],ZRED);z.c(x,y-h*.3,w*.34,x-w*.04,y-h*.46,w*.27,ZRED,{on:1});z.c(x-w*.03,y-h*.5,w*.24,x-w*.3,y-h*.74,w*.16,ZRED);z.c(x-w*.3,y-h*.72,w*.17,x-w*.6,y-h*.46,w*.1,ZRED)});
+  z.g(()=>z.c(x-w*.42,y,r,x+w*.44,y,r,ZWH),{line:'#a9a4c0'});z.g(()=>z.e(x-w*.64,y-h*.34,p,p,ZWH),{line:'#a9a4c0'})}
+/* 목도리: 목 가운데 (x, y), 너비 w, 굵기 t. 두 가닥 끝에 솜털 방울 */
+function zMuff(z,x,y,w,t,s){t=Math.max(1.5,t);const p=Math.max(1.6,t*.95),L=Math.min(Math.max(3.4,s*.72),(ZY-2.4-p-y)/1.14);z.g(()=>{z.c(x-w*.46,y-t*.5,t,x,y+t*.5,t*1.1,ZRED);z.c(x,y+t*.5,t*1.1,x+w*.4,y-t*.3,t,ZRED)});
+  z.g(()=>{z.c(x-w*.1,y+t*.6,t*.72,x-w*.24,y+L*.86,t*.8,ZRED);z.c(x-w*.02,y+t*.6,t*.72,x+w*.06,y+L,t*.8,ZRED)});
+  for(const [a,b] of [[-w*.26,L*.98],[w*.07,L*1.14]])z.g(()=>z.e(x+a,y+b,p,p,ZWH),{line:'#a9a4c0'})}
+/* 네 발 머리가 아닌 동물: 첫 번째 눈에서 [모자 x, y, 너비], [목도리 x, y, 너비, 굵기] */
+const ZGR={rabbit:[[4,-4,7.4],[1,7.5,10,1.5]],mouse:[[1,-3,6],[-1,3.6,6,1.2]],hamster:[[4,-5,8.6],[4,6,12,1.4]],guinea:[[3,-4,8.6],[0,7,11,1.5]],squirrel:[[2,-4,7.6],[2,5.5,8,1.4]],
+  iguana:[[-1,-3.4,8],[-6,6,8,1.5]],pigeon:[[-1,-3,5.8],[-2,5.5,7,1.4]],chicken:[[-1,-4,8],[-1,6,8,1.6]],parrot:[[0,-4,8],[-2,6,8.6,1.5]]};
+/* 모자가 귀나 뿔 사이에 놓이는 자리: [앞뒤, 위아래, 너비](머리 크기에 곱한다) */
+const ZQH={pig:[.12,-.8,.94],wolf:[.1,-.86,.9],kangaroo:[.06,-.82,.94],golden:[.04,-.76,1.08],bbear:[.04,-.8,1],pbear:[.04,-.8,1]};
+function zWear(z,k){const q=ZGR[k],[x,y]=zE1||[ZX,ZY-10];if(q){if(zGear&2)zMuff(z,x+q[1][0],y+q[1][1],q[1][2],q[1][3],q[1][2]*.62);if(zGear&1)zSanta(z,x+q[0][0],y+q[0][1],q[0][2])}
+  else if(zGear&1&&zHd){const [X,Y,rx,ry]=zHd,[a,b,w]=ZQH[k]||[.1,-.84,.98];zSanta(z,X+rx*a,Y+ry*b,rx*w)}}
 /* 눈: 0 뜬 눈, 1 감은 눈, 2 웃는 눈. n은 크기 */
-function zEye(z,x,y,n,m,c='#2a2030'){x=Math.round(x);y=Math.round(y);if(m===1){z.d(x,y+n-1,n+1,1,c);return}if(m===2){z.d(x-1,y+n-1,1,1,c);z.d(x,y+n-2,n,1,c);z.d(x+n,y+n-1,1,1,c);return}
+function zEye(z,x,y,n,m,c='#2a2030'){x=Math.round(x);y=Math.round(y);zE1||=[x,y];if(m===1){z.d(x,y+n-1,n+1,1,c);return}if(m===2){z.d(x-1,y+n-1,1,1,c);z.d(x,y+n-2,n,1,c);z.d(x+n,y+n-1,1,1,c);return}
   if(n<=1){z.d(x,y,1,2,c);return}z.d(x,y,n,n+1,c);if(n>2){z.d(x,y,1,2,'#ffffff');z.d(x+n-1,y+n,1,1,mix(c,'#ffffff',.45))}else z.d(x,y,1,1,'#ffffff')}
 const zBl='#ff9db0';
 
@@ -35,7 +52,7 @@ function zQuad(z,S,pose,f,eye){const G=ZY,{bl,br,lg,lr,c}=S,b=S.b||c,far=mix(c,'
     z.g(()=>{z.e(ZX,by,bl,br,c);z.e(ZX-bl*.5,by-br*.05,bl*.52,br*1.02,c);z.e(ZX+bl*.52,by-br*.12,bl*.5,br*1.04,c);leg(ZX+bl*.5,0,c,by+br*.15,S.paw);leg(ZX-bl*.66,.5,c,by+br*.15,S.paw);z.e(ZX+bl*.05,by+br*.92,bl*.6,br*.36,b,{on:1});S.mark?.(z,{by},pose);if(S.chest)z.e(ZX+bl*.86,by+br*.15,br*.52,br*.72,b,{on:1})});
     hx=ZX+bl*.92+S.hr[0]*.18+(S.hx||0);hy=by-br*.5-S.hr[1]*.5+(S.hy||0)+(walk?[0,.6,0,.6][f]:0)}
   zHead(z,S,hx,hy,eye,f)}
-function zHead(z,S,x,y,eye,f=0){const [rx,ry]=S.hr,c=S.c,b=S.b||c;x=Math.round(x);y=Math.round(y);S.earB?.(z,x,y,f);
+function zHead(z,S,x,y,eye,f=0){const [rx,ry]=S.hr,c=S.c,b=S.b||c;x=Math.round(x);y=Math.round(y);zHd=[x,y,rx,ry];if(zGear&2)zMuff(z,x-rx*.12,y+ry*.86,rx*1.5,ry*.27,rx);S.earB?.(z,x,y,f);
   z.g(()=>{S.ear?.(z,x,y,f);z.e(x,y,rx,ry,c);if(S.cheek)z.e(x+rx*.08,y+ry*.5,rx*.86,ry*.52,c);S.face?.(z,x,y);if(S.mz)z.e(x+rx*.34,y+ry*.46,S.mz[0],S.mz[1],S.mc||b)});
   S.earF?.(z,x,y,f);const n=S.ey||2,ex=S.ex||[-rx*.3,rx*.62],Y=y-n*.5+(S.eyy||0),X=x+rx*.34;
   zEye(z,x+ex[0],Y,n,eye,S.ec);zEye(z,x+ex[1],Y,n,eye,S.ec);const N=S.nw||2,ny=Math.round(y+ry*.3+(S.ny||0));z.d(X-N/2,ny,N,Math.max(1,N>>1),S.nc||'#3a2a34');
@@ -143,5 +160,5 @@ parrot(z,p,f,eye){const G=ZY,fly=p==='walk',by=fly?G-12:G-10,R='#ee5450',B='#4a8
 
 /* 한 장을 그려서 기억해 둔다. 그림 상자(위, 아래, 왼쪽, 오른쪽)도 함께 잰다 */
 const zC=new Map();
-function zooArt(k,pose='stand',f=0,eye=0){const id=k+pose+f+eye;let c=zC.get(id);if(c)return c;const z=zPad();ZS[k]?zQuad(z,ZS[k],pose,f,eye):ZF[k](z,pose,f,eye);c=mkc(ZW,ZH);const g=c.getContext('2d');let t=ZH,l=ZW,r=0,b=0;
+function zooArt(k,pose='stand',f=0,eye=0,w=0){const id=k+pose+f+eye+(w||'');let c=zC.get(id);if(c)return c;const z=zPad();zGear=w;zHd=zE1=null;ZS[k]?zQuad(z,ZS[k],pose,f,eye):ZF[k](z,pose,f,eye);if(w)zWear(z,k);zGear=0;c=mkc(ZW,ZH);const g=c.getContext('2d');let t=ZH,l=ZW,r=0,b=0;
   z.A.forEach((q,i)=>{if(!q)return;const x=i%ZW,y=i/ZW|0;px(g,x,y,1,1,q[0]);t=Math.min(t,y);b=Math.max(b,y);l=Math.min(l,x);r=Math.max(r,x)});c.box={t:t-ZY,b:b-ZY,l:l-ZX,r:r-ZX};if(zC.size>420)zC.delete(zC.keys().next().value);zC.set(id,c);return c}

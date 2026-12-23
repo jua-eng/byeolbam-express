@@ -5,11 +5,11 @@ Object.assign(PAL,{B:'#3f6fa8',O:'#e8853c',c:'#cfe6f2',V:'#6a5ac0',D:'#4a7a50',l
 const robe=(g,c,trim,sash)=>{px(g,17,38,15,10,c);px(g,24,38,1,10,mix(c,'#000000',.3));px(g,22,38,2,3,trim);px(g,25,38,2,3,trim);px(g,17,43,15,2,sash);px(g,17,47,15,1,mix(c,'#000000',.3))};
 const skirt=(g,c,hem,from=43)=>{for(let y=from;y<48;y++){const k=y-from;px(g,18-k,y,13+k*2,1,y===47?hem:c)}};
 OUTFITS.push(
-  {n:'눈꽃 털코트',top:'#7fa6cf',leg:'#4d6b95',at:0,cost:18,x:g=>{skirt(g,'#7fa6cf','#ffffff',44);px(g,20,38,9,2,'#ffffff');px(g,24,40,1,7,'#ffffff');px(g,15,42,3,1,'#ffffff');px(g,31,42,3,1,'#ffffff')}},
-  {n:'노르딕 스웨터',top:'#b23c40',leg:'#3b3f5c',at:0,cost:10,x:g=>{for(let x=18;x<31;x+=2)px(g,x,40,1,1,'#ffffff');for(let x=17;x<32;x+=3)px(g,x,42,2,1,'#f3d9b0');px(g,20,38,9,1,'#ffffff')}},
-  {n:'등불 한복',top:'#f2b8c4',leg:'#a8323e',at:1,cost:20,x:g=>{skirt(g,'#a8323e','#ecc568',41);px(g,17,38,15,3,'#f2b8c4');px(g,23,38,3,2,'#ffffff');px(g,25,40,2,5,'#e0506a')}},
-  {n:'쪽빛 도포',top:'#3c5a94',leg:'#3c5a94',at:1,cost:16,x:g=>{robe(g,'#3c5a94','#ffffff','#d8b25c');px(g,26,45,1,3,'#d8b25c')}},
-  {n:'세일러복',top:'#f8fafe',leg:'#24407c',at:2,cost:16,x:G_=>{const cv=mkc(50,50),g=cv.getContext('2d'),n='#2b4a8c',d='#1c3468',l='#4468b4',W='#ffffff',r='#e23f52';
+  {n:'눈꽃 털코트',top:'#7fa6cf',leg:'#4d6b95',at:0,cost:27,x:g=>{skirt(g,'#7fa6cf','#ffffff',44);px(g,20,38,9,2,'#ffffff');px(g,24,40,1,7,'#ffffff');px(g,15,42,3,1,'#ffffff');px(g,31,42,3,1,'#ffffff')}},
+  {n:'노르딕 스웨터',top:'#b23c40',leg:'#3b3f5c',at:0,cost:15,x:g=>{for(let x=18;x<31;x+=2)px(g,x,40,1,1,'#ffffff');for(let x=17;x<32;x+=3)px(g,x,42,2,1,'#f3d9b0');px(g,20,38,9,1,'#ffffff')}},
+  {n:'등불 한복',top:'#f2b8c4',leg:'#a8323e',at:1,cost:30,x:g=>{skirt(g,'#a8323e','#ecc568',41);px(g,17,38,15,3,'#f2b8c4');px(g,23,38,3,2,'#ffffff');px(g,25,40,2,5,'#e0506a')}},
+  {n:'쪽빛 도포',top:'#3c5a94',leg:'#3c5a94',at:1,cost:24,x:g=>{robe(g,'#3c5a94','#ffffff','#d8b25c');px(g,26,45,1,3,'#d8b25c')}},
+  {n:'세일러복',top:'#f8fafe',leg:'#24407c',at:2,cost:24,x:G_=>{const cv=mkc(50,50),g=cv.getContext('2d'),n='#2b4a8c',d='#1c3468',l='#4468b4',W='#ffffff',r='#e23f52';
     // 주름치마: 결마다 밝기가 다르고 밑단에 흰 줄
     for(let y=43;y<48;y++){const k=Math.round((y-43)*1.3),x0=18-k,w=13+k*2;for(let x=0;x<w;x++){const p=Math.floor((x-w/2)/(w/13)+20)%3;px(g,x0+x,y,1,1,y===46?W:p===0?d:p===1?l:n)}}px(g,18,42,13,1,d);
     // 소매 끝단
@@ -18,15 +18,24 @@ OUTFITS.push(
     for(let y=38;y<42;y++){const k=y-38;px(g,17+k,y,6-k,1,n);px(g,26,y,6-k,1,n);px(g,18+k,y,1,1,W);px(g,30-k,y,1,1,W)}px(g,23,38,3,1,'#fff3eb');px(g,24,39,1,1,'#fff3eb');
     // 빨간 리본
     [[20,40,'rr...rr'],[20,41,'rprrrpr'],[21,42,'rrdrr'],[21,43,'rd.dr'],[21,44,'r...r']].forEach(([x,y,s])=>[...s].forEach((c,i)=>c!=='.'&&px(g,x+i,y,1,1,{r,d:'#a82438',p:'#ff93a0'}[c])));px(g,23,41,1,1,'#ffc2c8');G_.save();G_.translate(49,0);G_.scale(-1,1);G_.drawImage(cv,0,0);G_.restore()}},
-  {n:'바닷가 셔츠',top:'#3fa6a0',leg:'#e7d3a6',at:2,cost:12,x:g=>{for(const [x,y] of [[18,39],[21,41],[27,39],[29,42],[19,43]])px(g,x,y,2,1,'#ffe08a');px(g,23,38,3,3,'#fff3eb')}},
-  {n:'숲지기 망토',top:'#4a7a50',leg:'#5b4332',at:3,cost:18,x:g=>{for(let y=38;y<47;y++)px(g,16-(y>42),y,5,1,'#4a7a50'),px(g,28+(y>42),y,5,1,'#4a7a50');px(g,15,46,6,1,'#35593b');px(g,29,46,6,1,'#35593b');px(g,23,39,3,2,'#ecc568')}},
-  {n:'멜빵바지',top:'#efe3c8',leg:'#8a5c3c',at:3,cost:12,x:g=>{px(g,20,40,9,4,'#8a5c3c');px(g,20,38,2,3,'#8a5c3c');px(g,27,38,2,3,'#8a5c3c');px(g,20,40,1,1,'#ecc568');px(g,28,40,1,1,'#ecc568')}},
-  {n:'온천 유카타',top:'#e9eef6',leg:'#e9eef6',at:4,cost:10,x:g=>{robe(g,'#e9eef6','#5b84b8','#2f4f8f');for(const [x,y] of [[18,41],[29,40],[19,46],[28,46]])px(g,x,y,2,1,'#5b84b8')}},
+  {n:'바닷가 셔츠',top:'#3fa6a0',leg:'#e7d3a6',at:2,cost:18,x:g=>{for(const [x,y] of [[18,39],[21,41],[27,39],[29,42],[19,43]])px(g,x,y,2,1,'#ffe08a');px(g,23,38,3,3,'#fff3eb')}},
+  {n:'숲지기 망토',top:'#4a7a50',leg:'#5b4332',at:3,cost:27,x:g=>{for(let y=38;y<47;y++)px(g,16-(y>42),y,5,1,'#4a7a50'),px(g,28+(y>42),y,5,1,'#4a7a50');px(g,15,46,6,1,'#35593b');px(g,29,46,6,1,'#35593b');px(g,23,39,3,2,'#ecc568')}},
+  {n:'멜빵바지',top:'#efe3c8',leg:'#8a5c3c',at:3,cost:18,x:g=>{px(g,20,40,9,4,'#8a5c3c');px(g,20,38,2,3,'#8a5c3c');px(g,27,38,2,3,'#8a5c3c');px(g,20,40,1,1,'#ecc568');px(g,28,40,1,1,'#ecc568')}},
+  {n:'온천 유카타',top:'#e9eef6',leg:'#e9eef6',at:4,cost:15,x:g=>{robe(g,'#e9eef6','#5b84b8','#2f4f8f');for(const [x,y] of [[18,41],[29,40],[19,46],[28,46]])px(g,x,y,2,1,'#5b84b8')}},
   {n:'수건',top:'#ffffff',leg:'#ffffff',at:9,x:g=>px(g,17,38,15,2,'#fff3eb')});
 const TOWEL=OUTFITS.length-1;
+/* 방울 털모자: 골이 진 빨간 뜨개 모자. 가운데 눈꽃 무늬 띠, 폭신한 털 단, 복슬복슬한 방울 */
+const pomHat=g=>{const O='#6e1626',D='#a92636',R='#cf3a46',L='#ea6468',S='#c3c8de',W='#ffffff',T=[[20,10],[17,16],[15,20],[14,22],[14,22],[13,24],[13,24],[13,24]];
+  T.forEach(([x,w],j)=>{const y=8+j;px(g,x-1,y,w+2,1,O);for(let i=0;i<w;i++){const X=x+i,q=(X-13)%3;px(g,X,y,1,1,X<18&&j>1?(q===2?R:L):X>32?(q===2?O:D):q===2?D:q===0&&j<6?L:R)}});px(g,20,7,10,1,O);
+  // 눈꽃 무늬 띠
+  for(let X=14;X<36;X++){const q=(X-14)%6;if(q===2){px(g,X,11,1,3,W)}if(q===1||q===3)px(g,X,12,1,1,W);if(q===5)px(g,X,12,1,1,'#ffd9a0')}
+  // 털 단: 둥근 털뭉치를 이어 붙인다
+  px(g,12,16,26,4,S);px(g,11,17,28,2,S);px(g,13,15,24,1,S);px(g,13,16,24,3,W);px(g,12,17,26,1,W);for(let X=13;X<37;X+=4){px(g,X,15,3,1,W);px(g,X+3,16,1,1,'#e3e6f2');px(g,X+1,18,2,1,'#e3e6f2');px(g,X+2,19,2,1,W)}
+  // 방울
+  for(const [y,x,w] of [[0,22,5],[1,20,9],[2,20,10],[3,19,11],[4,19,11],[5,19,11],[6,20,10],[7,20,9],[8,22,5]])px(g,x,y,w,1,S);for(const [y,x,w] of [[1,22,5],[2,21,7],[3,20,9],[4,20,9],[5,20,8],[6,21,7],[7,22,4]])px(g,x,y,w,1,W);for(const [x,y] of [[26,3],[23,5],[27,5],[25,6],[22,7]])px(g,x,y,1,1,'#dfe2f0');px(g,18,3,1,1,S);px(g,30,2,1,1,S);px(g,30,6,1,1,S)};
 HATS.push(
-  {n:'방울 털모자',at:0,cost:8,x:g=>{px(g,22,6,5,5,'#ffffff');px(g,14,10,21,6,'#b23c40');px(g,13,15,23,4,'#ffffff');for(let x=15;x<34;x+=4)px(g,x,12,2,2,'#f3d9b0')}},
-  {n:'토끼 귀마개',at:0,cost:6,x:g=>{const o='#8d7f98',s='#d9d3e6',W='#ffffff',p='#f7b6c6',q='#e88aa4';
+  {n:'방울 털모자',at:0,cost:12,x:g=>pomHat(g)},
+  {n:'토끼 귀마개',at:0,cost:9,x:g=>{const o='#8d7f98',s='#d9d3e6',W='#ffffff',p='#f7b6c6',q='#e88aa4';
     // 머리띠: 정수리를 따라 휘고, 아래쪽에 그늘
     for(let x=11;x<38;x++){const y=Math.round(13+((x-24.5)/13.5)**2*7);px(g,x,y-1,1,1,o);px(g,x,y,1,2,W);px(g,x,y+2,1,1,s)}
     // 귀: 왼쪽은 쫑긋, 오른쪽은 끝이 접힌 귀
@@ -37,13 +46,13 @@ HATS.push(
     for(const [a,b] of [[14,20],[28,33]])for(let x=a;x<=b;x++){const y1=Math.round(13+((x-24.5)/13.5)**2*7);for(let y=14;y<y1;y++)px(g,x,y,1,1,x===a||x===b?o:x===b-1?s:W)}
     // 털방울: 가장자리가 보송보송하고 가운데에 분홍 발바닥
     for(const f of [0,1])['...o.oo...','..owwwwo..','.owwwwwwo.','owwpwwpwwo','owwwwwwwso','owwppppwso','owppqqppso','owwppppsso','.owwwwsso.','..osssso..','...oo.o...'].forEach((r,j)=>[...r].forEach((c,i)=>{const h={o,w:W,s,p,q}[c];if(h)px(g,f?35+i:5+i,19+j,1,1,h)}))}},
-  {n:'갓',at:1,cost:10,x:g=>{px(g,18,5,13,10,'#1c1b26');px(g,18,5,13,1,'#4a4858');px(g,18,13,13,1,'#a8323e');px(g,6,15,37,2,'#1c1b26');px(g,10,17,1,14,'#ecc568');px(g,38,17,1,14,'#ecc568')}},
-  {n:'등꽃 머리꽂이',at:1,cost:8,x:g=>{for(let i=0;i<5;i++)px(g,34+(i%2),16+i*3,3,2,['#9a7cc4','#c8b4ec'][i%2]);px(g,32,14,6,2,'#d8b25c')}},
-  {n:'밀짚모자',at:2,cost:8,x:g=>{px(g,15,9,19,8,'#e3c277');px(g,16,8,17,1,'#f0d89a');px(g,15,14,19,2,'#d8434c');px(g,7,17,35,2,'#e3c277');px(g,7,19,35,1,'#b9934c')}},
-  {n:'조개 머리핀',at:2,cost:6,x:g=>{px(g,31,16,7,5,'#f2b8c4');px(g,32,15,5,1,'#ffffff');for(let x=32;x<38;x+=2)px(g,x,16,1,5,'#ffffff')}},
-  {n:'버섯 모자',at:3,cost:10,x:g=>{px(g,14,8,21,3,'#c94b45');px(g,10,11,29,5,'#c94b45');px(g,8,16,33,3,'#c94b45');px(g,10,19,29,1,'#f4ead2');for(const [x,y] of [[13,13],[21,9],[27,13],[35,14],[18,15]])px(g,x,y,3,3,'#ffffff')}},
-  {n:'사슴뿔',at:3,cost:10,x:g=>{for(const [s,x] of [[1,33],[-1,15]]){px(g,x,6,2,11,'#8a5c3c');px(g,x+(s>0?2:-3),9,3,2,'#8a5c3c');px(g,x+(s>0?4:-4),5,2,5,'#8a5c3c');px(g,x+(s>0?-3:2),11,3,2,'#a6764f')}}},
-  {n:'머리 수건',at:4,cost:3,x:g=>{px(g,15,13,19,4,'#ffffff');px(g,17,11,15,2,'#ffffff');px(g,15,16,19,1,'#cfd8e8');px(g,16,14,17,1,'#8db7dc')}});
+  {n:'갓',at:1,cost:15,x:g=>{px(g,18,5,13,10,'#1c1b26');px(g,18,5,13,1,'#4a4858');px(g,18,13,13,1,'#a8323e');px(g,6,15,37,2,'#1c1b26');px(g,10,17,1,14,'#ecc568');px(g,38,17,1,14,'#ecc568')}},
+  {n:'등꽃 머리꽂이',at:1,cost:12,x:g=>{for(let i=0;i<5;i++)px(g,34+(i%2),16+i*3,3,2,['#9a7cc4','#c8b4ec'][i%2]);px(g,32,14,6,2,'#d8b25c')}},
+  {n:'밀짚모자',at:2,cost:12,x:g=>{px(g,15,9,19,8,'#e3c277');px(g,16,8,17,1,'#f0d89a');px(g,15,14,19,2,'#d8434c');px(g,7,17,35,2,'#e3c277');px(g,7,19,35,1,'#b9934c')}},
+  {n:'조개 머리핀',at:2,cost:9,x:g=>{px(g,31,16,7,5,'#f2b8c4');px(g,32,15,5,1,'#ffffff');for(let x=32;x<38;x+=2)px(g,x,16,1,5,'#ffffff')}},
+  {n:'버섯 모자',at:3,cost:15,x:g=>{px(g,14,8,21,3,'#c94b45');px(g,10,11,29,5,'#c94b45');px(g,8,16,33,3,'#c94b45');px(g,10,19,29,1,'#f4ead2');for(const [x,y] of [[13,13],[21,9],[27,13],[35,14],[18,15]])px(g,x,y,3,3,'#ffffff')}},
+  {n:'사슴뿔',at:3,cost:15,x:g=>{for(const [s,x] of [[1,33],[-1,15]]){px(g,x,6,2,11,'#8a5c3c');px(g,x+(s>0?2:-3),9,3,2,'#8a5c3c');px(g,x+(s>0?4:-4),5,2,5,'#8a5c3c');px(g,x+(s>0?-3:2),11,3,2,'#a6764f')}}},
+  {n:'머리 수건',at:4,cost:5,x:g=>{px(g,15,13,19,4,'#ffffff');px(g,17,11,15,2,'#ffffff');px(g,15,16,19,1,'#cfd8e8');px(g,16,14,17,1,'#8db7dc')}});
 const TOWELHAT=HATS.length-1;
 /* 목도리: 옷 위, 턱 아래에 두르고 한쪽 끝을 늘어뜨린다 */
 const wrap=(g,c,o={})=>{const d=mix(c,'#000000',.28),l=mix(c,'#ffffff',.25),k=mix(c,'#000000',.55);px(g,16,37,17,1,k);px(g,15,38,19,3,c);px(g,16,41,17,1,d);px(g,16,38,17,1,l);px(g,14,39,1,2,k);px(g,34,39,1,2,k);px(g,17,42,8,1,k);
@@ -54,12 +63,12 @@ const wrap=(g,c,o={})=>{const d=mix(c,'#000000',.28),l=mix(c,'#ffffff',.25),k=mi
   if(o.fringe!==0)for(const x of [27,29])px(g,x,47,1,2,o.fringe||l);
   if(o.pom){px(g,25,46,7,4,'#8d7f98');px(g,26,45,5,5,'#ffffff');px(g,29,48,2,1,'#d9d3e6');px(g,27,46,1,1,'#f7b6c6')}};
 SCARVES.push(
-  {n:'빨간 털목도리',at:0,cost:7,x:g=>wrap(g,'#c93f48',{stripe:'#ffffff'})},
-  {n:'토끼 방울 목도리',at:0,cost:9,x:g=>{wrap(g,'#f4eef8',{dots:'#f7b6c6',pom:1,fringe:0})}},
-  {n:'체크 목도리',at:0,cost:8,x:g=>wrap(g,'#b98a5c',{check:'#6d3b34'})},
-  {n:'금실 비단 목도리',at:1,cost:9,x:g=>wrap(g,'#7a3f86',{stripe:'#ecc568',fringe:'#ecc568'})},
-  {n:'물방울 스카프',at:2,cost:7,x:g=>wrap(g,'#4f9fc8',{dots:'#ffffff',fringe:0})},
-  {n:'이끼빛 목도리',at:3,cost:8,x:g=>wrap(g,'#5f8a52',{dots:'#f6dd92',fringe:'#c8dca0'})});
+  {n:'빨간 털목도리',at:0,cost:11,x:g=>wrap(g,'#c93f48',{stripe:'#ffffff'})},
+  {n:'토끼 방울 목도리',at:0,cost:14,x:g=>{wrap(g,'#f4eef8',{dots:'#f7b6c6',pom:1,fringe:0})}},
+  {n:'체크 목도리',at:0,cost:12,x:g=>wrap(g,'#b98a5c',{check:'#6d3b34'})},
+  {n:'금실 비단 목도리',at:1,cost:14,x:g=>wrap(g,'#7a3f86',{stripe:'#ecc568',fringe:'#ecc568'})},
+  {n:'물방울 스카프',at:2,cost:11,x:g=>wrap(g,'#4f9fc8',{dots:'#ffffff',fringe:0})},
+  {n:'이끼빛 목도리',at:3,cost:12,x:g=>wrap(g,'#5f8a52',{dots:'#f6dd92',fringe:'#c8dca0'})});
 
 /* ===== 아이콘 ===== */
 const seedI=c=>['..nnnn..','...nn...','..wwww..','.wwwwww.',`.w${c.repeat(4)}w.`,`.w${c.repeat(4)}w.`,'.wwwwww.','........'];
@@ -105,7 +114,7 @@ DRAW.swing=(g,o,t)=>{px(g,0,0,3,44,'#7a5136');px(g,o.w-3,0,3,44,'#7a5136');px(g,
 DRAW.newsstand=(g)=>{px(g,0,0,52,8,'#3f6b58');px(g,0,8,52,2,'#2c4c3f');px(g,2,10,48,36,'#54341f');for(let y=13;y<40;y+=9)for(let x=5;x<46;x+=11){px(g,x,y,9,7,'#f4ead2');px(g,x+1,y+1,7,1,'#6f6480');px(g,x+1,y+3,5,1,'#a39ab0')}};
 
 /* ===== 마을 ===== */
-const VW=720,VH=480,vhOf=k=>[VH,VH,640,700,780][k]; // 바다마을은 다리가, 별숲마을과 벚꽃마을은 놀이기구 공원이 있어서 아래로 더 길다
+const VW=720,VH=480,vhOf=k=>[720,VH,640,700,780][k]; // 눈꽃마을은 이글루와 썰매장이, 바다마을은 다리가, 별숲마을과 벚꽃마을은 놀이기구 공원이 있어서 아래로 더 길다
 const VIL=[
   {n:'눈꽃마을',g:['#e6ebf5','#d5dcec','#c2ccdf'],path:'#b9a88f',water:[75,388,210,66],w:['#a9cfe4','#cfe6f2','#7fb0cc'],roof:'#8a4a44',wall:'#8a6242',shop:['눈꽃 씨앗 가게','#b23c40'],tailor:'눈꽃 의상실',fishAt:[[130,366],[205,366]],fish:['smelt','trout'],seeds:['carrot','cabbage'],snack:'cocoa'},
   {n:'등불마을',g:['#5b4d6b','#51445f','#443852'],path:'#8a7488',water:[0,440,720,40],w:['#24396b','#4a6aa8','#182a54'],roof:'#4a3a5a',wall:'#a88a72',shop:['등불 씨앗 가게','#c8763a'],tailor:'등불 의상실',fishAt:[[226,420],[470,420]],fish:['carp','goldfish'],seeds:['pumpkin','tomato'],snack:'bung'},
@@ -114,10 +123,10 @@ const VIL=[
   {n:'벚꽃마을',g:['#a8cb90','#9bbf84','#86ab72'],path:'#d3b79c',water:[0,736,720,44],w:['#8cc6dc','#dff4f8','#6aa2bc'],roof:'#c4688a',wall:'#f4e8de',shop:['벚꽃 씨앗 가게','#e58aa6'],tailor:'벚꽃 의상실',fishAt:[[84,716],[596,716]],fish:['petalf','koi'],seeds:['cherry','mugw'],snack:'hwajeon'}];
 const vC={};
 /* 마을 길: 승강장에서 큰길까지, 큰길, 가게와 집 문 앞, 물가까지 */
-const roads=k=>[[340,204,40,136],[30,306,660,32],...(k===0||k===3?[]:[[340,336,40,VIL[k].water[1]-336-(k===2?0:8)]]),...(k===4?[[24,536,672,22],[24,690,672,22]]:k===3?[[340,336,28,350],[24,676,672,20]]:[]),...[[106,292],[246,294],[448,294],[571,296]].map(([x,y])=>[x,y,22,16]),...(k===0||k===3?VIL[k].fishAt.map(([x])=>[x+2,336,24,30]):[])];
+const roads=k=>[[340,204,40,136],[30,306,660,32],...(k===0||k===3?[]:[[340,336,40,VIL[k].water[1]-336-(k===2?0:8)]]),...(k===0?[[300,336,26,366],[60,684,636,20],[106,652,24,34]]:k===4?[[24,536,672,22],[24,690,672,22]]:k===3?[[340,336,28,350],[24,676,672,20]]:[]),...[[106,292],[246,294],[448,294],[571,296]].map(([x,y])=>[x,y,22,16]),...(k===0||k===3?VIL[k].fishAt.map(([x])=>[x+2,336,24,30]):[])];
 function villageBg(k){
   if(vC[k])return vC[k];const V=VIL[k],c=mkc(VW,vhOf(k)),g=c.getContext('2d'),r=rng(k*91+3),[a,b,d]=V.g;
-  px(g,0,200,VW,vhOf(k)-200,a);for(let i=0;i<(k===4?1800:k===3?1300:900);i++)px(g,r()*VW,202+r()*(k===4?530:vhOf(k)===VH||k===2?276:496),2+r()*(k===0?12:5),1,r()<.6?b:d);
+  px(g,0,200,VW,vhOf(k)-200,a);for(let i=0;i<(k===4?1800:k===3||k===0?1300:900);i++)px(g,r()*VW,202+r()*(k===4?530:vhOf(k)===VH||k===2?276:k?496:512),2+r()*(k===0?12:5),1,r()<.6?b:d);
   // 승강장 계단
   px(g,0,196,VW,3,mix(d,'#000000',.15));px(g,0,199,VW,5,mix(a,'#ffffff',.25));px(g,0,204,VW,2,mix(d,'#000000',.2));
   // 길은 테두리를 모두 먼저 칠하고 속을 나중에 칠해서 갈림길이 끊기지 않는다. [x, y, 폭, 높이]

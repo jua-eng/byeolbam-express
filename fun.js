@@ -1,7 +1,7 @@
 /* ===== 손에 드는 등불, 별숲마을 놀거리, 별빛 채집, 도박차 돌림판 ===== */
 
 /* ---------- 등불: 걸으면 흔들리고 주변을 비춘다 ---------- */
-Object.assign(LAMPS,{lampc:{cost:8,c:'#ffb45c'},lampr:{cost:12,c:'#ffd9a0'},lampl:{cost:12,c:'#ff9ab8'},lampf:{cost:12,c:'#ffc060'}});
+Object.assign(LAMPS,{lampc:{cost:12,c:'#ffb45c'},lampr:{cost:18,c:'#ffd9a0'},lampl:{cost:18,c:'#ff9ab8'},lampf:{cost:18,c:'#ffc060'}});
 Object.assign(ITEMS,{lampc:['청사초롱','등불마을의 등불. 손에 들면 흔들리며 주변을 비춘다'],lampr:['토끼 등불','등불마을의 등불. 귀가 쫑긋한 토끼 모양'],lampl:['연꽃 등불','등불마을의 등불. 분홍 꽃잎이 은은하게 빛난다'],lampf:['물고기 등불','등불마을의 등불. 꼬리를 살랑이는 금붕어 모양']});
 Object.assign(ICON,{lampc:['...nn...','..nnnn..','.rrrrrr.','.roooor.','.oyyyyo.','.bboobb.','.bbbbbb.','...rr...'],lampr:['.w...w..','.ww.ww..','.wpwpw..','.yyyyyy.','yykyykyy','yyyppyyy','.yyyyyy.','..yyyy..'],lampl:['...pp...','.p.pp.p.','ppwppwpp','pwyyyywp','ppyyyypp','.pppppp.','..GGGG..','........'],lampf:['........','.oooo..o','oyyyyoo.','kyyyyyoo','oyyyyoo.','.oooo..o','........','........']});
 const LSW=new Map();
