@@ -19,7 +19,7 @@ const pitI=x=>pitL().reduce((b,q,i,L)=>Math.abs(q[0]-x)<Math.abs(L[b][0]-x)?i:b,
 const gPit=i=>ghosts().find(q=>q.st==='pit'&&(i===undefined||pitI(q.x)===i));
 const pitWho=i=>{const c=findF(()=>fPit()&&(i===undefined||pitI(F.x)===i));if(c)return withF(c,()=>({n:num(fPit()[0],0,PITG),name:F.name,c,hide:!!fPit()[2]}));const g=gPit(i);return g?{n:Math.max(0,g.fill),name:g.o.name,g}:null};
 const playPub=()=>({ca:P.carry?.id?[P.carry.id,P.carry.th?1+P.carry.i:0,P.carry.to]:0,rd:P.rid?[P.rid.id,P.rid.taps]:0,rx:lastRid,pt:P.pit?[Math.round(P.pit.n*10)/10,P.pit.taps,P.pit.hide?1:0]:0,dg:myDig,dp:digP,...snwPub(),...festPub()});
-const playKey=()=>[!!P.carry,!!P.rid,!!P.pit,!!snwIn(),!!P.nol,!!nolMate(),fallen()].map(Number).join('');
+const playKey=()=>[!!P.carry,!!P.rid,!!P.pit,!!snwIn(),!!P.nol,!!nolMate(),fallen(),!!P.kt].map(Number).join('');
 
 /* ===== 업기 ===== */
 function pickUp(g){if(P.carry||P.nol||P.yank||fallen()||P.rid||P.pit||snwIn()||iced())return;palTake(g);standUp();P.fish=P.go=null;
@@ -29,9 +29,9 @@ function pickUp(g){if(P.carry||P.nol||P.yank||fallen()||P.rid||P.pit||snwIn()||i
 function putDown(){const c=P.carry,nm=carryN();if(!c||c.th)return;P.carry=null;if(c.g){const q=c.g,x=clamp(P.x+P.face*20,14,roomW(G.room)-14);q.st='';q.room=G.room;q.x=solid(x,P.y)?P.x:x;q.y=P.y;q.until=Date.now()+1800;q.label='옷매무새를 고치는 중'}log(`${josa(nm,'을','를')} 내려놓았다.`);pushPresence(1);renderUI()}
 function rideEnd(){mashT=Date.now()+700;const r=P.rid;P.rid=null;lastRid=r.id;const f=fOf(byPid(r.by))?.f||P.face,x=clamp(P.x+f*20,14,roomW(G.room)-14);if(!solid(x,P.y))P.x=x;P.face=f;save();pushPresence(1);renderUI()}
 function rideStart(id){closeTalk();P.lie=P.sit=P.fish=P.go=P.pit=P.snw=P.carry=P.nol=P.yank=null;P.fall=0;keys.clear();P.rid={id,by:F.pid,n:0,taps:0,hit:0};log(`${josa(F.name,'이','가')} 나를 업었다. E를 연타하면 내려갈 수 있다.`);toast(`${josa(F.name,'이','가')} 업었어요! 내리려면 E 연타`);bell(hz(9),0,.08,.3);pushPresence(1);renderUI()}
-function struggle(){const s=P.rid||P.pit||snwIn(),n=Date.now();if(!s||iced()||n-s.hit<45||s.at&&n-s.at<700)return;s.hit=n;s.taps++;
+function struggle(){const s=P.rid||P.pit||snwIn()||P.kt,n=Date.now();if(!s||iced()||n-s.hit<45||s.at&&n-s.at<700)return;s.hit=n;s.taps++;
   if(P.rid){s.n++;bell(hz(2+s.n),0,.05,.15);if(s.n>=DOWN){log('버둥버둥! 등에서 내려왔다.');rideEnd()}}
-  else if(!P.pit)snwTap(s);else{clack(.15);if(s.hide)return pitOut();puff(P.x,P.y-4,pitS().c,3);if(s.n>0)s.n=Math.max(0,s.n-.6);else if(++s.out>=OUTN)pitOut()}
+  else if(P.kt)ktTap(s);else if(!P.pit)snwTap(s);else{clack(.15);if(s.hide)return pitOut();puff(P.x,P.y-4,pitS().c,3);if(s.n>0)s.n=Math.max(0,s.n-.6);else if(++s.out>=OUTN)pitOut()}
   pushPresence()}
 
 /* ===== 모래구멍 ===== */
@@ -107,9 +107,9 @@ const JT=[['딱 좋아!','#ffd36b'],['좋아','#7be0a8'],['놓쳤다','#ff9aa8']
 const judge=(who,k,cb,d=0)=>{if(JT[k])judges.push({who,k,cb,at:performance.now()+d,dx:R(17)-8})};
 function playUI(m,X,Y,fs,cw,t){judges=judges.filter(j=>t-j.at<1000).slice(-10);
   for(const j of judges){const q=(t-j.at)/1000,p=j.who();if(q<0||!p)continue;const [s,c]=JT[j.k],x=X(p.x+j.dx),y=Y(p.y-46)-fs(34)*q;m.globalAlpha=q>.6?(1-q)/.4:1;m.font=`${fs(q<.12?24:20)}px Galmuri11,sans-serif`;m.textAlign='center';m.lineWidth=fs(4);m.lineJoin='round';m.strokeStyle='#141a38';const w=s+(j.cb>2?` ${j.cb}`:'');m.strokeText(w,x,y);m.fillStyle=c;m.fillText(w,x,y);m.globalAlpha=1}
-  const s=P.rid||P.pit||snwIn();if(!s||P.pit?.hide||P.pit&&Date.now()-P.pit.at<700)return;const q=P.rid?s.n/DOWN:!P.pit?1-s.n/SNFULL:s.n>0?1-s.n/PITG*.9:.1+.9*s.out/OUTN,W=fs(150),a=rideAt(rideMe(),P),x=clamp(X(a.x)-W/2,6,cw-W-6),y=Math.max(fs(78),Y(a.y-44)-fs(40)),b=Date.now()-s.hit<80;
+  const s=P.rid||P.pit||snwIn()||P.kt;if(!s||P.pit?.hide||P.pit&&Date.now()-P.pit.at<700)return;const q=P.rid?s.n/DOWN:P.kt?s.n/KTN:!P.pit?1-s.n/SNFULL:s.n>0?1-s.n/PITG*.9:.1+.9*s.out/OUTN,W=fs(150),a=rideAt(rideMe(),P),x=clamp(X(a.x)-W/2,6,cw-W-6),y=Math.max(fs(78),Y(a.y-44)-fs(40)),b=Date.now()-s.hit<80;
   m.fillStyle='rgba(12,18,40,.88)';m.strokeStyle='#d9b56d';m.lineWidth=fs(1.5);m.beginPath();m.roundRect(x-fs(8),y-fs(24),W+fs(16),fs(44),fs(9));m.fill();m.stroke();m.fillStyle='#fff3cf';m.font=`${fs(b?14:13)}px Galmuri11,sans-serif`;m.textAlign='center';m.fillText(P.rid?'E 연타! 내려가기':'E 연타! 빠져나가기',x+W/2,y-fs(10));m.fillStyle='#2b3763';m.fillRect(x,y,W,fs(12));m.fillStyle=q>.7?'#8fd0a5':'#ffcf6b';m.fillRect(x,y,W*clamp(q,0,1),fs(12))}
-function playMenu(menu){if(P.nol)return[['발을 구른다 (E)',nolPress],...(nolMate()||!ghosts().length?[]:[['친구 캐릭터를 부른다',nolCall]]),['널에서 내려온다',nolOff]];if(P.rid)return[['버둥거린다 (E 연타)',struggle]];if(P.pit)return P.pit.hide?[['꽃잎더미에서 나온다 (E)',struggle]]:[[`${josa(pitS().m,'을','를')} 헤친다 (E 연타)`,struggle]];if(snwIn())return[['눈을 털어 낸다 (E 연타)',struggle]];return P.carry&&!P.carry.th?[...(menu||[]),['내려놓는다',putDown]]:menu}
+function playMenu(menu){if(P.nol)return[['발을 구른다 (E)',nolPress],...(nolMate()||!ghosts().length?[]:[['친구 캐릭터를 부른다',nolCall]]),['널에서 내려온다',nolOff]];if(P.rid)return[['버둥거린다 (E 연타)',struggle]];if(P.pit)return P.pit.hide?[['꽃잎더미에서 나온다 (E)',struggle]]:[[`${josa(pitS().m,'을','를')} 헤친다 (E 연타)`,struggle]];if(P.kt)return[['미역 줄기를 뜯어낸다 (E 연타)',struggle]];if(snwIn())return[['눈을 털어 낸다 (E 연타)',struggle]];return P.carry&&!P.carry.th?[...(menu||[]),['내려놓는다',putDown]]:menu}
 
 /* ===== 반딧불이 병: 다 채운 병마다 한 사람이 하나씩 ===== */
 const jarGot=i=>G.jar?.v===line().v&&G.jar.i.includes(i);

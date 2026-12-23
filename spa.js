@@ -50,15 +50,23 @@ FRS.push((p,first)=>{const e=Array.isArray(p.eg)?p.eg:[0],n=num(e[0],0,1e9),was=
 
 /* 미니 오리: 탕 안에서 몸으로 밀면 물 위를 떠다닌다. 가장 나중에 민 사람의 것을 모두가 따른다 */
 const DK={n:0,x:226,y:178,vx:0,vy:0,f:1,at:0},duckO=O('duck','미니 오리','탕에 떠 있는 손바닥만 한 고무 오리. 물속에서 몸으로 밀면 둥실둥실 떠간다.',DK.x-8,DK.y-10,16,13,{act:'duck',soft:1});FIX.onsen.push(duckO);
-ACT.duck=o=>[['손으로 톡 민다',()=>{duckGo(DK.x>=P.x?1:-1,(Math.random()-.5)*.8,46);log('미니 오리를 톡 밀었다. 둥실.')}],['살펴본다',tell(o.n,o.d)]];
+ACT.duck=o=>[['꾹 눌러 본다 (꽥꽥)',()=>quack()],['손으로 톡 민다',()=>{duckGo(DK.x>=P.x?1:-1,(Math.random()-.5)*.8,46);log('미니 오리를 톡 밀었다. 둥실.')}],['살펴본다',tell(o.n,o.d)]];
 function duckGo(dx,dy,v,quiet){const d=Math.hypot(dx,dy)||1;DK.vx=dx/d*v;DK.vy=dy/d*v*.6;if(Math.abs(DK.vx)>4)DK.f=DK.vx>0?1:-1;if(quiet)return;const n=Date.now();if(n-DK.at<160)return;DK.at=n;DK.n++;puff(DK.x-DK.f*7,DK.y,'#e6fbf5',3);pushPresence(1)}
+/* 꽥꽥: 오리를 누르면 난다. 친구가 누른 소리도 들린다 */
+let qkN=0,qkAt=0;const qkSeen=new Map();JT.push(['꽥꽥!','#ffe58a']);
+function quackSnd(){if(!ac)return;for(const [d,f] of [[0,560],[.19,500]]){const n=ac.currentTime+d,o=ac.createOscillator(),b=ac.createBiquadFilter(),b2=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f*.8,n);o.frequency.linearRampToValueAtTime(f,n+.03);o.frequency.exponentialRampToValueAtTime(f*.62,n+.15);b.type='bandpass';b.Q.value=2.4;b.frequency.setValueAtTime(1050,n);b.frequency.linearRampToValueAtTime(1700,n+.05);b.frequency.linearRampToValueAtTime(900,n+.15);b2.type='lowpass';b2.frequency.value=3200;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.3,n+.012);g.gain.setValueAtTime(.26,n+.09);g.gain.linearRampToValueAtTime(0,n+.165);o.connect(b);b.connect(b2);b2.connect(g);g.connect(sfx);o.start(n);o.stop(n+.18)}}
+function quackFx(){qkAt=Date.now();quackSnd();judge(()=>({x:DK.x,y:DK.y+26}),3,0);puff(DK.x,DK.y,'#e6fbf5',4)}
+function quack(){if(Date.now()-qkAt<220)return;qkN++;quackFx();feel(0,1);pushPresence(1)}
+const quackAt=(x,y)=>{if(G.room!=='onsen'||Math.abs(x-DK.x)>13||y<DK.y-15||y>DK.y+7)return false;quack();return true};
+PUBS.push(()=>({qk:qkN}));
+FRS.push((p,first)=>{const n=num(p.qk,0,1e9),was=qkSeen.get(F.pid)||0;qkSeen.set(F.pid,n);if(!first&&n>was&&F.room===G.room&&G.room==='onsen')quackFx()});
 let dkL=[0,0];
 STEPS.push(dt=>{const s=Math.min(.05,dt/1000);if(G.room==='onsen'&&P.sit?.bath){const dx=DK.x-P.x,dy=DK.y-P.y;if(Math.abs(dx)<20&&Math.abs(dy)<9){if(Math.hypot(P.x-dkL[0],P.y-dkL[1])>.15)duckGo(dx||P.face,dy*1.4,56);else if(Math.abs(dx)<14)duckGo(dx||1,dy,14,1)}}dkL=[P.x,P.y];
   DK.x+=DK.vx*s;DK.y+=DK.vy*s;const q=Math.exp(-s*.85);DK.vx*=q;DK.vy*=q;if(DK.x<172||DK.x>390){DK.x=clamp(DK.x,172,390);DK.vx*=-.7;DK.f=DK.vx>0?1:-1}if(DK.y<160||DK.y>196){DK.y=clamp(DK.y,160,196);DK.vy*=-.7}duckO.x=Math.round(DK.x)-8;duckO.y=Math.round(DK.y)-10});
 PUBS.push(()=>({dk:DK.n?[DK.n,Math.round(DK.x),Math.round(DK.y),Math.round(DK.vx),Math.round(DK.vy)]:null}));
 FRS.push(p=>{const d=Array.isArray(p.dk)?p.dk:null;if(!d)return;const n=num(d[0],0,1e9);if(n<=DK.n)return;DK.n=n;DK.x=num(d[1],172,390,226);DK.y=num(d[2],160,196,178);DK.vx=num(d[3],-90,90);DK.vy=num(d[4],-90,90);if(Math.abs(DK.vx)>4)DK.f=DK.vx>0?1:-1});
 {const base=pour;pour=function(x,y,f,x1,y1,up,wc){base(x,y,f,x1,y1,up,wc);if(G.room==='onsen'&&Math.abs(x1-DK.x)<30&&Math.abs(y1-DK.y)<22)setTimeout(()=>duckGo(DK.x-x||f,DK.y-y,58,1),DIPFLY)}}
-DRAW.duck=(g,o,t)=>{const b=Math.round(Math.sin(t/520)),r=clamp(DK.vx/200,-.16,.16)+Math.sin(t/800)*.04;px(g,-1,11+b,18,1,'rgba(255,255,255,.45)');g.save();g.translate(8,10+b);if(DK.f<0)g.scale(-1,1);g.rotate(r*DK.f);
+DRAW.duck=(g,o,t)=>{const b=Math.round(Math.sin(t/520)),r=clamp(DK.vx/200,-.16,.16)+Math.sin(t/800)*.04;px(g,-1,11+b,18,1,'rgba(255,255,255,.45)');g.save();g.translate(8,10+b);if(DK.f<0)g.scale(-1,1);g.rotate(r*DK.f);{const q=Date.now()-qkAt;if(q<380){const s=Math.sin(q/380*TAU)*.28;g.scale(1+s,1-s)}}
   rowsAt(g,-7,-10,['.......ooo....','......oylyo...','......oyykyrr.','......oyyyyRR.','oo....opyyyo..','oyo..oyyyyo...','oyyooyyyyyyo..','oylyyyyyyyyo..','.oyyddddyyyo..','.odyyyyyyddo..','..oooooooo....'],{o:'#8a5a18',y:'#ffd75e',l:'#fff0a8',d:'#e0a62e',k:'#2a2020',r:'#f08a3c',R:'#c8602a',p:'#ffb0a0'});px(g,-6,0,12,1,'rgba(255,255,255,.75)');g.restore()};
 
 /* 물건과 사람 위에 덧그리는 것: 배쓰밤이 날아가는 모습, 달걀 껍데기, 반딧불이 옷의 불빛 */
