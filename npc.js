@@ -64,7 +64,7 @@ function palSync(){const n=Date.now();if(!on||!room){return}if(n-palT<150)return
 
 /* ===== 만들기 창 ===== */
 const PALNAMES=['모카','보리','두부','호두','라떼','밤톨','코코','자두','구름','솜이','단추','앵두'],PALINFO=['창가 자리가 좋아','간식은 못 참지','오늘도 느긋하게','별 보는 걸 좋아해','어디든 함께 갈래','졸려…'];
-const palRnd=()=>({b:pick(['short','long']),h:R(HAIRS.length),e:R(EYES.length),s:R(SKINS.length),o:R(OUTFITS.length),t:Math.random()<.5?0:pick(HATS.map((h,i)=>h.gone?0:i)),n:Math.random()<.6?0:R(SCARVES.length),r:Math.random()<.7?0:R(TAILS.length),x:0,y:0});
+const palRnd=()=>({b:pick(['short','long']),h:R(HAIRS.length),e:R(EYES.length),s:R(SKINS.length),o:pick(OUTFITS.map((q,i)=>q.gone?1:i)),t:Math.random()<.5?0:pick(HATS.map((h,i)=>h.gone?0:i)),n:Math.random()<.6?0:R(SCARVES.length),r:Math.random()<.7?0:R(TAILS.length),x:0,y:0});
 let palLook=palRnd();
 function palMake(name,info){if(!code||G.tut||pals.length>=PALMAX)return null;const o=palRead({pid:'npc0x'+Math.random().toString(36).slice(2,9).padEnd(4,'0'),name,info,look:palLook,made:Date.now()});if(!o||!palAdd(o))return null;
   const q=palState(o.pid),x=clamp(P.x+P.face*30,14,roomW(G.room)-14);Object.assign(q,{own:true,ver:1,room:G.room,x:solid(x,P.y)?P.x:x,y:P.sit||P.lie||P.nol||P.pit?AIS[G.room]||322:P.y,f:-P.face,until:Date.now()+3500,label:'인사하는 중'});gSay(q,pick(['안녕! 반가워','같이 가도 돼?','잘 부탁해!']),3200);

@@ -34,7 +34,7 @@ const idx=(v,a)=>Number.isInteger(v)&&v>=0&&v<a.length?v:0;
 const off=(v,a,b)=>Number.isInteger(v)?Math.max(a,Math.min(b,v)):0;
 const paintHat=(g,l)=>{g.save();g.translate(l.x||0,l.y||0);HATS[l.t].x?.(g);g.restore()};
 const SCARVES=[{n:'없음'}],TAILS=[{n:'없음'}];
-const normLook=l=>({b:l?.b==='long'?'long':'short',h:idx(l?.h,HAIRS),e:idx(l?.e,EYES),s:idx(l?.s,SKINS),o:idx(l?.o,OUTFITS),t:HATS[idx(l?.t,HATS)].gone?0:idx(l?.t,HATS),x:off(l?.x,-14,14),y:off(l?.y,-8,20),n:idx(l?.n,SCARVES),r:idx(l?.r,TAILS)}); // x, y: 모자를 옮긴 칸 수
+const normLook=l=>({b:l?.b==='long'?'long':'short',h:idx(l?.h,HAIRS),e:idx(l?.e,EYES),s:idx(l?.s,SKINS),o:OUTFITS[idx(l?.o,OUTFITS)].gone?1:idx(l?.o,OUTFITS),t:HATS[idx(l?.t,HATS)].gone?0:idx(l?.t,HATS),x:off(l?.x,-14,14),y:off(l?.y,-8,20),n:idx(l?.n,SCARVES),r:idx(l?.r,TAILS)}); // x, y: 모자를 옮긴 칸 수
 /* 몸(옷·손)은 38줄 아래의 숏컷 밑그림과 같다. 장발은 그 바깥이라 옷 색도 장식도 닿지 않는다 */
 const bodyAt=i=>i/4>=38*N&&BASE_IMG.short.data[i+3]>0;
 const clothAt=i=>{const d=BASE_IMG.short.data;return bodyAt(i)&&d[i]===d[i+1]};
@@ -104,7 +104,7 @@ function framesOf(src){ // 서기, 왼발, 오른발, 눈 감기
 function belled(s,B){return s.belled||={...s,tails:null,f:s.f.map((im,i)=>{const c=mkc(N,N),g=c.getContext('2d');g.drawImage(im,0,0);B(g,[0,-2,2,0][i]);return c})}}
 /* 토끼 꼬리: 잠깐 가만히 있다가 짧게 두 번 쫑긋. 걸을 때는 더 자주 */
 const twitch=(t,walk)=>{const q=t%(walk?520:1500);return q<130||q>250&&q<380};
-function sprite(look,art){const r=normLook(look).r,B=SCARVES[normLook(look).n].bell;let s=bodySprite(look,art);if(s&&B)s=belled(s,B);const T=r?TAILS[r]:OUTFITS[normLook(look).o].rear&&{x:OUTFITS[normLook(look).o].rear};if(!T||!s)return s;const m=s.tails||={},rk=r||'o'+normLook(look).o;return m[rk]||={...s,tw:T.tw,...Object.fromEntries(['f','g'].map((k,w)=>[k,s.f.map(im=>{const c=mkc(N,N),g=c.getContext('2d');T.x(g,w);g.drawImage(im,0,0);return c})]))}}
+function sprite(look,art){const r=normLook(look).r,B=SCARVES[normLook(look).n].bell;let s=bodySprite(look,art);if(s&&B)s=belled(s,B);const o=normLook(look).o,B0=OUTFITS[o].rear,B_=B0&&(normLook(look).b==='long'&&!OUTFITS[o].dive?(g,w)=>{g.save();g.translate(-5,0);B0(g,w);g.restore()}:B0),R_=r&&TAILS[r],T=R_&&B_?{tw:R_.tw,x:(g,w)=>{if(/날개$/.test(R_.n)){B_(g,w);R_.x(g,w)}else{R_.x(g,w);B_(g,w)}}}:R_||B_&&{x:B_};if(!T||!s)return s;const m=s.tails||={},rk=r+'o'+o;return m[rk]||={...s,tw:T.tw,...Object.fromEntries(['f','g'].map((k,w)=>[k,s.f.map(im=>{const c=mkc(N,N),g=c.getContext('2d');T.x(g,w);g.drawImage(im,0,0);return c})]))}}
 function bodySprite(look,art){
   const l=normLook(look),key=(art||'')+lookKey(l);let s=sprC.get(key);if(s)return s;
   if(!BASE_IMG.short)return null;

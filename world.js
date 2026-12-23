@@ -105,27 +105,27 @@ DRAW.swing=(g,o,t)=>{px(g,0,0,3,44,'#7a5136');px(g,o.w-3,0,3,44,'#7a5136');px(g,
 DRAW.newsstand=(g)=>{px(g,0,0,52,8,'#3f6b58');px(g,0,8,52,2,'#2c4c3f');px(g,2,10,48,36,'#54341f');for(let y=13;y<40;y+=9)for(let x=5;x<46;x+=11){px(g,x,y,9,7,'#f4ead2');px(g,x+1,y+1,7,1,'#6f6480');px(g,x+1,y+3,5,1,'#a39ab0')}};
 
 /* ===== 마을 ===== */
-const VW=720,VH=480,vhOf=k=>k===2||k===4?640:VH; // 벚꽃마을은 아래에 공원이, 바다마을은 다리가 있어서 아래로 더 길다
+const VW=720,VH=480,vhOf=k=>[VH,VH,640,700,780][k]; // 바다마을은 다리가, 별숲마을과 벚꽃마을은 놀이기구 공원이 있어서 아래로 더 길다
 const VIL=[
   {n:'눈꽃마을',g:['#e6ebf5','#d5dcec','#c2ccdf'],path:'#b9a88f',water:[75,388,210,66],w:['#a9cfe4','#cfe6f2','#7fb0cc'],roof:'#8a4a44',wall:'#8a6242',shop:['눈꽃 씨앗 가게','#b23c40'],tailor:'눈꽃 의상실',fishAt:[[130,366],[205,366]],fish:['smelt','trout'],seeds:['carrot','cabbage'],snack:'cocoa'},
   {n:'등불마을',g:['#5b4d6b','#51445f','#443852'],path:'#8a7488',water:[0,440,720,40],w:['#24396b','#4a6aa8','#182a54'],roof:'#4a3a5a',wall:'#a88a72',shop:['등불 씨앗 가게','#c8763a'],tailor:'등불 의상실',fishAt:[[226,420],[470,420]],fish:['carp','goldfish'],seeds:['pumpkin','tomato'],snack:'bung'},
   {n:'바다마을',g:['#ead0a0','#dfc290','#ceae7c'],path:'#c49a72',water:[0,425,720,215],w:['#4f8fb8','#9fd0dc','#37709c'],roof:'#3f7fa0',wall:'#f1e6cf',shop:['바다 씨앗 가게','#3f7fa0'],tailor:'바다 의상실',fishAt:[[60,403],[470,403]],fish:['mackerel','octopus','crab'],seeds:['melon','corn','straw'],snack:'lemon'},
   {n:'별숲마을',g:['#4f7058','#46654f','#3a5644'],path:'#7f6d58',water:[452,388,216,64],w:['#2f6a7a','#6fb0b4','#1f4d5c'],roof:'#a8453f',wall:'#d9c8a4',shop:['별숲 씨앗 가게','#5a7a3c'],tailor:'별숲 의상실',fishAt:[[500,366],[585,366]],fish:['ayu','starfish'],seeds:['blue','lav'],snack:'skewer'},
-  {n:'벚꽃마을',g:['#a8cb90','#9bbf84','#86ab72'],path:'#d3b79c',water:[0,596,720,44],w:['#8cc6dc','#dff4f8','#6aa2bc'],roof:'#c4688a',wall:'#f4e8de',shop:['벚꽃 씨앗 가게','#e58aa6'],tailor:'벚꽃 의상실',fishAt:[[84,576],[596,576]],fish:['petalf','koi'],seeds:['cherry','mugw'],snack:'hwajeon'}];
+  {n:'벚꽃마을',g:['#a8cb90','#9bbf84','#86ab72'],path:'#d3b79c',water:[0,736,720,44],w:['#8cc6dc','#dff4f8','#6aa2bc'],roof:'#c4688a',wall:'#f4e8de',shop:['벚꽃 씨앗 가게','#e58aa6'],tailor:'벚꽃 의상실',fishAt:[[84,716],[596,716]],fish:['petalf','koi'],seeds:['cherry','mugw'],snack:'hwajeon'}];
 const vC={};
 /* 마을 길: 승강장에서 큰길까지, 큰길, 가게와 집 문 앞, 물가까지 */
-const roads=k=>[[340,204,40,136],[30,306,660,32],...(k===0||k===3?[]:[[340,336,40,VIL[k].water[1]-336-(k===2?0:8)]]),...(k===4?[[24,536,672,22]]:[]),...[[106,292],[246,294],[448,294],[571,296]].map(([x,y])=>[x,y,22,16]),...(k===0||k===3?VIL[k].fishAt.map(([x])=>[x+2,336,24,30]):[])];
+const roads=k=>[[340,204,40,136],[30,306,660,32],...(k===0||k===3?[]:[[340,336,40,VIL[k].water[1]-336-(k===2?0:8)]]),...(k===4?[[24,536,672,22],[24,690,672,22]]:k===3?[[340,336,28,350],[24,676,672,20]]:[]),...[[106,292],[246,294],[448,294],[571,296]].map(([x,y])=>[x,y,22,16]),...(k===0||k===3?VIL[k].fishAt.map(([x])=>[x+2,336,24,30]):[])];
 function villageBg(k){
   if(vC[k])return vC[k];const V=VIL[k],c=mkc(VW,vhOf(k)),g=c.getContext('2d'),r=rng(k*91+3),[a,b,d]=V.g;
-  px(g,0,200,VW,vhOf(k)-200,a);for(let i=0;i<(k===4?1400:900);i++)px(g,r()*VW,202+r()*(k===4?390:276),2+r()*(k===0?12:5),1,r()<.6?b:d);
+  px(g,0,200,VW,vhOf(k)-200,a);for(let i=0;i<(k===4?1800:k===3?1300:900);i++)px(g,r()*VW,202+r()*(k===4?530:vhOf(k)===VH||k===2?276:496),2+r()*(k===0?12:5),1,r()<.6?b:d);
   // 승강장 계단
   px(g,0,196,VW,3,mix(d,'#000000',.15));px(g,0,199,VW,5,mix(a,'#ffffff',.25));px(g,0,204,VW,2,mix(d,'#000000',.2));
   // 길은 테두리를 모두 먼저 칠하고 속을 나중에 칠해서 갈림길이 끊기지 않는다. [x, y, 폭, 높이]
   const R_=roads(k);for(const [x,y,w,h] of R_){px(g,x-2,y,w+4,h,d);px(g,x,y-2,w,h+4,d)}for(const [x,y,w,h] of R_){px(g,x,y,w,h,V.path);px(g,x,y,w,1,mix(V.path,'#ffffff',.14))}
   for(const [x,y,w,h] of R_){px(g,x+1,y,w-2,2,V.path);for(let i=0;i<w*h/90;i++)px(g,x+2+r()*(w-12),y+2+r()*Math.max(1,h-6),4+r()*5,2,mix(V.path,r()<.5?'#ffffff':'#000000',.12))}
-  if(k===3)for(let i=0;i<260;i++){const x=r()*VW,y=206+r()*270;px(g,x,y,1,3,'#7da37e');px(g,x+2,y+1,1,2,'#93b98d');if(i%7===0)px(g,x,y-1,2,2,['#f2b8c4','#f6dd92','#ffffff'][i%3])}
+  if(k===3)for(let i=0;i<470;i++){const x=r()*VW,y=206+r()*488;px(g,x,y,1,3,'#7da37e');px(g,x+2,y+1,1,2,'#93b98d');if(i%7===0)px(g,x,y-1,2,2,['#f2b8c4','#f6dd92','#ffffff'][i%3])}
   if(k===2)for(let i=0;i<46;i++)px(g,r()*VW,346+r()*74,3,2,['#fff3e2','#f2b8c4','#c49a72'][i%3]);
-  if(k===4)for(let i=0;i<760;i++){const x=r()*VW,y=206+r()*386;if(i%3){px(g,x,y,2+(i%2),1,i%5?'#ffc2d4':'#fff0f5')}else{px(g,x,y,1,3,'#7ea268');px(g,x+2,y+1,1,2,'#c4e0a6')}}
+  if(k===4)for(let i=0;i<1040;i++){const x=r()*VW,y=206+r()*524;if(i%3){px(g,x,y,2+(i%2),1,i%5?'#ffc2d4':'#fff0f5')}else{px(g,x,y,1,3,'#7ea268');px(g,x+2,y+1,1,2,'#c4e0a6')}}
   const [x,y,w,h]=V.water;
   if(k===0||k===3){for(let j=-3;j<h+4;j++){const q=Math.sqrt(Math.max(0,1-((j-h/2)/(h/2+4))**2))*(w/2+4);px(g,x+w/2-q,y+j,q*2,1,k?'#8c8f86':'#ffffff')}for(let j=0;j<h;j++){const q=Math.sqrt(Math.max(0,1-((j-h/2)/(h/2))**2))*w/2;px(g,x+w/2-q,y+j,q*2,1,j<4?V.w[2]:V.w[0])}if(k===0){px(g,x+30,y+16,50,1,'#e9f5fb');px(g,x+76,y+16,1,14,'#e9f5fb');px(g,x+120,y+40,44,1,'#e9f5fb')}}
   else{px(g,x,y,w,h,V.w[0]);px(g,x,y,w,4,k===1?'#8c7f96':k===4?'#7a9c64':'#f6ead0');px(g,x,y+4,w,2,V.w[2]);if(k===1)for(let i=0;i<w;i+=18)px(g,i,y,17,3,'#a596ad')}
@@ -214,7 +214,7 @@ function villageObjs(k){const V=VIL[k],a=[],O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,
   EVPOS[k].forEach(([x,y],i)=>O_('event',['눈사람','풍등','모래성','반딧불 병','꽃수레'][k],'',x,y,46,46,{act:'event',e:k,i,dep:12,prog:()=>evAt(i)/GOAL}));
   O_('spec',SPG[k].o,SPG[k].d,...SPG[k].at,{act:'spec'});
   // 물가 낚시터 옆
-  for(const [x,y] of [[[253,350],[310,403],[20,390],[458,350],[130,560]][k]])O_('rodbin','낚싯대 거치대','누구나 하나씩 가져가도 되는 낚싯대.',x,y,28,30,{act:'rodbin'});
+  for(const [x,y] of [[[253,350],[310,403],[20,390],[458,350],[130,700]][k]])O_('rodbin','낚싯대 거치대','누구나 하나씩 가져가도 되는 낚싯대.',x,y,28,30,{act:'rodbin'});
   if(k===0){PILES.forEach(([x,y],i)=>O_('snowpile','눈덩이 더미','뭉쳐서 던지기 딱 좋은 눈이다.',x,y,30,18,{act:'snow',soft:1}));O_('campfire','모닥불','타닥타닥.',430,464,28,18,{act:'fire'});O_('bench','통나무 벤치','호수와 산이 보인다.',600,424,54,30,{act:'seat',sx:614,sy:462,ly:443,win:1,two:642})}
   if(k===1)O_('bench','강가 벤치','강에 등불이 비친다.',386,398,54,30,{act:'seat',sx:400,sy:434,ly:417,win:1,two:428});
   if(k===2)O_('parasol','파라솔 벤치','파도 소리가 가까이 들린다.',392,380,54,38,{act:'seat',sx:406,sy:422,ly:411,win:1,two:434});

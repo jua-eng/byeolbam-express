@@ -118,5 +118,5 @@ DRAW.rack=(g,o)=>{px(g,2,2,3,44,'#a37e3d');px(g,39,2,3,44,'#a37e3d');px(g,2,2,1,
   if(o.a===7){H(6,'#ffffff','#cfd8ea');px(g,9,10,5,14,'#262330');px(g,10,8,3,2,'#d8434c');H(17,'#cfe0f6','#a9c2e8',1);px(g,20,8,1,20,'#9db6dc');H(28,'#262330','#15131c');for(const x of [30,35]){px(g,x,-12,3,13,'#262330');px(g,x+1,-10,1,9,'#f08aa8')}}
   else{for(const x of [6,17,28]){H(x,'#2b2838','#1b1926',x===17);px(g,x+2,9,7,15,'#ffffff');px(g,x+2,23,7,1,'#b9c2d8');px(g,x+4,7,3,2,'#d8434c')}for(let x=8;x<36;x+=4)px(g,x,-3,3,3,'#ffffff')}};
 
-/* 가게에서 뺀 머리띠를 산 적이 있으면 옷장에서 빼고 산 값을 돌려준다 */
-STEPS.push(()=>{const L=G.own?.t;if(!on||!Array.isArray(L)||!L.some(i=>HATS[i]?.gone))return;G.own.t=L.filter(i=>!HATS[i]?.gone);if(HATS[G.look.t]?.gone)G.look.t=0;G.won+=10;save();pushPresence(1);renderUI();log('사마귀 머리띠가 사라져서 은화 10닢을 돌려받았다.')});
+/* 가게에서 뺀 머리띠와 옷을 산 적이 있으면 옷장에서 빼고 산 값을 돌려준다 */
+STEPS.push(()=>{if(!on||!G.own)return;for(const [t,L_,c,n] of [['t',HATS,10,'사마귀 머리띠'],['o',OUTFITS,18,'사마귀 옷']]){const L=G.own[t];if(!Array.isArray(L)||!L.some(i=>L_[i]?.gone))continue;G.own[t]=L.filter(i=>!L_[i]?.gone);if(L_[G.look[t]]?.gone)G.look[t]=t==='o'?1:0;G.won+=c;save();pushPresence(1);renderUI();log(`${josa(n,'이','가')} 사라져서 은화 ${c}닢을 돌려받았다.`)}});
