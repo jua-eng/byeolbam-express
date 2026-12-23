@@ -3,7 +3,7 @@
    찾기용 이메일을 적으면 그 이메일로 로그인 계정을 하나 더 만들어 같은 회원으로 이어 둔다. 비밀번호를 잊으면 그 이메일로 다시 정하고, 아이디 쪽 비밀번호도 새로 맞춘다.
    seats/<자리> 회원 번호 · member/<회원> {n 자리, c 초대코드, id 아이디, k 아이디 열쇠, s 아이디 쪽 계정} · ids/<열쇠> {o 회원, v 몇 번째 계정} · acc/<계정> 회원 */
 (async()=>{if(!window.ACCOUNTS)return;
-  const A=window.ACCT,CAP=40; // CAP은 데이터베이스 규칙과 같아야 한다
+  const A=window.ACCT,CAP=30; // CAP은 데이터베이스 규칙의 새 자리 번호와 같아야 한다
   const BAD={'auth/email-already-in-use':'이미 다른 계정에 쓰인 이메일이에요.','auth/invalid-email':'이메일 주소를 다시 확인해 주세요.','auth/weak-password':'비밀번호는 6자 이상으로 정해 주세요.','auth/too-many-requests':'여러 번 틀려서 잠시 막혔어요. 몇 분 뒤에 다시 해 주세요.','auth/network-request-failed':'인터넷 연결을 확인하고 다시 해 주세요.','auth/user-disabled':'사용할 수 없는 계정이에요.'};
   const why=e=>e?.say||BAD[e?.code]||(/credential|password|user-not-found/i.test(e?.code||'')?'아이디나 비밀번호가 맞지 않아요.':'잘 안 됐어요. 잠시 뒤에 다시 해 주세요.'),oops=t=>Object.assign(Error(t),{say:t});
   const note=t=>{try{sessionStorage.setItem('byeolbam.note',t)}catch{}},denied=e=>/permission/i.test(`${e?.code} ${e?.message}`);
@@ -11,7 +11,7 @@
   const bar=el('div');bar.id='acct';const txt=el('div'),b=el('b'),sm=el('small');sm.setAttribute('role','status');txt.append(b,sm);bar.append(txt);$('start').prepend(bar);const say=t=>sm.textContent=t;
   const d=el('dialog');d.id='acctDlg';d.setAttribute('aria-label','계정');document.body.append(d);let must=!A;d.addEventListener('cancel',e=>{if(must)e.preventDefault()});d.addEventListener('close',()=>{if(must)d.showModal()});
   if(!A){b.textContent='가입하면 탈 수 있어요';say('역무원에게 연결하고 있어요.');bar.append(btn('로그인 · 계정 만들기',()=>d.open||d.showModal(),'go'));d.replaceChildren(el('h2','','별밤 특급 열차'),el('p','','연결하고 있어요. 잠시만 기다려 주세요.'));await domReady;d.showModal()}
-  const seats=async B=>{try{const s=await B.db.ref('seats').once('value');return Array.from({length:CAP},(_,i)=>String(i+1)).filter(n=>!s.hasChild(n))}catch(e){if(denied(e))return null;throw e}}; // 빈 자리. 규칙이 아직 없으면 null
+  const seats=async B=>{try{const s=await B.db.ref('seats').once('value');return Array.from({length:CAP},(_,i)=>String(i+1)).filter(n=>!s.hasChild(n)).slice(0,Math.max(0,CAP-s.numChildren()))}catch(e){if(denied(e))return null;throw e}}; // 빈 자리. 정원이 40명일 때 받은 31~40번 자리도 가입한 사람으로 센다. 규칙이 아직 없으면 null
   let B=null,free=null;try{B=await BBACC.boot();if(!B)throw 0;free=await seats(B)}catch{if(!A){d.replaceChildren(el('h2','','연결하지 못했어요'),el('p','','인터넷 연결을 확인하고 다시 해 주세요.'),btn('다시 연결하기',()=>location.reload(),'go'));return}}
   /* 새 규칙을 아직 넣지 않았으면 예전 방식(이메일 계정)으로 */
   if(B&&!free){must=false;d.close();d.remove();bar.remove();const s=el('script');s.src='account-old.js';document.body.append(s);return}

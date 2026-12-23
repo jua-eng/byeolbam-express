@@ -81,7 +81,7 @@
     "seats": {
       ".read": "auth != null",
       "$n": {
-        ".write": "auth != null && auth.token.email != null && $n.matches(/^([1-9]|[1-3][0-9]|40)$/) && (data.exists() ? (data.val() === root.child('acc').child(auth.uid).val() || data.val() === auth.uid && !root.child('member').child(auth.uid).child('id').exists()) && !newData.exists() && !root.child('users').child(data.val()).exists() && !newData.parent().parent().child('member').child(data.val()).exists() : newData.val() === auth.uid)",
+        ".write": "auth != null && auth.token.email != null && $n.matches(/^([1-9]|[1-3][0-9]|40)$/) && (data.exists() ? (data.val() === root.child('acc').child(auth.uid).val() || data.val() === auth.uid && !root.child('member').child(auth.uid).child('id').exists()) && !newData.exists() && !root.child('users').child(data.val()).exists() && !newData.parent().parent().child('member').child(data.val()).exists() : newData.val() === auth.uid && $n.matches(/^([1-9]|[12][0-9]|30)$/))",
         ".validate": "newData.parent().parent().child('member').child(newData.val()).child('n').val() === $n"
       }
     },
