@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>초대코드 관리 · 별밤 특급 열차</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+main{max-width:680px;margin:20px auto;display:grid;gap:14px}main h1{font-size:21px;margin:0;color:var(--gold)}main p{margin:0;word-break:keep-all}main .sub{color:var(--dim);font-size:13px}main a{color:var(--gold)}
+main .card{display:grid;gap:12px;padding:18px}main ol{margin:0;padding-left:20px;display:grid;gap:12px}main ol li>*{margin-top:6px}
+main textarea{height:120px;font:12px/1.5 monospace}.make{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.make input{width:70px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+#list{display:grid;gap:8px}.code{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:10px 12px}.code b{font:600 16px/1.3 monospace;letter-spacing:.06em}.code.used b{opacity:.5;text-decoration:line-through}.code .row{justify-content:flex-end}
+@media(max-width:560px){.code{grid-template-columns:auto 1fr}.code input{grid-column:1/-1;grid-row:2}}
+#st{color:var(--gold);min-height:1.5em}
+</style>
+</head>
+<body>
+<main><h1>초대코드 관리</h1><div id="box" class="card"><p>확인하고 있어요.</p></div><p id="st" role="status"></p><p><a href="./">게임으로 돌아가기</a></p></main>
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-auth-compat.js"></script>
+<script src="vendor/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="net.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

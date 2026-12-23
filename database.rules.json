@@ -73,9 +73,19 @@
         }
       }
     },
-    "invite": {
+    "codes": {
+      ".read": "auth != null && root.child('acc').child(auth.uid).val() === '운영자회원번호'",
       "$c": {
-        ".read": "auth != null && $c === '초대코드'"
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('acc').child(auth.uid).val() === '운영자회원번호' && (!newData.exists() || !data.exists() && newData.val() === 1) || auth.token.email != null && data.val() === 1 && newData.val() === auth.uid && !root.child('member').child(auth.uid).exists() && newData.parent().parent().child('member').child(auth.uid).child('c').val() === $c)",
+        ".validate": "$c.matches(/^[A-Z0-9]{8}$/) && (newData.isString() || newData.val() === 1)"
+      }
+    },
+    "memo": {
+      ".read": "auth != null && root.child('acc').child(auth.uid).val() === '운영자회원번호'",
+      "$c": {
+        ".write": "auth != null && root.child('acc').child(auth.uid).val() === '운영자회원번호'",
+        ".validate": "newData.isString() && newData.val().length <= 30"
       }
     },
     "seats": {
@@ -87,13 +97,13 @@
     },
     "member": {
       "$o": {
-        ".read": "auth != null && auth.token.email != null && (root.child('acc').child(auth.uid).val() === $o || (auth.uid === $o && !root.child('member').child(auth.uid).child('id').exists()))",
+        ".read": "auth != null && root.child('acc').child(auth.uid).val() === '운영자회원번호' || auth != null && auth.token.email != null && (root.child('acc').child(auth.uid).val() === $o || (auth.uid === $o && !root.child('member').child(auth.uid).child('id').exists()))",
         ".write": "auth != null && auth.token.email != null && (data.exists() ? !newData.exists() && (root.child('acc').child(auth.uid).val() === $o || (auth.uid === $o && !root.child('member').child(auth.uid).child('id').exists())) && !root.child('users').child($o).exists() && (!data.child('n').exists() || newData.parent().parent().child('seats').child(data.child('n').val()).val() !== $o) && !newData.parent().parent().child('acc').child(auth.uid).exists() : auth.uid === $o && newData.child('n').exists() && newData.child('c').exists())",
         "n": {
           ".validate": "newData.isString() && newData.parent().parent().parent().child('seats').child(newData.val()).val() === $o"
         },
         "c": {
-          ".validate": "newData.val() === '초대코드' || root.child('users').child(auth.uid).exists() && newData.val() === '-'"
+          ".validate": "newData.isString() && newData.val().matches(/^[A-Z0-9]{8}$/) && root.child('codes').child(newData.val()).val() === 1 && newData.parent().parent().parent().child('codes').child(newData.val()).val() === $o || root.child('users').child(auth.uid).exists() && newData.val() === '-'"
         },
         "id": {
           ".write": "auth != null && auth.token.email != null && !data.exists() && newData.exists() && (auth.uid === $o && !root.child('member').child(auth.uid).child('id').exists()) && root.child('users').child($o).exists()",
