@@ -73,9 +73,10 @@ $('mapGo').onclick=()=>warp(mapR);
 function warpSlot(){const b=btn('',()=>{if(playable())open_('map')});b.innerHTML=iconSvg('warp');b.setAttribute('aria-label','순간이동 회중시계');b.onpointerenter=e=>tipAt('순간이동 회중시계: 누르면 지도가 열린다',e);b.onpointerleave=()=>tipAt('');return b}
 
 /* ===== 접속하지 않은 친구 캐릭터 =====
-   마지막으로 본 모습으로 열차와 마을을 돌아다닌다. 내 화면에서만 움직이고, 친구가 들어오면 사라진다. */
+   마지막으로 본 모습으로 열차와 마을을 돌아다닌다. 내 화면에서만 움직이고, 친구가 들어오면 사라진다.
+   직접 만든 친구 캐릭터(pals, npc.js)는 친구가 있어도 함께 다닌다. */
 const GH=new Map(),AIS={casino:144,onsen:228,cabin:153,lounge:143,dining:153,green:153};
-function ghosts(){if(F||!code||G.tut||!offs.length)return[];return offs.map(o=>{let q=GH.get(o.pid);if(!q){const r=pick(['cabin','lounge','dining','onsen']);GH.set(o.pid,q={room:r,x:60+R(400),y:AIS[r],f:1,path:[],st:'',until:0,goal:'',label:'둘러보는 중',dt:R(3000),hold:null})}q.o=o;return q})}
+function ghosts(){if(!code||G.tut)return[];const A=crew.length?pals:[...offs,...pals];return A.map(o=>{let q=GH.get(o.pid);if(!q){const r=pick(['cabin','lounge','dining','onsen']);GH.set(o.pid,q={room:r,x:60+R(400),y:AIS[r],f:1,path:[],st:'',until:0,goal:'',label:'둘러보는 중',dt:R(3000),hold:null,own:true,ver:0})}q.o=o;return q})}
 const ghostDoing=(i=0)=>{const q=ghosts()[i];return q?`${rname(q.room)}에서 ${q.label}`:''};
 const gSay=(q,t,d=2600)=>q.say={t,to:Date.now()+d};
 function gTo(q,x,y){if(CARS[q.room]){const A=AIS[q.room];q.path=[[q.x,A],[x,A],[x,y]]}
@@ -104,7 +105,7 @@ function gHop(q){ // 목표 칸까지 문을 지나 한 칸씩
   const r=q.room,g=q.goal;if(r===g){q.goal='';return}const nm=rname(g),jc=(nm.charCodeAt(nm.length-1)-0xac00)%28;q.label=`${nm}${jc&&jc!==8?'으로':'로'} 가는 중`;
   if(r==='st'){gTo(q,88,142);q.then=()=>{q.room='cabin';q.x=520;q.y=136}}
   else{const i=ORDER.indexOf(r),t=g==='st'?ORDER.indexOf('cabin'):ORDER.indexOf(g);if(g==='st'&&r==='cabin'){gTo(q,520,136);q.then=()=>{q.room='st';q.x=88;q.y=142}}else{const d=t>i?1:-1;gTo(q,d>0?roomW(r)-13:13,AIS[r]);q.then=()=>{q.room=ORDER[i+d];q.x=d>0?14:roomW(q.room)-14;q.y=AIS[q.room]}}}}
-function ghostStep(dt){const now=Date.now(),L=line();for(const q of ghosts()){if(npcHeld({t:'ghost',gh:q})&&q.room===G.room){q.walk=false;q.until=Math.max(q.until,now+300);continue}if(ghostPlay(q,dt,now,L))continue;
+function ghostStep(dt){const now=Date.now(),L=line();for(const q of ghosts()){if(npcHeld({t:'ghost',gh:q})&&q.room===G.room){q.walk=false;q.until=Math.max(q.until,now+300);continue}if(!q.own){palStep(q,dt,now,L);continue}if(ghostPlay(q,dt,now,L))continue;
   if(q.room==='st'&&L.moving){q.room='cabin';q.x=480;q.y=153;q.path=[];q.then=null;q.goal='';gStay(q,2000,'열차에 올라타는 중')}
   if(q.hold){if(q.hold.n<3&&now>q.sip&&!q.path.length){q.hold.n++;q.hold.at=now;q.sip=now+3200}else if(q.hold.n>=3&&now>q.sip-1600){gSay(q,isDrink(q.hold.k)?'캬~':'냠',1800);q.hold=null}}
   if(q.follow){if(now>q.follow){q.follow=0;gLeave(q);gSay(q,'♪')}else{gFollow(q,dt,now);continue}}
@@ -123,4 +124,5 @@ function gFollow(q,dt,now){q.path=[];q.then=q.next=null;q.goal='';q.label=`${jos
   if(q.st&&!(q.st==='dance'&&now<q.until))gLeave(q);
   const d=Math.hypot(P.x-q.x,P.y-q.y);if(d>30||q.go&&d>22){q.go=1;q.f=P.x>q.x?1:-1;const v=Math.min(.12,.045+d*.0006)*dt;q.x+=(P.x-q.x)/d*v;q.y+=(P.y-q.y)/d*v;q.walk=true}else q.go=0}
 ACT.ghost=o=>{const q=o.gh,nm=q.o.name;return[[`${josa(nm,'을','를')} 업는다`,()=>pickUp(q)],['뽀뽀한다',()=>kiss(q)],['손을 흔든다',()=>{emote('wave');setTimeout(()=>gSay(q,'안녕!'),500)}],['딱밤을 때린다',()=>flick(q)],q.follow?['이제 따로 다니자고 한다',()=>{q.follow=0;gLeave(q);gSay(q,'응!')}]:['같이 다니자고 한다',()=>{q.follow=Date.now()+18e4;gLeave(q);gSay(q,'좋아!');log(`${josa(nm,'이','가')} 3분 동안 따라다닌다.`)}],['같이 춤추자고 한다',()=>{emote('dance');q.path=[];q.then=null;gLeave(q);gStay(q,4500,'같이 춤추는 중','dance','♪ ♬ ♪')}]]};
-function lifeStep(dt){npcStep();waterStep();if(!npcHeld({t:'waiter'}))serveStep(dt);ghostStep(dt)}
+{const m=ACT.ghost;ACT.ghost=o=>m(o).map(([t,fn])=>[t,()=>{palTake(o.gh);fn()}])}
+function lifeStep(dt){palSync();npcStep();waterStep();if(!npcHeld({t:'waiter'}))serveStep(dt);ghostStep(dt)}

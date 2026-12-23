@@ -245,3 +245,9 @@ body:not(.on) .wallet{display:none}
 .deck .mid.r{animation:deckR .22s ease-out}.deck .mid.l{animation:deckL .22s ease-out}
 @media(prefers-reduced-motion:reduce){.deck .mid{animation:none!important}}
 @media(max-width:620px){.deck.many{padding:0 11px}.deck.many .mid{padding:7px}.deck.many .prof{grid-template-columns:44px minmax(0,1fr)}.deck .peek{top:10px;bottom:10px;width:40px;padding:5px}.deck .arr{font-size:26px;width:26px}.dots{margin-top:4px}}
+/* 친구 만들기 */
+#you .palnew{width:100%;margin-top:10px}#you .deck .row{margin-top:10px}#you .danger{border-color:var(--red);color:#ffb3ab}
+#palDlg{width:min(520px,calc(100% - 24px))}#palDlg form{display:grid;gap:12px}#palDlg p{margin:0}#palDlg .mvm{color:var(--gold);min-height:1.3em}
+.paltop{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px}.palleft{display:grid;gap:8px;align-content:start}.palleft canvas{width:150px;height:150px;image-rendering:pixelated;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.palright{display:grid;gap:8px;align-content:start}.palrows{display:grid;gap:5px}.palrow{display:grid;grid-template-columns:66px 34px minmax(0,1fr) 34px;gap:6px;align-items:center;font-size:14px}.palrow b{text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.palrow button{padding:3px 0;min-height:32px;font-size:18px}
+@media(max-width:480px){.paltop{grid-template-columns:minmax(0,1fr)}.palleft{justify-items:center}}

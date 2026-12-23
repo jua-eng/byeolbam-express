@@ -14,7 +14,7 @@ const eachF=fn=>{for(const c of [...crew])withF(c,fn)},findF=fn=>crew.find(c=>wi
 const fOf=c=>c?c===cur?F:c.F:null,posOf=c=>c===cur?Fpos:c.Fpos,artOf=c=>c===cur?frArt:c.frArt;
 const byPid=p=>p?crew.find(c=>fOf(c)?.pid===p)||null:null,here=()=>F?.room===G.room,namesF=fn=>crew.filter(c=>withF(c,fn)).map(c=>fOf(c).name);
 /* 오른쪽 카드에 보일 친구를 바꾼다. 건네기, 던지기 같은 일은 이 친구에게 한다 */
-function setFocus(c){if(!c||c===foc||!crew.includes(c))return;foc=c;if(!deep)swapF(c);last.you='';last.c2=''}
+function setFocus(c){if(palSel&&c&&crew.includes(c)){palSel='';last.you=''}if(!c||c===foc||!crew.includes(c))return;foc=c;if(!deep)swapF(c);last.you='';last.c2=''}
 function crewAdd(){const c=mkCtx();c.col=CCOL.find(q=>!crew.some(z=>z.col===q))||CCOL[0];crew.push(c);if(!foc){foc=c;if(!deep)swapF(c)}return c}
 function crewDrop(c){crew=crew.filter(q=>q!==c);if(duC===c)duC=null;if(foc===c){foc=crew[0]||null;last.you='';if(!deep)swapF(foc)}}
 function crewClear(){crew=[];foc=duC=null;swapF(null)}
@@ -39,11 +39,12 @@ const evPub=()=>{const v=line().v,m={};if(evO.v!==v)return 0;for(const [p,n] of 
 const evOthers=i=>{evGather();return evO.v===line().v?Object.values(evO.m).reduce((s,n)=>s+(n[i]||0),0):0};
 
 /* ===== 오른쪽 프로필: 가운데 카드 양옆으로 옆 친구의 카드가 살짝 보이고, 넘기면 차례로 바뀐다 ===== */
-let offI=0;
-const deckN=()=>crew.length||(code?offs.length:0),deckI=()=>crew.length?Math.max(0,crew.indexOf(foc)):Math.min(offI,Math.max(0,offs.length-1));
-function deckGo(d){const n=deckN();if(n<2)return;const i=(deckI()+d+n)%n;if(crew.length)setFocus(crew[i]);else{offI=i;last.you=''}bell(hz(d>0?12:9),0,.035,.12);renderUI();const k=$('you').querySelector('.deck .mid');if(k){k.classList.remove('l','r');void k.offsetWidth;k.classList.add(d>0?'r':'l')}}
-const deckOf=i=>{const n=deckN(),k=(i+n)%n,c=crew[k],f=fOf(c),o=offs[k];return f?{look:f.look,art:artOf(c),photo:c===cur?frPhoto:c.frPhoto,name:f.name,col:c.col}:{look:o.look,art:o.art,photo:o.photo,name:o.name,col:'#6a7086'}};
-const deckKey=()=>{const n=deckN(),i=deckI();return n<2?n:[n,i,...[i-1,i+1].map(k=>{const q=deckOf(k);return[q.name,JSON.stringify(q.look),q.art.length,q.photo.length,q.col]})].join()};
+/* 카드에 나올 사람: 함께 탄 친구(없으면 접속하지 않은 친구) 다음에 만든 친구 캐릭터 */
+const deckL=()=>code?[...(crew.length?crew.map(c=>({c})):offs.map(o=>({o}))),...pals.map(o=>({o}))]:[];
+const deckN=()=>deckL().length,deckI=()=>{const L=deckL(),i=palSel?L.findIndex(q=>q.o?.pid===palSel):-1;return i>=0?i:crew.length?Math.max(0,crew.indexOf(foc)):0},deckAt=()=>deckL()[deckI()]?.o||null;
+function deckGo(d){const L=deckL(),n=L.length;if(n<2)return;const q=L[(deckI()+d+n)%n];if(q.c){palSel='';setFocus(q.c)}else palSel=q.o.pid;last.you='';bell(hz(d>0?12:9),0,.035,.12);renderUI();const k=$('you').querySelector('.deck .mid');if(k){k.classList.remove('l','r');void k.offsetWidth;k.classList.add(d>0?'r':'l')}}
+const deckOf=i=>{const L=deckL(),n=L.length,{c,o}=L[(i+n)%n],f=fOf(c);return f?{look:f.look,art:artOf(c),photo:c===cur?frPhoto:c.frPhoto,name:f.name,col:c.col}:{look:o.look,art:o.art,photo:o.photo,name:o.name,col:o.npc?PALCOL:'#6a7086'}};
+const deckKey=()=>{const n=deckN(),i=deckI();return pals.length+(n<2?''+n:[n,i,...[i-1,i+1].map(k=>{const q=deckOf(k);return[q.name,JSON.stringify(q.look),q.art.length,q.photo.length,q.col]})].join())};
 /* 카드 묶음을 만든다. mid는 가운데 카드에 들어갈 것 */
 function deck(mid,col){const n=deckN(),w=el('div','deck'+(n>1?' many':'')),m=el('div','mid');m.style.setProperty('--fc',col);m.append(...mid);if(n<2){w.append(m);return[w]}
   const i=deckI(),side=(k,cls)=>{const q=deckOf(k),b=btn('',()=>deckGo(cls==='pl'?-1:1),'peek '+cls),f=el('div','photo'),c=el('canvas'),im=el('img');im.alt='';f.append(c,im);face(f,c,im,q.look,q.art,q.photo);b.style.setProperty('--fc',q.col);b.setAttribute('aria-label',`${q.name} 프로필 보기`);b.tabIndex=-1;b.append(f);return b},arr=(t,d,a,cls)=>{const b=btn(t,()=>deckGo(d),'arr '+cls);b.setAttribute('aria-label',a);return b};

@@ -12,11 +12,11 @@ const snwG=q=>q.sn>0?{n:q.sn,hit:q.hit||0}:null,snwMe=()=>P.snw,snwTop=s=>s?.n>=
 const snwOf=o=>{if(!snowLand())return-1;if(o?.gh){const q=o.gh;return(hitG(q)||q.st==='snow')&&!npcHeld(o)?q.sn||0:-1}if(!o?.c)return-1;return withF(o.c,()=>here()&&canHit()&&!live().st&&!live().tut?snwF()?.n||0:-1)};
 const snowPuff=(p,n)=>{puff(p.x+(Math.random()-.5)*20,p.y-12,'#ffffff',n);puff(p.x,p.y-6,'#cfdcf2',n>>1)};
 function snwCover(o){const n=Date.now(),k=snwOf(o);if(k<0||k>=SNFULL||n-coverAt<60||P.carry)return;coverAt=n;const x=o.x+13;P.face=x>=P.x?1:-1;P.go=null;clack(.12);bell(hz(-9+k),0,.04,.12);snowPuff({x,y:o.y+42},5);
-  if(o.gh){const q=o.gh;if(!q.sn){gLeave(q);q.path=[];q.then=q.next=null;q.hold=null;q.follow=0;q.goal='';gSay(q,pick(['앗, 차가워!','눈이다!','어어?']),1300)}q.st='snow';q.sn=Math.min(SNFULL,(q.sn||0)+1);q.snT=n+2600;q.label='눈에 파묻히는 중';if(q.sn>=SNFULL){q.snT=n+20e3;q.label='눈사람이 된 중';gSay(q,pick(['나는 눈사람이다…','코가 당근이야!','못 움직이겠어…']),4000);snwFull(q.o.name,q)}}
+  if(o.gh){const q=o.gh;palTake(q);if(!q.sn){gLeave(q);q.path=[];q.then=q.next=null;q.hold=null;q.follow=0;q.goal='';gSay(q,pick(['앗, 차가워!','눈이다!','어어?']),1300)}q.st='snow';q.sn=Math.min(SNFULL,(q.sn||0)+1);q.snT=n+2600;q.label='눈에 파묻히는 중';if(q.sn>=SNFULL){q.snT=n+20e3;q.label='눈사람이 된 중';gSay(q,pick(['나는 눈사람이다…','코가 당근이야!','못 움직이겠어…']),4000);snwFull(q.o.name,q)}}
   else{setFocus(o.c);mySd=[mySd[0]+1,fOf(o.c).pid,0]}pushPresence();renderUI()}
 /* 다 덮이면 잠깐 다른 누르기를 막아서, 연타하던 손이 엉뚱한 일을 하지 않게 한다 */
 function snwFull(nm,at){mashT=Date.now()+1100;log(`${josa(nm,'을','를')} 눈사람으로 만들었다!`);toast(`${nm} 눈사람 완성!`);ding();[0,4,7,12].forEach((q,i)=>bell(hz(q+12),.1+i*.08,.08,.5));feel(0,6);if(at)puff(at.x,at.y-30,'#ffffff',22)}
-function snwDust(o){if(o.gh){o.gh.sn=0;ghostSnowOut(o.gh)}else{setFocus(o.c);mySd=[mySd[0]+1,fOf(o.c).pid,1];snowPuff({x:o.x+13,y:o.y+42},12)}log(`${josa(o.n,'을','를')} 덮은 눈을 털어 주었다.`);pushPresence(1);renderUI()}
+function snwDust(o){if(o.gh){palTake(o.gh);o.gh.sn=0;ghostSnowOut(o.gh)}else{setFocus(o.c);mySd=[mySd[0]+1,fOf(o.c).pid,1];snowPuff({x:o.x+13,y:o.y+42},12)}log(`${josa(o.n,'을','를')} 덮은 눈을 털어 주었다.`);pushPresence(1);renderUI()}
 const snwMenu=(o,m)=>{const k=snwOf(o);if(k<0||P.carry)return m;return[...(k<SNFULL?[[k>0?`눈을 더 덮는다 (${Math.round(k)} / ${SNFULL}) · E 연타`:'눈으로 파묻는다 (E 연타)',()=>snwCover(OB.find(q=>o.gh?q.gh===o.gh:q.c&&q.c===o.c)||o)]]:[]),...(k>0?[['눈을 털어 준다',()=>snwDust(o)]]:[]),...m]};
 /* 내가 덮였을 때 */
 function snwHit(){if(!snowLand()||P.rid||P.lie||P.nol||P.yank||P.sit||Date.now()<(P.snwOff||0))return;const s=P.snw||={n:0,taps:0,hit:0,last:0};s.n=Math.min(SNFULL,s.n+1);s.last=Date.now();snowPuff(P,6);clack(.15);G.warm=Math.max(20,G.warm-.4);
