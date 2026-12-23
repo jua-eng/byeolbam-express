@@ -34,34 +34,37 @@ const idx=(v,a)=>Number.isInteger(v)&&v>=0&&v<a.length?v:0;
 const off=(v,a,b)=>Number.isInteger(v)?Math.max(a,Math.min(b,v)):0;
 const paintHat=(g,l)=>{g.save();g.translate(l.x||0,l.y||0);HATS[l.t].x?.(g);g.restore()};
 const SCARVES=[{n:'없음'}],TAILS=[{n:'없음'}];
-const normLook=l=>({b:l?.b==='long'?'long':'short',h:idx(l?.h,HAIRS),e:idx(l?.e,EYES),s:idx(l?.s,SKINS),o:OUTFITS[idx(l?.o,OUTFITS)].gone?1:idx(l?.o,OUTFITS),t:HATS[idx(l?.t,HATS)].gone?0:idx(l?.t,HATS),x:off(l?.x,-14,14),y:off(l?.y,-8,20),n:idx(l?.n,SCARVES),r:idx(l?.r,TAILS)}); // x, y: 모자를 옮긴 칸 수
+const normLook=l=>{const m=idx(l?.m,HSTY),k=m>1?m:0;return{b:k?HSTY[k].b:l?.b==='long'?'long':'short',m:k,v:idx(l?.v,EYSH),h:idx(l?.h,HAIRS),e:idx(l?.e,EYES),s:idx(l?.s,SKINS),o:OUTFITS[idx(l?.o,OUTFITS)].gone?1:idx(l?.o,OUTFITS),t:HATS[idx(l?.t,HATS)].gone?0:idx(l?.t,HATS),x:off(l?.x,-14,14),y:off(l?.y,-8,20),n:idx(l?.n,SCARVES),r:idx(l?.r,TAILS)}}; // x, y: 모자를 옮긴 칸 수. m: 머리 모양, v: 눈 모양(hair.js)
 /* 몸(옷·손)은 38줄 아래의 숏컷 밑그림과 같다. 장발은 그 바깥이라 옷 색도 장식도 닿지 않는다 */
 const bodyAt=i=>i/4>=38*N&&BASE_IMG.short.data[i+3]>0;
 const clothAt=i=>{const d=BASE_IMG.short.data;return bodyAt(i)&&d[i]===d[i+1]};
-function paintLook(l){
-  const im=BASE_IMG[l.b],c=mkc(N,N),g=c.getContext('2d',{willReadFrequently:true}),out=new ImageData(N,N);if(!im)return c;
+function paintLook(l,shut){
+  const im=BASE_IMG[l.m?'short':l.b],c=mkc(N,N),g=c.getContext('2d',{willReadFrequently:true}),out=new ImageData(N,N);if(!im)return c;
   const O=OUTFITS[l.o],hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
   const H=HAIRS[l.h][1],SK=SKINS[l.s][1];
-  const C={h0:hx(H),h1:hx(mix(H,'#000000',.38)),line:hx(mix(H,'#000000',.72)),top:hx(O.top),topD:hx(mix(O.top,'#000000',.32)),leg:hx(O.leg),legD:hx(mix(O.leg,'#000000',.32)),eye:hx(EYES[l.e][1]),skin:hx(SK),skinD:hx(mix(SK,'#7a4a3a',.22))};
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const C={h0:hx(H),h1:hx(mix(H,'#000000',.38)),line:hx(mix(H,'#000000',.72)),top:hx(O.top),topD:hx(mix(O.top,'#000000',.32)),leg:hx(O.leg),legD:hx(mix(O.leg,'#000000',.32)),eye:hx(EYES[l.e][1]),eyeL:hx(mix(EYES[l.e][1],'#ffffff',.45)),lash:[26,20,24],white:[255,255,255],gray:[211,211,211],shine:hx(mix(SK,'#ffffff',.75)),edge:hx(mix(SK,'#3a1c18',l.s===3?.72:.78)),tie:l.h===4||l.h===6?[92,158,206]:[224,92,110],skin:hx(SK),skinD:hx(mix(SK,'#7a4a3a',.22))};
+  const put=(n,k)=>out.data.set([...C[k],255],n*4),eyeOwn=l.m||l.v||shut;if(l.m)hairHead(l,'back',put);
+  for(let y=l.m?38:0;y<N;y++)for(let x=0;x<N;x++){
     const i=(y*N+x)*4,r=im.data[i],a=im.data[i+3];if(!a)continue;
     const body=bodyAt(i),gray=r===im.data[i+1]&&r===im.data[i+2];let q=[r,im.data[i+1],im.data[i+2]];
-    if(!gray)q=r===255?C.skin:C.skinD;
+    if(eyeOwn&&y>27&&y<34&&gray&&(r===0||r>29)&&(x>12&&x<22||x>26&&x<36))q=C.skin;
+    else if(!gray)q=r===255?C.skin:C.skinD;
     else if(r===55)q=C.eye;
     else if(r===211&&y<44&&y>37)q=x<18||x>30?[211,211,211]:C.skinD;
     else if(r===0)q=l.h||l.o?(body?C.topD:C.line):q;
     else if(r<30){if(body)q=y<44?(r===26?C.top:C.topD):(r===26||r===23?C.leg:C.legD);else{q=r===26?C.h0:C.h1}}
     out.data.set([...q,255],i);
   }
+  if(eyeOwn){const s=C.skin,d=out.data;eyePaint(l,shut,(n,k)=>{const i=n*4;if(d[i]===s[0]&&d[i+1]===s[1]&&d[i+2]===s[2]&&d[i+3])put(n,k)})}if(l.m)hairHead(l,'front',put);
   g.putImageData(out,0,0);O.x?.(g);SCARVES[l.n].x?.(g);paintHat(g,l);return c;
 }
 /* 직접 그리거나 넣은 그림: "그림주소#그릴 때의 모습.덧입기". 옷 번호 99는 밖에서 가져온 그림, 덧입기 1은 고른 옷을 그림 위에 입힌 상태 */
-const lookCode=l=>{l=normLook(l);return[l.b[0],l.h,l.e,l.s,l.o,l.t,l.x,l.y].join('.')};
+const lookCode=l=>{l=normLook(l);return[l.b[0]+(l.m||l.v?l.m+'_'+l.v:''),l.h,l.e,l.s,l.o,l.t,l.x,l.y].join('.')};
 const lookKey=l=>lookCode(l)+'.'+normLook(l).n;
-const codeLook=c=>{const q=(c||'').split('.');return normLook({b:q[0]==='l'?'long':'short',h:+q[1],e:+q[2],s:+q[3],o:+q[4],t:+q[5],x:+q[6],y:+q[7],n:+q[9]})}; // q[8]은 덧입기, q[9]는 목도리
+const codeLook=c=>{const q=(c||'').split('.'),z=q[0].slice(1).split('_');return normLook({b:q[0][0]==='l'?'long':'short',m:+z[0]||0,v:+z[1]||0,h:+q[1],e:+q[2],s:+q[3],o:+q[4],t:+q[5],x:+q[6],y:+q[7],n:+q[9]})}; // q[8]은 덧입기, q[9]는 목도리
 const artC=new Map(),dataOf=c=>c.getContext('2d').getImageData(0,0,N,N).data;
 /* 숏컷 그림의 38줄 아래에는 몸과 옷만 있다: 그대로 떼면 치마와 망토까지 온전한 옷 한 벌 */
-function garment(l,skin){const d=dataOf(paintLook({...l,b:'short',t:0,n:0})),p=dataOf(paintLook({...l,b:'short',t:0,o:0,n:0})),o=new ImageData(N,N);
+function garment(l,skin){const d=dataOf(paintLook({...l,b:'short',m:0,v:0,t:0,n:0})),p=dataOf(paintLook({...l,b:'short',m:0,v:0,t:0,o:0,n:0})),o=new ImageData(N,N);
   for(let i=38*N*4;i<d.length;i+=4){if(!d[i+3])continue;const bare=bodyAt(i)&&!clothAt(i)&&d[i]===p[i]&&d[i+1]===p[i+1]&&d[i+2]===p[i+2];if(bare&&!skin)continue;o.data.set(bare?[...skin,255]:[d[i],d[i+1],d[i+2],255],i)}
   const c=mkc(N,N);c.getContext('2d').putImageData(o,0,0);return c}
 /* 모자만 따로 칠한 자국: [칸, 색] */
@@ -74,7 +77,7 @@ function wearArt(src,code,now){
   const q=code.split('.'),was=codeLook(code),own=q[4]==='99',on=q[8]==='1',c=mkc(N,N),g=c.getContext('2d',{willReadFrequently:true}),out=new ImageData(new Uint8ClampedArray(src.data),N,N),d=out.data;
   if(now.t&&(own||now.t!==was.t))offHat(d,was,own?0:was.t);
   if(!own){const B0=on?now:{...now,o:was.o};
-    if(was.b==='long'){const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),L=rgb(OUTFITS[was.o].leg),H=rgb(HAIRS[was.h][1]); // 예전에 그린 장발 그림: 머리카락에 번져 있던 옷 색을 머리색으로
+    if(was.b==='long'&&!was.m){const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),L=rgb(OUTFITS[was.o].leg),H=rgb(HAIRS[was.h][1]); // 예전에 그린 장발 그림: 머리카락에 번져 있던 옷 색을 머리색으로
       for(let y=44;y<N;y++)for(let x=16;x<34;x++){const i=(y*N+x)*4;if(!bodyAt(i)&&BASE_IMG.long.data[i+3]&&d[i]===L[0]&&d[i+1]===L[1]&&d[i+2]===L[2])[d[i],d[i+1],d[i+2]]=H}}
     if(lookKey(was)!==lookKey(B0)){const A=dataOf(paintLook(was)),B=dataOf(paintLook(B0));
       for(let i=0;i<d.length;i+=4)if(d[i+3]===A[i+3]&&(!A[i+3]||Math.abs(d[i]-A[i])+Math.abs(d[i+1]-A[i+1])+Math.abs(d[i+2]-A[i+2])<4))for(let j=0;j<4;j++)d[i+j]=B[i+j];
@@ -91,14 +94,16 @@ function wearArt(src,code,now){
   if(now.t&&(own||now.n!==was.n||now.t!==was.t||now.x!==was.x||now.y!==was.y))paintHat(g,now);return c;
 }
 const sprC=new Map();
-function framesOf(src){ // 서기, 왼발, 오른발, 눈 감기
+function framesOf(src,shut){ // 서기, 왼발, 오른발, 눈 감기
   const f=[src];
   for(const s of [0,1]){const c=mkc(N,N),g=c.getContext('2d'),x=s?24:18;g.drawImage(src,0,0);g.clearRect(x,45,6,5);g.drawImage(src,x,45,6,3,x,45,6,3);f.push(c)}
+  if(shut){f.push(shut);return f}
   const b=mkc(N,N),g=b.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0);
   const d=g.getImageData(24,35,1,1).data,sk=`rgb(${d[0]},${d[1]},${d[2]})`;
   for(const x of [15,28]){px(g,x,28,6,6,sk);px(g,x,31,6,1,'#2a2020')}
   f.push(b);return f;
 }
+const framesL=l=>framesOf(paintLook(l),l.m||l.v?paintLook(l,1):null);
 /* 꼬리와 날개는 몸 뒤에. 두 자세를 번갈아 살랑인다 */
 /* 방울 목걸이: 걸을 때마다 방울이 좌우로 흔들린다 */
 function belled(s,B){return s.belled||={...s,tails:null,f:s.f.map((im,i)=>{const c=mkc(N,N),g=c.getContext('2d');g.drawImage(im,0,0);B(g,[0,-2,2,0][i]);return c})}}
@@ -110,9 +115,9 @@ function bodySprite(look,art){
   if(!BASE_IMG.short)return null;
   if(art){const [url,code]=art.split('#'),a=artC.get(url);
     if(!a){artC.set(url,'loading');const im=new Image();im.onload=()=>{const c=mkc(N,N),g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;const z=Math.min(1,N/im.width,N/im.height),w=Math.round(im.width*z),h=Math.round(im.height*z);g.drawImage(im,(N-w)>>1,N-h,w,h);artC.set(url,g.getImageData(0,0,N,N));globalThis.onArt?.()};im.src=url}
-    if(!a||a==='loading')return{f:framesOf(paintLook(l))};
+    if(!a||a==='loading')return{f:framesL(l)};
     const c=wearArt(a,code||'',l);s={f:[c,c,c,shutEyes(c,l.t?wearArt(a,code||'',{...l,t:0}):c,code)],custom:1};sprC.set(key,s)}
-  else{s={f:framesOf(paintLook(l))};sprC.set(key,s)}
+  else{s={f:framesL(l)};sprC.set(key,s)}
   if(sprC.size>120)sprC.delete(sprC.keys().next().value);
   return s;
 }

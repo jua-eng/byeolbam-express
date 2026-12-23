@@ -94,7 +94,7 @@ $('bgm').onclick=()=>{G.bgm=!G.bgm;if(out)out.gain.setTargetAtTime(G.bgm?.5:0,ac
 /* ===== 친구 연결: 방 하나에 여섯까지 ===== */
 let hub=null,hubP=null,room=null,artR=null,photoR=null,code='',joinedAt=0,F=null,Fpos=null,lastPres='',presT=0,mySay=null,myEmo=null,frArt='',frPhoto='';
 const getHub=()=>hubP||=(async()=>{try{return hub=await window.claude?.use?.('room')||null}catch{return null}})();getHub();
-const okArt=s=>typeof s==='string'&&s.length<4000&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+(#[sl](\.-?\d{1,3}){5,18})?$/.test(s)?s:'';
+const okArt=s=>typeof s==='string'&&s.length<4000&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+(#[sl](\d{1,2}_\d{1,2})?(\.-?\d{1,3}){5,18})?$/.test(s)?s:'';
 /* 그림에는 그릴 때의 모습을 함께 적어 둔다. 지운 그림은 artOld에 남겨 되돌릴 수 있게 한다 */
 if(G.art&&!G.art.includes('#'))G.art+='#'+lookCode(G.look).split('.').slice(0,6).join('.');
 const artQ=()=>(G.art.split('#')[1]||'').split('.'),putQ=q=>{G.art=G.art.split('#')[0]+'#'+q.join('.')};
@@ -491,7 +491,7 @@ function potUI(){if(panel?.t!=='pot')return;const B=$('pB'),d=duo('pot'),f=potF(
   const key=potKey(),r=key?recipeAt(key):-1,known=r>=0&&G.alb.dish[r],p=el('p','center',!key?'가진 재료를 냄비에 넣어 주세요.':r<0?'무엇이 될지 모르겠다. 그래도 따뜻할 것 같다.':known?RECIPES[r][0]:'좋은 냄새가 난다. 처음 만드는 요리다!');
   const ing=el('div','ing');for(const k of FOOD.filter(k=>G.items[k])){const n=G.items[k]-c.it.filter(q=>q===k).length,b=btn(`${ITEMS[k][0]} ${n}`,()=>{if(c.it.length>=max)return;c.it.push(k);c.rdy='';potUI();pushPresence(1)},'',n<1||c.it.length>=max);b.insertAdjacentHTML('afterbegin',iconSvg(k));ing.append(b)}
   if(!ing.children.length)ing.append(el('p','sub','쓸 재료가 없다. 온실차에서 키우거나, 역에 섰을 때 주울 수 있다.'));
-  const rf=d&&duP().pot?.rdy===key,go_=btn(c.rdy?`${josa(duN(),'을','를')} 기다리는 중`:rf?'끓인다 (친구는 준비됐어요)':'끓인다',()=>{c.rdy=potKey();pushPresence(1);potSync()},'go',!key||!!c.rdy||Date.now()<potLock||!c.it.length&&!d);const row=el('div','row center');row.append(go_);
+  const rf=d&&duP().pot?.rdy===key,go_=btn(c.rdy?`${josa(duN(),'을','를')} 기다리는 중`:rf?'끓인다 (친구는 준비됐어요)':'끓인다',()=>{c.rdy=potKey();pushPresence(1);potSync()},'go',!key||!!c.rdy||Date.now()<potLock||!c.it.length&&!d);const row=el('div','row center');row.append(go_,btn('레시피북 보기',()=>bookOpen()));
   B.replaceChildren(el('p','sub center',d?`금색 칸은 내 재료, 분홍 칸은 ${duN()}의 재료예요. 둘 다 누르면 한 그릇씩 나와요.`:'친구가 화덕 앞에 오면 재료를 나눠 넣고 한 그릇씩 받을 수 있어요.'),pot,p,row,ing)}
 
 /* 인디언 포커 */
@@ -541,9 +541,9 @@ let draw=null,hatT=0;
 function hatMove(x,y){if(!G.look.t)return;const l=normLook({...G.look,x:(G.look.x||0)+x,y:(G.look.y||0)+y});G.look.x=l.x;G.look.y=l.y;const c=document.querySelector('#pB .pv canvas'),sp=sprite(G.look,G.art);if(c&&sp){const g=c.getContext('2d');g.clearRect(0,0,50,50);g.drawImage(sp.f[0],0,0)}clearTimeout(hatT);hatT=setTimeout(()=>{save();pushPresence(1);renderUI()},150)}
 /* 머리 모양, 머리색, 눈, 피부는 버튼을 누르면 고르는 창이 그 아래에 뜬다 */
 let pickAt='';
-function pickers(done){const d=el('div','picks'),K=[['b','머리 모양',[['short','숏컷'],['long','장발']]],['h','머리색',HAIRS],['e','눈',EYES],['s','피부',SKINS]];
-  for(const [k,t,L] of K){const cur=k==='b'?L.find(q=>q[0]===G.look.b)[1]:L[G.look[k]][0],b=btn('',()=>{pickAt=pickAt===k?'':k;studioUI()},'pk'),v=el('b');if(k!=='b'){const i=el('i');i.style.background=L[G.look[k]][1];v.append(i)}v.append(cur);b.append(el('small','',t),v,el('u','','▾'));b.setAttribute('aria-expanded',pickAt===k);d.append(b)}
-  const o=K.find(q=>q[0]===pickAt);if(o){const [k,t,L]=o,p=el('div','pkpop'+(k==='b'?' two':''));p.setAttribute('role','group');p.setAttribute('aria-label',t);for(const [i,q] of L.entries()){const v=k==='b'?q[0]:i,b=btn('',()=>{G.look[k]=v;done()});if(k==='b')b.textContent=q[1];else{const s=el('i');s.style.background=q[1];b.append(s,q[0])}b.setAttribute('aria-pressed',G.look[k]===v);p.append(b)}p.style.setProperty('--at',K.indexOf(o));d.append(p)}return d}
+function pickers(done){const d=el('div','picks'),K=LKS();
+  for(const [k,t,L] of K){const q=L[lkGet(G.look,k)],b=btn('',()=>{pickAt=pickAt===k?'':k;studioUI()},'pk'),v=el('b');if(!q.n){const i=el('i');i.style.background=q[1];v.append(i)}v.append(q.n||q[0]);b.append(el('small','',t),v,el('u','','▾'));b.setAttribute('aria-expanded',pickAt===k);d.append(b)}
+  const o=K.find(q=>q[0]===pickAt);if(o){const [k,t,L]=o,p=el('div','pkpop'+(L[0].n?' pic':''));p.setAttribute('role','group');p.setAttribute('aria-label',t);L.forEach((q,i)=>{const b=btn('',()=>{lkSet(G.look,k,i);const y=p.scrollTop;done();const z=document.querySelector('.pkpop');if(z)z.scrollTop=y});if(q.n)b.append(lookPic(G.look,k,i),q.n);else{const s=el('i');s.style.background=q[1];b.append(s,q[0])}b.setAttribute('aria-pressed',lkGet(G.look,k)===i);p.append(b)});p.style.setProperty('--at',K.indexOf(o));d.append(p)}return d}
 function studioUI(){if(draw)return dotUI();const B=$('pB'),w=el('div','studio'),left=el('div'),pv=el('div','pv'),c=el('canvas');c.width=c.height=50;pv.append(c);left.append(pv);const g=c.getContext('2d',{willReadFrequently:true});
   const paint=()=>{const sp=sprite(G.look,G.art);g.clearRect(0,0,50,50);if(sp)g.drawImage(sp.f[0],0,0)};
   const right=el('div'),grp=(t,list,key,sw)=>{const d=el('div','grp'),r=el('div','row');d.append(el('span','',t));list.forEach((q,i)=>{if('otnr'.includes(key)&&!owned(q,i,key))return;const v=key==='b'?q[0]:i,b=btn(Array.isArray(q)?key==='b'?q[1]:q[0]:q.n,()=>{'otnr'.includes(key)?wear(key,v):G.look[key]=v;draw=null;save();pushArt();studioUI();renderUI()});if(sw){const s=el('i');s.style.background=q[1];b.prepend(s)}b.setAttribute('aria-pressed','otnr'.includes(key)?wearing(key,v):G.look[key]===v);r.append(b)});if(key==='o'&&G.art){const b=btn('내 그림 옷',()=>{unwear('o');draw=null;save();pushArt();studioUI();renderUI()});b.setAttribute('aria-pressed',artQ()[8]!=='1');r.prepend(b)}d.append(r);right.append(d)};
@@ -845,12 +845,11 @@ let noteTab='todo';
 function todo(){if(G.tut)return[['차장에게 표를 보여 준다',G.tut>2],['특급 열차에 오른다',false]];const A=G.alb,n=o=>Object.keys(o).length;return[['창가에 앉아 풍경 엽서를 받는다',n(A.post)>0],['화덕에서 요리를 하나 만든다',n(A.dish)>0],['온실차 화분에 씨앗을 심는다',G.farm.some(Boolean)||G.alb.grew],['벽의 버튼으로 출발을 부탁한다',G.trn.v>=0],['온천에 몸을 담근다',!!A.bath],['마을에서 무언가를 줍는다',n(A.keep)>0],['마을에서 물고기를 낚는다',n(A.fish)>0],['눈사람, 풍등, 모래성, 반딧불 병 중 하나를 만든다',n(A.event)>0],['마을 의상실에서 옷을 산다',G.own.o.length+G.own.t.length+(G.own.n?.length||0)+(G.own.r?.length||0)>0],['도박차에서 한 번 이긴다',G.luck>0],['캔버스에 그림을 완성한다',G.pics.length+G.picOut.length>0],['카메라로 사진을 찍는다',shots.length>0],['친구를 눈덩이로 맞힌다',G.hits>0],['피아노 한 곡을 끝까지 친다',n(A.song)>0],['별자리를 하나 찾는다',n(A.star)>0],['친구에게 딱밤을 때린다',flkDone>0||G.five],['친구와 ‘길동무’가 된다',Object.values(G.fr).some(v=>v>=15)]]}
 function noteUI(force){
   if(flkDone&&!G.five)G.five=1; /* 예전 하이파이브 칸을 그대로 쓴다 */if(G.farm.some(Boolean))G.alb.grew=1;
-  set('tabs',noteTab,()=>$('tabs').replaceChildren(...[['todo','할 일'],['album','앨범'],['rec','조합표'],['memo','메모']].map(([k,t])=>{const b=btn(t,()=>{noteTab=k;noteUI(1)});b.setAttribute('aria-pressed',noteTab===k);return b})));
+  set('tabs',noteTab,()=>$('tabs').replaceChildren(...[['todo','할 일'],['album','앨범'],['memo','메모']].map(([k,t])=>{const b=btn(t,()=>{noteTab=k;noteUI(1)});b.setAttribute('aria-pressed',noteTab===k);return b}),btn('레시피북',()=>bookOpen(),'bookb')));
   const key=noteTab+(noteTab==='todo'?todo().map(q=>+!!q[1]).join(''):noteTab==='memo'?'':JSON.stringify(G.alb)+mediaKey());if(force)last.note='';
   set('note',key,()=>{const B=$('noteB');
     if(noteTab==='todo'){const u=el('ul');u.append(...todo().map(([t,d])=>el('li',d?'done':'',t)));B.replaceChildren(u)}
     if(noteTab==='memo'){const a=el('textarea');a.id='memo';a.value=G.memo;a.placeholder='여행 메모';a.setAttribute('aria-label','메모');a.oninput=()=>{G.memo=a.value.slice(0,4000);save()};B.replaceChildren(a)}
-    if(noteTab==='rec')B.replaceChildren(...RECIPES.map((r,i)=>{const d=el('div'),h=el('h4','',G.alb.dish[i]?r[0]:'아직 모르는 요리');d.append(h,el('span','',G.alb.dish[i]?r[1].split(',').map(k=>ITEMS[k][0]).join(' + '):`재료 ${r[1].split(',').length}가지. ${josa(ITEMS[r[1].split(',')[0]][0],'이','가')} 들어간다`));return d}));
     if(noteTab==='album'){const g=el('div','post');STOPS.forEach(i=>{const s=SCENES[i],f=el('figure',G.alb.post[i]?'':'no'),c=el('canvas');c.width=110;c.height=70;const q=c.getContext('2d');if(G.alb.post[i]){q.drawImage(postcard(i),0,0)}else px(q,0,0,110,70,'#141d3f');f.append(c,G.alb.post[i]?s.n:'빈 자리');if(G.alb.post[i]>1)f.append(el('em','','함께'));g.append(f)});
       const tags=(t,list,o)=>{const w=el('div','tags');w.append(...list.map((n,i)=>el('span',o[i]?o[i]>1?'yes':'':'no',o[i]?n+(o[i]>1?' · 함께':''):'?')));return[el('h4','',t),w]};const kp=[...FORAGE.flat(),...SPEC];
       B.replaceChildren(...mediaAlbum(),el('h4','','풍경 엽서'),g,...tags('마을에서 만든 것',EVENTS.map(e=>e[0]),G.alb.event),...tags('낚은 물고기',VIL.flatMap(v=>v.fish).map(k=>ITEMS[k][0]),VIL.flatMap(v=>v.fish).map(k=>G.alb.fish[k])),...tags('잡은 나비',BUGS.map(b=>b[0]),BUGS.map((_,i)=>G.alb.bug?.['bug'+i])),...tags('별자리',CONST.map(c=>c.n),G.alb.star),...tags('연주한 곡',SONGS.map(s=>s.t),G.alb.song),...tags('주운 것',kp.map(k=>ITEMS[k][0]),kp.map(k=>G.alb.keep[k])))}})}
@@ -877,7 +876,7 @@ const newCode=()=>Array.from({length:4},()=>pick([...'ABCDEFGHJKMNPQRSTUVWXYZ234
 const sess=()=>{try{sessionStorage.setItem(SESS,code)}catch{}};
 async function copyCode(){try{await navigator.clipboard.writeText(code);toast('방 코드를 복사했어요')}catch{toast(`방 코드는 ${code}예요`)}}$('codeChip').onclick=copyCode;
 function pv(){const g=$('pv').getContext('2d');g.clearRect(0,0,50,50);const s=sprite(G.look,G.art);if(s)g.drawImage(s.f[0],0,0)}
-$('rnd').onclick=()=>{setArt('');const own=(L,t)=>pick(L.map((_,i)=>i).filter(i=>owned(L[i],i,t)));G.look={b:pick(['short','long']),h:R(HAIRS.length),e:R(EYES.length),s:R(SKINS.length),o:own(OUTFITS,'o'),t:own(HATS,'t'),n:own(SCARVES,'n'),r:own(TAILS,'r'),x:0,y:0};save();pv();charsUI()};
+$('rnd').onclick=()=>{setArt('');const own=(L,t)=>pick(L.map((_,i)=>i).filter(i=>owned(L[i],i,t)));G.look={...lkRnd(),h:R(HAIRS.length),e:R(EYES.length),s:R(SKINS.length),o:own(OUTFITS,'o'),t:own(HATS,'t'),n:own(SCARVES,'n'),r:own(TAILS,'r'),x:0,y:0};save();pv();charsUI()};
 $('dress').onclick=()=>{if(on||panel)return;draw=null;pickAt='';panel={t:'studio',act:''};$('pT').textContent=PT.studio;studioUI();dock()};$('dressDlg').onclose=()=>{if(docked)close_()};
 $('inName').value=G.name;$('inName').oninput=e=>{G.name=str(e.target.value,12).trim();save();charsUI()};
 /* 캐릭터 고르기 */

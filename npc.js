@@ -64,16 +64,16 @@ function palSync(){const n=Date.now();if(!on||!room){return}if(n-palT<150)return
 
 /* ===== 만들기 창 ===== */
 const PALNAMES=['모카','보리','두부','호두','라떼','밤톨','코코','자두','구름','솜이','단추','앵두'],PALINFO=['창가 자리가 좋아','간식은 못 참지','오늘도 느긋하게','별 보는 걸 좋아해','어디든 함께 갈래','졸려…'];
-const palRnd=()=>({b:pick(['short','long']),h:R(HAIRS.length),e:R(EYES.length),s:R(SKINS.length),o:pick(OUTFITS.map((q,i)=>q.gone?1:i)),t:Math.random()<.5?0:pick(HATS.map((h,i)=>h.gone?0:i)),n:Math.random()<.6?0:R(SCARVES.length),r:Math.random()<.7?0:R(TAILS.length),x:0,y:0});
+const palRnd=()=>({...lkRnd(),h:R(HAIRS.length),e:R(EYES.length),s:R(SKINS.length),o:pick(OUTFITS.map((q,i)=>q.gone?1:i)),t:Math.random()<.5?0:pick(HATS.map((h,i)=>h.gone?0:i)),n:Math.random()<.6?0:R(SCARVES.length),r:Math.random()<.7?0:R(TAILS.length),x:0,y:0});
 let palLook=palRnd();
 function palMake(name,info){if(!code||G.tut||pals.length>=PALMAX)return null;const o=palRead({pid:'npc0x'+Math.random().toString(36).slice(2,9).padEnd(4,'0'),name,info,look:palLook,made:Date.now()});if(!o||!palAdd(o))return null;
   const q=palState(o.pid),x=clamp(P.x+P.face*30,14,roomW(G.room)-14);Object.assign(q,{own:true,ver:1,room:G.room,x:solid(x,P.y)?P.x:x,y:P.sit||P.lie||P.nol||P.pit?AIS[G.room]||322:P.y,f:-P.face,until:Date.now()+3500,label:'인사하는 중'});gSay(q,pick(['안녕! 반가워','같이 가도 돼?','잘 부탁해!']),3200);
   puff(q.x,q.y-22,'#ffe58a',20);[0,4,7,12].forEach((k,i)=>bell(hz(k+7),i*.07,.08,.4));palSel=o.pid;last.you='';log(`${josa(o.name,'이','가')} 함께 타기로 했다.`);srvSave();renderUI();return o}
 {const d=el('dialog');d.id='palDlg';d.setAttribute('aria-label','친구 만들기');const f=el('form'),cv=el('canvas'),nm=el('input'),inf=el('input'),rows=el('div','palrows'),msg=el('p','mvm');cv.width=60;cv.height=60;msg.setAttribute('role','status');f.noValidate=true;
   for(const [i,l,m] of [[nm,'이름',12],[inf,'한마디',24]]){i.type='text';i.maxLength=m;i.autocomplete='off';i.setAttribute('aria-label',l)}nm.placeholder='이름';inf.placeholder='한마디 (비워도 돼요)';
-  const K=[['b','머리 모양',[['short','숏컷'],['long','장발']]],['h','머리색',HAIRS],['e','눈',EYES],['s','피부',SKINS],['o','옷',OUTFITS],['t','모자',HATS],['n','목도리',SCARVES],['r','꼬리',TAILS]],
-    step_=(k,L,s)=>{const i=k==='b'?L.findIndex(q=>q[0]===palLook.b):palLook[k];let j=(i+s+L.length)%L.length;if(L[j].gone)j=(j+s+L.length)%L.length;palLook[k]=k==='b'?L[j][0]:j;draw_()};
-  const draw_=()=>{const g=cv.getContext('2d');g.clearRect(0,0,60,60);drawChar(g,sprite(palLook),30,56,1,200);rows.querySelectorAll('b').forEach((b,i)=>{const [k,,L]=K[i],v=k==='b'?L.find(q=>q[0]===palLook.b)[1]:L[palLook[k]].n??L[palLook[k]][0];b.textContent=v})};
+  const K=[...LKS(),['o','옷',OUTFITS],['t','모자',HATS],['n','목도리',SCARVES],['r','꼬리',TAILS]],
+    step_=(k,L,s)=>{const i=lkGet(palLook,k);let j=(i+s+L.length)%L.length;if(L[j].gone)j=(j+s+L.length)%L.length;lkSet(palLook,k,j);draw_()};
+  const draw_=()=>{const g=cv.getContext('2d');g.clearRect(0,0,60,60);drawChar(g,sprite(palLook),30,56,1,200);rows.querySelectorAll('b').forEach((b,i)=>{const [k,,L]=K[i],q=L[lkGet(palLook,k)],v=q.n??q[0];b.textContent=v})};
   for(const [k,t,L] of K){const r=el('div','palrow'),a=btn('‹',()=>step_(k,L,-1)),b=btn('›',()=>step_(k,L,1));a.setAttribute('aria-label',`${t} 이전`);b.setAttribute('aria-label',`${t} 다음`);r.append(el('span','',t),a,el('b'),b);rows.append(r)}
   const go_=btn('만들기',()=>{},'go'),L=el('div','palleft');go_.type='submit';L.append(cv,btn('랜덤으로 바꾸기',()=>{palLook=palRnd();draw_()}));const top=el('div','paltop'),R_=el('div','palright'),end=el('div','row');R_.append(nm,inf,rows);top.append(L,R_);end.append(go_,btn('취소',()=>d.close()));
   f.append(el('h2','','친구 만들기'),top,msg,end);d.append(f);document.body.append(d);
