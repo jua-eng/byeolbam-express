@@ -426,8 +426,8 @@ const lieN=i=>crew.filter(c=>fOf(c).room==='cabin'&&fOf(c).p.lie===i).length;
 async function wakeBed(){if(room)readFriend();const same=!G.stAt||G.stAt[0]===code,b=FIX.cabin.find(o=>o.act==='bed'&&o.i===(lieN(1)>lieN(2)?2:1));close_();closeTalk();go('cabin',b.x+38,134);P.face=1;P.lie=b;P.lieAt=Date.now();S.busy=true;pushPresence(1);renderUI();
   const L=$('lids'),[u,d]=L.children,lid=v=>{u.style.height=d.style.height=50-v+'%'};L.hidden=false;lid(0);await wait(900);lid(12);await wait(500);lid(0);await wait(350);lid(50);await wait(450);L.hidden=true;S.busy=false;if(!on)return;
   const t=same?'잠든 사이 열차가 떠났나 보다. 눈을 떠 보니 침대차다.':'깜빡 잠들었나 보다. 눈을 떠 보니 침대차다.';log(t);toast(same?'잠든 사이 열차가 떠났어요. 차장이 침대차로 옮겨 주었어요':'침대차에서 눈을 떴어요');renderUI()}
-function go(r,x,y){P.kt=P.snw=P.pit=P.nol=P.yank=P.tr=P.mg=null;P.fall=0;G.room=r;if(r==='st')G.stAt=[code,G.trn.v];P.x=x;P.y=y;P.sit=P.lie=P.fish=P.go=null;fade=1;Fpos=null;for(const c of crew)c.Fpos=null;balls=[];evBase.v=null;OB=objs();save();pushPresence(1);renderUI()}
-let fade=0;
+function go(r,x,y){P.kt=P.snw=P.pit=P.nol=P.yank=P.tr=P.mg=null;P.fall=0;G.room=r;if(r==='st')G.stAt=[code,G.trn.v];P.x=x;P.y=y;P.sit=P.lie=P.fish=P.go=null;fade=1;Fpos=null;for(const c of crew)c.Fpos=null;balls=[];waters=[];puddles=[];parts=[];spl=[];shells=[];roomN++;evBase.v=null;OB=objs();save();pushPresence(1);renderUI()}
+let fade=0,roomN=0; // roomN: 칸을 옮길 때마다 1씩 는다. 조금 뒤에 나올 효과가 다음 칸에 따라가지 않게 할 때 본다
 
 /* ===== 함께 하는 놀이의 공유 상태 (각자 자기 몫을 알리고, 합쳐서 본다) ===== */
 const co={star:null,pn:null,pot:{it:[],rdy:'',done:''},card:null,ev:null};
