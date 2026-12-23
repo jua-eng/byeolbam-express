@@ -122,3 +122,9 @@ TAILS.push({n:'네잎클로버 날개',at:6,cost:14,x:(g,w)=>{for(const s of [-1
   for(let y=-11;y<=11;y++)for(let x=-11;x<=11;x++){if(!in_(x,y))continue;const v=(x*S-y*C)/r,u=(x*C+y*S)/r,e=!in_(x-1,y)||!in_(x+1,y)||!in_(x,y-1)||!in_(x,y+1);px(g,Math.floor(24.5+s*(cx+x)),cy+y,1,1,e?CLV.o:Math.abs(u)<.1&&v<.6?CLV.w:Math.abs(v-Math.abs(u)*.7+.15)<.1?CLV.d:v>.35?CLV.G:CLV.g)}}}});
 /* 옷에 딸린 꽁무니: 꼬리를 따로 달지 않았을 때 옷과 함께 그린다 */
 const LITO=OUTFITS.findIndex(o=>o.lit);
+/* 마린 캡틴 모자: 하얗게 부푼 윗부분, 파란 닻, 노란 띠와 금단추, 반들반들한 까만 챙 */
+HATS.push({n:'마린 캡틴 모자',at:2,cost:12,x:g=>{const O='#7f8ea8',W='#ffffff',S='#d3ddec';[7,12,14,15,16,16,16,15,14,13].forEach((w,j)=>{px(g,24-w-1,2+j,w*2+3,1,O);px(g,24-w,2+j,w*2+1,1,W);if(j>1)px(g,24+w-3-(j>6?2:0),2+j,j>6?5:3,1,S)});px(g,17,1,15,1,O);px(g,14,11,21,1,S);
+  rowsAt(g,20,2,['...B...','..B.B..','...B...','.BBBBB.','...B...','B..B..B','BB.B.BB','.BBBBB.','...B...'],{B:'#2448c8'});
+  px(g,11,12,27,1,'#14161e');px(g,11,13,27,3,'#f2dd5c');px(g,11,13,27,1,'#fff4a6');px(g,11,15,27,1,'#cfae34');px(g,34,13,3,3,'#a8761c');px(g,34,13,2,2,'#ffe9a0');px(g,11,16,27,1,'#14161e');
+  [14,15,14,11].forEach((w,j)=>px(g,24-w,17+j,w*2+1,1,'#1c1f2a'));px(g,13,18,9,1,'#6a7288');px(g,15,19,4,1,'#474d60')}});
+

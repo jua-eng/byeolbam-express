@@ -2,15 +2,15 @@
 const SEAH=480,PIER=[344,424,34,132],DECK=[284,552,154,60];
 /* 다리 위인가: 물이지만 걸을 수 있다 */
 function onPier(x,y){return line().k===2&&(x>348&&x<374&&y>416&&y<560||x>290&&x<432&&y>560&&y<606)}
-function pierBg(g){const [x,y,w,h]=PIER,[a,b,c,d]=DECK,r=rng(12),D='#7d5236',M='#a97a52',L='#c99a6c',K='#4a2f22';
+function pierBg(g,top){const [x,y,w,h]=PIER,[a,b,c,d]=DECK,r=rng(12),D='#7d5236',M='#a97a52',L='#c99a6c',K='#4a2f22';
   // 물에 비친 그늘과 기둥
-  g.fillStyle='rgba(20,50,90,.28)';g.fillRect(x+4,y,w,h);g.fillRect(a+5,b+8,c,d+4);for(let i=y+6;i<y+h;i+=30)for(const X of [x-3,x+w-3]){px(g,X,i,6,18,K);px(g,X+1,i,2,18,D);px(g,X-1,i-2,8,3,L)}
+  if(!top){g.fillStyle='rgba(20,50,90,.28)';g.fillRect(x+4,y,w,h);g.fillRect(a+5,b+8,c,d+4)}for(let i=y+6;i<y+h;i+=30)for(const X of [x-3,x+w-3]){px(g,X,i,6,18,K);px(g,X+1,i,2,18,D);px(g,X-1,i-2,8,3,L)}
   for(const [X,Y] of [[a-1,b+d-6],[a+c-6,b+d-6],[a+c/2|0,b+d-6]]){px(g,X,Y,7,18,K);px(g,X+1,Y,3,18,D)}
   const plank=(X,Y,W,H)=>{px(g,X-1,Y-1,W+2,H+2,K);for(let j=0;j<H;j+=6){const q=r();px(g,X,Y+j,W,5,q<.3?mix(M,'#000000',.08):q<.6?M:mix(M,'#ffffff',.08));px(g,X,Y+j,W,1,L);px(g,X,Y+j+5,W,1,D);px(g,X+2,Y+j+2,1,1,K);px(g,X+W-3,Y+j+2,1,1,K);if(q<.4)px(g,X+6+r()*(W-16),Y+j+3,5,1,D)}};plank(x,y-6,w,h+8);plank(a,b,c,d);
   px(g,a,b+d,c,4,D);px(g,a,b+d+3,c,1,K);
   // 밧줄 난간
   for(const X of [x-2,x+w-2]){for(let i=y+4;i<y+h-8;i+=30){px(g,X,i-9,4,12,K);px(g,X+1,i-9,2,11,L)}for(let i=y;i<y+h-14;i++)px(g,X+1,i-6+Math.round(Math.sin(((i-y)%30)/30*Math.PI)*3),1,1,'#e8d8b0')}}
-function pierFoam(g,t){const [a,b,c,d]=DECK;for(let i=0;i<9;i++){const q=(t/1500+i*.31)%1;px(g,a+4+i*17,b+d+6+q*5,8-q*4,1,`rgba(255,255,255,${.7*(1-q)})`)}for(let i=0;i<5;i++)for(const X of [PIER[0]-6,PIER[0]+PIER[2]+1])px(g,X+Math.sin(t/500+i)*1,446+i*26,5,1,'rgba(255,255,255,.55)')}
+function pierFoam(g,t){const [a,b,c,d]=DECK;for(let i=0;i<9;i++){const q=(t/1500+i*.31)%1;px(g,a+4+i*17,b+d+6+q*5,8-q*4,1,`rgba(255,255,255,${.7*(1-q)})`)}for(let i=0;i<5;i++)for(const X of [PIER[0]-10,PIER[0]+PIER[2]+5])px(g,X+Math.sin(t/500+i)*1,446+i*26,5,1,'rgba(255,255,255,.55)')}
 {const base=villageObjs;villageObjs=k=>{const a=base(k),O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,x,y,w,h,k,...e});if(k===2){
   O_('divehut','잠수 가게','다리 끝의 작은 오두막. 잠수복과 헬멧을 판다.',280,508,66,66,{act:'divehut',dep:20});
   O_('fishspot','낚시터','다리 끝에서는 바다 한가운데까지 줄이 닿는다.',366,580,30,15,{act:'fish',dep:9,i:2});

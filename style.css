@@ -316,3 +316,5 @@ body:not(.on) .wallet{display:none}
 .bk[data-b=fish]{background:#23506e;box-shadow:0 24px 60px #000a,inset 0 0 0 2px #d9b56d,inset 0 0 0 5px #1a3d56}.bk[data-b=fish] .bkc{background:#2a6284;box-shadow:inset 0 0 0 10px #215070,inset 0 0 0 12px #d9b56d}.bk[data-b=fish] .bkh h2{color:#1f5878}
 .bk[data-b=bug]{background:#39603a;box-shadow:0 24px 60px #000a,inset 0 0 0 2px #d9b56d,inset 0 0 0 5px #2a4a2c}.bk[data-b=bug] .bkc{background:#457346;box-shadow:inset 0 0 0 10px #37603a,inset 0 0 0 12px #d9b56d}.bk[data-b=bug] .bkh h2{color:#34603a}
 .dx .rpic canvas{width:84px;height:auto;image-rendering:pixelated}.bk[data-b=fish] .rpic{background:#8cc4dc}.bk[data-b=bug] .rpic{background:#b4d49a}.bk .dx.un .rpic{background:#c9b797}.dx .dtx{margin:3px 0 6px;font-size:14px;color:#5a3f2c;word-break:keep-all}@media(max-width:760px){.dx .rpic canvas{width:60px}}
+/* 닫기 단추가 늘 오른쪽 위에 붙어 있는 머리줄 */
+.dlgh{position:sticky;top:-20px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-20px -20px 8px;padding:14px 16px 10px 20px;background:var(--panel);border-bottom:1px solid var(--line)}.dlgh h2{margin:0}

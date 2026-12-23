@@ -1,12 +1,12 @@
 /* ===== 벚꽃마을 아래쪽 공원: 얼굴 구멍 포토존, 휘날리는 꽃잎 ===== */
-const PHB=530,PHY=PHB-16,PHG=35,PHS=[
+const PHB=510,PHY=PHB-16,PHG=35,PHS=[
   {n:'곰과 꿀벌 포토존',x:248,a:['bear','bee']},
   {n:'봄 소풍 포토존',x:392,a:['bunny','cat','dog','panda']},
   {n:'숲속 친구들 포토존',x:12,a:['fox','chick','sheep','frog','racc','bear2']}].map((q,i)=>({...q,i,w:q.a.length*PHG+12,s:q.a.map((_,j)=>q.x+6+PHG*j+(PHG>>1))}));
 const phOf=(x,y)=>G.room==='st'&&line().k===4&&Math.abs(y-PHY)<3?PHS.find(b=>b.s.some(s=>Math.abs(s-x)<4)):null,phAt=(x,y)=>!!phOf(x,y);
 const PHC={bear:['#b07a48','#e6c090','#6a4326'],bear2:['#f4efe8','#ffffff','#9a8f9c'],bee:['#f6c83e','#fff0b0','#6a4a1c'],bunny:['#fbe9ee','#ffffff','#b98598'],cat:['#8d8a9c','#e9e6f0','#4a4658'],dog:['#e3a860','#fff0d8','#80522a'],panda:['#ffffff','#ffffff','#3a3644'],fox:['#e8803c','#fff0e0','#8a4018'],chick:['#ffe066','#fff6c0','#b08424'],sheep:['#ffffff','#fff6ee','#a79ab4'],frog:['#86c45c','#e0f4b8','#3f7030'],racc:['#9a90a0','#efe8ee','#4a4252']};
 /* 동물 하나: 얼굴 자리는 나중에 뚫는다. cx는 가운데, b는 팻말 바닥 */
-function phAnimal(g,cx,b,k){const [c,l,o]=PHC[k],hy=b-35,ov=(x,y,rx,ry,q)=>{for(let j=-ry;j<=ry;j++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-(j/(ry+.4))**2)));px(g,x-w,y+j,w*2+1,1,q)}},both=(x,y,rx,ry,q)=>{for(const s of [-1,1])ov(cx+s*x,y,rx,ry,q)},ear=(w,h,x,q,p)=>{for(const s of [-1,1])for(let j=0;j<h;j++){const z=Math.max(1,Math.round(w*(j+1)/h));px(g,cx+s*x-(z>>1)-1,hy-11-h+j,z+2,1,o);px(g,cx+s*x-(z>>1),hy-11-h+j,z,1,q);if(j>3&&z>4)px(g,cx+s*x-(z>>1)+2,hy-11-h+j,z-4,1,p)}};
+function phAnimal(g,cx,b,k){const [c,l,o]=PHC[k],hy=b-35,ov=(x,y,rx,ry,q)=>{for(let j=-ry;j<=ry;j++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-(j/(ry+.4))**2)));px(g,x-w,y+j,w*2+1,1,q)}},both=(x,y,rx,ry,q)=>{for(const s of [-1,1])ov(cx+s*x,y,rx,ry,q)},ear=(w,h,x,q,p)=>{for(const s of [-1,1])for(let j=0;j<h;j++){const z=Math.max(1,Math.round(w*(j+1)/h));px(g,cx+s*x-(z>>1)-1,hy-11-h+j,z+2,1,o);px(g,cx+s*x-(z>>1),hy-11-h+j,z,1,q);if(j>3&&z>4)px(g,cx+s*x-(z>>1)+2,hy-11-h+j,z-4,1,p)}for(const s of [-1,1]){const l=cx+s*x-(w>>1);px(g,l-1,hy-11,w+2,9,o);px(g,l,hy-11,w,9,q)}};
   if(k==='bee'){both(17,b-19,6,8,'#9ab8d0');both(17,b-19,5,7,'#e4f4ff')}
   if(k==='fox'){ov(cx+14,b-10,5,9,o);ov(cx+14,b-10,4,8,c);ov(cx+14,b-16,3,3,l)}if(k==='racc')for(let i=0;i<5;i++)px(g,cx-18,b-19+i*3,6,3,i%2?o:c);
   // 귀

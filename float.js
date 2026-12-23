@@ -33,7 +33,7 @@ ICON.dtube=['...yyy..','...ykyoo','...yyy..','.yyyyyy.','yyOkkOyy','yOkkkkOy','y
 const SEAR=[22,698,444,622],TBR=[184,376,168,186];
 const onSea=(x,y)=>line().k===2&&!line().moving&&y>432&&x>4&&x<SUBW-4&&!onPier(x,y);
 /* 튜브가 떠 있을 수 있는 자리 */
-const tubeOk=(x,y)=>G.room==='onsen'?x>=TBR[0]&&x<=TBR[1]&&y>=TBR[2]&&y<=TBR[3]:x>=SEAR[0]&&x<=SEAR[1]&&y>=SEAR[2]&&y<=SEAR[3]&&!(x>PIER[0]-26&&x<PIER[0]+PIER[2]+26&&y<DECK[1])&&!(x>DECK[0]-26&&x<DECK[0]+DECK[2]+26&&y>DECK[1]-10)&&!(x>250&&x<372&&y>486); // 마지막은 잠수 가게 뒤
+const tubeOk=(x,y)=>G.room==='onsen'?x>=TBR[0]&&x<=TBR[1]&&y>=TBR[2]&&y<=TBR[3]:x>=SEAR[0]&&x<=SEAR[1]&&y>=SEAR[2]&&y<=SEAR[3]&&!(x>DECK[0]-26&&x<DECK[0]+DECK[2]+26&&y>DECK[1]-10)&&!(x>250&&x<372&&y>486)&&!(x>446&&y>484); // 끝의 둘은 잠수 가게 뒤와 고래 분수 자리
 const around=(x,y,ok,R_=360)=>{if(ok(x,y))return[x,y];for(let r=4;r<R_;r+=4)for(let i=0;i<32;i++){const a=i/32*TAU,X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r;if(ok(X,Y))return[X,Y]}return null};
 /* 내려설 뭍: 내린 뒤에도 튜브에 손이 닿는 물가여야 한다 */
 const landAt=(x,y)=>around(x,y,(a,b)=>a>16&&a<SUBW-16&&b>140&&b<SEAR[3]&&!solid(a,b)&&(b<424||onPier(a,b))&&!!around(a,b,tubeOk,45));
@@ -87,14 +87,14 @@ PUBS.push(()=>({tb:G.tube?[G.tube.r,G.tube.v,G.tube.x,G.tube.y,G.tube.f]:null,tu
 /* 그림: 뒤쪽 고리, 사람, 앞쪽 고리 차례로 겹친다 */
 let tubeC=null;
 function tubeArt(){if(tubeC)return tubeC;const mk=front=>{const c=mkc(76,46),g=c.getContext('2d'),X=32,Y=30,Q='#8a5a18',y_='#ffd75e',L='#fff0a8',D='#e8b23a',d='#c98a24';
-    const inn=(x,y,rx,ry,o)=>(x/rx)**2+((y-o)/ry)**2<=1,ring=(x,y)=>{for(let k=0;k<=6;k++)if(inn(x,y,24,9,k))return!inn(x,y,13,4,-1);return false};
+    const inn=(x,y,rx,ry,o)=>(x/rx)**2+((y-o)/ry)**2<=.99,ring=(x,y)=>{for(let k=0;k<=6;k++)if(inn(x,y,24,9,k))return!inn(x,y,13,4,-1);return false};
     for(let y=-12;y<=18;y++)for(let x=-26;x<=26;x++){if(!ring(x,y)||front!==(y>0))continue;const edge=!ring(x-1,y)||!ring(x+1,y)||!ring(x,y-1)||!ring(x,y+1);px(g,X+x,Y+y,1,1,edge?Q:y>10?d:y>7?D:y<-5||y>1&&y<4&&Math.abs(x)<19?L:y_)}
     if(front){// 날개와 꼬리, 머리
       rowsAt(g,X-10,Y+4,['.ooooooo..','oDDDDDDDoo','.oDDDDDDo.','..oooooo..'],{o:Q,D:'#ffe58a'});
-      rowsAt(g,X-29,Y-6,['oo.....','oyoo...','oyyyoo.','.oyyyyo','..ooooo'],{o:Q,y:y_});
-      rowsAt(g,X+14,Y-20,['.....ooooooo.....','...oolllyyyyoo...','..ollyyyyyyyyyo..','.olyyyyyyyyyyyo..','.olyyyyykkyykkyo.','.oyyyyyykwyykwyo.','.oyyyyyyyyyyyyrrr','.oyyyyypprrrrrrrr','.odyyyypprRRRRRr.','..odyyyyyyrrrro..','...oddyyyyyyyo...','...oyyyyyyyyo....','...oyyyyyyyyo....','..oyyyyyyyyyo....','..odyyyyyyyyo....','..oddyyyyyydo....','...oodddddoo.....'],{o:Q,y:y_,l:L,d:D,k:'#2a2020',w:'#ffffff',r:'#f08a3c',R:'#c8602a',p:'#ffb0a0'})}return c};return tubeC=[mk(false),mk(true)]}
-function tubeDraw(g,x,y,f,t,mid){const [A,B]=tubeArt(),b=Math.round(Math.sin(t/680+x*.02)*1.4),r=Math.sin(t/900+y)*.025;px(g,x-30,y+13,60,2,'rgba(20,60,90,.18)');for(let i=0;i<3;i++){const w=Math.sin(t/520+i*2)*3;px(g,x-34+i*4-w,y+11+i*2,20,1,'rgba(255,255,255,.55)');px(g,x+12-i*3+w,y+11+i*2,22,1,'rgba(255,255,255,.55)')}
-  const lay=c=>{g.save();g.translate(Math.round(x),Math.round(y+b));if(f<0)g.scale(-1,1);g.rotate(r);g.drawImage(c,-32,-30);g.restore()};lay(A);mid?.(b);lay(B);px(g,x-20,y+b+14,40,1,'rgba(255,255,255,.75)')}
+      rowsAt(g,X-29,Y-7,['oo.......','oyoo.....','oyyyoo...','.oyyyyooo','.oyyyyyyy','..oyyyyyy','...oyyyyy','....yyyyy','....yyyyy'],{o:Q,y:y_});
+      rowsAt(g,X+12,Y-20,['.....ooooooo.....','...oolllyyyyoo...','..ollyyyyyyyyyo..','.olyyyyyyyyyyyo..','.olyyyyykkyykkyo.','.oyyyyyykwyykwyo.','.oyyyyyyyyyyyyrrr','.oyyyyypprrrrrrrr','.odyyyypprRRRRRr.','..odyyyyyyrrrro..','...oddyyyyyyyo...','...oyyyyyyyyo....','...oyyyyyyyyo....','..oyyyyyyyyyo....','..odyyyyyyyyo....','..oyyyyyyyyyo....','.oyyyyyyyyyyo....','oyyyyyyyyyyyo....','yyyyyyyyyyyyo....','yyyyyyyyyyyyo....','.yyyyyyyyyyyo....','..yyyyyyyyyyo....','...yyyyyyyyyo....'],{o:Q,y:y_,l:L,d:D,k:'#2a2020',w:'#ffffff',r:'#f08a3c',R:'#c8602a',p:'#ffb0a0'})}return c};return tubeC=[mk(false),mk(true)]}
+function tubeDraw(g,x,y,f,t,mid){const [A,B]=tubeArt(),b=Math.round(Math.sin(t/680+x*.02)*1.4);px(g,x-30,y+13,60,2,'rgba(20,60,90,.18)');for(let i=0;i<3;i++){const w=Math.sin(t/520+i*2)*3;px(g,x-34+i*4-w,y+11+i*2,20,1,'rgba(255,255,255,.55)');px(g,x+12-i*3+w,y+11+i*2,22,1,'rgba(255,255,255,.55)')}
+  const lay=c=>{g.save();g.translate(Math.round(x),Math.round(y+b));if(f<0)g.scale(-1,1);g.drawImage(c,-32,-30);g.restore()};lay(A);mid?.(b);lay(B);px(g,x-20,y+b+14,40,1,'rgba(255,255,255,.75)')}
 DRAW.dtube=(g,o,t)=>tubeDraw(g,22,16,o.f,t);
 function tubeRide(g,sp,x,y,f,t,o,look,held){const skin=SKINS[look.s][1];tubeDraw(g,x,y,f,t,b=>{g.save();g.beginPath();g.rect(x-34,y-70,68,76+b);g.clip();drawChar(g,sp,x-f*3,y+7+b,f,t,{noShadow:1,sq:pokeSq(o.pid),dance:o.dance});g.restore();pokeMark(g,x-f*3,y+7+b,o.pid)});const X=x-f*3,Y=y+4;
   if(o.blush){px(g,X-11,Y-13,5,2,'rgba(240,96,96,.8)');px(g,X+7,Y-13,5,2,'rgba(240,96,96,.8)')}if(o.show)showDraw(g,X,Y,t,o.show,skin);else if(o.cheer)cheerDraw(g,X,Y,o.pid,skin,t);else if(!toolDraw(g,X,Y,f,o,look,t)&&o.hold)held(X,Y,f,o.hold,look);if(o.wet)wetDraw(g,X,Y,t)}

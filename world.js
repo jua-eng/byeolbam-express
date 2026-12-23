@@ -132,8 +132,8 @@ function villageBg(k){
   if(k===2)pierBg(g);
   return vC[k]=c;
 }
-function villageWater(g,k,t){const V=VIL[k],[x,y,w,h]=V.water;if(k===2){const s=Math.sin(t/900)*3;for(let i=0;i<w;i+=8)px(g,i,y+3+s+Math.sin(i/30)*2,8,2,'#ffffff')}
-  for(let i=0;i<(k===0?4:k===2?56:18);i++){const q=k===0||k===3,X=x+(q?40:4)+(i*61+Math.sin(t/800+i)*8)%(w-(q?100:20)),Y=y+10+i*(k===2?37:11)%(h-18);px(g,X,Y,6+i%4*3,1,V.w[1])}
+function villageWater(g,k,t){const V=VIL[k],[x,y,w,h]=V.water;if(k===2){const s=Math.sin(t/900)*3;for(let i=0;i<w;i+=8)if(!overPier(i,y,8))px(g,i,y+3+s+Math.sin(i/30)*2,8,2,'#ffffff')}
+  for(let i=0;i<(k===0?4:k===2?56:18);i++){const q=k===0||k===3,X=x+(q?40:4)+(i*61+Math.sin(t/800+i)*8)%(w-(q?100:20)),Y=y+10+i*(k===2?37:11)%(h-18);if(k!==2||!overPier(X,Y,16))px(g,X,Y,6+i%4*3,1,V.w[1])}
   if(k===2)pierFoam(g,t);
   if(k===1)for(let i=0;i<6;i++)px(g,(i*120+t/80)%720,y+16+i%3*6,5,3,'#ffcf87');if(k===4)for(let i=0;i<26;i++)px(g,(i*61+t/70+Math.sin(t/900+i)*4)%720,y+9+i*13%30,3,2,i%4?'#ffc2d4':'#fff0f5')}
 DRAW.house=(g,o,t)=>{const V=VIL[o.k],w=o.w,h=o.h,R=V.roof,sn=o.k===0;px(g,5,26,w-10,h-26,V.wall);for(let y=30;y<h;y+=6)px(g,5,y,w-10,1,mix(V.wall,'#000000',.13));

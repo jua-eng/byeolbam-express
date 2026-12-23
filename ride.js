@@ -48,7 +48,7 @@ FRS.push(p=>{const d=p.rz,r=d?.[0],R=RIDES[r];if(!Array.isArray(d)||!R||d[7]!==G
   const h=num(d[8],0,9e15);if(h){const was=F.rdH;F.rdH=h+off;if(P.mg?.r===r&&was!==F.rdH)rdDuet(r)}
   if(!n||n<q.n)return;if(n===q.n){if(q.my&&T-q.my<900&&q.dw>0&&num(d[9],-9,9,0)>0&&Math.abs(d[6]+off-q.t)>5){const c=rdAt(r,T);Object.assign(q,{a:c.a%TAU,w:c.w,g:Math.min(R.max,Math.max(q.g,g)+Math.min(q.dw,d[9])),t:T,oa:0,ow:0,my:0});return}if(g<=q.g+.001)return}
   const b=rdAt(r,T);RS[r]={...q,n,a:num(d[3],-TAU,TAU,0),w:num(d[4],0,R.max,0),g,t:Math.min(T,num(d[6],0,9e15)+off),oa:0,ow:0,ot:T,my:0};if(!q.n)return;const a=rdRaw(r,T);Object.assign(RS[r],{oa:R.om&&b.w<.05?0:rdWrap(b.a-a.a),ow:b.w-a.w})});
-MENUS.push(m=>P.mg?[[`힘껏 ${P.mg.r==='vk'?'구른다':'민다'} (E)`,mgPress],[`${josa(RIDES[P.mg.r].n,'에서','에서')} 내려온다`,mgOff]]:m);
+MENUS.push(m=>P.mg?[[`힘껏 ${RIDES[P.mg.r].verb==='구르기'?'구른다':'민다'} (E)`,mgPress],[`${josa(RIDES[P.mg.r].n,'에서','에서')} 내려온다`,mgOff]]:m);
 const rdAct=r=>o=>[[`${RIDES[r].n}에 올라탄다`,()=>rdOn(r)],['옆에서 힘껏 밀어 준다',()=>{rdPush(r,RIDES[r].by);clack(.4);puff(P.x+P.face*12,P.y-12,RIDES[r].c,8);log(`${josa(RIDES[r].n,'을','를')} 힘껏 밀었다.`)}],['살펴본다',tell(o.n,o.d)]];
 for(const r in RIDES)ACT['rd'+r]=rdAct(r);
 /* 돌아가는 판은 각도마다 한 번만 그려 두고 꺼내 쓴다 */
