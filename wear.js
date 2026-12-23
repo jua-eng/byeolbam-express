@@ -46,4 +46,6 @@ TAILS.push(
   {n:'치즈 고양이 꼬리',at:5,cost:8,x:tail(CATP,{o:'#7a4420',f:q=>q>.88?'#fff0d8':(q*9|0)%2?'#c8752c':'#eda04e'},catR)},
   {n:'하얀 고양이 꼬리',at:5,cost:8,x:tail(CATP,{o:'#8d7f98',f:q=>q>.88?'#f7c6d4':'#f4f1f6'},catR)},
   {n:'여우 꼬리',at:11,sp:6,x:tail([[28,41],[34,41],[39,38],[41,32],[40,25]],{o:'#6a2f1c',f:q=>q>.72?'#fff3e2':'#d9703a'},q=>1.2+Math.sin(Math.min(1,q*1.12)*Math.PI*.86+.1)*3.2,.8)},
-  {n:'요정 날개',at:13,sp:8,x:wing});
+  {n:'요정 날개',at:13,sp:8,x:wing},
+  // 토끼 꼬리: 동그란 솜뭉치. tw가 있으면 천천히 살랑이는 대신 쫑긋쫑긋 두 번씩 튄다
+  {n:'토끼 꼬리',at:0,cost:6,tw:1,x:(g,w)=>rowsAt(g,34,w?34:36,w?['...oooo...','..owwwwo..','.owwwwwwo.','owwwwwwwso','owwwwwwwso','owwpwwwsso','owwwwwpsso','.owwwwsso.','..osssso..','...oooo...']:['..oo.oo...','.owwowwoo.','owwwwwwwwo','owwwwwwwso','owwpwwwwso','owwwwwpsso','.owwwwssso','..ossssoo.','...oooo...'],{o:'#8d7f98',w:'#ffffff',s:'#d9d3e6',p:'#f7d3dd'})});

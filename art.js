@@ -94,7 +94,9 @@ function framesOf(src){ // 서기, 왼발, 오른발, 눈 감기
 /* 꼬리와 날개는 몸 뒤에. 두 자세를 번갈아 살랑인다 */
 /* 방울 목걸이: 걸을 때마다 방울이 좌우로 흔들린다 */
 function belled(s,B){return s.belled||={...s,tails:null,f:s.f.map((im,i)=>{const c=mkc(N,N),g=c.getContext('2d');g.drawImage(im,0,0);B(g,[0,-2,2,0][i]);return c})}}
-function sprite(look,art){const r=normLook(look).r,B=SCARVES[normLook(look).n].bell;let s=bodySprite(look,art);if(s&&B)s=belled(s,B);if(!r||!s)return s;const m=s.tails||={};return m[r]||={...s,...Object.fromEntries(['f','g'].map((k,w)=>[k,s.f.map(im=>{const c=mkc(N,N),g=c.getContext('2d');TAILS[r].x(g,w);g.drawImage(im,0,0);return c})]))}}
+/* 토끼 꼬리: 잠깐 가만히 있다가 짧게 두 번 쫑긋. 걸을 때는 더 자주 */
+const twitch=(t,walk)=>{const q=t%(walk?520:1500);return q<130||q>250&&q<380};
+function sprite(look,art){const r=normLook(look).r,B=SCARVES[normLook(look).n].bell;let s=bodySprite(look,art);if(s&&B)s=belled(s,B);if(!r||!s)return s;const m=s.tails||={};return m[r]||={...s,tw:TAILS[r].tw,...Object.fromEntries(['f','g'].map((k,w)=>[k,s.f.map(im=>{const c=mkc(N,N),g=c.getContext('2d');TAILS[r].x(g,w);g.drawImage(im,0,0);return c})]))}}
 function bodySprite(look,art){
   const l=normLook(look),key=(art||'')+lookKey(l);let s=sprC.get(key);if(s)return s;
   if(!BASE_IMG.short)return null;
@@ -116,7 +118,7 @@ function drawChar(g,sp,x,y,face,t,o={}){
   if(o.sleep)fr=3;
   g.save();g.translate(x,y-49+dy);
   if(o.lie){g.translate(0,30);g.rotate(-Math.PI/2);g.scale(1,1)}else g.scale(face<0?-1:1,1);
-  g.drawImage((sp.g&&Math.floor(t/(o.walk?220:620)+x*.01)%2?sp.g:sp.f)[fr],-25,0);g.restore();
+  g.drawImage((sp.g&&(sp.tw?twitch(t+x*9,o.walk):Math.floor(t/(o.walk?220:620)+x*.01)%2)?sp.g:sp.f)[fr],-25,0);g.restore();
 }
 /* 프로필 얼굴: 머리 부분만 크게 */
 function drawFace(cv,sp){const g=cv.getContext('2d');cv.width=cv.height=40;g.clearRect(0,0,40,40);if(sp)g.drawImage(sp.f[0],5,4,40,40,0,0,40,40)}

@@ -33,6 +33,8 @@ HATS.push(
     const ear=(x,rows)=>rows.forEach((r,j)=>[...r].forEach((c,i)=>{const h={o,w:W,s,p,q}[c];if(h)px(g,x+i,j,1,1,h)}));
     ear(14,['..ooo..','.owwwo.','.owwwso','owwpwso','owppwso','owppwso','owppwso','owpqwso','owpqwso','owpqwso','.owqwso','.owqwso','.owwwso','.owwwso']);
     ear(28,['........','..oooo..','.owwwwoo','.owwwwso','owwppsoo','owppwwso','owppwoso','owppwooo','owpqwso.','owpqwso.','owqwwso.','owqwso..','owwwso..','owwwso..']);
+    // 귀 아랫부분을 머리띠까지 이어 붙인다: 왼쪽 귀는 14~20칸, 오른쪽 귀는 28~33칸
+    for(const [a,b] of [[14,20],[28,33]])for(let x=a;x<=b;x++){const y1=Math.round(13+((x-24.5)/13.5)**2*7);for(let y=14;y<y1;y++)px(g,x,y,1,1,x===a||x===b?o:x===b-1?s:W)}
     // 털방울: 가장자리가 보송보송하고 가운데에 분홍 발바닥
     for(const f of [0,1])['...o.oo...','..owwwwo..','.owwwwwwo.','owwpwwpwwo','owwwwwwwso','owwppppwso','owppqqppso','owwppppsso','.owwwwsso.','..osssso..','...oo.o...'].forEach((r,j)=>[...r].forEach((c,i)=>{const h={o,w:W,s,p,q}[c];if(h)px(g,f?35+i:5+i,19+j,1,1,h)}))}},
   {n:'갓',at:1,cost:10,x:g=>{px(g,18,5,13,10,'#1c1b26');px(g,18,5,13,1,'#4a4858');px(g,18,13,13,1,'#a8323e');px(g,6,15,37,2,'#1c1b26');px(g,10,17,1,14,'#ecc568');px(g,38,17,1,14,'#ecc568')}},
