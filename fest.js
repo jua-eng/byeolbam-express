@@ -34,33 +34,36 @@ function fallDraw(g,sp,x,y,f,at,t,roll){const e=Date.now()-at,q=clamp(Math.min(e
   if(q===1)for(let i=0;i<3;i++){const a=t/260+i*TAU/3;const X=x-f*13+Math.cos(a)*13,Y=y-30+Math.sin(a)*4;px(g,X-1,Y,3,1,'#ffe58a');px(g,X,Y-1,1,3,'#ffe58a')}}
 
 /* ===== 널뛰기 =====
+   널은 둘이고 NBS가 하나씩 맡는다. 누가 어느 널에 있는지는 서 있는 x로 안다(nolI).
    굴러서 상대를 띄우는 쪽이 nj=[번호, 높이, 연속, 판정]을 보낸다. 받은 쪽은 떠올랐다가, 판에 닿는 순간 E를 맞춰 다시 상대를 띄운다 */
-const NX=114,NY=418,NARM=40,NB={seq:0,h:18,cb:0,down:-1,fly:null,k:0,last:0};let myNj=0,best=0;
-const nolGhost=()=>ghosts().find(q=>q.st==='nol'&&q.own&&q.side===-P.nol?.side);
-const nolCrew=s=>findF(()=>F.room==='st'&&(s?live().nl===s:!!live().nl)); // 널에 올라 있는 친구
+const NXS=[114,654],NY=418,NARM=40,NBS=NXS.map(()=>({seq:0,h:18,cb:0,down:-1,fly:null,k:0,last:0}));let myNj=0,best=0;
+const nolI=x=>x>(NXS[0]+NXS[1])/2?1:0,myNol=()=>P.nol?.i||0;
+const nolGhost=()=>ghosts().find(q=>q.st==='nol'&&q.own&&q.side===-P.nol?.side&&nolI(q.x)===myNol());
+const nolCrew=(s,i=myNol())=>findF(()=>F.room==='st'&&nolI(F.x)===i&&(s?live().nl===s:!!live().nl)); // i번 널에 올라 있는 친구
 const nolMate=()=>{if(!P.nol)return null;return nolCrew(-P.nol.side)||nolGhost()||null};
-const nolArc=s=>{const f=NB.fly;if(!f||f.side!==s)return 0;const q=clamp((Date.now()-f.at)/f.dur,0,1);return f.h*4*q*(1-q)};
-const nolUp=s=>s?(NB.fly?.side===s?Math.max(nolArc(s),1):s===NB.down?1:9):0;
-const upAt=(s,y)=>s?{dx:0,dy:-nolUp(s)}:y?{dx:0,dy:-yUp(y)}:null;
-ACT.nol=o=>{const taken=fOf(nolCrew())?.name;return[[taken?`${taken}의 맞은편에 올라선다`:'널에 올라선다',nolOn],['살펴본다',tell(o.n,'판에 닿는 순간 발을 구르면 상대가 더 높이 뜬다. 열 번 이으면 폭죽이 터진다.')]]};
-function nolOn(){const a=nolCrew(-1),b=nolCrew(1);if(a&&b)return toast(`${fOf(a).name}, ${josa(fOf(b).name,'이','가')} 뛰는 중이에요. 끝나면 올라가요`);if(P.carry)putDown();const s=a?1:b?-1:P.x<NX?-1:1;standUp();P.fish=P.go=null;P.hold&&!P.hold.n&&(P.hold=null);keys.clear();P.nol={side:s,press:0,land:0};P.x=NX+s*NARM;P.y=NY;P.face=-s;NB.fly=null;NB.h=18;NB.cb=0;NB.down=s;best=0;log('널에 올라섰다. 둘이 다 오르면 E로 시작한다.');if(!F)nolCall();pushPresence(1);renderUI()}
-function nolCall(){const q=ghosts().find(q=>!['carried','pit','nol'].includes(q.st));if(!q||!P.nol)return;palTake(q);gLeave(q);if(q.room!=='st'){q.room='st';q.x=88;q.y=142}q.hold=null;q.follow=0;q.goal='';q.next=null;q.side=-P.nol.side;q.label='널뛰기하러 오는 중';gTo(q,NX+q.side*NARM,NY+6);q.then=()=>{if(!P.nol)return;q.st='nol';q.side=-P.nol.side;q.x=NX+q.side*NARM;q.y=NY;q.f=-q.side;q.label='널을 뛰는 중';gSay(q,'시작!');renderUI()};q.until=0;gSay(q,'같이 뛰자!')}
-function nolOff(){if(!P.nol)return;if(NB.fly?.side===P.nol.side){P.nol.off=1;return}P.nol=null;P.y=NY+11;NB.fly=null;if(best>2)log(`널뛰기에서 ${best}번 이어 뛰었다.`);save();pushPresence(1);renderUI()}
-function nolLaunch(s,h){NB.fly={side:s,at:Date.now(),h,dur:520+h*11};NB.down=-s;NB.last=Date.now();clack(.4);bell(hz(2+h/5),0,.09,.25);puff(NX-s*NARM,NY,'#c9b38a',5)}
-const nolPosOf=s=>()=>{const y=NY-nolUp(s);return{x:NX+s*NARM,y}};
-/* s쪽이 k 판정으로 굴러 상대를 띄운다 */
-function nolStomp(s,k){NB.h=k===0?Math.min(74,NB.h+9):k===1?Math.min(74,NB.h+3):Math.max(14,NB.h*.55);NB.cb=k===2?0:NB.cb+1;NB.seq++;judge(nolPosOf(s),k,NB.cb);nolLaunch(-s,NB.h);nolBonus();if(F&&(s===P.nol?.side||nolMate()?.o))myNj=[NB.seq,Math.round(NB.h),NB.cb,k,s];pushPresence(1)}
-function nolBonus(){best=Math.max(best,NB.cb);if(!NB.cb||NB.cb%5)return;if(P.nol)feel(3,6);addFire(NX+R(60)-30,NB.cb%10?R(5):5);if(!P.nol)return;if(NB.cb%10===0){withF(nolCrew(-P.nol.side),()=>friendUp(2));G.won+=1;log(`널뛰기 ${NB.cb}번 연속! 은화 한 닢이 튀어나왔다.`);toast(`${NB.cb}번 연속!`);ding();save()}}
-function nolPress(){const p=P.nol,n=Date.now();if(!p)return;const m=nolMate();if(!m)return toast(F?'친구 한 명이 맞은편에 올라와야 해요':'맞은편에 누가 올라와야 해요');
-  if(NB.fly?.side===p.side){if(!p.press)p.press=n;return}
+const nolArc=(s,i)=>{const f=NBS[i].fly;if(!f||f.side!==s)return 0;const q=clamp((Date.now()-f.at)/f.dur,0,1);return f.h*4*q*(1-q)};
+const nolUp=(s,x)=>{if(!s)return 0;const i=nolI(x),B=NBS[i];return B.fly?.side===s?Math.max(nolArc(s,i),1):s===B.down?1:9};
+const upAt=(s,y,x)=>s?{dx:0,dy:-nolUp(s,x)}:y?{dx:0,dy:-yUp(y)}:null;
+ACT.nol=o=>{const i=o.i|0,taken=fOf(nolCrew(0,i))?.name;return[[taken?`${taken}의 맞은편에 올라선다`:'널에 올라선다',()=>nolOn(i)],['살펴본다',tell(o.n,'판에 닿는 순간 발을 구르면 상대가 더 높이 뜬다. 열 번 이으면 폭죽이 터진다.')]]};
+function nolOn(i=nolI(P.x)){const a=nolCrew(-1,i),b=nolCrew(1,i),NX=NXS[i],B=NBS[i];if(a&&b)return toast(`${fOf(a).name}, ${josa(fOf(b).name,'이','가')} 뛰는 중이에요. 다른 널로 가거나, 끝나면 올라가요`);if(P.carry)putDown();const s=a?1:b?-1:P.x<NX?-1:1;standUp();P.fish=P.go=null;P.hold&&!P.hold.n&&(P.hold=null);keys.clear();P.nol={i,side:s,press:0,land:0};P.x=NX+s*NARM;P.y=NY;P.face=-s;B.fly=null;B.h=18;B.cb=0;B.down=s;best=0;log('널에 올라섰다. 둘이 다 오르면 E로 시작한다.');if(!F)nolCall();pushPresence(1);renderUI()}
+function nolCall(){const q=ghosts().find(q=>!['carried','pit','nol'].includes(q.st));if(!q||!P.nol)return;const X=()=>NXS[myNol()]-P.nol.side*NARM;palTake(q);gLeave(q);if(q.room!=='st'){q.room='st';q.x=88;q.y=142}q.hold=null;q.follow=0;q.goal='';q.next=null;q.side=-P.nol.side;q.label='널뛰기하러 오는 중';gTo(q,X(),NY+6);q.then=()=>{if(!P.nol)return;q.st='nol';q.side=-P.nol.side;q.x=X();q.y=NY;q.f=-q.side;q.label='널을 뛰는 중';gSay(q,'시작!');renderUI()};q.until=0;gSay(q,'같이 뛰자!')}
+function nolOff(){if(!P.nol)return;const B=NBS[P.nol.i];if(B.fly?.side===P.nol.side){P.nol.off=1;return}P.nol=null;P.y=NY+11;B.fly=null;if(best>2)log(`널뛰기에서 ${best}번 이어 뛰었다.`);save();pushPresence(1);renderUI()}
+function nolLaunch(i,s,h){const B=NBS[i];B.fly={side:s,at:Date.now(),h,dur:520+h*11};B.down=-s;B.last=Date.now();clack(.4);bell(hz(2+h/5),0,.09,.25);puff(NXS[i]-s*NARM,NY,'#c9b38a',5)}
+const nolPosOf=(i,s)=>()=>{const x=NXS[i]+s*NARM;return{x,y:NY-nolUp(s,x)}};
+/* 내 널에서 s쪽이 k 판정으로 굴러 상대를 띄운다 */
+function nolStomp(s,k){const i=myNol(),B=NBS[i];B.h=k===0?Math.min(74,B.h+9):k===1?Math.min(74,B.h+3):Math.max(14,B.h*.55);B.cb=k===2?0:B.cb+1;B.seq++;judge(nolPosOf(i,s),k,B.cb);nolLaunch(i,-s,B.h);nolBonus(i);if(F&&(s===P.nol?.side||nolMate()?.o))myNj=[B.seq,Math.round(B.h),B.cb,k,s];pushPresence(1)}
+function nolBonus(i){const cb=NBS[i].cb,mine=P.nol?.i===i;if(mine)best=Math.max(best,cb);if(!cb||cb%5)return;if(mine)feel(3,6);addFire(NXS[i]+R(60)-30,cb%10?R(5):5);if(!mine)return;if(cb%10===0){withF(nolCrew(-P.nol.side),()=>friendUp(2));G.won+=1;log(`널뛰기 ${cb}번 연속! 은화 한 닢이 튀어나왔다.`);toast(`${cb}번 연속!`);ding();save()}}
+function nolPress(){const p=P.nol,n=Date.now();if(!p)return;const B=NBS[p.i],m=nolMate();if(!m)return toast(F?'친구 한 명이 맞은편에 올라와야 해요':'맞은편에 누가 올라와야 해요');
+  if(B.fly?.side===p.side){if(!p.press)p.press=n;return}
   if(p.land){const d=n-p.land;p.land=0;return nolStomp(p.side,d<=100?0:1)}
-  if(!NB.fly&&n-NB.last>1500){NB.h=12;NB.cb=0;nolStomp(p.side,1)}}
-function nolStep(){const p=P.nol,n=Date.now();if(!p){const f=NB.fly;if(f&&n>=f.at+f.dur){NB.fly=null;NB.down=f.side;if(G.room==='st')clack(.2)}return}if(G.room!=='st'||line().k!==1){P.nol=null;return}P.x=NX+p.side*NARM;P.y=NY;P.face=-p.side;const f=NB.fly;if(!nolMate())p.land=0;
-  if(f&&n>=f.at+f.dur){NB.fly=null;NB.down=f.side;NB.last=n;clack(.3);if(p.off)return nolOff();const m=nolMate();if(!m){NB.cb=0;return}
+  if(!B.fly&&n-B.last>1500){B.h=12;B.cb=0;nolStomp(p.side,1)}}
+function nolStep(){const p=P.nol,n=Date.now();NBS.forEach((B,i)=>{const f=B.fly;if(p?.i!==i&&f&&n>=f.at+f.dur){B.fly=null;B.down=f.side;if(G.room==='st')clack(.2)}});if(!p)return;
+  if(G.room!=='st'||line().k!==1){P.nol=null;return}const B=NBS[p.i];P.x=NXS[p.i]+p.side*NARM;P.y=NY;P.face=-p.side;const f=B.fly;if(!nolMate())p.land=0;
+  if(f&&n>=f.at+f.dur){B.fly=null;B.down=f.side;B.last=n;clack(.3);if(p.off)return nolOff();const m=nolMate();if(!m){B.cb=0;return}
     if(f.side===p.side){const L=f.at+f.dur,e=p.press?L-p.press:0;if(p.press){p.press=0;nolStomp(p.side,e<=100?0:e<=210?1:2)}else p.land=L}
     else if(m.o){const q=Math.random();nolStomp(f.side,q<.55?0:q<.92?1:2)}}
   if(p.land&&n-p.land>210){p.land=0;if(nolMate())nolStomp(p.side,2)}}
-DRAW.nol=(g,o,t)=>{const c=52,y=14,d=NB.down;px(g,c-9,y-2,18,7,'#b8473f');px(g,c-9,y-2,18,2,'#e2705f');for(let x=-52;x<52;x++){const h=Math.round(-x*d/52*5);px(g,c+x,y-4-h,1,3,Math.abs(x)>46?'#e2505f':x%13?'#d9a45e':'#b27c40');px(g,c+x,y-1-h,1,1,'#7a5030')}for(const x of [-47,40])px(g,c+x,y-4-Math.round(-x*d/52*5),8,1,'#ffd98a')};
+DRAW.nol=(g,o,t)=>{const c=52,y=14,d=NBS[o.i|0].down;px(g,c-9,y-2,18,7,'#b8473f');px(g,c-9,y-2,18,2,'#e2705f');for(let x=-52;x<52;x++){const h=Math.round(-x*d/52*5);px(g,c+x,y-4-h,1,3,Math.abs(x)>46?'#e2505f':x%13?'#d9a45e':'#b27c40');px(g,c+x,y-1-h,1,1,'#7a5030')}for(const x of [-47,40])px(g,c+x,y-4-Math.round(-x*d/52*5),8,1,'#ffd98a')};
 
 /* ===== 폭죽 ===== */
 let fires=[],myFw=0,seenFw=0,fwAt=0,fFwAt=0,fFwC=null;
@@ -76,7 +79,7 @@ function festSky(g,r){const t=performance.now();fires=fires.filter(f=>t-f.at<250
 /* ===== 그리기, 매 프레임 ===== */
 function festDraw(g,t,r){if(r==='st')for(const b of bugs()){g.fillStyle=`rgba(40,30,20,${.16*b.a})`;g.beginPath();g.ellipse(b.x,b.y,4,1.4,0,0,TAU);g.fill();bugDraw(g,b.x,b.y-b.z,b.k,t+b.key*70,b.a)}
   freed=freed.filter(b=>t-b.at<4000);for(const b of freed){const e=(t-b.at)/1000;bugDraw(g,b.x+Math.sin(e*3)*16,b.y-e*24,b.k,t,Math.min(1,4-e))}
-  if(P.nol&&r==='st'){const p=P.nol,f=NB.fly;if(f?.side===p.side){const l=f.at+f.dur-Date.now(),w=8+clamp(l/18,0,40),ok=l<210;g.strokeStyle=ok?'#fff3a0':'rgba(255,255,255,.65)';g.lineWidth=ok?2:1;g.beginPath();g.ellipse(P.x,NY,w,w*.32,0,0,TAU);g.stroke()}}}
+  if(P.nol&&r==='st'){const p=P.nol,f=NBS[p.i].fly;if(f?.side===p.side){const l=f.at+f.dur-Date.now(),w=8+clamp(l/18,0,40),ok=l<210;g.strokeStyle=ok?'#fff3a0':'rgba(255,255,255,.65)';g.lineWidth=ok?2:1;g.beginPath();g.ellipse(P.x,NY,w,w*.32,0,0,TAU);g.stroke()}}}
 function festStep(dt){nolStep();yankStep(dt);const sayIn=(k,s)=>{if(s&&CS[k].last!==s){CS[k].last=s;if(Date.now()-s.at<2000){CS[k].a.unshift({t:s.t,at:Date.now()});CS[k].a.length=Math.min(5,CS[k].a.length)}}};sayIn('m',mySay);eachF(()=>sayIn('f',fsay));
   if(P.fall&&!fallen()){P.fall=0;pushPresence(1);renderUI()}}
 function festGhost(q,now,L){if(q.yank){const y=q.yank,e=clamp((now-y.at)/YD,0,1);if(now>=y.at){q.x=y.x0+(y.x1-y.x0)*e;q.y=y.y0+(y.y1-y.y0)*e;q.st=''}if(e>=1){q.yank=null;q.until=now+1800;q.label='어리둥절한 중'}return true}if(q.st==='fall'){if(now-q.fallAt<1600)return true;q.st='';q.until=now+1200;return false}
@@ -84,14 +87,14 @@ function festGhost(q,now,L){if(q.yank){const y=q.yank,e=clamp((now-y.at)/YD,0,1)
   if(!P.nol&&q.label==='널뛰기하러 오는 중'){q.path=[];q.then=null;q.label='둘러보는 중'}return false}
 const festPub=()=>({sw:mySw,bk:myBk,fl:fallen()?P.roll?2:1:0,nl:P.nol?.side||0,nj:myNj,fw:myFw,ps:myPs,hk:myHk,bf:G.bf&&G.bf.v===line().v?[G.bf.v,...G.bf.k.slice(-8)]:0});
 function festFriend(p,first){const B=Array.isArray(p.bk)?p.bk:[0],bk=num(B[0],0,1e9),sw=num(p.sw,0,1e9),nj=Array.isArray(p.nj)?p.nj:null,fw=Array.isArray(p.fw)?p.fw:null;
-  if(first){seenBk=bk;wasFl=p.fl;seenSw=sw;fSw=0;seenFw=fw?num(fw[0],0,1e9):0;if(nj)NB.seq=Math.max(NB.seq,num(nj[0],0,1e9));CS.f.a=[];seenPs=num(p.ps?.[0],0,1e9);seenHk=num(p.hk?.[0],0,1e9);fCast=null;fYank=null}
+  const nI=nolI(F.x),B_=NBS[nI];if(first){seenBk=bk;wasFl=p.fl;seenSw=sw;fSw=0;seenFw=fw?num(fw[0],0,1e9):0;if(nj)B_.seq=Math.max(B_.seq,num(nj[0],0,1e9));CS.f.a=[];seenPs=num(p.ps?.[0],0,1e9);seenHk=num(p.hk?.[0],0,1e9);fCast=null;fYank=null}
   toolFriend(p);prankFriend(p,first);waterFriend(p,first);
   if(sw>seenSw)fSw=Date.now();seenSw=sw;if(p.fl&&!wasFl)fFall=Date.now();wasFl=p.fl;
   if(bk>seenBk&&F.room===G.room){if(B.includes(G.pid)&&!fallen())fallDown();for(const c of crew)if(c!==cur&&B.includes(fOf(c).pid)&&posOf(c))bonk(posOf(c))}seenBk=bk;
   if(fw&&fw[0]>seenFw){seenFw=num(fw[0],0,1e9);if(F.room==='st'&&G.room==='st'){addFire(F.x+F.f*8,num(fw[1],0,5)|0);fFwAt=Date.now();fFwC=cur;fireDuo()}}
-  if(P.nol&&p.nl===P.nol.side&&role()===1){if(crew.some(c=>c!==cur&&fOf(c).room==='st'&&fOf(c).p.nl===-P.nol.side)){P.nol=null;P.y=NY+11;toast('두 사람이 먼저 올라섰어요')}else{P.nol.side*=-1;NB.down*=-1}pushPresence(1)}
-  if(nj){const s=num(nj[0],0,1e9),tie=s===NB.seq&&NB.seq&&Array.isArray(myNj)&&myNj[0]===s&&role()===1&&P.nol&&NB.fly&&NB.fly.side!==P.nol.side;if(s>NB.seq||tie){NB.seq=s;if(P.nol&&p.nl){NB.h=num(nj[1],10,80,18);NB.cb=num(nj[2],0,1e6)|0;P.nol.press=P.nol.land=0;if(tie)myNj=0;judge(nolPosOf(-P.nol.side),num(nj[3],0,2)|0,NB.cb);nolLaunch(P.nol.side,NB.h);nolBonus()}
-    else if(!P.nol&&p.nl&&!first&&F.room==='st'&&G.room==='st'){NB.h=num(nj[1],10,80,18);NB.cb=num(nj[2],0,1e6)|0;const s_=nj[4]===-p.nl?-p.nl:p.nl;judge(nolPosOf(s_),num(nj[3],0,2)|0,NB.cb);nolLaunch(-s_,NB.h);nolBonus()}}}}
+  if(P.nol?.i===nI&&F.room==='st'&&p.nl===P.nol.side&&role()===1){if(crew.some(c=>c!==cur&&fOf(c).room==='st'&&nolI(fOf(c).x)===nI&&fOf(c).p.nl===-P.nol.side)){P.nol=null;P.y=NY+11;toast('두 사람이 먼저 올라섰어요')}else{P.nol.side*=-1;B_.down*=-1}pushPresence(1)}
+  if(nj&&p.nl&&F.room==='st'){const s=num(nj[0],0,1e9),on_=P.nol?.i===nI,tie=on_&&s===B_.seq&&B_.seq&&Array.isArray(myNj)&&myNj[0]===s&&role()===1&&B_.fly&&B_.fly.side!==P.nol.side;if(s>B_.seq||tie){B_.seq=s;const h=num(nj[1],10,80,18),cb=num(nj[2],0,1e6)|0,k=num(nj[3],0,2)|0;if(on_){B_.h=h;B_.cb=cb;P.nol.press=P.nol.land=0;if(tie)myNj=0;judge(nolPosOf(nI,-P.nol.side),k,cb);nolLaunch(nI,P.nol.side,h);nolBonus(nI)}
+    else if(!first&&G.room==='st'){B_.h=h;B_.cb=cb;const s_=nj[4]===-p.nl?-p.nl:p.nl;judge(nolPosOf(nI,s_),k,cb);nolLaunch(nI,-s_,h);nolBonus(nI)}}}}
 
 /* ===== 말풍선 쌓기: 새 말이 아래에 뜨고, 이전 말은 옅어지며 위로 밀려 올라간다 ===== */
 const CS={m:{a:[],last:null},f:{a:[],last:null}},CLIFE=9000,CA=[1,.68,.48,.34,.24];
