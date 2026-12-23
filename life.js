@@ -105,7 +105,12 @@ function gHop(q){ // 목표 칸까지 문을 지나 한 칸씩
   const r=q.room,g=q.goal;if(r===g){q.goal='';return}const nm=rname(g),jc=(nm.charCodeAt(nm.length-1)-0xac00)%28;q.label=`${nm}${jc&&jc!==8?'으로':'로'} 가는 중`;
   if(r==='st'){gTo(q,88,142);q.then=()=>{q.room='cabin';q.x=520;q.y=136}}
   else{const i=ORDER.indexOf(r),t=g==='st'?ORDER.indexOf('cabin'):ORDER.indexOf(g);if(g==='st'&&r==='cabin'){gTo(q,520,136);q.then=()=>{q.room='st';q.x=88;q.y=142}}else{const d=t>i?1:-1;gTo(q,d>0?roomW(r)-13:13,AIS[r]);q.then=()=>{q.room=ORDER[i+d];q.x=d>0?14:roomW(q.room)-14;q.y=AIS[q.room]}}}}
-function ghostStep(dt){const now=Date.now(),L=line();for(const q of ghosts()){if(npcHeld({t:'ghost',gh:q})&&q.room===G.room){q.walk=false;q.until=Math.max(q.until,now+300);continue}if(!q.own){palStep(q,dt,now,L);continue}if(ghostPlay(q,dt,now,L))continue;
+/* 내가 다가가면 5초쯤 멈춰 서서 나를 본다. 바로 옆에 있는 동안은 조금 더 기다려 주고, 그 뒤에는 잠깐 동안 다시 멈추지 않는다 */
+function gCalm(q,now,L){const d=q.room===G.room&&!P.lie?Math.hypot(P.x-q.x,(P.y-q.y)*1.2):999;
+  if(q.follow||q.yank||P.nol||L.moving&&q.room==='st'||['carried','pit','snow','nol','fall'].includes(q.st)){q.calm=0;return false}
+  if(q.calm){if(d<34)q.calm=Math.min(Math.max(q.calm,now+5000),q.calm0+3e4);if(now>=q.calm||d>150){q.calm=0;q.calmNo=now+5000}return !!q.calm}
+  if(d<62&&now>(q.calmNo||0)){q.calm0=now;q.calm=now+5000;return true}return false}
+function ghostStep(dt){const now=Date.now(),L=line();for(const q of ghosts()){if(npcHeld({t:'ghost',gh:q})&&q.room===G.room){q.walk=false;q.until=Math.max(q.until,now+300);continue}if(gCalm(q,now,L)&&!q.own)palTake(q);if(!q.own){palStep(q,dt,now,L);continue}if(ghostPlay(q,dt,now,L))continue;if(q.calm){q.until=Math.max(q.until,now+300);if(!q.st){q.walk=false;q.f=P.x>=q.x?1:-1;continue}if(!q.path.length)continue}
   if(q.room==='st'&&L.moving){q.room='cabin';q.x=480;q.y=153;q.path=[];q.then=null;q.goal='';gStay(q,2000,'열차에 올라타는 중')}
   if(q.hold){if(q.hold.n<3&&now>q.sip&&!q.path.length){q.hold.n++;q.hold.at=now;q.sip=now+3200}else if(q.hold.n>=3&&now>q.sip-1600){gSay(q,isDrink(q.hold.k)?'캬~':'냠',1800);q.hold=null}}
   if(q.follow){if(now>q.follow){q.follow=0;gLeave(q);gSay(q,'♪')}else{gFollow(q,dt,now);continue}}
