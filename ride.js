@@ -28,7 +28,7 @@ const rdSync=()=>{if(rdV===G.trn.v)return;rdV=G.trn.v;for(const r in RS)RS[r]=rd
 function rdPush(r,dw){rdSync();const T=rdTime(),q=RS[r],c=rdAt(r,T),g=c.s<RDT?q.g:c.w;RS[r]={...q,n:q.n+1,a:RIDES[r].om&&c.w<.04?0:c.a%TAU,w:c.w,g:clamp(g+dw,0,RIDES[r].max),t:T,oa:0,ow:0,dw,my:T};rdLast=r;pushPresence(1)}
 function rdOn(r){if(!playable()||!rdHere(r))return;const R=RIDES[r],T=rdTaken(r),s=rdAt(r),far=k=>Math.min(3,...T.map(t=>Math.min((k-t+6)%6,(t-k+6)%6))),d=k=>{const p=R.pos(k,s);return Math.hypot(p.x-P.x,p.y-P.y)},L=[0,1,2,3,4,5].filter(i=>!T.includes(i)).sort((i,j)=>r==='vk'?Math.abs(i-2.4)-Math.abs(j-2.4):far(j)-far(i)||d(i)-d(j));if(!L.length)return toast('여섯 자리가 다 찼어요');
   standUp();P.fish=P.go=null;P.mg={r,i:L[0],cb:0,at:0,top:0};rdLast=r;bell(hz(7),0,.07,.3);log(R.on);toast(R.tip);pushPresence(1);renderUI()}
-function mgOff(){if(!P.mg)return;const r=P.mg.r,R=RIDES[r],fast=rdAt(r).w>R.max*.5;P.mg=null;P.x=R.x+(P.x<R.x?-1:1)*24;P.y=R.y+R.out;if(fast){emote('dizzy');log(R.off)}pushPresence(1);renderUI()}
+function mgOff(){if(!P.mg)return;const r=P.mg.r,R=RIDES[r],fast=rdAt(r).w>R.max*.5,mx=P.mg.mx||0;P.mg=null;P.x=R.x+(P.x<R.x?-1:1)*24;P.y=R.y+R.out;if(r==='mg'&&mx>.7)tpSpin(mx/R.max);else if(fast){emote('dizzy');log(R.off)}pushPresence(1);renderUI()}
 function mgPress(){const q=P.mg,n=Date.now();if(!q||n-q.at<280)return;const r=q.r,R=RIDES[r],s=rdAt(r),at=()=>P.mg&&{x:P.x,y:P.y-4};q.at=n;
   if(s.w<R.low){rdPush(r,R.st);clack(.3);judge(at,1,0);return}
   const k=R.err(q.i,s);if(k<2&&n-(q.ok||0)<R.gap(s))return;if(k<2){q.ok=n;RS[r].ht=n;rdDuet(r)}q.cb=k<2?q.cb+1:0;judge(at,k,q.cb);rdPush(r,R.up[k]);
@@ -39,7 +39,7 @@ const R_=i=>[0,14,6,20,6,14,0][i];
 STEPS.push(()=>{rdSync();const m={};for(const r in RIDES)if(rdHere(r))m[r]=rdAt(r);
   const q=P.mg;if(q&&!m[q.r])P.mg=null;else if(q){const r=q.r,R=RIDES[r],s=m[r];if(P.rid||P.yank||P.lie||P.sit||P.pit||fallen()||iced())P.mg=null;else{
     if(crew.some(c=>{const f=fOf(c),z=f.room==='st'&&rdSlot(f.p);return z&&z[0]===r&&z[1]===q.i&&f.pid<G.pid})){const T=rdTaken(r),f=[0,1,2,3,4,5].find(i=>!T.includes(i));if(f===undefined)return mgOff();q.i=f;pushPresence(1)}
-    const p=R.pos(q.i,s);P.x=p.x;P.y=p.y;P.face=p.f;P.walk=false;if(s.w>R.hi&&!q.top){q.top=1;log(R.top);emote('whee');feel(0,8);if(rdTaken(r).length)nearUp(2)}}}
+    const p=R.pos(q.i,s);P.x=p.x;P.y=p.y;P.face=p.f;P.walk=false;q.mx=Math.max(q.mx||0,s.w);if(s.w>R.hi&&!q.top){q.top=1;log(R.top);emote('whee');feel(0,8);if(rdTaken(r).length)nearUp(2)}}}
   eachF(()=>{const z=F.room==='st'?rdSlot(F.p):null;if(!z||!m[z[0]]||!Fpos)return;const p=RIDES[z[0]].pos(z[1],m[z[0]]);F.x=Fpos.x=p.x;F.y=Fpos.y=p.y;F.f=p.f})});
 Object.assign(EMO,{dizzy:'어질어질~',whee:'꺄아아~!'});
 PUBS.push(()=>{const r=P.mg?.r||(RS[rdLast]?.n?rdLast:'');if(!r||G.room!=='st')return{rz:null};const q=RS[r],ck={};for(const c of crew)withF(c,()=>{if(Math.abs(skew)<1e14)ck[F.pid]=Math.round(skew/10)*10});return{rz:[r,P.mg?P.mg.i:-1,q.n,+q.a.toFixed(3),+q.w.toFixed(3),+q.g.toFixed(3),Math.round(q.t),G.trn.v,q.ht,q.dw],ck}});

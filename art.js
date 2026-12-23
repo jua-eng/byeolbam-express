@@ -126,7 +126,9 @@ function drawChar(g,sp,x,y,face,t,o={}){
   if(o.sleep)fr=3;
   g.save();g.translate(x,y-49+dy);
   if(o.lie){g.translate(0,30);g.rotate(-Math.PI/2);g.scale(1,1)}else g.scale((face<0?-1:1)*(o.sq||1),1);
-  g.drawImage((sp.g&&(sp.tw?twitch(t+x*9,o.walk):Math.floor(t/(o.walk?220:620)+x*.01)%2)?sp.g:sp.f)[fr],-25,0);g.restore();
+  const im=(sp.g&&(sp.tw?twitch(t+x*9,o.walk):Math.floor(t/(o.walk?220:620)+x*.01)%2)?sp.g:sp.f)[fr];
+  // 휘청거릴 때(lean): 발은 두고 위로 갈수록 한 칸씩 밀어서, 기울여도 도트가 뭉개지지 않는다
+  if(o.lean){const k=o.lean*(face<0?-1:1),at=j=>Math.round(k*(49-j)/40);for(let j=0;j<50;){let e=j+1;while(e<50&&at(e)===at(j))e++;g.drawImage(im,0,j,50,e-j,-25+at(j),j,50,e-j);j=e}}else g.drawImage(im,-25,0);g.restore();
 }
 /* 프로필 얼굴: 머리 부분만 크게 */
 function drawFace(cv,sp){const g=cv.getContext('2d');cv.width=cv.height=40;g.clearRect(0,0,40,40);if(sp)g.drawImage(sp.f[0],5,4,40,40,0,0,40,40)}
