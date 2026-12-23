@@ -34,7 +34,7 @@ const idx=(v,a)=>Number.isInteger(v)&&v>=0&&v<a.length?v:0;
 const off=(v,a,b)=>Number.isInteger(v)?Math.max(a,Math.min(b,v)):0;
 const paintHat=(g,l)=>{g.save();g.translate(l.x||0,l.y||0);HATS[l.t].x?.(g);g.restore()};
 const SCARVES=[{n:'없음'}],TAILS=[{n:'없음'}];
-const normLook=l=>({b:l?.b==='long'?'long':'short',h:idx(l?.h,HAIRS),e:idx(l?.e,EYES),s:idx(l?.s,SKINS),o:idx(l?.o,OUTFITS),t:idx(l?.t,HATS),x:off(l?.x,-14,14),y:off(l?.y,-8,20),n:idx(l?.n,SCARVES),r:idx(l?.r,TAILS)}); // x, y: 모자를 옮긴 칸 수
+const normLook=l=>({b:l?.b==='long'?'long':'short',h:idx(l?.h,HAIRS),e:idx(l?.e,EYES),s:idx(l?.s,SKINS),o:idx(l?.o,OUTFITS),t:HATS[idx(l?.t,HATS)].gone?0:idx(l?.t,HATS),x:off(l?.x,-14,14),y:off(l?.y,-8,20),n:idx(l?.n,SCARVES),r:idx(l?.r,TAILS)}); // x, y: 모자를 옮긴 칸 수
 /* 몸(옷·손)은 38줄 아래의 숏컷 밑그림과 같다. 장발은 그 바깥이라 옷 색도 장식도 닿지 않는다 */
 const bodyAt=i=>i/4>=38*N&&BASE_IMG.short.data[i+3]>0;
 const clothAt=i=>{const d=BASE_IMG.short.data;return bodyAt(i)&&d[i]===d[i+1]};
