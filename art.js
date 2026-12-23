@@ -313,6 +313,20 @@ function platBg(k){ // k: 0~3 역, 'sub' 지하철 승강장. 위쪽은 비워 �
 
 /* ===== 물건 ===== */
 const shade=(g,x,y,w)=>{g.fillStyle='rgba(5,8,20,.3)';g.beginPath();g.ellipse(x,y,w,3,0,0,TAU);g.fill()};
+/* 고양이 매점 주인: 치즈 고양이. e=1이면 눈을 감는다. 가운데(x=22)를 기준으로 좌우가 같다 */
+const shopCatC=[];
+function shopCat(e){e=e?1:0;if(shopCatC[e])return shopCatC[e];const mk=()=>{const c=document.createElement('canvas');c.width=45;c.height=34;return[c,c.getContext('2d')]},[S,g]=mk(),[A,h]=mk(),O='#8a4a22',C='#f4ad62',D='#d9853a',W='#fff3e2';
+  const ov=(g,x,y,rx,ry,c)=>{for(let j=-ry;j<=ry;j++){const w=Math.round(rx*Math.sqrt(1-(j/(ry+.4))**2));px(g,x-w,y+j,w*2+1,1,c)}},two=(g,x,y,w,q,c)=>{px(g,x,y,w,q,c);px(g,45-x-w,y,w,q,c)};
+  // 귀, 얼굴, 몸
+  for(let y=1;y<12;y++){const q=y-1,a=Math.round(10-q*.2),r=Math.min(19,Math.round(10.5+q*.95));two(g,a,y,r-a+1,1,C)}ov(g,22,14,14,9,C);ov(g,22,32,11,9,C);
+  for(const [a,b] of [[-1,0],[1,0],[0,-1],[0,1]])h.drawImage(S,a,b);h.globalCompositeOperation='source-in';px(h,0,0,45,34,O);h.globalCompositeOperation='source-over';h.drawImage(S,0,0);
+  for(let y=4;y<9;y++)two(h,Math.round(11.4-(y-4)*.2),y,Math.min(4,y-2),1,'#ffa9a4');
+  // 줄무늬, 턱 아래 그늘, 목걸이와 방울, 앞치마
+  px(h,22,5,1,5,D);two(h,18,5,2,3,D);two(h,8,13,3,1,D);two(h,8,16,3,1,D);
+  px(h,14,24,17,1,D);px(h,15,25,15,2,'#d0444c');two(h,14,27,2,7,'#24366b');px(h,16,28,13,6,'#2f4788');px(h,16,28,13,1,'#e9eef6');px(h,21,25,3,3,GOLD);px(h,21,25,2,1,GOLDL);px(h,22,27,1,1,O);
+  // 얼굴
+  ov(h,22,19,6,3,W);if(e)two(h,13,15,4,1,'#33263a');else{two(h,14,12,3,4,'#33263a');px(h,14,12,1,2,'#ffffff');px(h,28,12,1,2,'#ffffff')}
+  two(h,11,17,3,2,'#ff9d8c');px(h,21,17,3,1,'#e0606c');px(h,22,18,1,1,'#e0606c');px(h,22,19,1,1,O);two(h,20,20,2,1,O);return shopCatC[e]=A}
 const DRAW={
   bed(g,o){const c=o.c||'#2f4a86';px(g,0,8,4,38,'#6b4630');px(g,72,18,4,28,'#6b4630');px(g,0,6,5,3,GOLD);px(g,71,16,5,3,GOLD);px(g,3,24,70,16,'#efe6d3');px(g,20,22,53,16,c);px(g,20,22,53,2,mix(c,'#ffffff',.3));px(g,20,34,53,1,GOLD);for(let x=28;x<70;x+=10)px(g,x,28,2,2,GOLD);px(g,5,18,15,8,'#fffaf0');px(g,5,24,15,2,'#d9ceb8');px(g,3,38,70,5,'#54351f')},
   chair(g,o){const c='#8b3a45',f=o.f;const X=f>0?0:0;g.save();if(f<0){g.translate(o.w,0);g.scale(-1,1)}px(g,0,4,6,30,c);px(g,1,2,5,3,mix(c,'#ffffff',.2));px(g,2,8,2,2,GOLD);px(g,2,15,2,2,GOLD);px(g,0,22,24,9,c);px(g,4,21,20,3,mix(c,'#ffffff',.22));px(g,1,31,3,6,'#4a2f20');px(g,20,31,3,6,'#4a2f20');g.restore()},
@@ -329,8 +343,11 @@ const DRAW={
   catshop(g,o,t){px(g,0,30,60,28,'#7a5136');px(g,0,30,60,3,'#a6764f');px(g,3,36,54,18,'#6b4630');for(const x of [6,24,42])px(g,x,39,12,11,'#84583b');px(g,8,41,8,6,'#5f8f63');px(g,26,41,8,6,'#c9594e');px(g,44,41,8,6,'#e2b655');
     // 차양
     for(let i=0;i<6;i++)px(g,i*10,-14,10,9,i%2?'#f3ecdc':'#a53a3a');for(let i=0;i<6;i++)px(g,i*10+1,-5,8,2,i%2?'#d9cfb8':'#7d2828');px(g,1,-5,2,36,'#54341f');px(g,57,-5,2,36,'#54341f');
-    // 고양이
-    const b=Math.floor(t/700)%2;g.save();g.translate(17,4+b);px(g,2,0,4,5,'#f0a860');px(g,20,0,4,5,'#f0a860');px(g,3,1,2,3,'#f3c0b0');px(g,21,1,2,3,'#f3c0b0');px(g,1,4,24,15,'#f0a860');px(g,4,12,18,7,'#fff3e2');px(g,10,4,2,4,'#c97b38');px(g,14,4,2,4,'#c97b38');const bl=t%4200<160;px(g,6,bl?11:9,3,bl?1:4,'#2a2020');px(g,17,bl?11:9,3,bl?1:4,'#2a2020');px(g,12,13,2,1,'#d2706a');px(g,3,19,20,9,'#24366b');px(g,12,20,2,2,GOLDL);g.restore();
+    // 고양이: 꼬리는 뒤에서 살랑, 앞발은 계산대 위에
+    const b=Math.floor(t/700)%2,tw=Math.round(Math.sin(t/520)*2),O_='#8a4a22',C_='#f4ad62';
+    for(const [m,c] of [[1,O_],[0,C_]])for(let i=0;i<13;i++){const q=i/12,x=19-q*8-Math.sin(q*3)*2+tw*q*q,y=28-i*1.2;px(g,Math.round(x)-1-m,Math.round(y)-1-m,3+m*2,3+m*2,!m&&i>9?'#fff3e2':!m&&i%5===3?'#d9853a':c)}
+    g.drawImage(shopCat(t%4200<160),8,-2+b);px(g,14,30,32,3,'#a6764f');
+    for(const x of [17,36]){px(g,x,28,7,5,O_);px(g,x+1,27,5,1,O_);px(g,x+1,28,5,4,'#fff3e2');px(g,x+2,30,1,2,'#e0b48c');px(g,x+4,30,1,2,'#e0b48c')}
     px(g,46,18,7,12,'#c9b98f');px(g,47,16,5,2,'#8a5a34');px(g,3,24,9,6,'#e9eef6')},
   samovar(g,o,t){px(g,0,20,22,22,'#6b4630');px(g,0,20,22,2,'#a6764f');px(g,5,4,12,14,GOLD);px(g,6,5,3,11,GOLDL);px(g,3,18,16,2,'#8f6a30');px(g,8,0,6,4,'#8f6a30');px(g,17,11,4,2,'#8f6a30');px(g,2,9,3,2,'#8f6a30');const s=Math.sin(t/500)*2;px(g,10+s,-6,2,3,'rgba(255,255,255,.45)');px(g,12-s,-11,2,3,'rgba(255,255,255,.3)')},
   planter(g,o,t){px(g,0,18,34,14,'#8a5c3c');px(g,0,18,34,2,'#b58258');px(g,2,15,30,4,'#4a3226');px(g,2,24,30,1,GOLD);
