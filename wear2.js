@@ -35,6 +35,14 @@ reHat('리본 해군 모자',g=>{sailorHat(g,'#2f4f8f',1);bow(g,29,10,'#e23f52')
 {const T=TAILS.find(q=>q.n==='토끼 꼬리'),x=T.x;T.x=behind_((g,w)=>{g.save();g.translate(-5,2);x(g,w);g.restore()})}
 
 /* ---------- 동물 머리띠 ---------- */
+/* 메이드 머리띠: 머리를 따라 둥글게 두른 검은 띠, 그 바깥으로 활짝 퍼진 흰 주름 프릴, 양 끝의 검은 리본. 가운데(x=24.5)를 기준으로 좌우가 같다 */
+function maidBand(g){const W=7,A=1.08,at=(x,y)=>{const dx=(x-24.5)/13.6,dy=(y-28)/12.6;return[Math.atan2(dx,-dy),Math.hypot(dx,dy)]},M={};
+  for(let y=0;y<30;y++)for(let x=0;x<50;x++){const [a,r]=at(x,y);if(Math.abs(a)>A||r<1)continue;const q=(a/A+1)/2*W,k=Math.abs(q%1-.5)*2,top=1.56-.15*k**2.4-(Math.abs(a)/A)**4*.08;if(r<1.07||r>top)continue;
+    // 주름 골은 띠에 가까울수록 짙고, 바깥으로 갈수록 옅어진다
+    const h=(r-1.07)/(top-1.07);M[y*50+x]=k>.8?(h<.5?'#aab2cc':'#c6cde0'):h<.18?'#c6cde0':k>.5&&h<.45?'#e4e8f2':'#ffffff'}
+  for(const i in M){const x=i%50,y=i/50|0;for(const [u,v] of [[-1,0],[1,0],[0,-1],[0,1]])if(!M[(y+v)*50+x+u]&&y+v>=0)px(g,x+u,y+v,1,1,'#8c95b4')}for(const i in M)px(g,i%50,i/50|0,1,1,M[i]);
+  for(let y=8;y<30;y++)for(let x=5;x<45;x++){const [a,r]=at(x,y);if(Math.abs(a)<A+.06&&r>=.93&&r<1.09)px(g,x,y,1,1,r>1.03?'#3d394c':'#1d1a26')}
+  for(const m of [0,1])rowsAt(g,m?37:6,21,['.oo.oo.','okkokko','.okkko.','..oko..','.oo.o..','.o..oo.','oo...o.'].map(r=>m?r:[...r].reverse().join('')),{o:'#15121c',k:'#3d394c'})}
 HATS.push(
   {n:'생쥐 머리띠',at:5,cost:9,x:g=>{earPair(g,12,9,8,'#a9a6b4','#f7b9c8',5);band(g,'#a9a6b4')}},
   {n:'강아지 머리띠',at:0,cost:9,x:g=>{band(g,'#d9a566');pair_(g,4,15,['....ooooo.','..oocccclo','.occcccclo','occcccccco','occcddcco.','occdddcco.','occddddo..','occddddo..','occdddco..','occdddco..','occccdco..','.occccco..','.occccoo..','..ooooo...'],{o:'#5a3420',c:'#c4864a',l:'#e6b47c',d:'#a4683a'});px(g,22,11,5,3,'#fff0d8');px(g,23,10,3,1,'#fff0d8')}},
@@ -48,7 +56,7 @@ HATS.push(
   {n:'양머리 수건',at:4,cost:4,x:g=>{const o='#8ba4c8',W='#ffffff',s='#dde6f4',b='#8db7dc';
     for(let x=11;x<38;x++){const y=Math.round(11+((x-24.5)/13.5)**2*6);px(g,x,y-1,1,7,o);px(g,x,y,1,5,W);px(g,x,y+3,1,1,b);px(g,x,y+5,1,1,s)}
     pair_(g,4,12,['...ooooo..','.oowwwwso.','owwooowwso','owowwwowso','owowsowoso','owowooowso','owswwwwsso','.osssssso.','..ooooooo.'],{o,w:W,s});}},
-  {n:'메이드 머리띠',at:8,cost:9,x:g=>{for(let x=10;x<39;x++){const y=Math.round(12+((x-24.5)/13.5)**2*7);px(g,x,y+2,1,2,'#23202c')}for(let x=11;x<38;x+=3){const y=Math.round(9+((x-24)/13.5)**2*7);px(g,x-1,y,5,4,'#9aa3c0');px(g,x,y-1,3,1,'#9aa3c0');px(g,x,y,3,4,'#ffffff');px(g,x+1,y+1,1,2,'#dfe5f2')}bow(g,33,14,'#2a2734');bow(g,7,14,'#2a2734')}},
+  {n:'메이드 머리띠',at:8,cost:9,x:g=>maidBand(g)},
   {n:'바니 머리띠',at:7,cost:11,x:g=>{const C={o:'#0f0d16',c:'#2c2936',l:'#565066',p:'#f08aa8',q:'#c85a7c'};pair_(g,14,0,['..ooo..','.occlo.','occpclo','ocppclo','ocppclo','ocppclo','ocppclo','ocppclo','ocppclo','ocppclo','ocppclo','.oppcco','.oppcco','.oqpcco'],C);band(g,'#2c2936');for(let x=15;x<21;x++){const e=Math.round(13+((x-24.5)/13.5)**2*7)+1,c=x===15||x===20?C.o:C.c;px(g,x,13,1,Math.max(1,e-13),c);px(g,49-x,13,1,Math.max(1,e-13),c)}for(const x of [16,17])for(const X of [x,49-x]){px(g,X,13,1,1,C.p);px(g,X,14,1,1,x===16?C.o:C.q)}}},
   {n:'사또 모자',at:1,cost:14,x:g=>{const k='#1c1b26',l='#45435a';[[13,3],[15,4],[17,5],[17,6],[17,7],[17,8],[17,9],[17,10]].forEach(([w,y])=>{px(g,25-(w+1)/2|0,y,w,1,k);px(g,(25-(w+1)/2|0)+2,y,2,1,l)});px(g,16,10,17,3,'#c4323e');px(g,16,10,17,1,'#e8646a');rowsAt(g,22,9,['.yyy.','yYYyy','yYryy','.yyy.'],{y:'#d9a53c',Y:'#fff0b0',r:'#d8434c'});
     px(g,8,13,33,3,k);px(g,5,14,39,2,k);px(g,8,13,33,1,l);
