@@ -109,23 +109,18 @@ function kissFx(a,me){const n=Date.now(),o=me?Fpos:P,to=me?myEmo?.to:fEmo?.to,ok
   if(ok&&o){kAt[me?'fb':'mb']=n+250;if(n-kissAt>8000){kissAt=n;friendUp(1);feel(6,8);log(me?`${F.name}에게 뽀뽀했다. 쪽!`:`${josa(F.name,'이','가')} 뽀뽀했다. 쪽!`)}}}
 
 /* ===== 딱밤 ===== flkBy: 때린 사람의 시작 시각, flkOn: 맞은 사람의 시각과 밀리는 쪽(둘 다 pid로 찾는다) */
-const flkBy={},flkOn={},FLKWAIT=420,FLKRED=6000;let flkDone=0;
+const flkBy={},flkOn={},FLKWAIT=110,FLKRED=6000;let flkDone=0;
 const flick=g=>closeUp('flick',g,q=>{flkHit(q.o.pid,q,P.face);flkDone=1;setTimeout(()=>gSay(q,pick(['아야!','으악, 내 이마!','너무해…'])),FLKWAIT)});
 function flkHit(pid,p,d){flkOn[pid]={at:Date.now()+FLKWAIT,d};setTimeout(()=>{if(p===P||p.room===undefined||p.room===G.room)puff(p.x-d*3,p.y-27,'#fff0b0',9);bell(hz(31),0,.1,.07);bell(hz(5),.01,.13,.1);clack(.25)},FLKWAIT)}
 function flickFx(me){const by=me?G.pid:F.pid,to=me?myEmo?.to:fEmo?.to,d=me?P.face:F.f;flkBy[by]=Date.now();if(!to)return;
   if(to===G.pid){const n=F.name;flkHit(to,P,d);setTimeout(()=>{emote('ouch');log(`${n}에게 딱밤을 맞았다! 아야.`)},FLKWAIT);return}
   const c=byPid(to);if(!c)return;withF(c,()=>{if(here()&&Fpos)flkHit(to,Fpos,d);if(me){flkDone=1;log(`${F.name}에게 딱밤을 때렸다. 딱!`)}});if(me)feel(4,3)}
-/* 맞은 순간 머리가 뒤로 젖혀졌다가 돌아온다 */
-const flkPush=pid=>{const q=flkOn[pid],e=q?Date.now()-q.at:-1;return e>=0&&e<320?q.d*6*(1-e/320):0};
-/* 때리는 손: 손가락을 이마 앞에서 당겼다가 튕긴다 */
-function flkHand(g,x,y,f,look,e){const S=SKINS[look.s],r=clamp(e/140,0,1),hit=e>FLKWAIT,sh=e>200&&!hit?Math.sin(e/14):0,hx=Math.round(x+f*(10+r*(hit?12:9))+sh),hy=Math.round(y-15-r*11),b=(a,c,w,h,col)=>px(g,f>0?hx+a:hx-a-w,hy+c,w,h,col);
-  const D='#5a3a30',arm=(w,c)=>{for(let i=0;i<5;i++)px(g,Math.round(x+f*(9+i*r*2.4))-w/2,Math.round(y-11-i*r*2.4)-w/2,w,w,c)},fin=hit?[[3,-1,6,2]]:[[2,-4,2,4],[0,-5,3,2]],P_=[[-3,-2,6,6],...fin];
-  arm(6,D);for(const [a,c,w,h] of P_)b(a-1,c-1,w+2,h+2,D);arm(4,S[1]);for(const q of P_)b(...q,S[1])}
+/* 때린 사람은 앞으로 움찔했다가 돌아오고, 맞은 사람은 뒤로 밀렸다가 돌아온다 */
+const flkPush=(pid,f)=>{const n=Date.now(),q=flkOn[pid],e=q?n-q.at:-1,w=n-(flkBy[pid]||0);return (e>=0&&e<320?q.d*6*(1-e/320):0)+(w<300?f*8*Math.min(1,w/80,(300-w)/140):0)};
 function flkMark(g,x,y,e){const a=clamp((FLKRED-e)/900,0,1);px(g,x-3,y-27,6,4,`rgba(232,72,72,${.8*a})`);px(g,x-2,y-28,4,1,`rgba(232,72,72,${.8*a})`);px(g,x-2,y-27,2,1,`rgba(255,205,195,${a})`);
   if(e<260){const r=5+e/26;for(let i=0;i<8;i++){const q=i/8*TAU;px(g,x+Math.cos(q)*r,y-26+Math.sin(q)*r,2,2,i%2?'#ffffff':'#ffd75e')}}}
-function flkDraw(g,list,look,x,y,f,o){const n=Date.now(),e=n-(flkBy[o.pid]||0),h=n-(flkOn[o.pid]?.at||0);if(o.lie||o.ride||o.pit||o.fall)return;
-  if(h>=0&&h<FLKRED)list.push({b:y+(o.sit?22:0)+.1,f:()=>flkMark(g,x,y-(o.up||0)+(o.bath?7:o.snow?-6:0),h)});
-  if(e<FLKWAIT+380&&!o.snow)list.push({b:y+30,f:()=>flkHand(g,x,y-(o.up||0)+(o.bath?7:0),f,look,e)})}
+function flkDraw(g,list,x,y,o){const h=Date.now()-(flkOn[o.pid]?.at||0);if(o.lie||o.ride||o.pit||o.fall)return;
+  if(h>=0&&h<FLKRED)list.push({b:y+(o.sit?22:0)+.1,f:()=>flkMark(g,x,y-(o.up||0)+(o.bath?7:o.snow?-6:0),h)})}
 
 /* ===== 낚싯대로 친구 낚기 ===== */
 ITEMS.rod=['낚싯대','손에 들고 F를 누르면 친구를 낚아 당긴다'];ICON.rod=['......nn','.....n.w','....n..w','...n...w','..n....w','.n....rr','nn....ww','n.......'];
