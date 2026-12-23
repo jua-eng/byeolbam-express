@@ -105,6 +105,10 @@ const kAt={m:0,f:0,mb:0,fb:0};let kissAt=0;
 /* 가까운 사람 옆으로 다가가서 k(뽀뽀, 딱밤)를 한다. g를 주면 접속하지 않은 친구에게 한다 */
 function closeUp(k,g,onG){if(P.lie||P.rid||P.pit||snwIn()||P.nol||fallen()||iced())return emote(k);const near_=q=>q&&Math.hypot(q.x-P.x,(q.y-P.y)*1.5)<90,c=g?null:[foc,...crew].find(c=>c&&withF(c,()=>here()&&near_(Fpos)&&!Array.isArray(live().rd))),q=g||(c?posOf(c):ghosts().find(q=>q.room===G.room&&near_(q)&&q.st!=='carried'));if(!q)return emote(k);
   const s=P.x<=q.x?1:-1,go_=()=>{P.face=q.x>=P.x?1:-1;if(c&&crew.includes(c))withF(c,()=>emote(k,F.pid));else emote(k,q.o?.npc?q.o.pid:undefined);if(q.o){palTake(q);q.f=q.x>P.x?-1:1;onG(q)}};
+  // 온천탕 안에서는 물을 헤치고 옆으로 다가간다. 탕 안팎에서는 서로 닿지 않는다
+  const inB=q.o?q.st==='bath':!!(c&&withF(c,()=>live().st===2)),meB=!!P.sit?.bath;
+  if(meB!==inB&&Math.hypot(q.x-P.x,q.y-P.y)>40)return toast('둘 다 온천탕 안에 있어야 닿아요');
+  if(meB&&inB){let x=q.x-s*30;if(x<167||x>393)x=q.x+s*30;const y=clamp(q.y,166,196),d=Math.hypot(x-P.x,y-P.y);if(q.o)q.until=Math.max(q.until||0,Date.now()+6000);if(d<=7)return go_();P.go={pts:[[x,y]],x,y,o:null,t:0};const t0=Date.now(),iv=setInterval(()=>{const near=Math.hypot(x-P.x,y-P.y)<8;if(!P.sit?.bath)return clearInterval(iv);if(near||Date.now()-t0>3200){clearInterval(iv);P.go=null;go_()}},40);return}
   if(!P.sit&&q.st!=='sit'&&Math.abs(Math.abs(q.x-P.x)-30)+Math.abs(q.y-P.y)>7){if(q.o)q.until=Date.now()+4000;const x=q.x-s*30;if(!solid(x,q.y)&&playable()){P.go={pts:[[x,q.y]],x,y:q.y,o:null,t:0};return void setTimeout(go_,Math.min(900,Math.hypot(x-P.x,q.y-P.y)*14+60))}}go_()}
 const kiss=g=>closeUp('kiss',g,q=>{q.blushAt=Date.now()+250;setTimeout(()=>gSay(q,pick(['///','헤헤…','꺅!'])),500)});
 function kissFx(a,me){const n=Date.now(),o=me?Fpos:P,to=me?myEmo?.to:fEmo?.to,ok=F&&to===(me?F.pid:G.pid)&&Fpos&&F.room===G.room&&Math.abs(Fpos.x-P.x)<64&&Math.abs(Fpos.y-P.y)<34;kAt[me?'m':'f']=n;const f=me?P.face:F.f;bell(hz(21),0,.07,.18);bell(hz(26),.07,.06,.25);for(let i=0;i<6;i++)parts.push({x:a.x+f*15+(Math.random()-.5)*10,y:a.y-30,vx:f*8+(Math.random()-.5)*16,vy:-18-Math.random()*12,g:0,l:1.5,c:i%2?'#ff9ab0':'#f0607e',h:1});
@@ -124,6 +128,27 @@ function flkMark(g,x,y,e){const a=clamp((FLKRED-e)/900,0,1);px(g,x-3,y-27,6,4,`r
   if(e<260){const r=5+e/26;for(let i=0;i<8;i++){const q=i/8*TAU;px(g,x+Math.cos(q)*r,y-26+Math.sin(q)*r,2,2,i%2?'#ffffff':'#ffd75e')}}}
 function flkDraw(g,list,x,y,o){const h=Date.now()-(flkOn[o.pid]?.at||0);if(o.lie||o.ride||o.pit||o.fall)return;
   if(h>=0&&h<FLKRED)list.push({b:y+(o.sit?22:0)+.1,f:()=>flkMark(g,x,y-(o.up||0)+(o.bath?7:o.snow?-6:0),h)})}
+
+/* ===== 볼콕콕 ===== 딱밤처럼 앞으로 움찔하고, 찔린 쪽 볼이 폭 들어간다 */
+const pkBy={},pkOn={},PKWAIT=120,PKRED=2600;
+const poke=g=>closeUp('poke',g,q=>{pokeHit(q.o.pid,q,P.face);setTimeout(()=>gSay(q,pick(['앗!','왜애~','말랑하지?','간지러워!'])),PKWAIT+150)});
+function pokeHit(pid,p,d){pkOn[pid]={at:Date.now()+PKWAIT,d};setTimeout(()=>{bell(hz(19),0,.09,.09);bell(hz(26),.05,.06,.12);if(p===P||p.room===undefined||p.room===G.room)puff(p.x-d*13,p.y-18,'#ffc2cc',4)},PKWAIT)}
+function pokeFx(me){const by=me?G.pid:F.pid,to=me?myEmo?.to:fEmo?.to,d=me?P.face:F.f;pkBy[by]=Date.now();if(!to)return;
+  if(to===G.pid){const n=F.name;pokeHit(to,P,d);setTimeout(()=>{emote('poked');log(`${josa(n,'이','가')} 볼을 콕 찔렀다!`)},PKWAIT);return}
+  const g=!me&&palState(to);if(g&&g.room===G.room)pokeHit(to,g,d);const c=byPid(to);if(!c)return;withF(c,()=>{if(here()&&Fpos)pokeHit(to,Fpos,d);if(me)log(`${F.name}의 볼을 콕 찔렀다. 말랑!`)});if(me)feel(3,5)}
+const pokePush=(pid,f)=>{const n=Date.now(),q=pkOn[pid],e=q?n-q.at:-1,w=n-(pkBy[pid]||0);return (e>=0&&e<380?q.d*4*Math.sin(e/380*Math.PI):0)+(w<340?f*7*Math.min(1,w/100,(340-w)/160):0)};
+const pokeSq=pid=>{const e=pkOn[pid]?Date.now()-pkOn[pid].at:-1;return e>=0&&e<460?1-.17*Math.exp(-e/190)*Math.cos(e/62):1};
+function pokeMark(g,x,y,pid){const q=pkOn[pid],e=q?Date.now()-q.at:-1;if(e<0||e>PKRED)return;x=Math.round(x);y=Math.round(y);const s=-q.d,a=clamp((PKRED-e)/700,0,1),X=x+s*9;px(g,X-3,y-17,6,4,`rgba(242,96,112,${.75*a})`);px(g,X-2,y-18,4,1,`rgba(242,96,112,${.5*a})`);
+  if(e<420){px(g,X+(s>0?1:-2),y-16,2,2,'rgba(168,52,72,.8)');const r=5+e/70;for(const j of [-1,0,1])px(g,x+s*(15+r)-(s<0?3:0),y-16+j*5,j?2:4,1,'#ffffff')}}
+
+/* ===== 응원하기 ===== 양손의 응원봉을 박자에 맞춰 흔든다 */
+const CHEERC=['#ff7ab0','#7ad8ff','#ffe066','#a8f07a','#c79aff','#ffa566'],chC=pid=>CHEERC[[...String(pid||'')].reduce((a,c)=>(a*31+c.charCodeAt(0))%9973,7)%CHEERC.length];let cheerAt=0;
+function cheer(){if(P.lie||P.rid||P.pit||snwIn()||P.nol||fallen()||iced())return toast('지금은 응원봉을 흔들 수 없어요');if(Date.now()-cheerAt<900)return;cheerAt=Date.now();emote('cheer');feel(3,4);log('응원봉을 힘차게 흔들었다. 화이팅!')}
+function cheerFx(a){[0,.4,.8,1.2,1.6,2].forEach((q,i)=>{bell(hz([12,16,19,16,19,24][i]),q,.05,.25)});for(let i=0;i<10;i++)parts.push({x:a.x+(Math.random()-.5)*46,y:a.y-40,vx:(Math.random()-.5)*26,vy:-20-Math.random()*22,g:14,l:1.8,c:pick(CHEERC)})}
+function cheerDraw(g,x,y,pid,slv,skin,t){const c=chC(pid),w=Math.sin(t/130);x=Math.round(x);y=Math.round(y);for(const s of [-1,1]){const A=-Math.PI/2+s*.42+w*.5,ax=x+s*9,ay=y-10,hx=x+s*15+w*2,hy=y-19-Math.abs(w);
+  for(let i=0;i<=8;i++){const q=i/8,X=ax+(hx-ax)*q,Y=ay+(hy-ay)*q;px(g,X-2,Y-1,4,4,'#2a2030')}for(let i=0;i<=8;i++){const q=i/8,X=ax+(hx-ax)*q,Y=ay+(hy-ay)*q;px(g,X-1,Y,2,2,slv)}
+  const dx=Math.cos(A),dy=Math.sin(A);glow(g,hx+dx*14,hy+dy*14,20,c,.6);for(let i=-3;i<20;i++){const X=hx+dx*i,Y=hy+dy*i,b=i>5;px(g,X-(b?2:1),Y-(b?2:1),b?5:3,b?5:3,'#2a2030')}for(let i=-3;i<20;i++){const X=hx+dx*i,Y=hy+dy*i,b=i>5;px(g,X-(b?1:0),Y-(b?1:0),b?3:1,b?3:1,b?c:'#f4ead2')}for(let i=8;i<18;i++)px(g,hx+dx*i,hy+dy*i,1,1,'#ffffff');
+  px(g,hx-2,hy-1,5,4,'#2a2030');px(g,hx-1,hy-1,3,3,skin)}}
 
 /* ===== 낚싯대로 친구 낚기 ===== */
 ITEMS.rod=['낚싯대','손에 들고 F를 누르면 친구를 낚아 당긴다'];ICON.rod=['......nn','.....n.w','....n..w','...n...w','..n....w','.n....rr','nn....ww','n.......'];

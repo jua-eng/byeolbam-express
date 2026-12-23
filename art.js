@@ -117,7 +117,7 @@ function drawChar(g,sp,x,y,face,t,o={}){
   else if((t+x*37)%3900<140)fr=3;
   if(o.sleep)fr=3;
   g.save();g.translate(x,y-49+dy);
-  if(o.lie){g.translate(0,30);g.rotate(-Math.PI/2);g.scale(1,1)}else g.scale(face<0?-1:1,1);
+  if(o.lie){g.translate(0,30);g.rotate(-Math.PI/2);g.scale(1,1)}else g.scale((face<0?-1:1)*(o.sq||1),1);
   g.drawImage((sp.g&&(sp.tw?twitch(t+x*9,o.walk):Math.floor(t/(o.walk?220:620)+x*.01)%2)?sp.g:sp.f)[fr],-25,0);g.restore();
 }
 /* 프로필 얼굴: 머리 부분만 크게 */
