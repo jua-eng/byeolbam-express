@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="game-ver" content="5fbcfd06c1e9">
+<meta name="game-ver" content="b787044c1aac">
 <title>별밤 특급 열차</title>
 <meta name="description" content="친구들과 19세기 특급 열차를 타고 여행하는 도트 힐링 게임. 한 방에 여섯 명까지">
 <meta property="og:title" content="별밤 특급 열차">
 <meta property="og:description" content="혼자서도, 친구 여럿과도 타는 밤 열차. 한 방에 여섯 명까지">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
-<link rel="stylesheet" href="style.css?v=5fbcfd06c1e9">
-<link rel="stylesheet" href="site.css?v=5fbcfd06c1e9">
+<link rel="stylesheet" href="style.css?v=b787044c1aac">
+<link rel="stylesheet" href="site.css?v=b787044c1aac">
 </head>
 <body>
 <div class="wrap">
@@ -85,6 +85,7 @@
       <div id="lids" hidden><i></i><i></i></div>
       <div id="led" hidden><div><small>이번 열차</small><b>별밤 특급 열차</b><p>종착역 없음. 일행은 여섯 분까지 모십니다.</p></div></div>
       <div id="panel" hidden><div class="ph"><b id="pT"></b><button type="button" id="pX">닫기</button></div><div id="pB"></div></div>
+      <ul id="chatLog" aria-live="polite" aria-label="채팅"></ul>
       <button type="button" id="chatHint">Enter 키를 눌러 대화창 열기</button>
       <form id="chat" hidden><input type="text" id="chatIn" maxlength="100" autocomplete="off" placeholder="할 말을 적고 Enter" aria-label="채팅"><button>말하기</button></form>
     </div>
@@ -93,7 +94,7 @@
       <div class="card"><h3>소지품</h3><div id="c2" class="col scroll"></div></div>
       <div class="card"><h3>친구와 함께</h3><div id="c3" class="two"></div></div>
     </div>
-    <div class="card logc"><h3>기록</h3><ul class="log" id="log" aria-live="polite"></ul></div>
+    <div class="card logc"><h3>기록</h3><ul class="log" id="log"></ul></div>
   </section>
 
   <aside class="card" id="you" aria-label="친구 프로필"></aside>
@@ -116,37 +117,37 @@
   <h4>서버와 캐릭터</h4>
   <ul><li>새 방을 만들면 그 방이 계속 남습니다. 방 이름은 만들 때 정하고, 첫 화면의 ‘이름 바꾸기’나 게임 안의 ‘설정’으로 언제든 고칠 수 있습니다. 친구에게 코드 4자를 알려 주면 내가 없을 때도 들어올 수 있고, 한 번 들어간 방은 첫 화면 목록에 남습니다.</li><li>열차 위치는 방마다 따로 이어집니다. 은화, 가방, 옷, 앨범, 우정은 캐릭터마다 따로 저장되어 어느 방에 가도 따라옵니다.</li><li>캐릭터는 네 명까지 만들 수 있습니다. ‘내리기’를 누르면 첫 화면에서 캐릭터와 방을 바꿀 수 있습니다.</li></ul>
   <h4>친구와 하는 일</h4>
-  <ul><li>한 방에 여섯 명까지 탑니다. 여럿이 타면 오른쪽 프로필을 화살표로 넘겨 볼 수 있고, 건네기와 선물은 지금 보이는 친구에게 갑니다. 친구 가까이 가면 그 친구의 프로필로 바뀝니다.</li><li>피아노, 망원경, 화덕, 카드 탁자, 폭죽 룰렛, 리듬 게임은 둘씩 짝을 지어 합니다. 먼저 온 두 사람이 짝이 됩니다.</li><li>피아노: 금색 음은 내가, 분홍 음은 친구가 칩니다.</li><li>망원경: 친구가 이을 별이 내 눈에만 보입니다. 별을 눌러 짚어 주세요.</li><li>화덕: 재료를 각자 넣고 둘 다 ‘끓인다’를 누르면 한 그릇씩 나옵니다.</li><li>카드 탁자: 상대 카드만 보이는 인디언 포커입니다. 각설탕을 겁니다.</li><li>눈꽃마을: 눈덩이 더미에서 눈을 뭉쳐 F나 친구 클릭으로 던집니다. 맞으면 잠깐 얼어붙습니다. 마을 사람과 가게 주인도 얼릴 수 있습니다.</li><li>눈사람 만들기: 눈꽃마을에서 친구 가까이 가 ‘눈으로 파묻는다’를 고르고 E를 연타하면 친구가 눈사람이 됩니다. 덮인 사람은 E를 연타하면 나오고, 덜 덮였을 때는 걸어서 도망칠 수 있습니다.</li><li>마을 곳곳: 눈사람, 풍등, 모래성을 같이 만들고, 부수거나 날려 보낸 뒤 또 만듭니다.</li><li>볼콕콕과 응원하기: ‘친구와 함께’에서 고릅니다. 뽀뽀, 딱밤, 볼콕콕은 온천탕 안에서도 옆으로 다가가서 합니다.</li><li>벚꽃마을 공원: 얼굴 구멍 포토존이 2인용, 4인용, 6인용으로 있습니다. 자동 사진을 누르면 셋을 센 뒤 얼굴을 넣은 모두의 앨범에 사진이 들어갑니다.</li><li>함께 타는 놀이기구: 벚꽃마을의 꽃바람 빙글이와 꽃잎 바이킹, 별숲마을의 반딧불이 관람차입니다. 여섯 명까지 탑니다. 빙글이는 앞쪽 꽃 표시를 지날 때, 바이킹은 배가 양쪽 끝까지 올라갔을 때, 관람차는 내 칸이 맨 위 별이나 맨 아래 등을 지날 때 E를 누릅니다. 친구와 거의 동시에 맞추면 하트가 터집니다. 방향키를 누르면 내려옵니다.</li><li>업기: 친구 가까이에서 ‘업는다’를 누르면 업고 다닙니다. 업힌 사람은 E를 연타하면 내려옵니다.</li><li>바다마을 모래구멍: 업은 친구를 던져 넣고 E를 연타해 모래로 덮습니다. 묻힌 사람도 E를 연타하면 빠져나옵니다.</li><li>등불마을 널뛰기: 둘이 양쪽에 올라가 판에 닿는 순간 E를 누르면 점점 높이 뜁니다. 폭죽 상자는 둘이 동시에 쏘면 하트 불꽃이 터집니다. 상자에서 폭죽을 하나에 은화 2닢으로 사서 가져가면, 들고 있는 동안 어느 마을에서든 F로 쏘아 올립니다.</li><li>바다마을 잠자리채: 통에서 꺼내 들고 F로 휘둘러 나비를 잡습니다. 친구가 맞으면 넘어지고, 마을 사람이나 차장, 웨이터, 딜러는 잠자리채에 잡힙니다.</li><li>바가지: 온천칸 바가지에서 물을 떠서 들고 F로 끼얹습니다. 세 번 쓸 수 있고 온천칸에서 다시 뜹니다. 열차 안 어디든 들고 다닐 수 있고, 친구나 웨이터, 딜러가 맞으면 홀딱 젖습니다. 자고 있던 친구는 벌떡 일어납니다.</li><li>온천 물장난: 온천탕에 들어가 있을 때 F를 누르거나 가까운 친구를 클릭하면 맨손으로 물을 뿌립니다. 몇 번이든 뿌릴 수 있습니다.</li><li>물고기 자랑하기: 잡은 물고기를 가방에서 누르면 ‘자랑하기’ 버튼이 나옵니다. 낚아 올린 순간에 화면을 눌러도 됩니다.</li><li>낚싯대로 친구 낚기: 낚싯대를 들고 F를 누르면 가까운 친구를 낚아 내 쪽으로 당깁니다.</li><li>침대에 낑겨 누웠을 때 F를 누르면 옆 사람을 밀쳐 떨어뜨립니다.</li><li>별숲마을: 숲속에서 깜빡이는 반딧불이를 눌러 모으면 반딧불이 병을 얻습니다. 트램펄린에서는 발판에 닿는 순간 E를 누르면 더 높이 뜁니다.</li><li>등불마을 씨앗 가게에서 파는 등불을 손에 들면 주변이 밝아지고, 걸을 때 흔들립니다.</li><li>온천 자판기: 배쓰밤을 풀면 물빛이 바뀌고 거품이 올라옵니다. 구운 달걀은 내 머리나 친구 머리에 톡 깨서 먹습니다. 오리배는 몸으로 밀면 떠다닙니다.</li><li>바닷속: 바다마을 나무다리 끝 사다리에서 뛰어듭니다. 물고기 가까이에서 E를 누르거나 물고기를 클릭하면 손으로 잡습니다. 맨몸으로는 45초쯤 버티고, 다리 끝 가게의 잠수복이나 잠수 헬멧을 쓰면 오래 있을 수 있습니다.</li><li>내 프로필의 ‘자동 대사 끄기’를 누르면 캐릭터가 혼자서 말하지 않습니다.</li></ul>
+  <ul><li>한 방에 여섯 명까지 탑니다. 여럿이 타면 오른쪽 프로필을 화살표로 넘겨 볼 수 있고, 건네기와 선물은 지금 보이는 친구에게 갑니다. 친구 가까이 가면 그 친구의 프로필로 바뀝니다.</li><li>피아노, 망원경, 화덕, 카드 탁자, 폭죽 룰렛, 리듬 게임은 둘씩 짝을 지어 합니다. 먼저 온 두 사람이 짝이 됩니다.</li><li>피아노: 금색 음은 내가, 분홍 음은 친구가 칩니다.</li><li>망원경: 친구가 이을 별이 내 눈에만 보입니다. 별을 눌러 짚어 주세요.</li><li>화덕: 재료를 각자 넣고 둘 다 ‘끓인다’를 누르면 한 그릇씩 나옵니다.</li><li>카드 탁자: 상대 카드만 보이는 인디언 포커입니다. 각설탕을 겁니다.</li><li>눈꽃마을: 눈덩이 더미에서 눈을 뭉쳐 F나 친구 클릭으로 던집니다. 맞으면 잠깐 얼어붙습니다. 마을 사람과 가게 주인도 얼릴 수 있습니다.</li><li>눈사람 만들기: 눈꽃마을에서 친구 가까이 가 ‘눈으로 파묻는다’를 고르고 E를 연타하면 친구가 눈사람이 됩니다. 덮인 사람은 E를 연타하면 나오고, 덜 덮였을 때는 걸어서 도망칠 수 있습니다.</li><li>마을 곳곳: 눈사람, 풍등, 모래성을 같이 만들고, 부수거나 날려 보낸 뒤 또 만듭니다.</li><li>볼콕콕과 응원하기: ‘친구와 함께’에서 고릅니다. 뽀뽀, 딱밤, 볼콕콕은 온천탕 안에서도 옆으로 다가가서 합니다.</li><li>벚꽃마을 공원: 얼굴 구멍 포토존이 2인용, 4인용, 6인용으로 있습니다. 자동 사진을 누르면 셋을 센 뒤 얼굴을 넣은 모두의 앨범에 사진이 들어갑니다.</li><li>함께 타는 놀이기구: 벚꽃마을의 꽃바람 빙글이와 꽃잎 바이킹, 별숲마을의 반딧불이 관람차입니다. 여섯 명까지 탑니다. 빙글이는 앞쪽 꽃 표시를 지날 때, 바이킹은 배가 양쪽 끝까지 올라갔을 때, 관람차는 내 칸이 맨 위 별이나 맨 아래 등을 지날 때 E를 누릅니다. 친구와 거의 동시에 맞추면 하트가 터집니다. 방향키를 누르면 내려옵니다.</li><li>꽃잎더미: 벚꽃마을 곳곳에 쌓여 있습니다. 속에 숨으면 친구 화면에서 이름과 지도 점이 사라지고, 친구가 뒤적이면 들킵니다. 업은 친구를 던져 넣고 E를 연타해 파묻을 수도 있습니다. 벚꽃마을 돗자리의 바구니에서는 샌드위치를 꺼내 먹습니다.</li><li>꿀벌 옷을 입으면 F나 ‘침으로 찌르기’로 가까운 친구를 콕 찌릅니다.</li><li>업기: 친구 가까이에서 ‘업는다’를 누르면 업고 다닙니다. 업힌 사람은 E를 연타하면 내려옵니다.</li><li>바다마을 모래구멍: 업은 친구를 던져 넣고 E를 연타해 모래로 덮습니다. 묻힌 사람도 E를 연타하면 빠져나옵니다.</li><li>등불마을 널뛰기: 둘이 양쪽에 올라가 판에 닿는 순간 E를 누르면 점점 높이 뜁니다. 폭죽 상자는 둘이 동시에 쏘면 하트 불꽃이 터집니다. 상자에서 폭죽을 하나에 은화 2닢으로 사서 가져가면, 들고 있는 동안 어느 마을에서든 F로 쏘아 올립니다.</li><li>바다마을 잠자리채: 통에서 꺼내 들고 F로 휘둘러 나비를 잡습니다. 친구가 맞으면 넘어지고, 마을 사람이나 차장, 웨이터, 딜러는 잠자리채에 잡힙니다.</li><li>바가지: 온천칸 바가지에서 물을 떠서 들고 F로 끼얹습니다. 세 번 쓸 수 있고 온천칸에서 다시 뜹니다. 열차 안 어디든 들고 다닐 수 있고, 친구나 웨이터, 딜러가 맞으면 홀딱 젖습니다. 자고 있던 친구는 벌떡 일어납니다.</li><li>온천 물장난: 온천탕에 들어가 있을 때 F를 누르거나 가까운 친구를 클릭하면 맨손으로 물을 뿌립니다. 몇 번이든 뿌릴 수 있습니다.</li><li>물고기 자랑하기: 잡은 물고기를 가방에서 누르면 ‘자랑하기’ 버튼이 나옵니다. 낚아 올린 순간에 화면을 눌러도 됩니다.</li><li>낚싯대로 친구 낚기: 낚싯대를 들고 F를 누르면 가까운 친구를 낚아 내 쪽으로 당깁니다.</li><li>침대에 낑겨 누웠을 때 F를 누르면 옆 사람을 밀쳐 떨어뜨립니다.</li><li>별숲마을: 숲속에서 깜빡이는 반딧불이를 눌러 모으면 반딧불이 병을 얻습니다. 트램펄린에서는 발판에 닿는 순간 E를 누르면 더 높이 뜁니다.</li><li>등불마을 씨앗 가게에서 파는 등불을 손에 들면 주변이 밝아지고, 걸을 때 흔들립니다.</li><li>온천 자판기: 배쓰밤을 풀면 물빛이 바뀌고 거품이 올라옵니다. 구운 달걀은 내 머리나 친구 머리에 톡 깨서 먹습니다. 오리배는 몸으로 밀면 떠다닙니다.</li><li>바닷속: 바다마을 나무다리 끝 사다리에서 뛰어듭니다. 물고기 가까이에서 E를 누르거나 물고기를 클릭하면 손으로 잡습니다. 맨몸으로는 45초쯤 버티고, 다리 끝 가게의 잠수복이나 잠수 헬멧을 쓰면 오래 있을 수 있습니다.</li><li>내 프로필의 ‘자동 대사 끄기’를 누르면 캐릭터가 혼자서 말하지 않습니다.</li></ul>
   <form method="dialog"><button class="go">닫기</button></form>
 </dialog>
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-auth-compat.js"></script>
 <script src="vendor/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=5fbcfd06c1e9"></script>
-<script src="net.js?v=5fbcfd06c1e9"></script>
-<script src="art.js?v=5fbcfd06c1e9"></script>
-<script src="blink.js?v=5fbcfd06c1e9"></script>
-<script src="world.js?v=5fbcfd06c1e9"></script>
-<script src="wear.js?v=5fbcfd06c1e9"></script><script src="wear2.js?v=5fbcfd06c1e9"></script>
-<script src="game.js?v=5fbcfd06c1e9"></script>
-<script src="casino.js?v=5fbcfd06c1e9"></script>
-<script src="life.js?v=5fbcfd06c1e9"></script>
-<script src="pet.js?v=5fbcfd06c1e9"></script><script src="play.js?v=5fbcfd06c1e9"></script><script src="fest.js?v=5fbcfd06c1e9"></script>
-<script src="atelier.js?v=5fbcfd06c1e9"></script>
-<script src="dot.js?v=5fbcfd06c1e9"></script>
-<script src="spec.js?v=5fbcfd06c1e9"></script><script src="town.js?v=5fbcfd06c1e9"></script>
-<script src="angler.js?v=5fbcfd06c1e9"></script>
-<script src="prank.js?v=5fbcfd06c1e9"></script>
-<script src="water.js?v=5fbcfd06c1e9"></script>
-<script src="crew.js?v=5fbcfd06c1e9"></script>
-<script src="snow.js?v=5fbcfd06c1e9"></script>
-<script src="server.js?v=5fbcfd06c1e9"></script>
-<script src="npc.js?v=5fbcfd06c1e9"></script>
-<script src="make.js?v=5fbcfd06c1e9"></script>
-<script src="move.js?v=5fbcfd06c1e9"></script>
-<script src="fun.js?v=5fbcfd06c1e9"></script><script src="spa.js?v=5fbcfd06c1e9"></script><script src="sea.js?v=5fbcfd06c1e9"></script><script src="ride.js?v=5fbcfd06c1e9"></script><script src="bloom.js?v=5fbcfd06c1e9"></script><script src="ver.js?v=5fbcfd06c1e9"></script><script src="notice.js?v=5fbcfd06c1e9"></script>
-<script src="set.js?v=5fbcfd06c1e9"></script>
-<script src="site.js?v=5fbcfd06c1e9"></script>
-<script src="account.js?v=5fbcfd06c1e9"></script>
+<script src="firebase-config.js?v=b787044c1aac"></script>
+<script src="net.js?v=b787044c1aac"></script>
+<script src="art.js?v=b787044c1aac"></script>
+<script src="blink.js?v=b787044c1aac"></script>
+<script src="world.js?v=b787044c1aac"></script>
+<script src="wear.js?v=b787044c1aac"></script><script src="wear2.js?v=b787044c1aac"></script>
+<script src="game.js?v=b787044c1aac"></script>
+<script src="casino.js?v=b787044c1aac"></script>
+<script src="life.js?v=b787044c1aac"></script>
+<script src="pet.js?v=b787044c1aac"></script><script src="play.js?v=b787044c1aac"></script><script src="fest.js?v=b787044c1aac"></script>
+<script src="atelier.js?v=b787044c1aac"></script>
+<script src="dot.js?v=b787044c1aac"></script>
+<script src="spec.js?v=b787044c1aac"></script><script src="town.js?v=b787044c1aac"></script>
+<script src="angler.js?v=b787044c1aac"></script>
+<script src="prank.js?v=b787044c1aac"></script>
+<script src="water.js?v=b787044c1aac"></script>
+<script src="crew.js?v=b787044c1aac"></script>
+<script src="snow.js?v=b787044c1aac"></script>
+<script src="server.js?v=b787044c1aac"></script>
+<script src="npc.js?v=b787044c1aac"></script>
+<script src="make.js?v=b787044c1aac"></script>
+<script src="move.js?v=b787044c1aac"></script>
+<script src="fun.js?v=b787044c1aac"></script><script src="spa.js?v=b787044c1aac"></script><script src="sea.js?v=b787044c1aac"></script><script src="ride.js?v=b787044c1aac"></script><script src="pile.js?v=b787044c1aac"></script><script src="bloom.js?v=b787044c1aac"></script><script src="ver.js?v=b787044c1aac"></script><script src="notice.js?v=b787044c1aac"></script>
+<script src="set.js?v=b787044c1aac"></script>
+<script src="site.js?v=b787044c1aac"></script>
+<script src="account.js?v=b787044c1aac"></script>
 </body>
 </html>

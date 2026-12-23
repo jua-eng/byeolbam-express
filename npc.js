@@ -12,7 +12,7 @@ function palDrop(pid){if(!PALID.test(pid)||palDead.includes(pid))return null;pal
 function palClear(){pals=[];palDead=[];palSel='';palDefKey=palStKey=palLite='';palRm=null;palJoin=Date.now()}
 
 /* ===== 누가 움직이나 ===== */
-function palTake(q){if(!q?.o?.npc||q.own)return;const n=Date.now();q.own=true;q.ver=(q.ver||0)+1;q.raw='';q.follow=0;q.then=q.next=null;q.goal='';q.fast=0;q.until=n+(['sit','bath','lie'].includes(q.st)?9000:900);if(q.st==='carried'){q.st='';q.y=clamp(q.y,128,roomH(q.room)-11)}if(q.st==='pit'){q.pitT=n+8000;q.fly||={at:0,x0:q.x,y0:PITY}}if(q.st==='snow')q.snT=n+5000}
+function palTake(q){if(!q?.o?.npc||q.own)return;const n=Date.now();q.own=true;q.ver=(q.ver||0)+1;q.raw='';q.follow=0;q.then=q.next=null;q.goal='';q.fast=0;q.until=n+(['sit','bath','lie'].includes(q.st)?9000:900);if(q.st==='carried'){q.st='';q.y=clamp(q.y,128,roomH(q.room)-11)}if(q.st==='pit'){q.pitT=n+8000;q.fly||={at:0,x0:q.x,y0:q.y}}if(q.st==='snow')q.snT=n+5000}
 const palXY=q=>[Math.round(q.x),Math.round(q.y)];
 /* 보낼 모습. 걷는 동안에는 처음 보낸 것을 그대로 두어서 다시 보내지 않는다 */
 function palEnc(q){const st=q.st||'',end=q.path.at(-1),ex=st==='lie'?q.bed:st==='pit'?Math.round(q.fill*10)/10:st==='snow'?Math.round((q.sn||0)*10)/10:st==='nol'?q.side:st==='fall'?[q.fallAt%1e6,q.roll?1:0]:0,
