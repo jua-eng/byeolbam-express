@@ -64,13 +64,21 @@ const artC=new Map(),dataOf=c=>c.getContext('2d').getImageData(0,0,N,N).data;
 function garment(l,skin){const d=dataOf(paintLook({...l,b:'short',t:0,n:0})),p=dataOf(paintLook({...l,b:'short',t:0,o:0,n:0})),o=new ImageData(N,N);
   for(let i=38*N*4;i<d.length;i+=4){if(!d[i+3])continue;const bare=bodyAt(i)&&!clothAt(i)&&d[i]===p[i]&&d[i+1]===p[i+1]&&d[i+2]===p[i+2];if(bare&&!skin)continue;o.data.set(bare?[...skin,255]:[d[i],d[i+1],d[i+2],255],i)}
   const c=mkc(N,N);c.getContext('2d').putImageData(o,0,0);return c}
+/* 모자만 따로 칠한 자국: [칸, 색] */
+const hatC=new Map(),hatPx=t=>{let s=hatC.get(t);if(!s){const c=mkc(N,N),g=c.getContext('2d',{willReadFrequently:true});s=[];HATS[t].x?.(g);const d=dataOf(c);for(let i=0;i<d.length;i+=4)if(d[i+3]>200)s.push([i/4,d[i],d[i+1],d[i+2]]);hatC.set(t,s)}return s};
+/* 그림 속에 이미 그려져 있는 머리띠를 찾아 지운다. 새로 고른 것과 두 개가 겹치지 않게 한다 */
+function offHat(d,was,skip){let best=null;for(let t=1;t<HATS.length;t++){if(t===skip)continue;const S=hatPx(t);if(S.length<14)continue;for(let oy=-4;oy<=4;oy++)for(let ox=-4;ox<=4;ox++){let hit=0,bad=0;const lim=S.length*.2;for(const [n,r,g,b] of S){const x=n%N+ox,y=(n/N|0)+oy,i=(y*N+x)*4;if(x>=0&&y>=0&&x<N&&y<N&&d[i+3]&&Math.abs(d[i]-r)+Math.abs(d[i+1]-g)+Math.abs(d[i+2]-b)<9)hit++;else if(++bad>lim)break}if(bad<=lim&&(!best||hit>best.hit))best={t,ox,oy,hit}}}
+  if(!best)return;const L=new Set(hatPx(best.t).map(([n])=>n+best.ox+best.oy*N)),B=dataOf(paintLook({...was,t:0,n:0}));let same=0,all=0;for(let n=0;n<38*N;n++)if(!L.has(n)&&B[n*4+3]){all++;const i=n*4;if(d[i+3]&&Math.abs(d[i]-B[i])+Math.abs(d[i+1]-B[i+1])+Math.abs(d[i+2]-B[i+2])<9)same++}
+  const src=new Uint8ClampedArray(d);for(const n of L){const i=n*4;if(!B[i+3]){d[i+3]=0;continue}let j=i;if(same<all*.5){let m=1e9;for(let y=-7;y<=7;y++)for(let x=-7;x<=7;x++){const q=n+x+y*N,X=n%N+x;if(X<0||X>=N||q<0||q>=N*N||L.has(q)||!src[q*4+3])continue;const e=x*x+y*y;if(e<m){m=e;j=q*4}}for(let k=0;k<4;k++)d[i+k]=src[j+k]}else for(let k=0;k<4;k++)d[i+k]=B[i+k]}}
 function wearArt(src,code,now){
   const q=code.split('.'),was=codeLook(code),own=q[4]==='99',on=q[8]==='1',c=mkc(N,N),g=c.getContext('2d',{willReadFrequently:true}),out=new ImageData(new Uint8ClampedArray(src.data),N,N),d=out.data;
+  if(now.t&&(own||now.t!==was.t))offHat(d,was,own?0:was.t);
   if(!own){const B0=on?now:{...now,o:was.o};
     if(was.b==='long'){const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),L=rgb(OUTFITS[was.o].leg),H=rgb(HAIRS[was.h][1]); // 예전에 그린 장발 그림: 머리카락에 번져 있던 옷 색을 머리색으로
       for(let y=44;y<N;y++)for(let x=16;x<34;x++){const i=(y*N+x)*4;if(!bodyAt(i)&&BASE_IMG.long.data[i+3]&&d[i]===L[0]&&d[i+1]===L[1]&&d[i+2]===L[2])[d[i],d[i+1],d[i+2]]=H}}
     if(lookKey(was)!==lookKey(B0)){const A=dataOf(paintLook(was)),B=dataOf(paintLook(B0));
-      for(let i=0;i<d.length;i+=4)if(d[i+3]===A[i+3]&&(!A[i+3]||Math.abs(d[i]-A[i])+Math.abs(d[i+1]-A[i+1])+Math.abs(d[i+2]-A[i+2])<4))for(let j=0;j<4;j++)d[i+j]=B[i+j]}}
+      for(let i=0;i<d.length;i+=4)if(d[i+3]===A[i+3]&&(!A[i+3]||Math.abs(d[i]-A[i])+Math.abs(d[i+1]-A[i+1])+Math.abs(d[i+2]-A[i+2])<4))for(let j=0;j<4;j++)d[i+j]=B[i+j];
+      if(was.t&&now.t!==was.t)for(const [n] of hatPx(was.t)){const x=n%N+was.x,y=(n/N|0)+was.y,i=(y*N+x)*4;if(x>=0&&y>=0&&x<N&&y<N)for(let j=0;j<4;j++)d[i+j]=B[i+j]}}} // 머리띠 자리에 덧칠했더라도 머리띠를 바꾸면 함께 벗는다
   let skin=null;
   if(own&&on){const k=(35*N+24)*4;skin=d[k+3]&&d[k]+d[k+1]+d[k+2]>240?[d[k],d[k+1],d[k+2]]:[1,3,5].map(i=>parseInt(SKINS[now.s][1].slice(i,i+2),16));
     // 원래 옷이 새 옷 밖으로 삐져나오지 않게: 얼굴 쪽에 없는 색과, 머리카락에서 떨어져 나온 점을 지운다

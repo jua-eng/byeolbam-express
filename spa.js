@@ -17,6 +17,12 @@ let BB={id:'',k:'',at:0},bbShow=[];
 const bombs=()=>Object.keys(BOMBS).filter(k=>G.items[k]),bbA=()=>{const e=Date.now()-BB.at;return BOMBS[BB.k]&&e<BBT?Math.min(1,e/2500,(BBT-e)/20e3):0};
 const hueOf=t=>{const L=['#f58aa8','#f2b84a','#6fcf9a','#4aa8e8','#9a7ae8'],q=t/3400%L.length,i=q|0;return mix(L[i],L[(i+1)%L.length],q-i)},bbCol=(t=performance.now())=>BB.k==='bbg'?hueOf(t):BOMBS[BB.k]?.[0]||'#74bfb8';
 const rgba_=(h,a)=>`rgba(${[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join()},${a})`;
+/* 탕 안에 서 있는 일은 없다: 온천에 몸을 담근 채 나갔다 다시 들어와도 탕 속에 그대로 있는다 */
+const inPool=p=>p.x>160&&p.x<400&&p.y>158&&p.y<200;
+STEPS.push(()=>{if(G.room!=='onsen')return;if(inPool(P)&&!P.sit&&!P.rid&&!P.yank&&!P.lie&&!P.carry&&!fallen()&&!iced()){P.go=P.fish=null;P.sit={o:'노천 온천탕',at:Date.now(),win:1,bath:1,room:G.room,back:224};P.x=clamp(P.x,167,393);P.y=clamp(P.y,166,196);save();pushPresence(1);renderUI()}
+  for(const q of ghosts())if(q.room==='onsen'&&!q.st&&!q.walk&&(!q.o.npc||q.own)&&inPool(q)){q.path=[];q.then=null;q.back=226;gStay(q,16e3,'온천에 몸을 담그는 중','bath','따끈따끈~')}});
+/* 지금 탕에서 뜨거나 뿌리는 물에 밴 배쓰밤 종류와 그 색 */
+const bbNow=()=>bbA()>.15?BB.k:'',bbHex=k=>k==='bbg'?hueOf(performance.now()):BOMBS[k]?.[0]||'';
 function bathTint(){const a=bbA();return a?rgba_(mix('#96ded6',mix(bbCol(),'#ffffff',.2),a),.42+a*.12):'rgba(150,222,214,.4)'}
 const bombPick=()=>{const L=bombs();if(L.length===1)return bombDrop(L[0]);say('배쓰밤','어떤 배쓰밤을 풀까?',[...L.map(k=>[`${ITEMS[k][0]} · ${G.items[k]}개`,()=>bombDrop(k)]),['그만둔다',null]])};
 function bombDrop(k){if(!G.items[k])return;if(G.room!=='onsen')return toast('온천칸의 온천탕에 풀 수 있어요');add(k,-1);const x=clamp(P.x+P.face*(P.sit?.bath?26:40),172,388),y=P.sit?.bath?clamp(P.y,166,190):176;BB={id:uid(),k,at:Date.now()+350,t:Date.now()};bbFx(P.x,P.y-20,x,y,k);log(`${josa(ITEMS[k][0],'을','를')} 온천탕에 풀었다. 보글보글!`);feel(3,12);if(someF(()=>F.room==='onsen'))nearUp(2);save();pushPresence(1);renderUI()}
@@ -51,7 +57,7 @@ STEPS.push(dt=>{const s=Math.min(.05,dt/1000);if(G.room==='onsen'&&P.sit?.bath){
   DK.x+=DK.vx*s;DK.y+=DK.vy*s;const q=Math.exp(-s*.85);DK.vx*=q;DK.vy*=q;if(DK.x<172||DK.x>390){DK.x=clamp(DK.x,172,390);DK.vx*=-.7;DK.f=DK.vx>0?1:-1}if(DK.y<160||DK.y>196){DK.y=clamp(DK.y,160,196);DK.vy*=-.7}duckO.x=Math.round(DK.x)-16;duckO.y=Math.round(DK.y)-20});
 PUBS.push(()=>({dk:DK.n?[DK.n,Math.round(DK.x),Math.round(DK.y),Math.round(DK.vx),Math.round(DK.vy)]:null}));
 FRS.push(p=>{const d=Array.isArray(p.dk)?p.dk:null;if(!d)return;const n=num(d[0],0,1e9);if(n<=DK.n)return;DK.n=n;DK.x=num(d[1],172,390,226);DK.y=num(d[2],160,196,178);DK.vx=num(d[3],-90,90);DK.vy=num(d[4],-90,90);if(Math.abs(DK.vx)>4)DK.f=DK.vx>0?1:-1});
-{const base=pour;pour=function(x,y,f,x1,y1,up){base(x,y,f,x1,y1,up);if(G.room==='onsen'&&Math.abs(x1-DK.x)<30&&Math.abs(y1-DK.y)<22)setTimeout(()=>duckGo(DK.x-x||f,DK.y-y,58,1),DIPFLY)}}
+{const base=pour;pour=function(x,y,f,x1,y1,up,wc){base(x,y,f,x1,y1,up,wc);if(G.room==='onsen'&&Math.abs(x1-DK.x)<30&&Math.abs(y1-DK.y)<22)setTimeout(()=>duckGo(DK.x-x||f,DK.y-y,58,1),DIPFLY)}}
 DRAW.duck=(g,o,t)=>{const b=Math.round(Math.sin(t/620)*1.2),r=clamp(DK.vx/220,-.14,.14)+Math.sin(t/900)*.03;g.save();g.translate(16,20+b);if(DK.f<0)g.scale(-1,1);g.rotate(r*DK.f);const Y='#ffd75e',D='#e0a62e',L='#fff0a8',o_='#8a5a18';
   rowsAt(g,-15,-20,['.................oooooo.......','................oyyyyyyo......','...............oylyyyyyyo.....','...............oyyyykkyyo.....','...............oyyyykwyyrrrr..','...............oyyyyyyyyrRRr..','...............oyyppyyyoorro..','.oo.............oyyyyyyo......','oyyoo..........oyyyyyyo.......','oyyyyooo.....ooyyyyyyyo.......','oylyyyyyooooooyyyyyyyyyo......','.oyyyyyyyyyyyyyyyyyyyyyyo.....','.oyyyyydddddddyyyyyyyyyyo.....','.oyyyydyyyyyyydyyyyyyyyyo.....','..oyyydyyyyyyydyyyyyyyydo.....','..odyyydddddddyyyyyyyyddo.....','...oddyyyyyyyyyyyyyydddo......','....ooddddddddddddddooo.......'],{o:o_,y:Y,l:L,d:D,k:'#2a2020',w:'#ffffff',r:'#f08a3c',R:'#c8602a',p:'#ffb0a0'});px(g,-13,-1,28,2,'rgba(255,255,255,.75)');px(g,-16,1,34,1,'rgba(255,255,255,.4)');g.restore()};
 

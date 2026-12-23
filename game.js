@@ -657,7 +657,7 @@ const menuKey=o=>o.sub?'w'+menuKey(o.sub)+o.sub.n:o.c||o.gh?Math.round(snwOf(o))
 const dist=o=>Math.hypot(Math.max(o.x-P.x,0,P.x-o.x-o.w),Math.max((o.wall?126:o.t==='bath'?o.y:o.y+o.h-8)-P.y,0,P.y-(o.wall?130:o.y+o.h)));
 
 /* 손에 드는 도구의 그림. 그렸으면 true */
-function toolDraw(g,x,y,f,o,look,t){const k=o.hold?.k;if(k==='net')netDraw(g,x,y,f,o.sw,look);else if(k==='rod')rodDraw(g,x,y,f,o.cast,look,t);else if(k==='dipper')dipDraw(g,x,y,f,o.dip,o.hold.w??o.hold.n<DIPMAX,look,t);else if(LAMPS[k])lampDraw(g,x,y,f,k,o,look,t);else return false;return true}
+function toolDraw(g,x,y,f,o,look,t){const k=o.hold?.k;if(k==='net')netDraw(g,x,y,f,o.sw,look);else if(k==='rod')rodDraw(g,x,y,f,o.cast,look,t);else if(k==='dipper')dipDraw(g,x,y,f,o.dip,(o.hold.w??o.hold.n<DIPMAX)&&(bbHex(o.hold.wc)||1),look,t);else if(LAMPS[k])lampDraw(g,x,y,f,k,o,look,t);else return false;return true}
 
 /* ===== 그리기 ===== */
 const BATHB=201; // 온천탕 물이 끝나는 줄
@@ -898,7 +898,7 @@ $('roomNo').onclick=()=>$('roomDlg').close('');$('mkRoom').onclick=()=>{if(ready
 $('start').onsubmit=e=>{e.preventDefault();const c=$('inCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==4){$('err').textContent='친구가 알려 준 코드 4자를 넣어 주세요.';return}start(c,!ME.rooms.some(r=>r.c===c))};
 function begin(){on=true;document.body.classList.add('on');$('title').hidden=true;$('app').hidden=false;$('myInfo').value=G.info;muteUI();for(const k in last)delete last[k];wasMoving=null;
   if(G.tut){G.tut=1;G.room='sub';P.x=150;P.y=164;S.train=0}else{beganAt=Date.now();if(G.room==='sub'||G.room==='st'&&!behind()&&(line().moving||line().sub)||!CARS[G.room]&&G.room!=='st'){G.room='cabin';P.x=300;P.y=150}else{if(G.room==='st'&&!G.stAt)G.stAt=[code,G.trn.v];P.x=G.x;P.y=G.y}}
-  setTimeout(srvSave,800);P.sit=P.lie=P.fish=P.hold=P.carry=P.rid=P.pit=P.snw=P.nol=P.yank=null;P.ice=P.fall=0;myTicket=false;chatShow(false);co.ev=null;evO={v:null,m:{}};OB=objs();renderUI();if(code)log(`${roomName(code)?`‘${roomName(code)}’ 방`:`방 ${code}`}에 들어왔다. 이 방은 계속 남아 있어서 언제든 혼자서도, 여럿이서도 탈 수 있다.`);if(G.tut)tutIntro();else if(behind())wakeBed();else log('다시 열차에 올랐다.');window.scrollTo(0,0)}
+  setTimeout(srvSave,800);P.sit=P.lie=P.fish=P.hold=P.carry=P.rid=P.pit=P.snw=P.nol=P.yank=null;P.ice=P.fall=0;myTicket=false;chatShow(false);co.ev=null;evO={v:null,m:{}};OB=objs();if(G.room!=='onsen'||!inPool(P))for(let i=0;i<80&&solid(P.x,P.y);i++)P.y=P.y<roomH(G.room)-12?P.y+1:G.y;renderUI();if(code)log(`${roomName(code)?`‘${roomName(code)}’ 방`:`방 ${code}`}에 들어왔다. 이 방은 계속 남아 있어서 언제든 혼자서도, 여럿이서도 탈 수 있다.`);if(G.tut)tutIntro();else if(behind())wakeBed();else log('다시 열차에 올랐다.');window.scrollTo(0,0)}
 $('myInfo').oninput=e=>{G.info=str(e.target.value,24);save()};
 $('leaveBtn').onclick=()=>{save();srvSave();close_();$('talk').hidden=$('codeChip').hidden=true;talkDone=null;S.busy=false;on=false;leaveRoom();try{sessionStorage.removeItem(SESS)}catch{}document.body.classList.remove('on');$('app').hidden=true;$('title').hidden=false;$('inName').value=G.name;$('inCode').value='';pv();charsUI();roomsUI();srvNames()};
 $('studioBtn').onclick=()=>{if(!S.busy)open_('studio')};$('helpBtn').onclick=()=>$('help').showModal();
