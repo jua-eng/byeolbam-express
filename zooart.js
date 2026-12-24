@@ -134,7 +134,7 @@ hamster(z,p,f,eye){const G=ZY,r=p==='walk',b=r?f%2:0,c='#f6c07c',w='#fffaf0',cy=
 guinea(z,p,f,eye){const G=ZY,r=p==='walk',cy=G-6.6+(r?f%2*.6:f%2*.3),w='#fffaf2',n='#c8824a',k='#4a3c44';
   z.g(()=>{for(const [x,q] of [[-7,0],[-3,.5],[4,0],[7,.5]])z.e(ZX+x+(r?Math.cos((f/4+q)*TAU)*1.6:0),G-.9,1.7,1.1,'#f4b0b0')});
   z.g(()=>{z.e(ZX-1,cy,11,6.6,w);z.e(ZX+6,cy-.4,6.4,6,w);z.e(ZX-9,cy-1,6,8,k,{on:1});z.e(ZX+1,cy-5,4.6,5,n,{on:1});z.e(ZX+3.4,cy-3,3.4,5,n,{on:1});z.d(ZX+8,cy-6,2,3,n,1);for(const [x,c] of [[-6,k],[-4,w],[0,n]])z.d(ZX+x,cy-7,1,1,c)});
-  if(zGear&2)zNeck(z,[[ZX-1.4,cy-6.6],[ZX-3.4,cy-1.6],[ZX-1.6,cy+2.6],[ZX+3,cy+4.6],[ZX+8.4,cy+4.4]],1.25,[ZX-6,cy+3.6]);
+  if(zGear&2)zNeck(z,[[ZX-3.6,cy+2.2],[ZX-1.4,cy+4.4],[ZX+3,cy+5.4],[ZX+8.6,cy+5.2]],1.2,[ZX-6.4,cy+3.8]);
   z.g(()=>z.e(ZX+1,cy-2.6,2.6,1.8,'#a8643a',{rot:.7}));zEye(z,ZX+5,cy-2,2,eye);zEye(z,ZX+11,cy-2,2,eye);z.d(ZX+9,cy,1,1,'#e87888');z.d(ZX+8,cy+1,1,1,'#a87870');z.d(ZX+10,cy+1,1,1,'#a87870');z.d(ZX+9,cy+2,1,1,'#a87870');z.d(ZX+4,cy+1,2,1,zBl)},
 squirrel(z,p,f,eye){const G=ZY,r=p==='walk',c='#d07c42',b='#fff0d8',air=r&&(f===1||f===2),w=zWag(f)*.8;
   z.g(()=>{const X=ZX-7,Y=G-4-(air?2:0);z.c(X+3,Y+1,2.2,X-2,Y-5,4,c);z.c(X-2,Y-5,4,X-1+w,Y-13,4.8,c);z.e(X+3+w,Y-16,3.6,3,c);z.c(X-2,Y-5,1.4,X-1+w,Y-13,2,'#e8a468');z.e(X+3+w,Y-15.6,1.6,1.2,'#e8a468')});
