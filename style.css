@@ -369,3 +369,4 @@ button.sure{background:#8a3348;border-color:#ff9aa8;color:#fff}
 #pinBtn{right:16px;bottom:22px;font-size:13px;padding:9px 13px;background:#0c1228e0}#pinBtn[aria-pressed=true]{background:var(--gold);color:#1a1530;border-color:var(--gold);font-weight:700}#pinBtn.no{animation:pinno .3s}@keyframes pinno{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @media(pointer:fine){#screen:has(#eatBtn:not([hidden])) #pinBtn,#screen:has(#snowBtn:not([hidden])) #pinBtn,#screen:has(#away:not([hidden])) #pinBtn{bottom:96px}#screen:has(#camBtn:not([hidden])):has(#eatBtn:not([hidden]),#snowBtn:not([hidden]),#away:not([hidden])) #pinBtn{bottom:174px}}
 @media(pointer:coarse){#pinBtn{right:90px;bottom:38px}#screen:has(#snowBtn:not([hidden])) #pinBtn{right:14px;bottom:174px}}
+.sg canvas{-webkit-tap-highlight-color:transparent}
