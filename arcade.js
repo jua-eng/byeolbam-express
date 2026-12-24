@@ -9,7 +9,7 @@ const ARC=[
   {t:'crab',n:'꽃게 콩콩',o:'꽃게 콩콩 모래판',d:'구멍마다 꽃게가 들락날락하는 모래판과 고무망치.',a:'꽃게를 콩콩 두드린다',at:[52,340,92,34],dep:24,sec:25,need:[6,14,22,30,38,45],u:'마리',
     how:'고개를 내민 꽃게를 고무망치로 콩 두드린다. 금빛 꽃게는 세 마리로 친다. 자고 있는 조개를 두드리면 한 마리가 달아난다.',key:'구멍을 누르거나, 방향키로 망치를 옮기고 E, 스페이스로 두드린다.'},
   {t:'run',n:'별 달리기',o:'별 달리기 판',d:'둥근 유리 안에서 꼬마 별이 폴짝폴짝 뛰고 있다.',a:'별이 되어 달린다',at:[468,612,46,34],dep:12,sec:30,per:17,top:22,need:[17],u:'점',b:5,
-    how:'꼬마 별이 밤 숲을 저절로 달린다. 장애물을 뛰어넘으며 별 조각을 먹는다. 달은 다섯 개로 친다. 뒤로 갈수록 빨라지고 박쥐도 날아온다. 낮은 박쥐는 뛰어넘고 높은 박쥐는 밑으로 지나간다. 부딪히거나 구멍에 빠지면 6점을 흘린다. 안 부딪히고 스무 개를 이어 먹으면 점수가 2배, 예순 개를 이어 먹으면 3배가 된다.',
+    how:'꼬마 별이 밤 숲을 저절로 달린다. 장애물을 뛰어넘으며 별 조각을 먹는다. 달은 다섯 개로 친다. 뒤로 갈수록 빨라지고 박쥐도 한두 마리씩 날아온다. 낮은 박쥐는 뛰어넘고 높은 박쥐는 밑으로 지나간다. 부딪히거나 구멍에 빠지면 10점을 흘린다. 안 부딪히고 스무 개를 이어 먹으면 점수가 2배, 예순 개를 이어 먹으면 3배가 된다.',
     rule:'17점마다 은화 1닢. 한 번도 안 부딪히고 끝까지 달리면 3닢을 더 받는다. 친구가 같은 마을에 있으면 1닢을 더 받는다.',key:'화면을 누르거나 E, 스페이스, 위 방향키로 뛴다. 공중에서 한 번 더 누르면 두 번 뛴다.'},
   {t:'bee',n:'꿀벌 비행',o:'꿀벌 비행장',d:'꿀벌이 되어 꽃 사이를 나는 놀이 상자. 벌통에서 윙윙 소리가 난다.',a:'꿀벌이 되어 난다',at:[113,338,60,56],dep:14,sec:28,need:[6,13,20,27,33,37],u:'송이',
     how:'날갯짓으로 높이를 맞추며 꽃에서 꿀을 모은다. 나뭇가지나 덤불에 부딪히면 꿀을 조금 흘린다.',key:'화면을 누르거나 E, 스페이스, 위 방향키로 날갯짓한다.'}];
@@ -93,26 +93,29 @@ const AGP={
         g.restore();ell(g,x,y+7,15,1,'#d6b27c')}
       if(p){const [x,y]=this.at_(av.hm?av.hx_:av.c),d=av.hm>.08;g.save();g.translate(x+(d?6:20),y-(d?16:30));g.rotate(d?-.5:.35);px(g,-1,2,4,24,'#8a5c3c');px(g,-1,2,1,24,'#c69a63');px(g,-10,-7,22,12,'#a82c40');px(g,-9,-6,20,10,'#e8505f');px(g,-9,-6,20,2,'#ff9aa0');px(g,-10,-7,3,12,'#f3ecdc');px(g,9,-7,3,12,'#f3ecdc');g.restore()}}},
   /* 별숲: 달리면서 뛰어넘고 별 먹기. L 먹을 것, O 장애물(m 버섯, s 그루터기, t 큰 버섯, w 올빼미, p 구멍), F 나뭇잎 발판 */
-  run:{init(){Object.assign(av,{y:RNY,v:0,j:0,sp:0,hu:0,d:0,nx:250,L:[],O:[],F:[],lk:'',dst:[],cb:0,hits:0,buf:0,up:0,B:[]})},V:()=>106+av.at*2.3,mul:()=>av.cb>=60?3:av.cb>=20?2:1,
+  run:{init(){Object.assign(av,{y:RNY,v:0,j:0,sp:0,hu:0,d:0,nx:250,L:[],O:[],F:[],lk:'',dst:[],cb:0,hits:0,buf:0,up:0,B:[]})},V:()=>126+av.at*3,mul:()=>av.cb>=60?3:av.cb>=20?2:1,
     star(x,y,m){av.L.push({x,y,m:m||0})},arc(x,w,h,n,b=RNY-14){const m=Math.random()<.3?n>>1:-1;for(let i=0;i<n;i++){const u=i/(n-1);this.star(x+(u-.5)*w,b-Math.sin(u*Math.PI)*h,i===m)}},
     // 한 토막씩 이어 붙인다. 처음 몇 초는 쉬운 것만 나온다
-    chunk(x,k){const K=av.at<4?['row','m','m']:av.at<9?['row','m','s','p','leaf','bat']:['m','s','t','w','p','leaf','two','stair','bat','bat'];if(!k)do k=K[R(K.length)];while(k===av.lk&&k!=='m');av.lk=k;
-      // 한 번 뛰면 V*.68만큼 난다. 토막 뒤를 비워 내려앉을 틈을 주는데, 처음에는 넉넉하고 갈수록 좁아져 끝에는 내려앉자마자 다시 뛰어야 한다, 그 자리에 바닥 별을 깐다
-      const V=this.V(),g=V*(.54-Math.min(1,av.at/18)*.24),E=(w,q=1)=>{const n=Math.round(g*q/22);for(let i=0;i<n;i++)this.star(x+w+8+i*17,RNY-12);return w+g*q};
+    chunk(x,k){const K=av.at<3?['row','m','m']:av.at<7?['m','s','p','leaf','bat','mm']:['m','s','t','w','p','leaf','two','stair','mm','bat','bat','bat2','bat2'];if(!k)do k=K[R(K.length)];while(k===av.lk&&k!=='m');av.lk=k;
+      // 한 번 뛰면 V*.62만큼 난다. 토막 뒤를 비워 내려앉을 틈을 주는데, 처음에는 넉넉하고 갈수록 좁아져 끝에는 내려앉자마자 다시 뛰어야 한다, 그 자리에 바닥 별을 깐다
+      const V=this.V(),g=V*(.46-Math.min(1,av.at/16)*.18),E=(w,q=1)=>{const n=Math.round(g*q/22);for(let i=0;i<n;i++)this.star(x+w+8+i*17,RNY-12);return w+g*q};
       if(k==='row'){for(let i=0;i<5;i++)this.star(x+i*15,RNY-12);return 96}
       if(k==='m'||k==='s'){av.O.push({k,x:x+44});this.arc(x+44,66,31,5);return E(84)}
+      if(k==='mm'){av.O.push({k:'m',x:x+40},{k:'m',x:x+64});this.arc(x+52,84,34,6);return E(106)}
+      // 박쥐 두 마리: 낮은 것 둘을 이어 넘거나, 낮은 것을 넘고 바로 내려앉아 높은 것을 지나 보낸다
+      if(k==='bat2'){const hi=Math.random()<.45,c=V*.46,D=V*(hi?.56:.74);av.O.push({k:'b',x:x+c,lo:1},{k:'b',x:x+c+D,lo:!hi});this.arc(x+c,70,31,5);if(!hi)this.arc(x+c+D,70,31,5);return E(c+D+(hi?20:30),hi?.7:1)}
       if(k==='bat'){const lo=Math.random()<.6,c=V*(lo?.5:.36);av.O.push({k:'b',x:x+c,lo});if(lo)this.arc(x+c,70,31,5);else for(let i=0;i<4;i++)this.star(x+c-26+i*17,RNY-12,i===2&&Math.random()<.3);return E(c+(lo?30:20),lo?1:.6)}
       if(k==='t'){av.O.push({k,x:x+52});this.arc(x+52,92,52,6);return E(116,1.25)}
       if(k==='p'){av.O.push({k,x:x+48});this.arc(x+48,66,31,5);return E(90)}
       if(k==='w'){av.O.push({k,x:x+50});for(let i=0;i<5;i++)this.star(x+20+i*15,RNY-10,i===2&&Math.random()<.25);return E(98)}
-      if(k==='two'){const D=V*(1.1-Math.min(1,av.at/20)*.24);av.O.push({k:'m',x:x+40},{k:'s',x:x+40+D});this.arc(x+40,64,31,4);this.arc(x+40+D,64,31,4);return E(80+D)}
+      if(k==='two'){const D=V*(.96-Math.min(1,av.at/16)*.22);av.O.push({k:'m',x:x+40},{k:'s',x:x+40+D});this.arc(x+40,64,31,4);this.arc(x+40+D,64,31,4);return E(80+D)}
       if(k==='leaf'){av.F.push({x:x+30,y:RNY-32,w:74});av.O.push({k:'m',x:x+78});for(let i=0;i<5;i++)this.star(x+38+i*15,RNY-46,i===4&&Math.random()<.4);return E(140)}
       av.F.push({x:x+24,y:RNY-28,w:46},{x:x+92,y:RNY-54,w:52});av.O.push({k:'s',x:x+118});for(let i=0;i<3;i++)this.star(x+33+i*14,RNY-42);for(let i=0;i<4;i++)this.star(x+98+i*13,RNY-68,i===3);return E(196)},
-    key(){if(av.hu>1.2)return;if(av.j>1){av.buf=.14;return}av.buf=0;av.v=av.j?-190:-206;av.j++;av.gr=0;av.sp=av.j>1?.001:0;bell(hz(av.j>1?16:11),0,.05,.14);for(let i=0;i<4;i++)av.dst.push({x:RNX-4+i*3,y:av.y,a:0})},tap(){this.key()},dir(d){if(d==='up')this.key()},
-    ouch(t){if(av.hu)return;av.hu=1.5;av.cb=0;av.hits++;const n=Math.min(6,av.s);av.s-=n;for(let i=0;i<n;i++)av.dst.push({x:RNX+i*6-6,y:av.y-16,a:0,s:1});avBad(RNX+4,av.y-14,n?'-'+n:t);clack(.6)},
+    key(){if(av.hu>.85)return;if(av.j>1){av.buf=.14;return}av.buf=0;av.v=av.j?-208:-224;av.j++;av.gr=0;av.sp=av.j>1?.001:0;bell(hz(av.j>1?16:11),0,.05,.14);for(let i=0;i<4;i++)av.dst.push({x:RNX-4+i*3,y:av.y,a:0})},tap(){this.key()},dir(d){if(d==='up')this.key()},
+    ouch(t){if(av.hu)return;av.hu=1.1;av.cb=0;av.hits++;const n=Math.min(10,av.s);av.s-=n;for(let i=0;i<n;i++)av.dst.push({x:RNX+i*6-6,y:av.y-16,a:0,s:1});avBad(RNX+4,av.y-14,n?'-'+n:t);clack(.6)},
     step(dt){const V=this.V(),dx=V*dt,o0=av.y;av.d+=dx;av.nx-=dx;while(av.nx<256)av.nx+=this.chunk(av.nx);for(const A of [av.L,av.O,av.F,av.dst])for(const q of A)q.x-=dx;av.dst=av.dst.filter(q=>(q.a+=dt)<.5);av.hu=Math.max(0,av.hu-dt);if(av.sp)av.sp=av.sp+dt*2.6>=1?0:av.sp+dt*2.6;
-      av.v+=606*dt;av.buf=Math.max(0,av.buf-dt);av.up=Math.max(0,av.up-dt);av.y+=av.v*dt;const pit=av.O.find(o=>o.k==='p'&&Math.abs(o.x-RNX)<11);let fl=pit&&!av.hu?999:RNY;if(av.v>=0)for(const f of av.F)if(RNX>f.x-5&&RNX<f.x+f.w+5&&o0<=f.y+1&&av.y>=f.y)fl=Math.min(fl,f.y);
-      if(av.y>=fl){av.y=fl;av.v=0;av.j=0;av.sp=0;av.gr=1}else{if(av.gr&&av.v>40){av.gr=0;av.j=Math.max(av.j,1)}if(av.y>RNY+12){this.ouch('풍덩!');av.y=RNY-2;av.v=-215;av.j=1}}if(av.gr&&av.buf>0)this.key();
+      av.v+=720*dt;av.buf=Math.max(0,av.buf-dt);av.up=Math.max(0,av.up-dt);av.y+=av.v*dt;const pit=av.O.find(o=>o.k==='p'&&Math.abs(o.x-RNX)<11);let fl=pit&&!av.hu?999:RNY;if(av.v>=0)for(const f of av.F)if(RNX>f.x-5&&RNX<f.x+f.w+5&&o0<=f.y+1&&av.y>=f.y)fl=Math.min(fl,f.y);
+      if(av.y>=fl){av.y=fl;av.v=0;av.j=0;av.sp=0;av.gr=1}else{if(av.gr&&av.v>40){av.gr=0;av.j=Math.max(av.j,1)}if(av.y>RNY+12){this.ouch('풍덩!');av.y=RNY-2;av.v=-234;av.j=1}}if(av.gr&&av.buf>0)this.key();
       for(const o of av.O){if(o.k==='p'||o.k==='b'||av.hu)continue;const h={m:12,s:15,t:29}[o.k],w={m:9,s:10,t:9}[o.k];if(o.k==='w'?Math.abs(o.x-RNX)<14&&av.y-16<RNY-24&&av.y>RNY-46:Math.abs(o.x-RNX)<w+4&&av.y>RNY-h+3)this.ouch('콩!')}
       // 박쥐는 땅보다 빨리 날아온다. 토막에 넣어 둔 표시(k:'b')가 별에게 닿는 때에 맞춰 화면 끝에서 띄운다. 낮은 박쥐는 뛰어넘고, 높은 박쥐는 뛰지 말고 지나 보낸다
       for(const o of av.O)if(o.k==='b'&&!o.go&&(o.x-RNX)/V<=210/(V+50)){o.go=1;av.B.push({x:262,y:RNY-(o.lo?11:43),lo:o.lo,p:Math.random()*6});bell(hz(26),0,.035,.08);bell(hz(29),.09,.035,.08)}
@@ -131,7 +134,7 @@ const AGP={
       for(const b of live?av.B:[]){const x=Math.round(b.x),y=Math.round(b.Y??b.y),f=(t/90|0)%2;for(const s of [-1,1]){for(let i=0;i<9;i++){const h=5-Math.abs(i-4)*.6;px(g,x+s*(4+i),y+(f?-i*.7:i*.45)-3,1,h,i%4===3?'#3a1c4a':'#7a3f8c');px(g,x+s*(4+i),y+(f?-i*.7:i*.45)-4,1,1,'#2a1238')}}ell(g,x,y,6,6,'#2a1238');ell(g,x,y,5,5,'#9a5ab0');px(g,x-5,y-8,3,4,'#2a1238');px(g,x+3,y-8,3,4,'#2a1238');px(g,x-4,y-7,1,3,'#f0a0c0');px(g,x+4,y-7,1,3,'#f0a0c0');px(g,x-3,y-2,2,3,'#ffe58a');px(g,x+2,y-2,2,3,'#ffe58a');px(g,x-3,y-1,1,2,'#2a1238');px(g,x+2,y-1,1,2,'#2a1238');px(g,x-2,y+3,1,2,'#ffffff');px(g,x+2,y+3,1,2,'#ffffff')}
       for(const l of L){const y=l.y+Math.sin(t/240+l.x*.04)*1.4;if(l.m){glow(g,l.x,y,14,'#fff2b8',.5);ell(g,l.x,y,6,6,'#d8a83a');ell(g,l.x,y,5,5,'#fff0a8');ell(g,l.x+3,y-2,4,4,'#2f3870');px(g,l.x-3,y,1,1,'#8a5a1c')}else{px(g,l.x-1,y-4,3,9,'#c98a2c');px(g,l.x-4,y-1,9,3,'#c98a2c');px(g,l.x-2,y-2,5,5,'#ffd84f');px(g,l.x,y-4,1,9,'#ffe98a');px(g,l.x-4,y,9,1,'#ffe98a');px(g,l.x,y,1,1,'#ffffff')}}
       for(const q of live?av.dst:[]){g.globalAlpha=1-q.a*2;px(g,q.x-q.a*10,q.y-3-(q.s?Math.sin(q.a*6)*16:q.a*8),q.s?4:3,q.s?4:2,q.s?'#ffd84f':'#c8dcc0');g.globalAlpha=1}
-      const y=live?av.y:RNY;if(y<RNY+14&&!(live&&av.hu&&av.hu<1.2&&(t/70|0)%2)){ell(g,RNX,RNY+1,7,1,'rgba(10,20,30,.35)');for(let i=1;i<4;i++)px(g,RNX-10-i*5,y-9+Math.sin(t/90+i)*3,3-i*.6,3-i*.6,['','#ffe98a','#f0a83a','#c98ad8'][i]);strRun(g,RNX,y,t,{air:live&&!av.gr&&p,spin:live?av.sp:0,hurt:live&&av.hu>1})}
+      const y=live?av.y:RNY;if(y<RNY+14&&!(live&&av.hu&&av.hu<.85&&(t/70|0)%2)){ell(g,RNX,RNY+1,7,1,'rgba(10,20,30,.35)');for(let i=1;i<4;i++)px(g,RNX-10-i*5,y-9+Math.sin(t/90+i)*3,3-i*.6,3-i*.6,['','#ffe98a','#f0a83a','#c98ad8'][i]);strRun(g,RNX,y,t,{air:live&&!av.gr&&p,spin:live?av.sp:0,hurt:live&&av.hu>.7})}
       if(!live)return;const m=this.mul(),T=(s,x,y,z,c)=>{g.font=`bold ${z}px Galmuri11,sans-serif`;g.fillStyle='#1a1530';g.fillText(s,x+.7,y+.7);g.fillStyle=c;g.fillText(s,x,y)},c=['','#dfe6ff','#ffe58a','#ff9ad0'][m];g.textAlign='left';T(`${m}배`,7,15,9,c);px(g,7,19,52,4,'#141a38');px(g,8,20,50*(m>2?1:m>1?(av.cb-20)/40:av.cb/20),2,c);if(av.up>0){g.textAlign='center';T(`별 점수 ${m}배!`,120,40-(1.4-av.up)*6,12,c)}}},
   /* 벚꽃: 날갯짓으로 꿀 모으기 */
   bee:{init(){av.y=64;av.v=0;av.L=[];av.nx=.2;av.O=[];av.no=1.8;av.hu=0;av.fl=0},key(){av.v=-84;av.fl=.15;bell(hz(14),0,.02,.06)},tap(){this.key()},dir(d){if(d==='up')this.key()},
