@@ -365,3 +365,7 @@ button.sure{background:#8a3348;border-color:#ff9aa8;color:#fff}
 .zosw canvas{image-rendering:pixelated}.zosw{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin:10px 0}.zosw button{display:grid;justify-items:center;gap:2px;padding:10px 6px;min-width:0}.zosw b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.zosw small{opacity:.75;font-size:12px}.zosw button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 
 .zowf{display:grid;justify-items:center;gap:4px;padding:16px 10px 12px;border-radius:12px;background:#cfe6c0;color:#26331f}.zowf canvas,.zowe canvas{image-rendering:pixelated}.zowf small{opacity:.8}.zowe{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.zowe button{align-content:end;min-height:120px}
+
+#pinBtn{right:16px;bottom:22px;font-size:13px;padding:9px 13px;background:#0c1228e0}#pinBtn[aria-pressed=true]{background:var(--gold);color:#1a1530;border-color:var(--gold);font-weight:700}#pinBtn.no{animation:pinno .3s}@keyframes pinno{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media(pointer:fine){#screen:has(#eatBtn:not([hidden])) #pinBtn,#screen:has(#snowBtn:not([hidden])) #pinBtn,#screen:has(#away:not([hidden])) #pinBtn{bottom:96px}#screen:has(#camBtn:not([hidden])):has(#eatBtn:not([hidden]),#snowBtn:not([hidden]),#away:not([hidden])) #pinBtn{bottom:174px}}
+@media(pointer:coarse){#pinBtn{right:90px;bottom:38px}#screen:has(#snowBtn:not([hidden])) #pinBtn{right:14px;bottom:174px}}
