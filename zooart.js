@@ -30,12 +30,14 @@ function zMuff(z,x,y,w,t,s){t=Math.max(1,t);const p=Math.max(1.6,t*.95),L=Math.m
   // 목에 감은 부분을 마지막에 그려서 늘어진 가닥이 그 밑에서 나온다
   z.g(()=>{z.c(x-w*.46,y-t*.5,t,x,y+t*.5,t*1.1,ZRED);z.c(x,y+t*.5,t*1.1,x+w*.4,y-t*.3,t,ZRED)})}
 /* 네 발 머리가 아닌 동물: 첫 번째 눈에서 [모자 x, y, 너비], [목도리 x, y, 너비, 굵기] */
-const ZGR={rabbit:[[4,-4,7.4],[1,7,10,1.1]],mouse:[[1,-3,6],[-1,3.4,6,1]],guinea:[[3,-4,8.6],[0,4.4,10,1]],squirrel:[[2,-4,7.6],[2,5,8,1.05]],
+const ZGR={rabbit:[[4,-4,7.4],[1,7,10,1.1]],mouse:[[1,-3,6]],guinea:[[3,-4,8.6]],squirrel:[[2,-4,7.6],[2,5,8,1.05]],
   iguana:[[-1,-3.4,8]],pigeon:[[-1,-3,5.8],[-2,5,7,1.05]],chicken:[[-1,-4,8],[-1,5.4,8,1.1]],parrot:[[0,-4,8],[-2,5.4,8.6,1.1]]};
 /* 모자가 귀나 뿔 사이에 놓이는 자리: [앞뒤, 위아래, 너비](머리 크기에 곱한다) */
 const ZQH={skunk:[.08,-.9,.86],pig:[.12,-.8,.94],wolf:[.1,-.86,.9],kangaroo:[.06,-.82,.94],golden:[.04,-.76,1.08],bbear:[.04,-.8,1],pbear:[.04,-.8,1]};
+/* 작은 동물의 목도리: 머리 뒤에서 턱 밑까지 목을 따라 도는 띠 P와 그 끝에 매달린 솜뭉치 q */
+function zNeck(z,P,r,q){const [a,b]=P[P.length>4?2:1];z.g(()=>z.c(a,b,r*.8,q[0],q[1],r*.8,ZRED));z.g(()=>z.e(q[0],q[1],1.6,1.6,ZWH),{line:'#a9a4c0'});z.g(()=>{for(let i=1;i<P.length;i++)z.c(...P[i-1],r,...P[i],r,ZRED)})}
 /* 햄스터는 얼굴이 곧 몸이라 한 칸씩 찍은 아주 작은 것을 쓴다 */
-function zTiny(z,x,y){if(zGear&2){z.d(x-2,y+3,10,1,ZRED);z.d(x-1,y+4,8,1,'#b02238');z.d(x+1,y+5,1,1,ZRED);z.d(x+4,y+5,1,1,ZRED);z.d(x+1,y+6,1,1,ZWH);z.d(x+4,y+6,1,1,ZWH)}
+function zTiny(z,x,y){if(zGear&2)['oRrrrrrrrrro','oorrdrrdrroo','.oooorwwoo..','.....owwo...'].forEach((q,j)=>[...q].forEach((c,i)=>{if(c!=='.')z.d(x-4+i,y+3+j,1,1,{o:'#7a1a28',r:ZRED,R:'#f0666c',d:'#b02238',w:ZWH}[c])}))
   if(zGear&1){z.d(x,y-4,6,1,'#a9a4c0');z.d(x,y-5,6,1,ZWH);z.d(x+1,y-6,4,1,ZRED);z.d(x+1,y-7,3,1,ZRED);z.d(x,y-8,3,1,ZRED);z.d(x-1,y-7,1,1,ZRED);z.d(x-2,y-7,1,2,ZWH);z.d(x-1,y-6,1,1,ZWH)}}
 function zWear(z,k){const q=ZGR[k],[x,y]=zE1||[ZX,ZY-10];if(k==='hamster')return zTiny(z,x,y);if(q){if(zGear&2&&q[1])zMuff(z,x+q[1][0],y+q[1][1],q[1][2],q[1][3],q[1][2]*.62);if(zGear&1)zSanta(z,x+q[0][0],y+q[0][1],q[0][2])}
   else if(zGear&1&&zHd){const [X,Y,rx,ry]=zHd,[a,b,w]=ZQH[k]||[.1,-.84,.98];zSanta(z,X+rx*a,Y+ry*b,rx*w)}}
@@ -122,7 +124,7 @@ rabbit(z,p,f,eye){const G=ZY,h=p==='walk'?[0,2,1,0][f]:0,air=p==='walk'&&(f===1|
   zEye(z,x-2,y-1,2,eye,'#8a3048');zEye(z,x+4,y-1,2,eye,'#8a3048');z.d(x+2,y+1,1,1,'#f07a90');z.d(x+1,y+2,1,1,'#c88a94');z.d(x+2,y+3,1,1,'#c88a94');z.d(x+3,y+2,1,1,'#c88a94');z.d(x-4,y+2,2,1,zBl);z.d(x+5,y+2,1,1,zBl)},
 mouse(z,p,f,eye){const G=ZY,by=G-4.2,c='#b8bacb',r=p==='walk';for(let i=0;i<9;i++)z.d(ZX-6-i,G-2-Math.round(Math.sin(i*.55+(r?f*1.6:f*.7))*1.4+(i>5?1:0)),1,1,'#f0a0ac');
   z.g(()=>{for(const [x,q] of [[-3,0],[2,.5]])z.e(ZX+x+(r?Math.cos((f/4+q)*TAU)*1.6:0),G-.9,1.6,1,'#f4b4bc');z.e(ZX-1,by,p==='sit'?4.8:5.6,p==='sit'?4.4:3.8,c);z.e(ZX,by+2.4,3.8,1.6,'#eceef6',{on:1})});
-  const x=ZX+4,y=by-2.4-(p==='sit'?1.2:0);z.g(()=>{z.e(x+3,y-4,2.6,2.6,c);z.e(x+3,y-3.8,1.4,1.4,'#f8bcc4')});z.g(()=>{z.e(x-3,y-3.8,3,3,c);z.e(x-3,y-3.6,1.7,1.7,'#f8bcc4');z.e(x,y,4.4,3.6,c);z.e(x+2.4,y+1.2,2.6,1.8,'#eceef6')});
+  const x=ZX+4,y=by-2.4-(p==='sit'?1.2:0);if(zGear&2)zNeck(z,[[x-5,y-.6],[x-3.8,y+2.8],[x+.4,y+4.4],[x+3.6,y+3.4]],1.25,[x-6.6,y+3.4]);z.g(()=>{z.e(x+3,y-4,2.6,2.6,c);z.e(x+3,y-3.8,1.4,1.4,'#f8bcc4')});z.g(()=>{z.e(x-3,y-3.8,3,3,c);z.e(x-3,y-3.6,1.7,1.7,'#f8bcc4');z.e(x,y,4.4,3.6,c);z.e(x+2.4,y+1.2,2.6,1.8,'#eceef6')});
   zEye(z,x-1,y-1,1,eye);zEye(z,x+3,y-1,1,eye);z.d(x+5,y+1,1,1,'#f07a90');z.d(x-2,y+1,1,1,zBl)},
 hamster(z,p,f,eye){const G=ZY,r=p==='walk',b=r?f%2:0,c='#f6c07c',w='#fffaf0',cy=G-4.6+b*.4;
   z.g(()=>{for(const s of [-3,3])z.e(ZX+.5+s,cy-3.8,1.4,1.4,c);z.e(ZX,cy,5.2,4.4,c);z.e(ZX+.6,cy+1.8,4.2,2.6,w,{on:1});z.d(ZX,cy-4,2,3,w,1);z.d(ZX-4,cy-2,2,1,'#d89850',1)});
@@ -132,6 +134,7 @@ hamster(z,p,f,eye){const G=ZY,r=p==='walk',b=r?f%2:0,c='#f6c07c',w='#fffaf0',cy=
 guinea(z,p,f,eye){const G=ZY,r=p==='walk',cy=G-6.6+(r?f%2*.6:f%2*.3),w='#fffaf2',n='#c8824a',k='#4a3c44';
   z.g(()=>{for(const [x,q] of [[-7,0],[-3,.5],[4,0],[7,.5]])z.e(ZX+x+(r?Math.cos((f/4+q)*TAU)*1.6:0),G-.9,1.7,1.1,'#f4b0b0')});
   z.g(()=>{z.e(ZX-1,cy,11,6.6,w);z.e(ZX+6,cy-.4,6.4,6,w);z.e(ZX-9,cy-1,6,8,k,{on:1});z.e(ZX+1,cy-5,4.6,5,n,{on:1});z.e(ZX+3.4,cy-3,3.4,5,n,{on:1});z.d(ZX+8,cy-6,2,3,n,1);for(const [x,c] of [[-6,k],[-4,w],[0,n]])z.d(ZX+x,cy-7,1,1,c)});
+  if(zGear&2)zNeck(z,[[ZX-1.4,cy-6.6],[ZX-3.4,cy-1.6],[ZX-1.6,cy+2.6],[ZX+3,cy+4.6],[ZX+8.4,cy+4.4]],1.25,[ZX-6,cy+3.6]);
   z.g(()=>z.e(ZX+1,cy-2.6,2.6,1.8,'#a8643a',{rot:.7}));zEye(z,ZX+5,cy-2,2,eye);zEye(z,ZX+11,cy-2,2,eye);z.d(ZX+9,cy,1,1,'#e87888');z.d(ZX+8,cy+1,1,1,'#a87870');z.d(ZX+10,cy+1,1,1,'#a87870');z.d(ZX+9,cy+2,1,1,'#a87870');z.d(ZX+4,cy+1,2,1,zBl)},
 squirrel(z,p,f,eye){const G=ZY,r=p==='walk',c='#d07c42',b='#fff0d8',air=r&&(f===1||f===2),w=zWag(f)*.8;
   z.g(()=>{const X=ZX-7,Y=G-4-(air?2:0);z.c(X+3,Y+1,2.2,X-2,Y-5,4,c);z.c(X-2,Y-5,4,X-1+w,Y-13,4.8,c);z.e(X+3+w,Y-16,3.6,3,c);z.c(X-2,Y-5,1.4,X-1+w,Y-13,2,'#e8a468');z.e(X+3+w,Y-15.6,1.6,1.2,'#e8a468')});
