@@ -361,3 +361,5 @@ button.sure{background:#8a3348;border-color:#ff9aa8;color:#fff}
 
 #chatLog li.mine{pointer-events:auto;cursor:pointer}#chatLog li.mine:hover{background:#1a2347e0}#chatLog li.ed{outline:1px solid var(--gold)}#chatLog small{margin-left:6px;font-size:11px;opacity:.65}#chatLog li button{margin-left:8px;padding:1px 9px;font-size:12.5px;min-height:0}
 @media(max-width:640px){#chatLog:not(.open) li.old{pointer-events:none}}
+
+.zosw canvas{image-rendering:pixelated}.zosw{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin:10px 0}.zosw button{display:grid;justify-items:center;gap:2px;padding:10px 6px;min-width:0}.zosw b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.zosw small{opacity:.75;font-size:12px}.zosw button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
