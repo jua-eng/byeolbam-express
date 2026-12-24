@@ -39,15 +39,25 @@ const eyeOf=(m,bg)=>{const X=m.map(n=>n%N),Y=m.map(n=>n/N|0),x=Math.min(...X),y=
 function boxEye(d,[x,y,w,h]){const c={};for(let Y=y-1;Y<=y+h;Y++)for(let X=x-1;X<=x+w;X++){if(X>=x&&X<x+w&&Y>=y&&Y<y+h||X<0||Y<0||X>=N||Y>=N)continue;const i=(Y*N+X)*4;if(d[i+3]<128)continue;const k=`${d[i]},${d[i+1]},${d[i+2]}`;c[k]=(c[k]||0)+(Y>=y+h/2?1.5:1)}
   const k=Object.entries(c).sort((a,b)=>b[1]-a[1])[0]?.[0],m=[];if(!k)return null;for(let Y=y;Y<y+h;Y++)for(let X=x;X<x+w;X++)if(d[(Y*N+X)*4+3]>127)m.push(Y*N+X);return m.length?{m,bg:k.split(',').map(Number),x,y,w,h}:null}
 /* 기본 도트 위에 그린 그림: 머리 윤곽이 밑그림과 비슷하고 눈 자리에 무언가 그려져 있으면 원래 눈 자리를 쓴다 */
-function baseEyes(d){const B=BASE_IMG.short?.data;if(!B)return[];let i_=0,u=0;for(let n=12*N;n<38*N;n++){const a=d[n*4+3]>127,b=B[n*4+3]>0;if(a&&b)i_++;if(a||b)u++}if(i_/u<.8)return[];
+function baseEyes(d,code){const q=(code||'').split('.'),w=q.length>4&&q[4]!=='99'&&codeLook(code),B=w&&w.m?dataOf(paintLook({...w,t:0,n:0})):BASE_IMG.short?.data;if(!B)return[];let i_=0,u=0;for(let n=12*N;n<38*N;n++){const a=d[n*4+3]>127,b=B[n*4+3]>0;if(a&&b)i_++;if(a||b)u++}if(i_/u<.8)return[];
   const k={};for(let Y=32;Y<37;Y++)for(let X=14;X<36;X++){const i=(Y*N+X)*4;if(d[i+3]>127&&lum(d[i],d[i+1],d[i+2])>45&&(Y>33||X>20&&X<28)){const c=`${d[i]},${d[i+1]},${d[i+2]}`;k[c]=(k[c]||0)+1}}
   const bg=Object.entries(k).sort((a,b)=>b[1]-a[1])[0]?.[0].split(',').map(Number);if(!bg)return[];
-  const E=EYE0.map(([x,y,w,h])=>{const m=[];let n=0;for(let Y=y;Y<y+h;Y++)for(let X=x;X<x+w;X++){const i=(Y*N+X)*4;if(d[i+3]<128)continue;m.push(Y*N+X);if(Math.abs(d[i]-bg[0])+Math.abs(d[i+1]-bg[1])+Math.abs(d[i+2]-bg[2])>90)n++}return{m,bg,x,y,w,h,n}});
+  const E=EYE0.map(([x,y,w,h])=>{const m=[];let n=0;for(let Y=y;Y<y+h;Y++)for(let X=x;X<x+w;X++){const i=(Y*N+X)*4;if(d[i+3]<128)continue;m.push(Y*N+X);if(Math.abs(d[i]-bg[0])+Math.abs(d[i+1]-bg[1])+Math.abs(d[i+2]-bg[2])>90)n++}
+    for(let Y=y-1;Y<=y+h;Y++)for(const X of [x-1,x+w]){const i=(Y*N+X)*4;if(d[i]===26&&d[i+1]===20&&d[i+2]===24&&d[i+3]>127)m.push(Y*N+X)}return{m,bg,x,y,w,h,n}}); // 네모 바로 옆으로 삐져나온 속눈썹 끝까지
   return E.every(e=>e.n>5)?E:[]}
-const autoEyes=d=>{const b=baseEyes(d);return b.length?b:findEyes(d)};
-const eyesOf=(d,code)=>{const s=eyeSet(code);return s.mode===2?[]:s.mode===1?s.b.map(b=>boxEye(d,b)).filter(Boolean):autoEyes(d)};
+const autoEyes=(d,code)=>{const b=baseEyes(d,code);return b.length?b:findEyes(d)};
+const eyesOf=(d,code)=>{const s=eyeSet(code);return s.mode===2?[]:s.mode===1?s.b.map(b=>boxEye(d,b)).filter(Boolean):autoEyes(d,code)};
+/* 눈 위로 내려온 머리카락은 눈에서 뺀다: 눈 위쪽에 많이 쓰인 색이면서 눈 바깥의 머리와 이어져 있는 점.
+   머리와 떨어져 가로로 누운 줄은 속눈썹으로 보고 눈에 넣어 둔다 */
+function offHair(d,e){const col=n=>[d[n*4],d[n*4+1],d[n*4+2]],near_=(a,b,k)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2])<k,cnt=new Map();
+  for(let n=0;n<e.y*N;n++)if(d[n*4+3]>127){const c=col(n);if(!near_(c,e.bg,24))cnt.set(c.join(),(cnt.get(c.join())||0)+1)}
+  const pal=[...cnt].filter(q=>q[1]>7).map(q=>q[0].split(',').map(Number)),S=new Set(e.m),is=n=>n>=0&&n<N*N&&d[n*4+3]>127&&pal.some(c=>near_(c,col(n),6));if(!pal.length)return e;
+  const keep=new Set(),st=[];for(const n of e.m)if(is(n)&&[n-N-1,n-N,n-N+1,n-1,n+1].some(t=>!S.has(t)&&is(t))){keep.add(n);st.push(n)}
+  while(st.length){const n=st.pop();for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const t=n+b*N+a;if(S.has(t)&&!keep.has(t)&&is(t)){keep.add(t);st.push(t)}}}
+  for(let y=e.y;y<e.y+e.h;y++)for(let x=e.x;x<e.x+e.w;x++){let w=0,up=0;while(keep.has(y*N+x+w)&&x+w<e.x+e.w){if(is((y-1)*N+x+w))up++;w++}if(w>3&&up<w/2)for(let i=0;i<w;i++)if(!is((y-1)*N+x+i))keep.delete(y*N+x+i);x+=w}
+  const ink=e.m.filter(n=>!near_(col(n),e.bg,60));return !keep.size||ink.filter(n=>!keep.has(n)).length<ink.length*.3?e:{...e,m:e.m.filter(n=>!keep.has(n)),hair:keep}}
 /* full: 지금 보이는 모습, bare: 모자를 뺀 모습. 모자나 안경에 가린 점은 덮지 않는다 */
-function shutEyes(full,bare,code){const d=dataOf(bare),E=eyesOf(d,code);if(!E.length)return full;const f=dataOf(full),out=new ImageData(new Uint8ClampedArray(f),N,N),o=out.data;
+function shutEyes(full,bare,code){const d=dataOf(bare),E=eyesOf(d,code).map(e=>offHair(d,e));if(!E.length)return full;const f=dataOf(full),out=new ImageData(new Uint8ClampedArray(f),N,N),o=out.data;
   const put=(n,c)=>{const i=n*4;if(f[i+3]&&f[i]===d[i]&&f[i+1]===d[i+1]&&f[i+2]===d[i+2])o.set([...c,255],i)};
-  for(const e of E){if(e.h<2)continue;let ink=[42,32,32];if(lum(...e.bg)<95)ink=[0,1,2].map(j=>Math.round(e.m.reduce((s,n)=>s+d[n*4+j],0)/e.m.length));for(const n of e.m)put(n,e.bg);const y=e.y+Math.min(e.h-1,Math.floor(e.h*.55));for(let x=e.x;x<e.x+e.w;x++)if(d[(y*N+x)*4+3]>127)put(y*N+x,ink)}
+  for(const e of E){if(e.h<2)continue;let ink=[42,32,32];if(lum(...e.bg)<95)ink=[0,1,2].map(j=>Math.round(e.m.reduce((s,n)=>s+d[n*4+j],0)/e.m.length));for(const n of e.m)put(n,e.bg);const y=e.y+Math.min(e.h-1,Math.floor(e.h*.55));for(let x=e.x;x<e.x+e.w;x++)if(d[(y*N+x)*4+3]>127&&!e.hair?.has(y*N+x))put(y*N+x,ink)}
   const c=mkc(N,N);c.getContext('2d').putImageData(out,0,0);return c}

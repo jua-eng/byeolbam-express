@@ -97,13 +97,9 @@ const sprC=new Map();
 function framesOf(src,shut){ // 서기, 왼발, 오른발, 눈 감기
   const f=[src];
   for(const s of [0,1]){const c=mkc(N,N),g=c.getContext('2d'),x=s?24:18;g.drawImage(src,0,0);g.clearRect(x,45,6,5);g.drawImage(src,x,45,6,3,x,45,6,3);f.push(c)}
-  if(shut){f.push(shut);return f}
-  const b=mkc(N,N),g=b.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0);
-  const d=g.getImageData(24,35,1,1).data,sk=`rgb(${d[0]},${d[1]},${d[2]})`;
-  for(const x of [15,28]){px(g,x,28,6,6,sk);px(g,x,31,6,1,'#2a2020')}
-  f.push(b);return f;
+  f.push(shut);return f;
 }
-const framesL=l=>framesOf(paintLook(l),l.m||l.v?paintLook(l,1):null);
+const framesL=l=>framesOf(paintLook(l),paintLook(l,1));
 /* 꼬리와 날개는 몸 뒤에. 두 자세를 번갈아 살랑인다 */
 /* 방울 목걸이: 걸을 때마다 방울이 좌우로 흔들린다 */
 function belled(s,B){return s.belled||={...s,tails:null,f:s.f.map((im,i)=>{const c=mkc(N,N),g=c.getContext('2d');g.drawImage(im,0,0);B(g,[0,-2,2,0][i]);return c})}}
