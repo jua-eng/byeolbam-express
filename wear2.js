@@ -155,3 +155,6 @@ OUTFITS.push({n:'웨이터 턱시도',top:'#1f1d27',leg:'#1f1d27',at:8,cost:33,s
   rowsAt(g,19,38,['.wwwwwwwww.','L.wwwwwww.L','LL.wwwww.LL','.LL.www.LL.'],{w:W,L});rowsAt(g,21,38,['kk...kk','kkkrkkk','kk...kk'],{k:K,r:'#d8434c'});px(g,24,41,1,1,'#ecc568');
   // 앞치마
   px(g,17,42,15,1,S);px(g,19,43,11,5,W);px(g,19,43,11,1,'#e6ebf5');px(g,21,44,1,3,'#dfe5f2');px(g,27,44,1,3,'#dfe5f2');px(g,19,47,11,1,S)}});
+/* 기본 그림은 오른쪽을 보고 있다. 앞섶이나 리본이 왼쪽으로 치우쳐 있던 옷은 좌우로 뒤집어 그린다. turnWas가 1이면 뒤집기 전 모양 */
+const TURNED=new Set(['눈토끼 케이프','나비 한복','등불 한복','벚꽃 한복','분홍 세라복','목욕 가운']);let turnWas=0;
+for(const o of OUTFITS)if(TURNED.has(o.n)){const f=o.x;o.x=(g,l)=>{if(turnWas)return f(g,l);g.save();g.translate(49,0);g.scale(-1,1);f(g,l);g.restore()}}
