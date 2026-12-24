@@ -33,7 +33,7 @@ function zMuff(z,x,y,w,t,s){t=Math.max(1,t);const p=Math.max(1.6,t*.95),L=Math.m
 const ZGR={rabbit:[[4,-4,7.4],[1,7,10,1.1]],mouse:[[1,-3,6]],guinea:[[3,-4,8.6]],squirrel:[[2,-4,7.6],[2,5,8,1.05]],
   iguana:[[-1,-3.4,8]],pigeon:[[-1,-3,5.8],[-2,5,7,1.05]],chicken:[[-1,-4,8],[-1,5.4,8,1.1]],parrot:[[0,-4,8]]};
 /* 모자가 귀나 뿔 사이에 놓이는 자리: [앞뒤, 위아래, 너비](머리 크기에 곱한다) */
-const ZQH={skunk:[.08,-.9,.86],pig:[.12,-.8,.94],wolf:[.1,-.86,.9],kangaroo:[.06,-.82,.94],golden:[.04,-.76,1.08],bbear:[.04,-.8,1],pbear:[.04,-.8,1]};
+const ZQH={skunk:[.08,-.84,.96],pig:[.12,-.8,.94],wolf:[.1,-.86,.9],kangaroo:[.06,-.82,.94],golden:[.04,-.76,1.08],bbear:[.04,-.8,1],pbear:[.04,-.8,1]};
 /* 작은 동물의 목도리: 머리 뒤에서 턱 밑까지 목을 따라 도는 띠 P와 그 끝에 매달린 솜뭉치 q */
 function zNeck(z,P,r,q){const [a,b]=P[P.length>4?2:1];z.g(()=>z.c(a,b,r*.8,q[0],q[1],r*.8,ZRED));z.g(()=>z.e(q[0],q[1],1.6,1.6,ZWH),{line:'#a9a4c0'});z.g(()=>{for(let i=1;i<P.length;i++)z.c(...P[i-1],r,...P[i],r,ZRED)})}
 /* 앵무새는 몸이 빨개서 빨강과 하양이 번갈아 나오는 목도리를 두른다. (x, y) 왼쪽 끝, 너비 w, 기울기 k, 가운데에서 가슴으로 한 가닥이 늘어진다 */
@@ -73,6 +73,7 @@ const zEars=(w,h,at,c,inn,dx=0)=>(z,x,y)=>{for(const s of at){z.p([[x+s-w/2,y+1]
 const zFlop=(at,rx,ry,c,rot=.25,dy=0)=>(z,x,y,f)=>{for(const [i,s] of at.entries())z.g(()=>z.e(x+s,y+dy,rx,ry,c,{rot:(i?-1:1)*rot}))};
 const zWag=f=>[0,1,0,-1][f%4];
 
+const SKK='#393548',SKL='#5d5873',SKW='#fffaf4';
 const ZS={
 shiba:{bl:11,br:6.4,lg:7,lr:2.1,hr:[9,7.8],c:'#e8a050',b:'#fff4e2',paw:'#fff4e2',mz:[4.6,3.4],cheek:1,ey:2,nw:2,chest:1,
   ear(z,x,y){for(const s of [-5.5,5.5]){z.p([[x+s-3.4,y-3],[x+s+(s<0?-.8:.8),y-12.5],[x+s+3.4,y-3]],'#e8a050');z.p([[x+s-1.6,y-4],[x+s+(s<0?-.5:.5),y-10],[x+s+1.8,y-4]],'#ffe0cc')}},
@@ -135,11 +136,17 @@ pig:{bl:9.6,br:6.8,lg:4.4,lr:1.9,hr:[8.4,7.6],c:'#fbc0ca',b:'#ffdce0',paw:'#d88a
   ear(z,x,y){for(const s of [-5.6,5.6]){z.p([[x+s-3,y-4],[x+s+(s<0?-2.4:2.4),y-10.5],[x+s+3,y-4.6]],'#f4a4b2')}},
   tail(z,x,y,f){const w=f%2;z.d(x-1,y-1,2,1,'#e88a9c');z.d(x-3,y-3-w,2,2,'#e88a9c');z.d(x-2,y-4-w,3,1,'#e88a9c');z.d(x-1,y-2-w,1,1,'#e88a9c')},
   top(z,x,y,f){z.g(()=>z.e(x+2.6,y+2.6,3.6,2.7,'#f6a0b0'));z.d(x+1,y+2,1,2,'#b85a70');z.d(x+4,y+2,1,2,'#b85a70');z.d(x+2,y+6,2,1,'#b85a70')}},
-skunk:{bl:7.2,br:4.5,lg:3,lr:1.5,hr:[6,5.2],c:'#35323f',b:'#35323f',mz:[2.8,2],mc:'#57536a',ey:2,nw:2,nc:'#f08a9c',ec:'#ffffff',ex:[-2,3.4],
-  ear(z,x,y){for(const s of [-4.2,4])z.e(x+s,y-4.3,1.9,1.9,'#4a4658')},face(z,x,y){z.p([[x,y-6.4],[x+2.6,y-6.4],[x+2.2,y+.6],[x+.8,y+.6]],'#ffffff',{on:1})},
-  mark(z,q,p){if(p==='sit')z.c(q.X-3,q.G-8.6,1.6,q.cx-2,q.cy-3,1.5,'#ffffff',{on:1});else z.e(ZX-1,q.by-3.4,8,1.7,'#ffffff',{on:1})},
-  tail(z,x,y,f,p){const w=zWag(f)*.9,Y=p==='sit'?y-1:y;z.g(()=>{z.c(x+1.5,Y+.6,1.9,x-3.6,Y-4.2,3.5,'#35323f');z.c(x-3.6,Y-4.2,3.5,x-3.6+w,Y-10,4.2,'#35323f');z.e(x-.4+w,Y-13.6,3.5,2.8,'#35323f');z.c(x-3,Y-3.6,1.3,x-3+w,Y-10,2,'#ffffff');z.e(x-1+w,Y-13.6,2.1,1.4,'#ffffff')})},
-  top(z,x,y,f,eye){if(!eye)for(const e of [-2,3.4]){z.d(x+e,y-1,2,3,'#ffffff');z.d(x+e+1,y,1,2,'#1c1828')}}},
+/* 스컹크: 이마에서 등을 지나 꼬리 끝까지 이어지는 하얀 줄, 등 위로 말려 올라간 커다란 깃털 꼬리 */
+skunk:{bl:8.8,br:5.6,lg:4,lr:1.8,hr:[8.8,7],c:SKK,b:SKK,paw:'#2a2634',hy:.4,head:(z,S,x,y,eye,f)=>zSkunk(z,x,y,eye,f),
+  mark(z,q,p){if(p==='sit'){z.c(q.X-4.6,q.G-8.4,1.5,q.cx-3.4,q.cy-2.4,1.7,SKW,{on:1,flat:1});z.d(q.X-1,q.G-5,2,1,SKL,1);z.d(q.X+1,q.G-6,1,1,SKL,1)}
+    else{z.c(ZX-9,q.by-3.8,1.6,ZX+7,q.by-4.2,1.8,SKW,{on:1,flat:1});z.d(ZX-7,q.by+1,2,1,SKL,1);z.d(ZX-5,q.by+2,1,1,SKL,1);z.d(ZX+1,q.by+1,2,1,SKL,1)}},
+  tail(z,x,y,f,p){const w=zWag(f)*.9,r=p==='walk',Y=p==='sit'?y-.6:y,X=x-(p==='sit'?2.4:1.6),A=[x+2,Y+1],B=[X-3.4,Y-3],C=[X-4.4+w*.5,Y-10],D=[X-1.6+w,Y-16];if(r){C[0]-=1.6;D[0]-=2.4}
+    z.g(()=>{z.c(...A,2,...B,3.6,SKK,{flat:1});z.c(...B,3.6,...C,5,SKK,{flat:1});z.c(...C,5,...D,4.2,SKK,{flat:1});
+      // 삐죽한 털 끝
+      for(const [q,a,b,h] of [[D,-3,-.6,2.4],[C,-3.8,-2,2.4],[C,-3.8,2.4,2.4],[B,-2.4,.6,2.2]])z.p([[q[0]+a,q[1]+b-1.8],[q[0]+a-h-.6,q[1]+b+1.8],[q[0]+a,q[1]+b+2]],SKK);z.p([[D[0]+1,D[1]-3.4],[D[0]+6.6,D[1]-.6],[D[0]+2,D[1]+2.6]],SKK);z.p([[C[0]+3.8,C[1]-1.6],[C[0]+6.6,C[1]+2],[C[0]+3.4,C[1]+2.6]],SKK);
+      // 가운데 하얀 줄은 위로 갈수록 넓어져서 끝을 덮는다
+      z.c(A[0]-2,A[1]-1,1,...B,1.4,SKW,{on:1,flat:1});z.c(...B,1.4,...C,2.4,SKW,{on:1,flat:1});z.c(...C,2.4,D[0],D[1]-.6,3,SKW,{on:1,flat:1});z.p([[D[0]-1,D[1]-3.4],[D[0]+5.6,D[1]-1.4],[D[0]+1,D[1]+1.6]],SKW,{on:1});
+      z.d(C[0]-1,C[1]+1,1,3,'#d9d3e4',1);z.d(C[0]+1,C[1]-3,1,3,'#d9d3e4',1);z.d(D[0]-1,D[1]+1,1,2,'#d9d3e4',1);z.d(C[0]-4,C[1]-1,1,3,SKL,1);z.d(B[0]-2,B[1]-2,1,2,SKL,1)},{line:'#1b1822'})}},
 bbear:{bl:25,br:15.5,lg:12,lr:6,hr:[16,14],c:'#4a4358',b:'#574f66',paw:'#3a3446',st:7,amb:1,hx:1,hy:3,sy:3,
   head:(z,S,x,y,eye,f)=>zBear(z,x,y,eye,f,{c:'#4a4358',l:'#6a627c',d:'#383144',m:'#dcb68e',ms:'#c39a72',ear:'#b08c7c',ln:'#1f1a28'}),
   mark(z,q,p){zFur(z,q,p,'#655d77','#3a3446');},
@@ -182,6 +189,17 @@ function zCat(z,x,y,eye,f,C){const F={flat:1},O={on:1,flat:1};x=Math.round(x);y=
     else{z.d(x+a+1,y-2,2,5,C.iris);z.d(x+a,y-1,4,3,C.iris);z.d(x+a+1,y+2,2,1,C.rim);z.d(x+a,y+1,1,1,C.rim);z.d(x+a+3,y+1,1,1,C.rim);z.d(x+a+1,y-1,2,3,E);z.d(x+a+1,y-1,1,1,'#ffffff')}}
   const M=C.k?'#c48a70':'#c9a9b6';z.d(x+1,y+3,2,1,'#f07f92');z.d(x,y+4,1,1,M);z.d(x+3,y+4,1,1,M);z.d(x+1,y+5,2,1,eye===2?'#f0909c':M);
   z.d(x-6,y+3,3,1,zBl);z.d(x+7,y+3,3,1,zBl);if(C.k){z.d(x-6,y+4,2,1,'#ffb7bf');z.d(x+8,y+4,2,1,'#ffb7bf')}for(const j of [0,2]){z.d(x-11,y+3+j,3,1,C.wh);z.d(x+12,y+3+j,3,1,C.wh)}}
+/* 스컹크의 얼굴: 동그란 머리, 콧등까지 내려오는 하얀 줄, 통통한 볼 */
+function zSkunk(z,x,y,eye,f){const F={flat:1},O={on:1,flat:1};x=Math.round(x);y=Math.round(y);zHd=[x+1,y,8.6,7];if(zGear&2)zMuff(z,x-1,y+6.6,13,1.8,8);const tw=eye===0&&f===3?1:0;
+  z.g(()=>{for(const s of [-1,1]){const X=x+1.5+s*6.3-(s<0?tw*.6:0);z.e(X,y-6.4,2.5,2.6,SKK,F);z.e(X,y-6,1.3,1.5,'#d98fa4',F)}
+    z.e(x+1.5,y+.2,8.4,7.2,SKK,F);z.e(x+1.5,y+2.8,9.4,4.6,SKK,F);z.e(x-3.8,y+4,3.8,2.6,SKL,O);z.e(x+6.8,y+4,3.8,2.6,SKL,O);
+    // 정수리는 넓고 코로 갈수록 좁아지는 줄
+    z.p([[x-1.4,y-7.6],[x+4.4,y-7.6],[x+3.4,y-2.4],[x+2.6,y+2],[x+.4,y+2],[x-.4,y-2.4]],SKW,{on:1});z.e(x+1.5,y+4.4,3.9,2.6,SKW,O);
+    z.p([[x-1,y-6.4],[x-.6,y-9],[x+1,y-8],[x+2,y-10.6],[x+3,y-8],[x+4.4,y-8.6],[x+4,y-6.4]],SKW)},{line:'#1b1822'});
+  for(const a of [-4,4]){const L='#efeaf6';if(eye===1){z.d(x+a,y+1,3,1,L)}else if(eye===2){z.d(x+a-(a<0?1:0),y+1,1,1,L);z.d(x+a+(a<0?0:1),y,2,1,L);z.d(x+a+(a<0?2:3),y+1,1,1,L)}
+    else{z.d(x+a,y-2,3,4,'#0d0b12');z.d(x+a+(a<0?-1:3),y-1,1,2,'#8f89a6');z.d(x+a,y-2,1,2,'#ffffff');z.d(x+a+2,y+1,1,1,'#a9a3c0')}}
+  z.d(x+1,y+2,2,1,'#f07f92');z.d(x,y+3,1,1,'#e9a9b4');z.d(x+3,y+3,1,1,'#e9a9b4');z.d(x+1,y+3,2,1,'#f07f92');z.d(x,y+4,1,1,'#a58a94');z.d(x+3,y+4,1,1,'#a58a94');z.d(x+1,y+5,2,1,eye===2?'#f0909c':'#a58a94');
+  z.d(x-6,y+3,3,1,zBl);z.d(x+7,y+3,3,1,zBl)}
 /* 고양이 꼬리: 물음표처럼 끝이 말린다. t 끝 색, k 줄무늬 */
 function zCatT(z,x,y,f,p,c,t,k){const w=zWag(f);z.g(()=>{const P=p==='sit'?[[x+1,y],[x-5,y-.6],[x-8,y-4],[x-6.4+w,y-7.6]]:[[x+2,y+1],[x-3,y-1.6],[x-4.4+w*.5,y-8],[x-1.4+w,y-11.4]];for(let i=1;i<4;i++)z.c(...P[i-1],1.1,...P[i],1.1,c,{flat:1});z.e(P[3][0],P[3][1],1.25,1.25,t,{flat:1});if(k){z.e((P[1][0]+P[2][0])/2,(P[1][1]+P[2][1])/2,1.7,.8,k,{on:1,flat:1});z.e(P[2][0],P[2][1]-1,1.7,.8,k,{on:1,flat:1})}})}
 
