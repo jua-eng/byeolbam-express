@@ -3,6 +3,7 @@
 /* 오른쪽을 보고 서 있으므로 등 뒤는 왼쪽이다. 오른쪽에 그린 꽁무니를 왼쪽으로 옮긴다 */
 const behind_=fn=>(g,w)=>{g.save();g.translate(49,0);g.scale(-1,1);fn(g,w);g.restore()};
 const pair_=(g,x,y,rows,C)=>{rowsAt(g,x,y,rows,C);rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(C[c])px(g,49-x-i,y+j,1,1,C[c])}))};
+const wing24=(g,x,y,rows,C)=>{rowsAt(g,x,y,rows,C);rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(C[c])px(g,48-x-i,y+j,1,1,C[c])}))};
 const disc_=(g,cx,cy,r,c)=>{for(let j=-r;j<=r;j++){const w=Math.round(Math.sqrt(Math.max(0,(r+.35)**2-j*j))-.15);px(g,cx-w,cy+j,w*2+1,1,c)}};
 const earPair=(g,cx,cy,r,c,inn,ir=r-3)=>{const o=mix(c,'#1a1020',.6);for(const x of [cx,49-cx]){disc_(g,x,cy,r,o);disc_(g,x,cy,r-1,c);disc_(g,x,cy+1,ir,mix(inn,'#8a3050',.25));disc_(g,x,cy+2,ir-1,inn);px(g,x-r+3,cy-r+2,3,1,mix(c,'#ffffff',.4))}};
 const feeler=(g,c,pts,tip)=>{for(const m of [0,1]){let [a,b]=pts[0];for(const [x,y] of pts.slice(1)){const n=Math.max(Math.abs(x-a),Math.abs(y-b));for(let i=0;i<=n;i++){const X=Math.round(a+(x-a)*i/n),Y=Math.round(b+(y-b)*i/n);px(g,m?48-X:X,Y,2,1,c)}a=x;b=y}tip(g,m?48-a:a,b)}};
@@ -63,10 +64,11 @@ HATS.push(
     // 공작 깃과 붉은 상모
     rowsAt(g,30,0,['......gg.','....ggbbg','...gbbyBg','..ggbBBg.','.ggggg...','.gg......','gg.......'],{g:'#3f8f6a',b:'#3f78cc',B:'#1c3a7a',y:'#ffd75e'});rowsAt(g,12,1,['...rrr','..rRrr','.rRrr.','rRrr..','rrr...'],{r:'#c4323e',R:'#f07a7a'});
     for(let i=0;i<8;i++){const c=i%2?'#ecc568':'#d8434c';px(g,9,16+i*2,1,2,c);px(g,39,16+i*2,1,2,c)}}},
-  {n:'익선관',at:1,cost:27,x:g=>{const k='#221d2c',l='#4b425e',y='#d9a53c';
-    pair_(g,8,0,['...oo..','..okko.','.oklko.','.oklko.','okllko.','okllko.','oklkko.','okkko..'],{o:'#0e0b14',k:'#3a3248',l:'#6a5e84'});
+  {n:'익선관',at:1,cost:27,x:g=>{const k='#221d2c',l='#4b425e',y='#d9a53c';g.save();g.translate(0,5);
+    // 뒤 날개: 모자 가운데(24)를 기준으로 좌우가 같게, 옆으로는 한 칸만 나온다
+    wing24(g,9,0,['...oo..','..okko.','.oklko.','.oklko.','okllko.','okllko.','oklkko.','okkko..'],{o:'#0e0b14',k:'#3a3248',l:'#6a5e84'});
     [[13,1],[17,2],[19,3],[19,4],[19,5],[19,6]].forEach(([w,q])=>{const x=25-(w+1)/2|0;px(g,x-1,q,w+2,1,'#0e0b14');px(g,x,q,w,1,k);px(g,x+2,q,3,1,l)});[[25,7],[27,8],[27,9],[27,10],[27,11],[27,12],[27,13]].forEach(([w,q])=>{const x=25-(w+1)/2|0;px(g,x-1,q,w+2,1,'#0e0b14');px(g,x,q,w,1,k);px(g,x+2,q,3,1,l)});px(g,14,7,21,1,l);
-    px(g,10,14,29,3,'#0e0b14');px(g,11,14,27,2,y);px(g,11,14,27,1,'#ffe39a');rowsAt(g,21,9,['...r...','..rRr..','yyrrryy','.yyyyy.'],{r:'#d8434c',R:'#ffb0a8',y})}},
+    px(g,10,14,29,3,'#0e0b14');px(g,11,14,27,2,y);px(g,11,14,27,1,'#ffe39a');rowsAt(g,21,9,['...r...','..rRr..','yyrrryy','.yyyyy.'],{r:'#d8434c',R:'#ffb0a8',y});g.restore()}},
   {n:'벚꽃 머리핀',at:6,cost:12,x:g=>{flower(g,30,12);rowsAt(g,27,18,['.pp.','PpyP','.PP.'],SAK);for(const [x,y] of [[37,21],[35,25]]){px(g,x,y-2,1,2,'#8a5c4c');px(g,x-1,y,3,2,'#f7a8c0');px(g,x,y,1,1,'#fff4f8')}}},
   {n:'벚꽃 머리띠',at:6,cost:17,x:g=>{band(g,'#8a5c4c');for(const [x,y] of [[8,17],[37,17]])petalS(g,x,y);flower(g,10,10);flower(g,30,10);flower(g,20,6);for(const [x,y] of [[17,10],[29,8],[9,20]]){px(g,x,y,3,2,'#6fae72');px(g,x+1,y,1,1,'#b4dc9a')}}},
   {n:'꿀벌 더듬이',at:6,cost:14,x:g=>{band(g,'#2a2430');for(let x=13;x<37;x+=6)px(g,x,Math.round(13+((x-23.5)/13.5)**2*7),3,2,'#f6c445');feeler(g,'#2a2430',[[17,12],[16,7],[13,4]],(g,x,y)=>{disc_(g,x+1,y-1,3,'#7a4c14');disc_(g,x+1,y-1,2,'#f6c445');px(g,x,y-2,1,1,'#fff6c8')})}},
