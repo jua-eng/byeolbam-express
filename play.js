@@ -103,7 +103,7 @@ function ghostPlay(q,dt,now,L){if(ghostSnow(q,now))return true;if(festGhost(q,no
 /* ===== 친구가 알려 온 것 ===== */
 function playFriend(p,first){festFriend(p,first);snwFriend(p,first);const ca=Array.isArray(p.ca)&&p.ca[2]===G.pid?[str(p.ca[0],12),p.ca[1]]:null,rd=Array.isArray(p.rd)?p.rd:null,pt=Array.isArray(p.pt)?p.pt:null,dg=num(p.dg,0,1e9),taps=num((rd||pt||[])[1],0,1e6),j=Array.isArray(p.rhy?.j)?p.rhy.j:null,je=num(p.rhy?.e,0,9e15);
   if(first){if(ca)lastRid=ca[0];if(P.rid?.by===F.pid)P.rid=null;if(P.carry?.to===F.pid)P.carry=null;seenDig=dg;fTaps=taps;fFly=null;seenJ=j?num(j[0],0,1e6):0;seenJe=je;if(pt)fFly={at:0,x0:pitX(F.x),y0:F.y}}
-  if(P.rid?.by===F.pid){if(!ca||ca[0]!==P.rid.id){log(`${josa(F.name,'이','가')} 내려 주었다.`);rideEnd(p.dn)}
+  if(P.rid?.by===F.pid){if(!ca||ca[0]!==P.rid.id){log(`${josa(F.name,'이','가')} 내려 주었다.`);rideEnd(p.dn);lapSit(p.dn,p.ds)}
     else if(ca[1]){const x=P.x,y=P.y-16;lastRid=P.rid.id;P.rid=null;if(G.room==='st'&&ca[1]>=1000)seaFall(num(ca[1],1e3,1e5)-1000);else if(G.room==='st'&&PITP[line().k]){pitIn(x,y,num(ca[1]-1,0,pitL().length-1)|0);log(`${josa(F.name,'이','가')} ${pitS().n}에 던졌다! E를 연타해서 나가자.`);toast(`${pitS().n}에 던져졌어요! E 연타로 탈출`)}else if(G.room==='onsen')bathFall(num(ca[1]-1,0,BATHX.length-1)|0)}}
   else if(ca&&ca[0]&&!ca[1]&&ca[0]!==lastRid&&on&&!G.tut&&!P.rid&&!(P.carry?.to===F.pid&&role()===0))rideStart(ca[0]);
   if(P.carry?.to===F.pid&&str(p.rx,12)===P.carry.id){if(!P.carry.th){log(`${josa(F.name,'이','가')} 버둥거리다 등에서 내려갔다.`);toast(`${josa(F.name,'이','가')} 내려갔어요`)}P.carry=null;renderUI()}
