@@ -21,7 +21,7 @@ const TRX=[132,186,240],TRY=404,TRW=196,SMX=Array.from({length:8},(_,i)=>70+i*36
 {const base=villageObjs;villageObjs=k=>{const a=base(k),O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,x,y,w,h,k,...e});if(k===3){
   const sp=a.find(o=>o.t==='spec');sp.x=302;sp.y=352;
   O_('fgrove','별빛 숲 어귀','깜깜한 덤불 안쪽에서 작은 불빛이 끔뻑인다.',26,348,60,46,{act:'fgrove',dep:14});
-  TRX.forEach((x,i)=>O_('tramp','통통 버섯','올라서면 통통 튀어 오르는 커다란 버섯.',x-20,TRY-20,40,26,{act:'tramp',i,soft:1}));
+  TRX.forEach((x,i)=>O_('tramp','통통 버섯','올라서면 통통 튀어 오르는 커다란 버섯. 공중에서 재주를 넘을 수 있다.',x-20,TRY-20,40,26,{act:'tramp',i,soft:1}));
   O_('hammock','나무 사이 해먹','둘이 누워 흔들리면 별이 천천히 돈다.',372,400,70,34,{act:'seat',sx:392,sy:440,ly:424,win:1,two:424});
   SMX.forEach((x,i)=>O_('singm','노래하는 버섯','밟고 지나가면 소리가 난다. 여덟 개가 한 음계다.',x-9,SMY-10,18,12,{act:'singm',i,soft:1}))}return a}}
 Object.assign(MC,{fgrove:'#e2f08c',tramp:'#e8606a',hammock:'#d9a066',singm:'#f0cc50'});
@@ -37,17 +37,25 @@ ACT.singm=o=>[['버섯을 톡 두드린다',()=>smRing(o.i)],['살펴본다',tel
 function smRing(i,far){smHit[i]=performance.now();bell(hz(SCALE[i]+7),0,far?.06:.1,1.1);puff(SMX[i],SMY-8,SMC[i],4)}
 const smLast=new Map();
 STEPS.push(()=>{if(G.room!=='st'||line().k!==3){smLast.clear();return}const go_=(id,x,y,up)=>{const i=up||Math.abs(y-SMY)>8?-1:SMX.findIndex(q=>Math.abs(q-x)<9),was=smLast.get(id);if(i!==was){smLast.set(id,i);if(i>=0&&was!==undefined)smRing(i,id!=='me')}};go_('me',P.x,P.y);eachF(()=>{if(Fpos&&F.room==='st')go_(F.pid,Fpos.x,Fpos.y)});for(const q of ghosts())if(q.room==='st')go_(q.o.pid,q.x,q.y)});
-/* 통통 버섯: 내려앉는 순간에 맞춰 누르면 점점 높이 뛴다 */
-const TRMAX=96,trDur=h=>420+h*7,frTr=new Map();
+/* 통통 버섯: 공중에서 재주를 넘는다. 많이 돌수록 높이 뛰지만, 덜 돈 채로 내려앉으면 넘어진다 */
+const TRMAX=96,TRFL=360,trDur=h=>420+h*7,frTr=new Map();
 const trUp=q=>{if(!q)return 0;const u=((performance.now()-q.at)/trDur(q.h))%1;return Math.max(1,4*q.h*u*(1-u))};
-const trOf=(pid,a)=>{if(!Array.isArray(a)){frTr.delete(pid);return null}const n=num(a[2],0,1e9),h=num(a[1],8,TRMAX,24),c=frTr.get(pid);if(c&&c.n===n)return c;const i=num(a[0],0,2)|0;trHit[i]=performance.now();const q={i,h,n,at:performance.now()};frTr.set(pid,q);return q};
-ACT.tramp=o=>[['버섯 위로 올라간다',()=>{if(!playable())return;standUp();P.fish=P.go=null;P.x=TRX[o.i];P.y=TRY-10;P.tr={i:o.i,h:24,n:1,at:performance.now(),cb:0};bell(hz(4),0,.08,.25);log('통통 버섯에 올라섰다. 발이 닿는 순간 E를 누르면 더 높이 뛴다.');toast('발이 닿는 순간 E! 움직이면 내려와요');pushPresence(1);renderUI()}],['살펴본다',tell(o.n,o.d)]];
+const trFlip=q=>{const u=q?.fa?(performance.now()-q.fa)/TRFL:1;return u<1?u||.001:0};
+const trOf=(pid,a)=>{if(!Array.isArray(a)){frTr.delete(pid);return null}const n=num(a[2],0,1e9),h=num(a[1],8,TRMAX,24),z=num(a[3],0,1e9)|0,c=frTr.get(pid);if(c&&z!==c.z){c.z=z;c.fa=performance.now()}if(c&&c.n===n)return c;const i=num(a[0],0,2)|0;trHit[i]=performance.now();const q={i,h,n,z,fa:c?.fa||0,at:performance.now()};frTr.set(pid,q);return q};
+function flipDraw(g,sp,x,y,f,t,u){g.save();g.translate(Math.round(x),Math.round(y)-20);g.rotate(f*u*TAU);drawChar(g,sp,0,20,f,t,{noShadow:1});g.restore()}
+JT[3]=['한 바퀴!','#7be0a8'];JT[4]=['두 바퀴!!','#ffd36b'];JT[5]=['세 바퀴!!!','#ff9ad0'];JT[6]=['꽈당!','#ff9aa8'];
+ACT.tramp=o=>[['버섯 위로 올라간다',()=>{if(!playable())return;standUp();P.fish=P.go=null;P.x=TRX[o.i];P.y=TRY-10;P.tr={i:o.i,h:30,n:1,at:performance.now(),cb:0,z:0,sp:0};bell(hz(4),0,.08,.25);log('통통 버섯에 올라섰다. 공중에서 E를 누르면 재주를 넘는다. 한 번에 많이 돌수록 높이 뛰지만, 덜 돈 채로 내려앉으면 넘어진다.');toast('공중에서 E로 재주넘기! 움직이면 내려와요');pushPresence(1);renderUI()}],['살펴본다',tell(o.n,o.d)]];
 function trOff(){if(!P.tr)return;P.tr=null;P.y=TRY+16;puff(P.x,P.y,'#e8d8c0',8);pushPresence(1);renderUI()}
-function trPress(){const q=P.tr;if(!q||q.press)return;const l=trDur(q.h)-(performance.now()-q.at);if(l>330)return;q.press=l<120?1:2}
-STEPS.push(()=>{const q=P.tr;if(!q)return;if(G.room!=='st'||line().k!==3){P.tr=null;return}P.x=TRX[q.i];P.y=TRY-10;const n=performance.now();if(n-q.at<trDur(q.h))return;const k=q.press===1?0:q.press===2?1:2;if(q.press){judge(()=>P.tr&&{x:P.x,y:P.y-trUp(P.tr)},k,q.cb+1)}
-  q.cb=k<2?q.cb+1:0;q.h=clamp(k===0?q.h+13:k===1?q.h+5:q.h*.7,20,TRMAX);q.press=0;q.at=n;q.n++;trHit[q.i]=n;bell(hz(SCALE[Math.min(7,Math.floor(q.h/13))]+(k<2?7:0)),0,k<2?.09:.04,.4);puff(P.x,TRY-14,k===0?'#ffe58a':'#fff6e8',k===0?9:3);if(q.cb&&q.cb%10===0){G.won++;feel(0,6);toast(`${q.cb}번 이어 뛰었어요! 은화 +1`);save()}pushPresence(1)});
-PUBS.push(()=>({tr:P.tr?[P.tr.i,Math.round(P.tr.h),P.tr.n]:null}));
-MENUS.push(m=>P.tr?[['지금 뛴다 (E)',trPress],['버섯에서 내려온다',trOff]]:m);
+/* 도는 중에 한 번 더 누르면 이어서 돈다 */
+function trPress(){const q=P.tr,n=performance.now();if(!q||n-q.at<60)return;const u=n-(q.fa||0);if(u<TRFL){if(u>TRFL*.45)q.more=1;return}trSpin(q,n)}
+function trSpin(q,n){q.fa=n;q.z++;q.sp++;q.more=0;bell(hz(9+q.sp*3),0,.07,.18);pushPresence(1)}
+STEPS.push(()=>{const q=P.tr;if(!q)return;if(G.room!=='st'||line().k!==3){P.tr=null;return}P.x=TRX[q.i];P.y=TRY-10;const n=performance.now(),land=n-q.at>=trDur(q.h),u=(n-(q.fa||0))/TRFL;if(!land){if(q.more&&u>=1)trSpin(q,n);return}
+  // 거의 다 돌았으면(80%) 봐준다
+  const bad=q.sp&&u<.8,c=bad?0:Math.min(3,q.sp),at=()=>P.tr&&{x:P.x,y:P.y-trUp(P.tr)};if(q.sp)judge(at,bad?6:2+c,0);
+  if(bad){q.h=Math.max(24,q.h*.55);q.cb=0;clack(.6);puff(P.x,TRY-14,'#cfd8f0',10)}else if(c){q.h=Math.min(TRMAX,q.h+7*c);const was=q.cb;q.cb+=c;puff(P.x,TRY-14,'#ffe58a',4+c*3);if(Math.floor(q.cb/12)>Math.floor(was/12)){G.won++;feel(0,6);toast(`넘어지지 않고 ${q.cb}바퀴! 은화 +1`);save()}}else q.h=q.h<44?q.h+4:q.h>52?q.h*.94:q.h;
+  q.fa=0;q.sp=q.more=0;q.at=n;q.n++;trHit[q.i]=n;bell(hz(SCALE[Math.min(7,Math.floor(q.h/13))]+(c?7:0)),0,c?.09:.04,.4);pushPresence(1)});
+PUBS.push(()=>({tr:P.tr?[P.tr.i,Math.round(P.tr.h),P.tr.n,P.tr.z]:null}));
+MENUS.push(m=>P.tr?[['재주를 넘는다 (E)',trPress],['버섯에서 내려온다',trOff]]:m);
 
 /* ---------- 별빛 채집 ---------- */
 PT.fire='별빛 채집';ICON.fly1=['...yy...','...yy...','yyywwyyy','.yywwyy.','..yyyy..','.yyyyyy.','.yy..yy.','........'];

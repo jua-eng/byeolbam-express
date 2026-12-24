@@ -1,12 +1,11 @@
-/* ===== 고래 분수(바다마을): 고래 등의 물기둥 여섯 개를 타고 오르내린다. 규칙과 동기화는 ride.js의 놀이기구와 같다 ===== */
+/* ===== 고래 분수(바다마을): 고래 등의 물기둥 여섯 개를 타고 오르내린다. 동기화는 ride.js, 노는 방법은 thrill.js와 같이 쓴다 ===== */
 const WHX=575,WHC=552,WHR=98,WHB=562; // 가운데, 몸통 중심 높이, 반폭, 물에 잠기는 높이
 const whTop=u=>Math.round(WHC-34*Math.cbrt(Math.max(0,1-Math.abs(u/WHR)**3))),whPh=(i,s)=>s.a+(i%2)*Math.PI,whH=(i,s)=>s.w*48*(1-Math.cos(whPh(i,s)))/2;
-RIDES.wh={k:2,n:'고래 분수',x:WHX,y:540,max:1,K:.045,om:3,up:[.2,.11,-.06],low:.12,st:.34,by:.22,out:-121,hi:.86,verb:'구르기',cam:[WHX,506],vh:206,
+RIDES.wh={k:2,n:'고래 분수',x:WHX,y:540,max:1,K:.045,om:3,up:[.19,.1,-.07],low:.12,st:.34,by:.22,out:-121,hi:.86,verb:'꾹 누르기',cam:[WHX,506],vh:206,
   pos(i,s){const u=Math.round((i-2.5)*24),h=whH(i,s);return{x:WHX+u,y:whTop(u)+3-h,f:u<0?1:-1,h,u}},
-  err(i,s){const e=Math.abs(rdWrap(whPh(i,s)));return e<.5?0:e<1.05?1:2},gap:()=>TAU/3*550,
-  tip:'고래 등에 내려앉는 순간 E! 움직이면 내려와요',on:'고래 등에 올라탔다. 물기둥이 낮아져 등에 내려앉는 순간 E를 누르면 더 높이 솟는다.',top:'푸우우! 고래가 신나서 물을 가장 높이 뿜는다!',off:'몸이 아직도 둥실둥실 떠 있는 것 같다.',c:'#bfeaff'};
+  tip:'E를 꾹 눌렀다가 초록 칸에서 떼기! 움직이면 내려와요',on:'고래 등에 올라탔다. E를 꾹 누르면 고래가 숨을 들이마신다. 눈금이 초록 칸에 왔을 때 떼면 물을 높이 뿜는다.',top:'푸우우! 고래가 신나서 물을 가장 높이 뿜는다!',off:'몸이 아직도 둥실둥실 떠 있는 것 같다.',c:'#bfeaff'};
 RS.wh=rdNew();
-ACT.rdwh=o=>[['고래 분수에 올라탄다',()=>rdOn('wh')],['고래를 불러 물을 뿜게 한다',()=>{rdPush('wh',RIDES.wh.by);[0,.18].forEach((q,i)=>bell(hz(-12+i*5),q,.09,.7));puff(WHX,512,'#dff6ff',16);log('고래야! 하고 부르니 고래가 물을 푸우 뿜었다.')}],['살펴본다',tell('고래 분수','등에서 물기둥 여섯 개를 뿜는 순한 고래. 여섯 명까지 탈 수 있다. 등에 내려앉는 순간에 발을 구르면 점점 높이 솟는다.')]];
+ACT.rdwh=o=>[['고래 분수에 올라탄다',()=>rdOn('wh')],['고래를 불러 물을 뿜게 한다',()=>{rdPush('wh',RIDES.wh.by);[0,.18].forEach((q,i)=>bell(hz(-12+i*5),q,.09,.7));puff(WHX,512,'#dff6ff',16);log('고래야! 하고 부르니 고래가 물을 푸우 뿜었다.')}],['살펴본다',tell('고래 분수','등에서 물기둥 여섯 개를 뿜는 순한 고래. 여섯 명까지 탈 수 있다. 숨을 꾹 참았다가 알맞은 때에 뿜게 하면 점점 높이 솟는다.')]];
 /* 고래 그림: 한 번 그려 두고 꼬리만 두 모습. 오른쪽을 본다 */
 const whC=[];
 function whPic(f){if(whC[f])return whC[f];const W=250,H=110,cx=126,cy=56,c=mkc(W,H),g=c.getContext('2d'),B='#5a9fd4',L='#8cc6ee',D='#3f7fb8',w='#f4fbff',s='#cfe4f2';

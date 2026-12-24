@@ -59,7 +59,7 @@ ACT.igd=o=>igIn(P.x,P.y)?[['밖으로 나간다',()=>route([IGX,IGY+14])]]:[['�
   W(IGX-83,IGY-104,166,50,40);W(IGX-85,IGY-60,4,58,58);W(IGX+81,IGY-60,4,58,58);W(IGX-83,IGY-12,58,10,8);W(IGX+25,IGY-12,58,10,8);
   O_('igst','코코아 화로','작은 냄비에서 코코아가 보글보글 끓는다.',IGX-11,IGY-68,22,31,{act:'igst',dep:8});
   [-48,48].forEach((x,i)=>O_('igseat','포근한 방석','둘이 나란히 앉는 두툼한 방석.',IGX+x-30,IGY-40,60,17,{act:'seat',soft:1,i,sx:IGX+x-15,sy:IGY-17,ly:IGY-22,two:IGX+x+15}));
-  O_('slw','눈꽃 튜브 썰매','여섯 명까지 타는 튜브 썰매장. 앞쪽 눈꽃 표시를 지날 때 밀면 점점 빨라지고, 점프대에서 높이 날아오른다.',SLX-155,SLY-50,310,108,{act:'rdsl',dep:112});O_('slg','','',SLX-8,SLY+44,16,30,{soft:1,nohit:1});
+  O_('slw','눈꽃 튜브 썰매','여섯 명까지 타는 튜브 썰매장. 화살표대로 방향을 잡으면 점점 빨라지고, 점프대에서 높이 날아오른다.',SLX-155,SLY-50,310,108,{act:'rdsl',dep:112});O_('slg','','',SLX-8,SLY+44,16,30,{soft:1,nohit:1});
   for(const [x,y,alt] of [[14,470],[60,500,1],[236,480],[340,452,1],[668,470],[688,560,1],[690,640],[232,566,1],[262,622]])O_('tree','눈 덮인 전나무','가지가 천천히 흔들린다.',x,y,30,56,{alt,soft:0});
   for(const [x,y] of [[268,540],[222,668],[372,664],[610,666],[660,520],[26,560]])O_('snowpile','눈덩이 더미','뭉쳐서 던지기 딱 좋은 눈이다.',x,y,30,18,{act:'snow',soft:1});return a}}
 Object.assign(MC,{igf:'#eaf2fd',igb:'#eaf2fd',igd:'#ffcf87',slw:'#a9d8f4',igw:'#eaf2fd',igst:'#c4574c',slg:'#7ec4f0'});
@@ -70,11 +70,10 @@ const slQ=a=>a+.4*Math.sin(a-.1); // 오르막에서는 느리고 내리막에�
 const slZ=q=>{const d=Math.abs(rdWrap(q+Math.PI/2));return d<1.5?SLH*Math.cos(d/1.5*Math.PI/2)**2:0};
 const slJ=(q,w)=>{q=((q%TAU)+TAU)%TAU;const u=(q-2)/(.22+w*.2);return q>1.72&&q<2?(q-1.72)/.28*9:u>=0&&u<1?9*(1-u)+Math.sin(u*Math.PI)*w*9:0};
 const slP=(i,s)=>{const q=slQ(s.a+i*TAU/6),Y=SLY+Math.sin(q)*SLB,z=slZ(q)+slJ(q,s.w);return{q,x:SLX+Math.cos(q)*SLA,Y,y:Y-z,z}};
-RIDES.sl={k:0,n:'눈꽃 튜브 썰매',x:SLX,y:SLY+60,max:3.2,K:.05,up:[.6,.32,-.15],low:.5,st:1.5,by:.8,out:14,hi:2.7,verb:'밀기',vh:232,zb:i=>slP(i,rdAt('sl')).Y,
+RIDES.sl={k:0,n:'눈꽃 튜브 썰매',x:SLX,y:SLY+60,max:3.2,K:.05,up:[.24,.14,-.25],low:.5,st:1,by:.8,out:14,hi:2.7,verb:'조종하기',vh:232,zb:i=>slP(i,rdAt('sl')).Y,
   get cam(){return lo.width<350?[clamp(P.x,SLX-90,SLX+90),SLY+4]:[SLX,SLY+4]},
   pos(i,s){const p=slP(i,s);return{x:p.x,y:p.y,f:Math.sin(p.q)>0?-1:1}},
-  err(i,s){const e=Math.abs(rdWrap(s.a+i*TAU/6-SLGA));return e<Math.max(.27,s.w*.11)?0:e<Math.max(.6,s.w*.26)?1:2},gap:s=>TAU/s.w*550,
-  tip:'앞쪽 눈꽃을 지날 때 E! 움직이면 내려와요',on:'눈꽃 튜브 썰매에 올라탔다. 내가 앞쪽 눈꽃 표시를 지날 때 E를 누르면 더 빨리 달리고 더 높이 뛴다.',top:'튜브가 하늘로 붕 날아오른다! 눈보라가 얼굴을 간질인다.',off:'엉덩이가 아직도 미끄러지는 것 같다.',c:'#bfe6ff'};
+  tip:'위에 뜨는 화살표대로 방향키! F로 내려와요',on:'눈꽃 튜브 썰매에 올라탔다. 화살표가 뜨는 대로 방향키를 누르면 더 빨리 달리고 더 높이 뛴다. 내릴 때는 F를 누른다.',top:'튜브가 하늘로 붕 날아오른다! 눈보라가 얼굴을 간질인다.',off:'엉덩이가 아직도 미끄러지는 것 같다.',c:'#bfe6ff'};
 RS.sl=rdNew();ACT.rdsl=rdAct('sl');
 let slC=null;function slArt(){if(slC)return slC;const c=mkc(360,190),g=c.getContext('2d'),X0=SLX-180,Y0=SLY-110,r=rng(41);g.translate(-X0,-Y0);
   // 뒤쪽 눈 언덕
