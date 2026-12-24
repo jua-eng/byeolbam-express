@@ -16,7 +16,7 @@ function ringList(Z){const mine=Z.o.pid===G.pid,k=Z.k,sea=G.room==='sea',q=mine?
     if(!sea&&zoSmall(k)){if(Z.ride!==1)L.push(['rg_head','머리에',()=>zoMode(1)]);if(Z.ride!==2)L.push(['rg_arm','어깨에',()=>zoMode(2)])}
     if(!sea&&zoBig(k)&&!Z.ride&&!Z.bath)L.push(['rg_ride','올라타기',()=>zoMode(3)]);if(Z.ride)L.push(['rg_down',zoBig(k)?'내리기':'내려 주기',()=>zoMode(0)]);
     if(!sea&&!Z.bath)L.push(toyMine().length>1?['rg_play','놀아 주기',()=>ringOpen(ring.pid,'toy'),1]:['ball','공 던지기',()=>toyPlay('ball')]);
-    for(const [b,i,on_,off] of [[1,'rg_hat','모자 쓰기','모자 벗기'],[2,'rg_scarf','목도리','목도리 풀기']])if(G.zoo.w&b)L.push([i,q.w&b?off:on_,()=>{zoWear(b);ringUI()},1])}
+    L.push(['rg_hat','의상',()=>open_('zowe')])}
   L.push(['rg_look','살펴보기',tell(`${Z.o.n} · ${ZK[k][0]}`,(mine?'':`${Z.o.who}의 반려동물. `)+ZK[k][4])]);return L}
 function ringUI(){const Z=ringZ();if(!Z)return ringOff();ringEl.setAttribute('aria-label',`${josa(Z.o.n,'과','와')} 할 일`);
   ringEl.replaceChildren(...ringList(Z).map(([i,n,fn,keep])=>{const b=btn('',()=>{if(!keep)ringOff();fn()});if(TOYS[i]){const c=el('canvas');c.width=c.height=20;toyArt(c.getContext('2d'),10,10,i,0);b.append(c)}else b.innerHTML=iconSvg(i);b.append(el('span','',n));return b}));ringEl.hidden=false;ringPut()}
