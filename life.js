@@ -52,7 +52,7 @@ XUI.deal=()=>{const B=$('pB'),g=el('div','goods'),row=(k,n,d,b)=>{const q=el('di
 /* ===== 큰 지도 ===== */
 let mapR='cabin';const mapC2=mkc(720,480);
 const mapRooms=()=>[...ORDER,line().sub?'sub':'st'];
-function mapOpen(){keys.clear();P.go=null;$('talk').hidden=true;panel={t:'map',act:''};mapR=G.room==='sea'?'st':G.room;$('mapov').hidden=false;mapTabs();mapDraw();pushPresence(1);renderUI();$('mapX').focus({preventScroll:true})}
+function mapOpen(){keys.clear();P.go=null;$('talk').hidden=true;panel={t:'map',act:''};mapR=G.room==='sea'||G.room==='obs'?'st':G.room;$('mapov').hidden=false;mapTabs();mapDraw();pushPresence(1);renderUI();$('mapX').focus({preventScroll:true})}
 function mapTabs(){$('mapTabs').replaceChildren(...mapRooms().map(r=>{const b=btn(CARS[r]?.n||(r==='sub'?'승강장':VIL[line().k].n),()=>{mapR=r;mapTabs();mapDraw()});b.setAttribute('aria-pressed',mapR===r);if(G.room===r)b.append(el('i'));for(const c of crew)if(fOf(c).room===r){const i=el('i','y');i.style.background=c.col;b.append(i)}if(ghosts().some(q=>q.room===r))b.append(el('i','y'));return b}))}
 function mapDraw(){const r=mapR,L=line(),W=roomW(r),H=roomH(r),top=CARS[r]?0:36,c=$('mapC'),t=performance.now();if(c.width!==W||c.height!==H-top){c.width=W;c.height=H-top}c.style.width=`min(100%,${(62*W/(H-top)).toFixed(1)}vh)`;const g=c.getContext('2d');g.setTransform(1,0,0,1,0,-top);g.imageSmoothingEnabled=false;px(g,0,0,W,H,'#0a0e1e');roomPic(g,r,L,t,W,H);g.setTransform(1,0,0,1,0,0);
   const who=[];if(G.room===r)who.push(G.name);who.push(...namesF(()=>F.room===r));for(const q of ghosts())if(q.room===r)who.push(q.o.name);$('mapT').textContent=rname(r);const far=r==='st'&&L.moving,n=who.length?`${who.join(', ')} 여기 있음`:'아무도 없음';$('mapN').textContent=`${n} · ${far?'달리는 중이라 아직 내릴 수 없다':G.room===r?'바닥을 누르면 그곳으로 걸어간다':G.warp?'순간이동 회중시계를 쓸 수 있다':'도박차 딜러가 순간이동 회중시계를 판다'}`;$('mapGo').hidden=!G.warp||G.room===r||far||!!G.tut}
@@ -90,7 +90,7 @@ function gTo(q,x,y){if(CARS[q.room]){const A=AIS[q.room],on_=q.room==='onsen',s=
 const gSeats=q=>objs(q.room).filter(o=>o.act==='seat').flatMap(o=>[[o,o.sx,o.f||1],...(o.two?[[o,o.two,-1]]:[])]).filter(([o,x])=>!(P.sit&&G.room===q.room&&Math.abs(P.x-x)<16&&Math.abs(P.y-(o.ly||o.sy))<12)&&!ghosts().some(z=>z!==q&&z.room===q.room&&z.st==='sit'&&Math.abs(z.x-x)<14));
 const gHold=(q,k)=>{q.hold={k,n:0,at:0};q.sip=Date.now()+1500};
 const gStay=(q,ms,label,st='',say)=>{q.st=st;q.until=Date.now()+ms;q.label=label;if(say)gSay(q,say)};
-function gPlan(q){const r=q.room,out=G.room==='st'&&!line().moving,n=[];const add_=(w,x,y,f)=>n.push([w,x,y,f]);
+function gPlan(q){const r=q.room,out=(G.room==='st'||G.room==='obs')&&!line().moving,n=[];const add_=(w,x,y,f)=>n.push([w,x,y,f]);
   if(out!==(r==='st')){q.goal=out?'st':'cabin';return}
   for(let i=0;i<2;i++)add_(1.4,30+R(roomW(r)-60),r==='st'?pick([154,322,322]):AIS[r]+R(9)-4,()=>gStay(q,1500+R(4000),'돌아다니는 중'));
   if(Math.random()<.15)add_(1,q.x,q.y,()=>gStay(q,4000,'춤추는 중','dance','♪ ♬ ♪'));

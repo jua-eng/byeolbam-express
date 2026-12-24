@@ -4,4 +4,4 @@
   const B=window.BACK,done=()=>document.documentElement.classList.remove('back');
   Promise.all([domReady,basesReady]).then(async()=>{if(!B)return;if(on||window.ACCOUNTS&&!window.ACCT)return;
     await Promise.race([cloudReady,wait(window.ACCT?15000:3000)]);if(on)return;if(G.pid!==B.p){const o=ME.ch.includes(B.p)&&charOf(B.p);if(!o)return;useChar(o)}
-    if(!G.name)return;if(G.room==='sea'){G.room='st';G.x=P.x=412;G.y=P.y=574}await start(B.c)}).catch(()=>{}).then(done)}
+    if(!G.name)return;if(G.room==='sea'){G.room='st';G.x=P.x=412;G.y=P.y=574}if(G.room==='obs'){G.room='st';G.x=P.x=602;G.y=P.y=648}await start(B.c)}).catch(()=>{}).then(done)}
