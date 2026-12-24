@@ -46,7 +46,10 @@ function maidBand(g){const W=7,A=1.08,at=(x,y)=>{const dx=(x-24.5)/13.6,dy=(y-28
   for(const m of [0,1])rowsAt(g,m?37:6,21,['.oo.oo.','okkokko','.okkko.','..oko..','.oo.o..','.o..oo.','oo...o.'].map(r=>m?r:[...r].reverse().join('')),{o:'#15121c',k:'#3d394c'})}
 HATS.push(
   {n:'생쥐 머리띠',at:5,cost:14,x:g=>{earPair(g,12,9,8,'#a9a6b4','#f7b9c8',5);band(g,'#a9a6b4')}},
-  {n:'강아지 머리띠',at:0,cost:14,x:g=>{band(g,'#d9a566');pair_(g,4,15,['....ooooo.','..oocccclo','.occcccclo','occcccccco','occcddcco.','occdddcco.','occddddo..','occddddo..','occdddco..','occdddco..','occccdco..','.occccco..','.occccoo..','..ooooo...'],{o:'#5a3420',c:'#c4864a',l:'#e6b47c',d:'#a4683a'});px(g,22,11,5,3,'#fff0d8');px(g,23,10,3,1,'#fff0d8')}},
+  {n:'강아지 머리띠',at:0,cost:14,x:g=>{band(g,'#c4864a','#d99c5e');
+    // 귀가 띠와 만나는 안쪽 위에는 테두리를 두지 않아 한 덩어리로 이어진다. 가운데는 까만 코
+    pair_(g,4,15,['....oooooo','..oocccccc','.occcccccc','occccccccc','occcddcccc','occdddcco.','occddddo..','occddddo..','occdddco..','occdddco..','occccdco..','.occccco..','.occccoo..','..ooooo...'],{o:'#5a3420',c:'#c4864a',d:'#a4683a'});
+    rowsAt(g,20,13,['..bbbbb..','.bkkkkkb.','bkkwwkkkb','bkkkkkkkb','.bkkkkkb.','..bbkbb..','....b....'],{k:'#1e1820',w:'#a89fb2',b:'#d99c5e'})}},
   {n:'너구리 귀 머리띠',at:1,cost:15,x:g=>{const C={o:'#2a2026',k:'#4a3c40',c:'#8b7460',l:'#b59a80',w:'#f4e6d2'};pair_(g,8,8,['...oooo....','..okkkko...','.okkkkkko..','okkwwwkkko.','okwwwwwkkco','okwwwwwwkco','okwwwwwwcco','.okwwwwlcco','.okcwwllcc.','..occllcc..','...occcc...'],C);band(g,'#8b7460');for(const x of [20,24,28])px(g,x,14,2,1,'#4a3c40')}},
   {n:'곰돌이 머리띠',at:3,cost:15,x:g=>{earPair(g,13,9,6,'#9a6438','#f0cfa0',3);band(g,'#9a6438');bow(g,30,11,'#d8434c')}},
   {n:'양뿔 머리띠',at:0,cost:18,x:g=>{const C={o:'#5e4630',c:'#d9bd8c',l:'#f3e2bc',d:'#b08f5e'};pair_(g,4,7,['...ooooooo..','..olllcccdoo','.ollcccdccco','olccdoooocdc','olcdollcoocd','occoolcdcocd','odcoccdocodc','occdooooccdo','.ocddccccdo.','..occddcdo..','...ooooo....'],C);for(let x=12;x<38;x+=3){const y=Math.round(12+((x-24.5)/13.5)**2*6);disc_(g,x,y,2,'#b9b2c4');disc_(g,x,y,1,'#ffffff');px(g,x-1,y-1,2,1,'#ffffff')}}},
