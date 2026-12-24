@@ -49,10 +49,10 @@ function snGo(){const b=phOf(P.x,P.y);if(!b||snDo)return;SN={n:SN.n+1,at:Date.no
 STEPS.push(()=>{if(!snDo){if(!cntEl.hidden)cntEl.hidden=true;return}const b=P.sit?.ph&&phOf(P.x,P.y),l=snDo.at-Date.now();if(!b||b.i!==snDo.i||l<-1500){snDo=null;return}if(l<=0){snDo=null;cntEl.hidden=true;requestAnimationFrame(()=>requestAnimationFrame(()=>takePhoto(1)));return}const n=Math.min(3,Math.ceil(l/1000));if(n!==snLast){snLast=n;cntEl.textContent=n;cntEl.hidden=false;bell(hz(12),0,.07,.18)}});
 PUBS.push(()=>({pc:SN.n&&Date.now()-SN.at<4000?[SN.n,SN.at,SN.i]:null}));
 FRS.push((p,first)=>{if(!Array.isArray(p.pc))return;const n=num(p.pc[0],0,1e9),was=snSeen.get(F.pid)||0;snSeen.set(F.pid,n);if(n<=was||snDo||F.room!=='st')return;const b=P.sit?.ph&&phOf(P.x,P.y),at=num(p.pc[1],0,9e15)+skew;if(!b||b.i!==p.pc[2]||at-Date.now()<200||at-Date.now()>5000)return;snDo={at,i:b.i};snLast=0;log(`${josa(F.name,'이','가')} 사진을 찍는다. 여기 보세요!`)});
-ACT.board=o=>[['얼굴을 쏙 넣는다',()=>phSit(PHS[o.i])],['살펴본다',tell(o.n,`얼굴 구멍이 ${PHS[o.i].s.length}개 뚫린 나무 팻말. 뒤에 서서 얼굴을 넣고 찍으면 그림 속 동물이 된다.`,3)]];
+ACT.phsign=o=>[['얼굴을 쏙 넣는다',()=>phSit(PHS[o.i])],['살펴본다',tell(o.n,`얼굴 구멍이 ${PHS[o.i].s.length}개 뚫린 나무 팻말. 뒤에 서서 얼굴을 넣고 찍으면 그림 속 동물이 된다.`,3)]];
 MENUS.push(m=>P.sit?.ph?[['하나, 둘, 셋! 자동 사진을 찍는다',snGo],['옆 구멍으로 옮긴다',phMove],...(ghosts().length?[['친구 캐릭터들을 부른다',phCall]]:[]),['팻말 앞으로 나온다',()=>{standUp();pushPresence(1);renderUI()}]]:m);
 
-{const base=villageObjs;villageObjs=k=>{const a=base(k),O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,x,y,w,h,k,...e});if(k===4){for(const b of PHS)O_('board',b.n,`${b.s.length}명이 얼굴을 넣고 사진을 찍는 팻말.`,b.x,PHB-66,b.w,66,{act:'board',i:b.i,dep:12})}return a}}
+{const base=villageObjs;villageObjs=k=>{const a=base(k),O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,x,y,w,h,k,...e});if(k===4){for(const b of PHS)O_('board',b.n,`${b.s.length}명이 얼굴을 넣고 사진을 찍는 팻말.`,b.x,PHB-66,b.w,66,{act:'phsign',i:b.i,dep:12})}return a}}
 Object.assign(MC,{board:'#c99a6c'});
 /* 사진 찍을 때와 빙글이를 탈 때는 화면이 사람을 따라 흔들리지 않고 가운데에 멈춘다 */
 const camAt=()=>{const m=rdCam();if(m)return m;const b=P.sit?.ph&&phOf(P.x,P.y);return b?[b.x+b.w/2,PHY]:[P.x,P.y]};
