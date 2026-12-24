@@ -251,5 +251,7 @@ parrot(z,p,f,eye){const G=ZY,fly=p==='walk',by=fly?G-12:G-10,R='#ee5450',B='#4a8
 
 /* 한 장을 그려서 기억해 둔다. 그림 상자(위, 아래, 왼쪽, 오른쪽)도 함께 잰다 */
 const zC=new Map();
-function zooArt(k,pose='stand',f=0,eye=0,w=0){const id=k+pose+f+eye+(w||'');let c=zC.get(id);if(c)return c;const z=zPad();zGear=w;zHd=zE1=null;ZS[k]?zQuad(z,ZS[k],pose,f,eye):ZF[k](z,pose,f,eye);if(w)zWear(z,k);zGear=0;c=mkc(ZW,ZH);const g=c.getContext('2d');let t=ZH,l=ZW,r=0,b=0;
+/* 동물마다 걸칠 수 있는 것(1 산타모자, 2 목도리). 버섯은 목이 없어서 목도리를 못 두른다 */
+const zoFit=k=>k==='mush'?1:3;
+function zooArt(k,pose='stand',f=0,eye=0,w=0){w&=zoFit(k);const id=k+pose+f+eye+(w||'');let c=zC.get(id);if(c)return c;const z=zPad();zGear=w;zHd=zE1=null;ZS[k]?zQuad(z,ZS[k],pose,f,eye):ZF[k](z,pose,f,eye);if(w)zWear(z,k);zGear=0;c=mkc(ZW,ZH);const g=c.getContext('2d');let t=ZH,l=ZW,r=0,b=0;
   z.A.forEach((q,i)=>{if(!q)return;const x=i%ZW,y=i/ZW|0;px(g,x,y,1,1,q[0]);t=Math.min(t,y);b=Math.max(b,y);l=Math.min(l,x);r=Math.max(r,x)});c.box={t:t-ZY,b:b-ZY,l:l-ZX,r:r-ZX};if(zC.size>700)zC.delete(zC.keys().next().value);zC.set(id,c);return c}
