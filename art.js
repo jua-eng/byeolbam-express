@@ -76,6 +76,8 @@ function offHat(d,was,skip){let best=null;for(let t=1;t<HATS.length;t++){if(t===
 function wearArt(src,code,now){
   const q=code.split('.'),was=codeLook(code),own=q[4]==='99',on=q[8]==='1',c=mkc(N,N),g=c.getContext('2d',{willReadFrequently:true}),out=new ImageData(new Uint8ClampedArray(src.data),N,N),d=out.data;
   if(now.t&&(own||now.t!==was.t))offHat(d,was,own?0:was.t);
+  if(!own&&OUTFITS[was.o].n==='눈토끼 케이프'){ // 케이프를 뒤집기 전에 그린 그림: 덧칠하지 않은 옷 칸을 새 모양으로
+    capeWas=1;const A=dataOf(paintLook(was));capeWas=0;const B=dataOf(paintLook(was));for(let i=38*N*4;i<d.length;i+=4)if(d[i+3]===A[i+3]&&d[i]===A[i]&&d[i+1]===A[i+1]&&d[i+2]===A[i+2])for(let j=0;j<4;j++)d[i+j]=B[i+j]}
   if(!own){const B0=on?now:{...now,o:was.o};
     if(was.b==='long'&&!was.m){const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),L=rgb(OUTFITS[was.o].leg),H=rgb(HAIRS[was.h][1]); // 예전에 그린 장발 그림: 머리카락에 번져 있던 옷 색을 머리색으로
       for(let y=44;y<N;y++)for(let x=16;x<34;x++){const i=(y*N+x)*4;if(!bodyAt(i)&&BASE_IMG.long.data[i+3]&&d[i]===L[0]&&d[i+1]===L[1]&&d[i+2]===L[2])[d[i],d[i+1],d[i+2]]=H}}
