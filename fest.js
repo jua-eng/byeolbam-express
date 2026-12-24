@@ -8,7 +8,7 @@ const fallen=()=>!!P.fall&&Date.now()-P.fall<1600;
 
 /* ===== 나비: 열차가 도착한 시각을 기준으로 움직여서 두 화면에서 같은 자리에 보인다 ===== */
 const caught=()=>[...(G.bf?.v===line().v?G.bf.k:[]),...crew.flatMap(c=>{const b=fOf(c).p.bf;return Array.isArray(b)&&b[0]===line().v?b.slice(1,9):[]})];
-function bugDraw(g,x,y,k,t,a=1,b){if(BGS[k])return bugSprite(g,x,y,k,t,a,b);const [,c,d]=BUGS[k],w=[5,3,1,3][Math.floor(t/90)%4];x=Math.round(x);y=Math.round(y);g.globalAlpha=a;for(const s of [-1,1]){const X=(o,n)=>s>0?x+o:x-o-n+1;px(g,X(1,w),y-3,w,4,d);px(g,X(1,w),y-3,Math.max(1,w-1),3,c);px(g,X(1,Math.max(1,w-1)),y+1,Math.max(1,w-1),3,d);px(g,X(1,Math.max(1,w-2)),y+1,Math.max(1,w-2),2,k===4?'#9fe8d0':c);if(w>3&&k>2)px(g,X(3,1),y-2,1,1,k===3?d:'#fff')}px(g,x,y-3,1,7,'#3a2a30');px(g,x-1,y-5,1,1,'#3a2a30');px(g,x+1,y-5,1,1,'#3a2a30');g.globalAlpha=1}
+function bugDraw(g,x,y,k,t,a=1,b){if(BGS[k])return bugSprite(g,x,y,k,t,a,b);if(b)return flyS(g,x,y,k,t,a);const [,c,d]=BUGS[k],w=[5,3,1,3][Math.floor(t/90)%4];x=Math.round(x);y=Math.round(y);g.globalAlpha=a;for(const s of [-1,1]){const X=(o,n)=>s>0?x+o:x-o-n+1;px(g,X(1,w),y-3,w,4,d);px(g,X(1,w),y-3,Math.max(1,w-1),3,c);px(g,X(1,Math.max(1,w-1)),y+1,Math.max(1,w-1),3,d);px(g,X(1,Math.max(1,w-2)),y+1,Math.max(1,w-2),2,k===4?'#9fe8d0':c);if(w>3&&k>2)px(g,X(3,1),y-2,1,1,k===3?d:'#fff')}px(g,x,y-3,1,7,'#3a2a30');px(g,x-1,y-5,1,1,'#3a2a30');px(g,x+1,y-5,1,1,'#3a2a30');g.globalAlpha=1}
 
 /* ===== 잠자리채 ===== */
 ACT.netbin=o=>[G.items.net?P.hold?.k==='net'?['잠자리채를 돌려놓는다',()=>{P.hold=null;add('net',-1);pushPresence(1);renderUI()}]:['잠자리채를 든다',()=>hold('net')]:['잠자리채를 하나 가져간다',()=>{add('net');if(!P.hold?.n){P.hold=null;hold('net')}toast('F로 휘둘러요. 나비나 곤충이 가까이 있을 때!')}],['살펴본다',tell(o.n,'마을마다 사는 나비와 곤충이 다르다. 잡은 곤충은 곤충 도감에 실린다고 적혀 있다.')]];
@@ -74,8 +74,8 @@ function festSky(g,r){const t=performance.now();fires=fires.filter(f=>t-f.at<250
     const q=(e-700)/1800,d=1-(1-q)**3,heart=f.c===5,a=q>.55?(1-q)/.45:1,c=FWC[f.c];glow(g,f.x,f.y,heart?90:70,c,.16*a);g.globalAlpha=a;for(let i=0;i<48;i++){const w=i/48*TAU,l=heart?1:i%3?1:.6;let X=Math.cos(w)*46*l,Y=Math.sin(w)*46*l;if(heart){X=16*Math.sin(w)**3*3.4;Y=-(13*Math.cos(w)-5*Math.cos(2*w)-2*Math.cos(3*w)-Math.cos(4*w))*3.4}for(let j=0;j<3;j++){const k=d-j*.07;if(k<=0)continue;px(g,f.x+X*k,f.y+Y*k+q*q*16,j?1:2,j?1:2,j?c:(i+Math.floor(t/90))%4?c:'#ffffff')}}g.globalAlpha=1}}
 
 /* ===== 그리기, 매 프레임 ===== */
-function festDraw(g,t,r){if(r==='st')for(const b of bugs()){if(b.gr)continue;g.fillStyle=`rgba(40,30,20,${.16*b.a})`;g.beginPath();g.ellipse(b.x,b.y,4,1.4,0,0,TAU);g.fill();bugDraw(g,b.x,b.y-b.z,b.k,t+b.key*70,b.a,b)}
-  freed=freed.filter(b=>t-b.at<4000);for(const b of freed){const e=(t-b.at)/1000;if(!bgFly(b.k)){bugSprite(g,b.x+e*26,b.y+20,b.k,t,Math.min(1,4-e),{f:1,mv:1});continue}bugDraw(g,b.x+Math.sin(e*3)*16,b.y-e*24,b.k,t,Math.min(1,4-e))}
+function festDraw(g,t,r){if(r==='st')for(const b of bugs()){if(b.gr)continue;g.fillStyle=`rgba(40,30,20,${.16*b.a})`;g.beginPath();g.ellipse(b.x,b.y,3,1,0,0,TAU);g.fill();bugDraw(g,b.x,b.y-b.z,b.k,t+b.key*70,b.a,b)}
+  freed=freed.filter(b=>t-b.at<4000);for(const b of freed){const e=(t-b.at)/1000;if(!bgFly(b.k)){bugSprite(g,b.x+e*26,b.y+20,b.k,t,Math.min(1,4-e),{f:1,mv:1});continue}bugDraw(g,b.x+Math.sin(e*3)*16,b.y-e*24,b.k,t,Math.min(1,4-e),{})}
   if(P.nol&&r==='st'){const p=P.nol,f=NBS[p.i].fly;if(f?.side===p.side){const l=f.at+f.dur-Date.now(),w=8+clamp(l/18,0,40),ok=l<210;g.strokeStyle=ok?'#fff3a0':'rgba(255,255,255,.65)';g.lineWidth=ok?2:1;g.beginPath();g.ellipse(P.x,NY,w,w*.32,0,0,TAU);g.stroke()}}}
 function festStep(dt){nolStep();yankStep(dt);const sayIn=(k,s)=>{if(s&&CS[k].last!==s){CS[k].last=s;if(Date.now()-s.at<2000){CS[k].a.unshift({t:s.t,at:Date.now()});CS[k].a.length=Math.min(5,CS[k].a.length)}}};sayIn('m',mySay);eachF(()=>sayIn('f',fsay));
   if(P.fall&&!fallen()){P.fall=0;pushPresence(1);renderUI()}}

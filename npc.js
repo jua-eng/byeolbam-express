@@ -31,7 +31,7 @@ function palPush(){const L=crew.length?ghosts().filter(q=>q.o.npc&&q.own).map(pa
   palAt=n;palStKey=k;palLite=lite;const old=palRm;palRm=L.length?r:null;if(old&&old!==palRm)old.presence({ns:null}).catch(()=>{});if(L.length)r.presence({ns:L}).catch(()=>{palStKey=palLite=''})}
 
 /* ===== 받아서 따라 하기 ===== */
-function palApply(q,e){const raw=JSON.stringify(e);if(raw===q.raw)return;const first=!q.raw,n=Date.now(),rm=CARS[e[2]]||e[2]==='st'||e[2]==='sub'?e[2]:'cabin',W=roomW(rm),H=roomH(rm),x=num(e[3],0,W,60),y=num(e[4],60,H,150),pts=(Array.isArray(e[6])?e[6]:[]).slice(0,12),st=['sit','lie','bath','dance','fish','carried','pit','snow','nol','fall'].includes(e[8])?e[8]:'',ex=e[12],was=q.st,here_=rm===G.room;q.raw=raw;
+function palApply(q,e){const raw=JSON.stringify(e);if(raw===q.raw)return;const first=!q.raw,n=Date.now(),rm=CARS[e[2]]||e[2]==='st'||e[2]==='sub'?e[2]:'cabin',W=roomW(rm),H=roomH(rm),x=num(e[3],0,W,60),y=num(e[4],60,H,150),pts=(Array.isArray(e[6])?e[6]:[]).slice(0,12),st=['sit','lie','bath','dance','fish','carried','pit','snow','nol','fall','swim'].includes(e[8])?e[8]:'',ex=e[12],was=q.st,here_=rm===G.room;q.raw=raw;
   q.f=e[5]<0?-1:1;q.ff=q.f;q.far=e[7]?1:0;q.label=str(e[9],40);q.back=num(e[13],0,H);q.then=q.next=null;q.goal='';q.follow=0;q.fast=0;
   if(first||q.room!==rm){q.room=rm;q.x=x;q.y=y}q.st=st;q.path=[];
   const sy=Array.isArray(e[10])?e[10]:null;if(sy&&sy[1]!==q.sayK){q.sayK=sy[1];gSay(q,str(sy[0],40))}
@@ -44,7 +44,7 @@ function palApply(q,e){const raw=JSON.stringify(e);if(raw===q.raw)return;const f
   const y_=Array.isArray(e[14])?e[14]:null;if(y_&&y_[2]!==q.yankK){q.yankK=y_[2];if(!first)q.yank={at:n+100,x0:q.x,y0:q.y,x1:num(y_[0],0,W),y1:num(y_[1],60,H)}}
   if(st==='carried'||q.yank)return;
   if(pts.length>1){if(Math.hypot(x-q.x,y-q.y)>60){q.x=x;q.y=y}for(let i=0;i+1<pts.length;i+=2)q.path.push([num(pts[i],0,W),num(pts[i+1],60,H)])}
-  else if(['','dance','fish'].includes(st)&&!['sit','lie','bath','pit','carried'].includes(was)&&Math.hypot(x-q.x,y-q.y)<90){if(Math.hypot(x-q.x,y-q.y)>1){q.path=[[x,y]];q.fast=1}}else{q.x=x;q.y=y}}
+  else if(['','dance','fish'].includes(st)&&!['sit','lie','bath','pit','carried','swim'].includes(was)&&Math.hypot(x-q.x,y-q.y)<90){if(Math.hypot(x-q.x,y-q.y)>1){q.path=[[x,y]];q.fast=1}}else{q.x=x;q.y=y}}
 function palStep(q,dt,now,L){if(q.yank){festGhost(q,now,L);return}
   if(q.st==='carried'){const c=byPid(q.ctl);if(c)withF(c,()=>{q.room=F.room;if(Fpos){q.x=Fpos.x;q.y=Fpos.y;q.f=F.f}});q.walk=false;return}
   q.walk=walkOn(q,q.fast?.15:q.far?.075:.05,dt);if(!q.walk&&q.ff)q.f=q.ff}

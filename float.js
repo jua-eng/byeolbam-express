@@ -58,14 +58,14 @@ function tubeOff(why){const s=P.sit;if(!s?.tub)return;P.sit=null;if(G.room==='on
   else{const l=landAt(P.x,P.y)||[412,574],w=around(l[0],l[1],tubeOk);if(s.tub===G.pid&&G.tube&&w)Object.assign(G.tube,{x:Math.round(w[0]),y:Math.round(w[1])});puff(P.x,P.y,'#ffffff',12);[P.x,P.y]=l;if(why){P.wet=Date.now()+WETT;puff(P.x,P.y-20,'#bfe9f5',14)}log(why||'튜브를 물가에 대고 내렸다.')}
   bell(hz(4),0,.07,.25);save();pushPresence(1);renderUI()}
 {const base=standUp;standUp=function(){return P.sit?.tub?tubeOff():base()}}
-function tubeMove(dx,dy,dt){const s=dt/1000,sea=G.room!=='onsen',n=Math.hypot(dx,dy)||1,A=sea?190:150,k=Math.exp(-s*1.7);P.tvx=((P.tvx||0)+dx/n*A*s)*k;P.tvy=((P.tvy||0)+dy/n*A*.75*s)*k;if(Math.abs(dx)>.2)P.face=dx>0?1:-1;
+function tubeMove(dx,dy,dt){const s=dt/1000,sea=G.room!=='onsen',n=Math.hypot(dx,dy)||1,A=P.sit.tub===SWM?120:sea?190:150,k=Math.exp(-s*1.7);P.tvx=((P.tvx||0)+dx/n*A*s)*k;P.tvy=((P.tvy||0)+dy/n*A*.75*s)*k;if(Math.abs(dx)>.2)P.face=dx>0?1:-1;
   const x=P.x+P.tvx*s,y=P.y+P.tvy*s;if(tubeOk(x,P.y))P.x=x;else P.tvx*=-.5;if(tubeOk(P.x,y))P.y=y;else P.tvy*=-.5;const v=Math.hypot(P.tvx,P.tvy);if(v>16&&(P.twv=(P.twv||0)+dt)>150){P.twv=0;puff(P.x-Math.sign(P.tvx||1)*24,P.y+6,'#ffffff',2)}}
 /* 물을 누르면 그쪽으로 떠간다. 탕 속에서는 튜브를 눌러 올라탄다 */
 function tubeClick(o,x,y){if(o?.act==='dtube'&&P.sit?.bath){if(Math.hypot(o.tx-P.x,o.ty-P.y)<90)tubeOn(o.by);else toast('튜브에 조금 더 가까이 가 주세요');return true}if(!P.sit?.tub||P.hold?.k==='dipper')return false;
   if(o&&(o.act==='friend'||o.gh)&&Math.hypot(o.x+o.w/2-P.x,(o.y+o.h-P.y)*1.3)<DIPR){tubSplash(o);return true}
   const p=G.room==='onsen'?[clamp(x,TBR[0],TBR[1]),clamp(y,TBR[2],TBR[3])]:around(x,y,tubeOk);if(p)P.go={pts:[p],x:p[0],y:p[1],o:null,t:0};return true}
 ACT.dtube=o=>{const w=tubeRider(o.by);return[...(w?[]:[['튜브에 올라탄다',()=>tubeOn(o.by)]]),...(o.by===G.pid?[['튜브를 회수한다',()=>tubeBack()]]:[]),['살펴본다',tell(o.n,'빵빵하게 부푼 노란 튜브. 오리가 씩 웃고 있다.')]]};
-MENUS.push(m=>{if(P.sit?.tub)return[['물을 뿌린다 (F)',()=>tubSplash()],['튜브에서 내린다 (E)',standUp],...(P.sit.tub===G.pid?[['튜브를 회수한다',()=>tubeBack()]]:[]),...(P.hold?m||[]:[]).filter(q=>q[0]!=='일어난다')];
+MENUS.push(m=>{if(P.sit?.tub)return[['물을 뿌린다 (F)',()=>tubSplash()],[P.sit.tub===SWM?'뭍으로 올라간다 (E)':'튜브에서 내린다 (E)',standUp],...(P.sit.tub===G.pid?[['튜브를 회수한다',()=>tubeBack()]]:[]),...(P.hold?m||[]:[]).filter(q=>q[0]!=='일어난다')];
   if(P.sit?.bath){const q=tubeList().find(q=>!tubeRider(q.by)&&Math.hypot(q.x-P.x,q.y-P.y)<90);if(q)return[...(m||[]),[`${tubeNm(q)}에 올라탄다`,()=>tubeOn(q.by)]]}return m});
 {const base=use;use=function(k){return k==='dtube'?tubePut():base(k)}}
 function tubeSlot(){const b=btn('',()=>{if(on&&!S.busy)tubeBack()},'on');b.innerHTML=iconSvg('dtube');b.append(el('b','','↩'));b.setAttribute('aria-label','물에 띄운 오리 튜브 회수하기');b.onpointerenter=e=>tipAt('물에 띄운 오리 튜브: 클릭하면 회수한다',e);b.onpointerleave=()=>tipAt('');return b}
@@ -74,9 +74,9 @@ let tubeN='';
 STEPS.push(()=>{const T=G.tube,n=Date.now();if(T){if(T.r==='st'&&(line().moving||line().v!==T.v))tubeBack('역을 떠나기 전에 오리 튜브를 챙겨 가방에 넣었다.');
     else if(P.sit?.tub===G.pid)Object.assign(T,{x:Math.round(P.x),y:Math.round(P.y),f:P.face});
     else{const c=findF(()=>F.room===T.r&&F.p.st===1&&tubeOf(F.p)===G.pid);if(c)Object.assign(T,{x:num(fOf(c).x,0,SUBW,T.x),y:num(fOf(c).y,0,700,T.y),f:fOf(c).f<0?-1:1})}}
-  const s=P.sit;if(s?.tub&&s.tub!==G.pid){const c=byPid(s.tub),q=c&&withF(c,()=>Array.isArray(F.p.tb)&&F.p.tb[0]===G.room);if(q)s.seen=n;else if(n-s.seen>900)return tubeOff(c?'주인이 튜브를 회수했다! 풍덩!':'튜브 주인이 떠나서 물에 풍덩 빠졌다.');}
+  const s=P.sit;if(s?.tub&&s.tub!==G.pid&&s.tub!==SWM){const c=byPid(s.tub),q=c&&withF(c,()=>Array.isArray(F.p.tb)&&F.p.tb[0]===G.room);if(q)s.seen=n;else if(n-s.seen>900)return tubeOff(c?'주인이 튜브를 회수했다! 풍덩!':'튜브 주인이 떠나서 물에 풍덩 빠졌다.');}
   // 두 사람이 동시에 올라탔으면 한 사람만 남는다
-  if(s?.tub&&n-s.at<4000){const c=findF(()=>here()&&F.p.st===1&&tubeOf(F.p)===s.tub&&F.pid<G.pid);if(c)return tubeOff(`${josa(fOf(c).name,'이','가')} 먼저 올라탔다. 풍덩!`)}
+  if(s?.tub&&s.tub!==SWM&&n-s.at<4000){const c=findF(()=>here()&&F.p.st===1&&tubeOf(F.p)===s.tub&&F.pid<G.pid);if(c)return tubeOff(`${josa(fOf(c).name,'이','가')} 먼저 올라탔다. 풍덩!`)}
   if(P.sit?.bath){const k=tubeList().filter(q=>!tubeRider(q.by)&&Math.hypot(q.x-P.x,q.y-P.y)<90).map(q=>q.by).join();if(k!==tubeN){tubeN=k;renderUI()}}
   if(s?.tub&&G.room==='onsen'){const dx=DK.x-P.x,dy=DK.y-P.y;if(Math.abs(dx)<32&&Math.abs(dy)<11&&Math.hypot(P.tvx||0,P.tvy||0)>10)duckGo(dx||P.face,dy,52)}
   if(s?.tub&&n-(s.cm||s.at)>4000){s.cm=n;feel(G.room==='onsen'?2:0,2)}});

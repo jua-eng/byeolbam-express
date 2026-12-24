@@ -29,13 +29,20 @@ const BGC={k:'#3a3040',w:'#ffffff'},BGS={
   18:{fly:1,o:'#8fb0d8',c:{w:'#ffffff',b:'#dceafa'},r:['..www..','.wwwwww','wwwwwkw','.bbwbb.']},
   20:{fly:1,o:'#8a6430',c:{y:'#ffdc70',n:'#8a6440',b:'#e4f4fc'},r:['..bb.b..','..bbbb..','.ynyyyyy','ynynyyky','.ynyyyyy']},
   21:{o:'#6f8fbc',c:{b:'#c4dcf8',l:'#eaf4ff'},r:['..bbbb..','.bllbbbb','bbbbbbkb','.bbbbbb.']}};
+/* 마을에서 보이는 작은 모습. 도감과 가방에는 위의 큰 그림을 쓴다. 개미는 antS가 따로 그린다 */
+const BGM={10:['.rKr..','rrrrk.','rKrrkw'],11:['.lgg..','gllgd.','ggggdw'],12:['.....gg','.....gk','....g.d','...ggd.','llggg..','.lgg...','.d..d..'],13:['...d...','..dgg..','.lgggk.','gggggg.','d..d.d.'],14:['...d...','..dgg..','.lgggk.','gggggg.','d..d.d.'],15:['......n','.nnn.n.','nlnnhh.','nnnnhk.','.d.d.d.'],16:['......v','.nnn.v.','nlnnhh.','nnnnhk.','.d.d.vv'],
+  17:['..bb..','rrrrrk','..bb..'],18:['.ww.','wwwk','.bb.'],20:['..bb.','ynyyk','nyny.'],21:['.bb.','llbk','bbbb']};
+const bmC={};function bugMini(k,f){const id=k+'_'+f;if(bmC[id])return bmC[id];const S=BGS[k],L=BGM[k],c=mkc(12,12),g=c.getContext('2d'),x=6-(L[0].length>>1),y=10-L.length+(S.fly&&f?1:0),C={...BGC,...S.c,v:S.c.h||S.c.n};
+  rowsAt(g,x,y,!S.fly&&f?L.map((r,i)=>i===L.length-1&&/^[d.v]+$/.test(r)?r.slice(1)+'.':r):L,C);const o=mkc(12,12),h=o.getContext('2d');for(const [a,b] of [[-1,0],[1,0],[0,-1],[0,1]])h.drawImage(c,a,b);h.globalCompositeOperation='source-in';px(h,0,0,12,12,S.o);h.globalCompositeOperation='source-over';h.drawImage(c,0,0);return bmC[id]=o}
+/* 마을을 날아다니는 작은 나비 */
+const flyS=(g,x,y,k,t,a)=>{const [,c,d]=BUGS[k],w=[3,2,1,2][Math.floor(t/90)%4];x=Math.round(x);y=Math.round(y);g.globalAlpha=a;for(const s of [-1,1]){const X=n=>s>0?x+1:x-n;px(g,X(w),y-2,w,3,d);px(g,X(w),y-2,w,2,c);px(g,X(Math.max(1,w-1)),y+1,Math.max(1,w-1),1,k===4?'#9fe8d0':d)}px(g,x,y-2,1,4,'#3a2a30');g.globalAlpha=1};
 const bgFly=k=>k<9||!!BGS[k]?.fly;
 /* 두 모습을 미리 그려 둔 그림. 바깥에 어두운 테두리를 둘러 어느 바닥에서도 잘 보인다 */
 const bgC={};
 function bugArt(k,f=0){const id=k+'_'+f;if(bgC[id])return bgC[id];const c=mkc(24,20),g=c.getContext('2d');if(!BGS[k]){bugDraw(g,12,10,k,f?180:0);return bgC[id]=c}
   const S=BGS[k],L=S.r,W=L[0].length,x=12-(W>>1),y=(20-(S.q||L).length>>1)+(S.fly&&f?1:0);rowsAt(g,x,y,L,{...BGC,...S.c});
   const o=mkc(24,20),h=o.getContext('2d');for(const [a,b] of [[-1,0],[1,0],[0,-1],[0,1]])h.drawImage(c,a,b);h.globalCompositeOperation='source-in';px(h,0,0,24,20,S.o);h.globalCompositeOperation='source-over';h.drawImage(c,0,0);if(S.q)rowsAt(h,x,y,S.q,S.c);return bgC[id]=o}
-function bugSprite(g,x,y,k,t,a,b){if(k===9&&b){g.save();g.globalAlpha=a;for(let i=0;i<4;i++)antS(g,Math.round(x)-b.f*i*8,Math.round(y)+3+(i%2),b.mv?t+i*70:0,b.f);g.restore();return}const S=BGS[k],mv=b?.mv??1,f=S.fly?Math.floor(t/70)%2:mv?Math.floor(t/150)%2:0;g.save();g.globalAlpha=a;g.translate(Math.round(x),Math.round(y));if((b?.f??1)<0)g.scale(-1,1);g.drawImage(bugArt(k,f),-12,-10);
+function bugSprite(g,x,y,k,t,a,b){if(k===9&&b){g.save();g.globalAlpha=a;for(let i=0;i<4;i++)antS(g,Math.round(x)-b.f*i*8,Math.round(y)+3+(i%2),b.mv?t+i*70:0,b.f);g.restore();return}const S=BGS[k],mv=b?.mv??1,f=S.fly?Math.floor(t/70)%2:mv?Math.floor(t/150)%2:0;g.save();g.globalAlpha=a;g.translate(Math.round(x),Math.round(y));if((b?.f??1)<0)g.scale(-1,1);b?g.drawImage(bugMini(k,f),-6,-6):g.drawImage(bugArt(k,f),-12,-10);
 g.restore()}
 /* 땅에서는 조그만 개미 네 마리가 줄지어 간다 */
 const antS=(g,x,y,t,f)=>{const q=Math.floor(t/160)%2,R=(a,b,w,h,c)=>px(g,f>0?x+a:x-a-w,y+b,w,h,c);R(-3,-2+q,2,2,'#8a5c46');R(-1,-2,2,2,'#a8755a');R(1,-3+q,2,2,'#8a5c46')};
@@ -54,7 +61,7 @@ function bugs(){if(!inTown())return[];const {v,k:K}=line(),T=(Date.now()-G.trn.d
       // 가다가 잠깐씩 멈춘다
       const st=Math.sin(ph)+.32*Math.sin(ph*2),d=Math.cos(ph)+.64*Math.cos(ph*2);out.push({key,k,gr:1,x:sx+16*st,y:sy+3*Math.sin(ph*.7),z:4+hop,a,f:d>0?1:-1,mv:Math.abs(d)>.22})}}return out}
 /* 땅 위의 곤충은 사람과 물건 사이에 끼워 그린다 */
-{const base=waterFloor;waterFloor=function(list,g){base(list,g);if(G.room==='st')for(const b of bugs())if(b.gr)list.push({b:b.y,f:()=>{if(b.k!==9)px(g,b.x-6,b.y,12,2,`rgba(30,24,30,${.2*b.a})`);bugSprite(g,b.x,b.y-b.z,b.k,performance.now()+b.key*70,b.a,b)}})}}
+{const base=waterFloor;waterFloor=function(list,g){base(list,g);if(G.room==='st')for(const b of bugs())if(b.gr)list.push({b:b.y,f:()=>{if(b.k!==9)px(g,b.x-3,b.y,7,1,`rgba(30,24,30,${.2*b.a})`);bugSprite(g,b.x,b.y-b.z,b.k,performance.now()+b.key*70,b.a,b)}})}}
 /* 가방에 들어가는 그림 */
 const BGI={5:['........','bb....bb','bwb..bwb','bbbkkbbb','.wbkkbw.','.bbkkbb.','.bw..wb.','........'],6:['........','oo....oo','oyo..oyo','oookkooo','.rokkor.','.rrkkrr.','.or..ro.','........'],7:['........','pp....pp','pwp..pwp','pppkkppp','.rpkkpr.','.ppkkpp.','.rp..pr.','........'],8:['........','VV....VV','VbV..VbV','bbVkkVbb','.bVkkVb.','.VVkkVV.','.Vy..yV.','........']};
 /* 나머지 곤충은 마을에서 보이는 단순한 그림을 8칸으로 줄여 쓴다. 쓰는 글자만 색표에 맞춘다 */

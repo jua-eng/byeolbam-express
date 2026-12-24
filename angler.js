@@ -20,5 +20,5 @@ function shoreNow(){if(P.hold?.k!=='rod'||P.carry||P.fish||P.sit||G.room!=='st'|
 function shoreCast(){const s=shoreNow();if(!s||!playable())return;const go_=()=>{if(!playable()||P.fish||P.hold?.k!=='rod'||Math.hypot(P.x-s.x,P.y-s.y)>9)return;P.go=null;P.x=s.x;P.y=s.y;castAt_(s.f,s.dy)},d=Math.hypot(P.x-s.x,P.y-s.y);
   if(d<3)return go_();P.go={pts:[[s.x,s.y]],x:s.x,y:s.y,o:null,t:0};setTimeout(go_,Math.min(900,d*14+80))}
 /* 물가에서는 가까운 물건의 선택지 앞에 낚시하기를 끼워 넣는다 */
-const shoreObj=o=>{const s=shoreNow();return s?{t:'shore',n:'물가 낚시',d:'낚싯줄을 드리우기 좋은 자리.',act:'shore',x:o?.x||0,y:o?.y||0,w:0,h:0,sub:o&&o.act!=='fish'?o:null}:o};
+let shoreObj=o=>{const s=shoreNow();return s?{t:'shore',n:'물가 낚시',d:'낚싯줄을 드리우기 좋은 자리.',act:'shore',x:o?.x||0,y:o?.y||0,w:0,h:0,sub:o&&o.act!=='fish'?o:null}:o};
 ACT.shore=o=>[['낚시를 한다 (E)',shoreCast],...(o.sub?menuFor(o.sub):[])];
