@@ -48,17 +48,15 @@ const zBl='#ff9db0';
 
 /* ---------- 네 발 동물 ---------- S: 치수와 색, ph: 0~3 걸음, sit이면 앉은 모습 */
 /* 걸음은 0.5칸씩 여덟 장이다. 발은 땅에 닿은 채 뒤로 밀리고, 들린 채 앞으로 나온다. amb면 곰처럼 네 발을 하나씩 옮긴다 */
-function zQuad(z,S,pose,ph,eye){const f=ph|0,G=ZY,{bl,br,lg,lr,c}=S,b=S.b||c,far=mix(c,'#2a1838',.24),walk=pose==='walk',run=walk?S.st||lg*.42:0,bob=walk?[0,1,0,1][f]:0,br_=pose==='stand'&&f%2?.4:0,
+function zQuad(z,S,pose,ph,eye){const f=ph|0,G=ZY,{bl,br,lg,lr,c}=S,b=S.b||c,lc=S.lc||c,far=mix(lc,'#2a1838',.24),walk=pose==='walk',run=walk?S.st||lg*.42:0,bob=walk?[0,1,0,1][f]:0,br_=pose==='stand'&&f%2?.4:0,
     leg=(x,q,col,y0,foot)=>{const v=(ph/4+q)*TAU,a=walk?Math.cos(v):0,up=walk?Math.max(0,-Math.sin(v))*lg*(S.amb?.34:.24):0,X=x+a*run,Y=G-lr*.62-up;z.c(x,y0,lr*1.22,X-.2,Y-lr*.5,lr*.92,col);z.e(X+lr*.35,Y,lr*1.3,lr*.8,foot||col)};
   let hx,hy;const pawF=S.paw&&mix(S.paw,'#2a1838',.2);
-  if(pose==='sit'){const hr=br*1.06,X=ZX-bl*.5,cx=ZX+bl*.34,cy=G-lg-br*1.35;S.tail?.(z,X-hr*.55,G-lr-1,f,'sit');
-    z.g(()=>{z.c(cx-lr*.2,cy+br*.3,lr*1.1,cx+lr*1.1,G-lr*.6,lr*.9,far);z.e(cx+lr*1.5,G-lr*.62,lr*1.2,lr*.8,pawF||far)});
-    z.g(()=>{z.c(X,G-hr*.98,hr,cx,cy,br*.86,c);z.e(X,G-hr*.95,hr*1.08,hr*.98,c);S.mark?.(z,{X,cx,cy,hr,G},'sit');z.e(cx+br*.42,cy+br*.5,br*.5,br*.95,b,{on:1,rot:.2});z.c(cx-lr*.5,cy+br*.2,lr*1.15,cx-lr*.3,G-lr,lr*.95,c);z.e(cx,G-lr*.62,lr*1.3,lr*.8,S.paw||c);z.e(X+hr*.75,G-lr*.62,lr*1.7,lr*.8,S.paw||c)});
-    hx=cx+S.hr[0]*.2+(S.sx||0);hy=cy-br*.55-S.hr[1]*.55+(f%2?.5:0)+(S.sy||0)}
-  else{const by=G-lg-br*.86+bob+br_;S.tail?.(z,ZX-bl*.92,by-br*.35,f,pose);
+  if(pose==='sit'){const hr=br*1.06,X=ZX-bl*.5,cx=ZX+bl*.34,cy=G-lg-br*1.35;hx=cx+S.hr[0]*.2+(S.sx||0);hy=cy-br*.55-S.hr[1]*.55+(f%2?.5:0)+(S.sy||0);S.tail?.(z,X-hr*.55,G-lr-1,f,'sit');
+    z.g(()=>{z.c(cx-lr*.2,cy+br*.3,lr*1.1,cx+lr*1.1,G-lr*.75,lr*.8,far);z.e(cx+lr*1.5,G-lr*.62,lr*1.2,lr*.8,pawF||far)});
+    z.g(()=>{z.c(X,G-hr*.98,hr,cx,cy,br*.86,c);z.e(X,G-hr*.95,hr*1.08,hr*.98,c);S.mark?.(z,{X,cx,cy,hr,G},'sit');z.e(cx+br*.42,cy+br*.5,br*.5,br*.95,b,{on:1,rot:.2});if(S.neck)z.c(cx,cy-br*.3,S.neck*1.15,hx-S.neck*.3,hy+S.hr[1]*.4,S.neck,c);z.c(cx-lr*.5,cy+br*.2,lr*1.15,cx-lr*.3,G-lr,lr*.95,lc);z.e(cx,G-lr*.62,lr*1.3,lr*.8,S.paw||c);z.e(X+hr*.75,G-lr*.62,lr*1.7,lr*.8,S.paw||c)})}
+  else{const by=G-lg-br*.86+bob+br_;hx=ZX+bl*.92+S.hr[0]*.18+(S.hx||0);hy=by-br*.5-S.hr[1]*.5+(S.hy||0)+(walk?[0,.6,0,.6][f]:0);S.tail?.(z,ZX-bl*.92,by-br*.35,f,pose);
     z.g(()=>{leg(ZX+bl*.62,S.amb?.25:.5,far,by+br*.2,pawF);leg(ZX-bl*.52,S.amb?.5:0,far,by+br*.2,pawF)});
-    z.g(()=>{z.e(ZX,by,bl,br,c);z.e(ZX-bl*.5,by-br*.05,bl*.52,br*1.02,c);z.e(ZX+bl*.52,by-br*.12,bl*.5,br*1.04,c);leg(ZX+bl*.5,S.amb?.75:0,c,by+br*.15,S.paw);leg(ZX-bl*.66,S.amb?0:.5,c,by+br*.15,S.paw);z.e(ZX+bl*.05,by+br*.92,bl*.6,br*.36,b,{on:1});S.mark?.(z,{by},pose);if(S.chest)z.e(ZX+bl*.86,by+br*.15,br*.52,br*.72,b,{on:1})});
-    hx=ZX+bl*.92+S.hr[0]*.18+(S.hx||0);hy=by-br*.5-S.hr[1]*.5+(S.hy||0)+(walk?[0,.6,0,.6][f]:0)}
+    z.g(()=>{z.e(ZX,by,bl,br,c);z.e(ZX-bl*.5,by-br*.05,bl*.52,br*1.02,c);z.e(ZX+bl*.52,by-br*.12,bl*.5,br*1.04,c);leg(ZX+bl*.5,S.amb?.75:0,lc,by+br*.15,S.paw);leg(ZX-bl*.66,S.amb?0:.5,lc,by+br*.15,S.paw);z.e(ZX+bl*.05,by+br*.92,bl*.6,br*.36,b,{on:1});S.mark?.(z,{by},pose);if(S.chest)z.e(ZX+bl*.86,by+br*.15,br*.52,br*.72,b,{on:1});if(S.neck)z.c(ZX+bl*.66,by-br*.25,S.neck*1.25,hx-S.neck*.4,hy+S.hr[1]*.4,S.neck,c)})}
   zHead(z,S,hx,hy,eye,f)}
 function zHead(z,S,x,y,eye,f=0){const [rx,ry]=S.hr,c=S.c,b=S.b||c;x=Math.round(x);y=Math.round(y);zHd=[x,y,rx,ry];if(zGear&2)zMuff(z,x-rx*.12,y+ry*.86,rx*1.5,ry*.27,rx);S.earB?.(z,x,y,f);
   z.g(()=>{S.ear?.(z,x,y,f);z.e(x,y,rx,ry,c);if(S.cheek)z.e(x+rx*.08,y+ry*.5,rx*.86,ry*.52,c);S.face?.(z,x,y);if(S.mz)z.e(x+rx*.34,y+ry*.46,S.mz[0],S.mz[1],S.mc||b)});
@@ -190,4 +188,4 @@ parrot(z,p,f,eye){const G=ZY,fly=p==='walk',by=fly?G-12:G-10,R='#ee5450',B='#4a8
 /* 한 장을 그려서 기억해 둔다. 그림 상자(위, 아래, 왼쪽, 오른쪽)도 함께 잰다 */
 const zC=new Map();
 function zooArt(k,pose='stand',f=0,eye=0,w=0){const id=k+pose+f+eye+(w||'');let c=zC.get(id);if(c)return c;const z=zPad();zGear=w;zHd=zE1=null;ZS[k]?zQuad(z,ZS[k],pose,f,eye):ZF[k](z,pose,f,eye);if(w)zWear(z,k);zGear=0;c=mkc(ZW,ZH);const g=c.getContext('2d');let t=ZH,l=ZW,r=0,b=0;
-  z.A.forEach((q,i)=>{if(!q)return;const x=i%ZW,y=i/ZW|0;px(g,x,y,1,1,q[0]);t=Math.min(t,y);b=Math.max(b,y);l=Math.min(l,x);r=Math.max(r,x)});c.box={t:t-ZY,b:b-ZY,l:l-ZX,r:r-ZX};if(zC.size>420)zC.delete(zC.keys().next().value);zC.set(id,c);return c}
+  z.A.forEach((q,i)=>{if(!q)return;const x=i%ZW,y=i/ZW|0;px(g,x,y,1,1,q[0]);t=Math.min(t,y);b=Math.max(b,y);l=Math.min(l,x);r=Math.max(r,x)});c.box={t:t-ZY,b:b-ZY,l:l-ZX,r:r-ZX};if(zC.size>700)zC.delete(zC.keys().next().value);zC.set(id,c);return c}
