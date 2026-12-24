@@ -21,7 +21,8 @@ let G=(()=>{const m=lsGet(MEK);
   else if(!window.SAVE_NS){const s=fill_(lsGet(KEY));if(s){if(s.name){ME.ch=[s.pid];ME.cur=s.pid;lsSet(CK+s.pid,s);const q=localStorage.getItem('byeolbam.photos');if(q)try{localStorage.setItem('byeolbam.photos.'+s.pid,q);localStorage.removeItem('byeolbam.photos')}catch{}saveMe()}else return s}}
   return charOf(ME.cur)||ME.ch.map(charOf).find(Boolean)||fresh()})();
 let on=false;
-const save=()=>{if(window.SAVE_STOP)return;G.at=Date.now();G.x=P.x;G.y=P.y;if(!G.name&&!ME.ch.includes(G.pid))return;if(!ME.ch.includes(G.pid)||ME.cur!==G.pid){if(!ME.ch.includes(G.pid))ME.ch.push(G.pid);ME.cur=G.pid;saveMe()}dirty.add(G.pid);lsSet(CK+G.pid,G)};
+const chBusy=new Set(); // 다른 탭에서 타고 있는 내 캐릭터(tabs.js)
+const save=()=>{if(window.SAVE_STOP||!on&&chBusy.has(G.pid))return;G.at=Date.now();G.x=P.x;G.y=P.y;if(!G.name&&!ME.ch.includes(G.pid))return;if(!ME.ch.includes(G.pid)||ME.cur!==G.pid){if(!ME.ch.includes(G.pid))ME.ch.push(G.pid);ME.cur=G.pid;saveMe()}dirty.add(G.pid);lsSet(CK+G.pid,G)};
 /* 서버(방)마다 열차 위치가 다르다. 들어갈 때 그 서버의 것으로 갈아 끼운다 */
 function worldTo(c){if(G.room==='st'&&!G.stAt)G.stAt=[G.wk||'',G.trn.v];const w=G.wr||={},k=G.wk||'';w[k]={trn:G.trn,picked:G.picked,req:G.req};const n=w[c]||{},f=fresh();G.wk=c;G.trn=n.trn||f.trn;G.picked=n.picked||f.picked;G.req=n.req||f.req}
 function roomNote(c,o){let r=ME.rooms.find(q=>q.c===c);if(!r)ME.rooms.push(r={c,w:[]});r.at=Date.now();Object.assign(r,o);saveMe();return r}
@@ -117,8 +118,8 @@ async function enterRoom(c,typed){
   try{r=await h.join(n)}catch{throw Error('방에 들어가지 못했어요. 잠시 뒤에 다시 눌러 주세요.')}
   joinedAt=Date.now();await r.presence({on:1,t:joinedAt,pid:G.pid});await wait(1300);
   const others=r.peers().filter(q=>!q.sameTab&&q.kind==='viewer'&&q.presence?.on&&q.presence.pid!==G.pid);
-  if(new Set(others.map(q=>q.presence.pid)).size>=CREWMAX){r.leave();throw Error(`이 방은 ${CREWMAX}명이 모두 찼어요. 다른 창에 열어 둔 게임이 있으면 닫고 다시 눌러 주세요.`)}
-  room=r;code=c;lastPres='';offP=null;offs=[];GH.clear();palClear();worldTo(c);roomNote(c,{who:G.pid});if(newName)roomNamed(c,newName,Date.now());newName='';const s=await Promise.race([srvLoad(),wait(2500)]);save();setTimeout(()=>{if(typed&&s?.fresh&&code===c&&!F)toast('처음 열린 방이에요. 친구가 알려 준 코드가 맞는지 확인해 주세요')},1500);
+  if(new Set(others.map(q=>q.presence.pid)).size>=CREWMAX){r.leave();throw Error(`이 방은 ${CREWMAX}명이 모두 찼어요. 다른 탭에 열어 둔 게임이 있으면 닫고 다시 눌러 주세요.`)}
+  room=r;code=c;lastPres='';offP=null;offs=[];GH.clear();palClear();worldTo(c);roomNote(c,{who:G.pid});if(newName)roomNamed(c,newName,Date.now());newName='';chatEnter();const s=await Promise.race([srvLoad(),wait(2500)]);save();setTimeout(()=>{if(typed&&s?.fresh&&code===c&&!F)toast('처음 열린 방이에요. 친구가 알려 준 코드가 맞는지 확인해 주세요')},1500);
   h.join(n+'.a').then(q=>{artR=q;pushArt()}).catch(()=>{});h.join(n+'.p').then(q=>{photoR=q;pushArt()}).catch(()=>{});h.join(n+'.g').then(q=>{picR=q;pushPic()}).catch(()=>{});
 }
 function pushArt(){artR?.presence({a:G.art&&G.art.length<3900?G.art:null}).catch(()=>{});photoR?.presence({p:G.photo&&G.photo.length<3900?G.photo:null}).catch(()=>{})}
@@ -146,7 +147,7 @@ function onFriend(first){
   const p=F.p,s=p.say;
   trainSync(p);if(Array.isArray(p.rn)&&p.rn[1]>(roomOf(code)?.nt||0)&&roomNamed(code,p.rn[0],p.rn[1])&&!first)toast(roomName(code)?`${josa(F.name,'이','가')} 방 이름을 ‘${roomName(code)}’로 정했어요`:`${josa(F.name,'이','가')} 방 이름을 지웠어요`);
   if(first){seenF.ball=str(p.sb?.id,12);seenF.ice=0;evFirst();seenF.say=num(s?.at,0,9e15);seenF.emo=num(p.emo?.at,0,9e15);seenF.act=F.act;seenF.room=F.room;seenF.note=num(p.pn?.q,0,1e9)}
-  if(s&&num(s.at,0,9e15)>seenF.say&&str(s.t,100)){seenF.say=s.at;F.say={t:str(s.t,100),at:Date.now()};fsay=F.say;if(!s.a&&!AUTOT.includes(F.say.t)){logC('y',F.name,F.say.t);bell(hz(19),0,.045,.5);bell(hz(24),.08,.035,.7)}}
+  if(s&&num(s.at,0,9e15)>seenF.say&&str(s.t,100)){seenF.say=s.at;F.say={t:str(s.t,100),at:Date.now()};fsay=F.say;if(!s.a&&!AUTOT.includes(F.say.t)){logC('y',F.name,F.say.t,s.at);bell(hz(19),0,.045,.5);bell(hz(24),.08,.035,.7)}}
   const e=p.emo;if(e&&num(e.at,0,9e15)>seenF.emo){seenF.emo=e.at;fEmo={k:str(e.k,8),at:Date.now(),to:str(e.to,16)};emoFx(fEmo.k,false)}
   if(F.act!==seenF.act){seenF.act=F.act;const w={piano:'피아노 앞에 앉았어요. 이중주를 할 수 있어요',star:'망원경을 들여다보고 있어요',pot:'화덕에 불을 올렸어요',card:'카드 탁자에서 기다려요',gun:'폭죽 룰렛 탁자에서 기다려요',slot:'과일 게임기를 돌리고 있어요',rhy:'리듬 게임기 앞에 섰어요',wheel:'돌림판 앞에 섰어요',board:'놀이판 앞에 앉았어요',sit:tubeOf(F.p)===SWM?'바다에 풍덩 빠졌어요':tubeOf(F.p)?'오리 튜브에 올라탔어요':'자리에 앉았어요'}[F.act];if(w)toast(`${josa(F.name,'이','가')} ${w}`)}
   if(F.room!==seenF.room){seenF.room=F.room;if(F.room===G.room)log(`${josa(F.name,'이','가')} 이쪽으로 왔다.`)}
@@ -311,7 +312,7 @@ function cool(k,sec,fn,no,who){if(Date.now()-(G.cd[k]||0)<sec*1000)return say(wh
 const offCrew=()=>crew.filter(c=>!CARS[fOf(c).room]);
 /* 그대로 두면 다음 역으로, 가고 싶은 역을 고르면 사이의 역을 지나쳐 바로 간다 */
 function askDepart(){const L=line(),nk=L.sub?STOPS[0]:nextStop(L.k),nx=SCENES[nk].st;if(L.moving)return;
-  const O_=offCrew();if(O_.length)return say('출발 버튼',`${josa(O_.map(c=>fOf(c).name).join(', '),'이','가')} 아직 ${rname(fOf(O_[0]).room)}에 있다. ${crew.length>1?'모두':'둘 다'} 타야 출발할 수 있다.`,[['얼른 타라고 부른다',()=>{mySay={t:'출발하자! 열차로 와~',at:Date.now()};logC('m',G.name,mySay.t);pushPresence(1)}],['기다린다',null]]);
+  const O_=offCrew();if(O_.length)return say('출발 버튼',`${josa(O_.map(c=>fOf(c).name).join(', '),'이','가')} 아직 ${rname(fOf(O_[0]).room)}에 있다. ${crew.length>1?'모두':'둘 다'} 타야 출발할 수 있다.`,[['얼른 타라고 부른다',()=>{mySay={t:'출발하자! 열차로 와~',at:Date.now()};logC('m',G.name,mySay.t,mySay.at);pushPresence(1)}],['기다린다',null]]);
   say('출발 버튼',`어디로 출발해 달라고 부탁할까?\n차례대로 가면 다음은 ${nx}이다. 다른 역을 고르면 사이의 역은 지나쳐서 바로 간다.${code&&!F?offP?` ${josa(offP.name,'은','는')} 열차 안에서 함께 간다.`:' 친구가 나중에 접속하면 같은 역에서 만난다.':''}`,[[`다음 역으로 · ${nx}`,()=>depart()],...(L.sub?[]:STOPS.filter(k=>k!==nk&&k!==L.k).map((_,i)=>STOPS[(STOPS.indexOf(L.k)+2+i)%STOPS.length]).map(k=>[`${SCENES[k].st}으로 바로 간다`,()=>depart(k)])),['조금 더 있는다',null]])}
 function depart(to){const L=line(),n=STOPS.length,d=L.sub||!STOPS.includes(to)?1:(STOPS.indexOf(to)-STOPS.indexOf(L.k)+n)%n||1;if(L.moving||offCrew().length)return askDepart();G.trn={v:G.trn.v+d,dep:Date.now(),f:L.sub?undefined:L.k};chime();save();pushPresence(1);srvSave();renderUI()}
 /* 온천 */
@@ -628,7 +629,7 @@ let chatOpen=false;
 function chatShow(v){chatOpen=v;$('chat').hidden=!v;$('chatHint').hidden=v;$('chatLog').classList.toggle('open',v);chatLog(1);if(v){keys.clear();$('chatIn').focus({preventScroll:true})}else $('chatIn').blur()}
 if(matchMedia('(pointer:coarse)').matches)$('chatHint').textContent='여기를 눌러 대화창 열기';
 $('chatHint').onclick=()=>chatShow(true);
-$('chat').onsubmit=e=>{e.preventDefault();const i=$('chatIn'),v=str(i.value,100).trim();if(v){mySay={t:v,at:Date.now()};logC('m',G.name,v);pushPresence(1)}i.value='';chatShow(false)};
+$('chat').onsubmit=e=>{e.preventDefault();const i=$('chatIn'),v=str(i.value,100).trim();if(v){mySay={t:v,at:Date.now()};logC('m',G.name,v,mySay.at);pushPresence(1)}i.value='';chatShow(false)};
 $('chatIn').onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();$('chatIn').value='';chatShow(false)}};$('chatIn').onblur=()=>{if(chatOpen&&!$('chatIn').value.trim())chatShow(false)};
 
 /* ===== 움직임 ===== */
@@ -895,8 +896,8 @@ function roomsUI(){const L=[...ME.rooms].sort((a,b)=>b.at-a.at),nm=p=>p===G.pid?
     t.append(el('b','',r.n||`방 ${r.c}`),el('small','',[r.n?`코드 ${r.c}`:'',w?`${w}와 함께`.replace(/(.)와 함께$/,(_,c)=>josa(c,'과','와')+' 함께'):'아직 혼자 탄 방',nm(r.who)?`지난번 ${nm(r.who)}`:'',agoOf(r.at)].filter(Boolean).join(' · ')));t.append(btn('이름 바꾸기',()=>renameRoom(r.c),'ren'));d.append(t,btn('들어가기',()=>start(r.c),'go'),x);return d}))}
 function ready(){G.name=str($('inName').value,12).trim();if(!G.name){$('err').textContent='이름을 먼저 적어 주세요.';$('inName').focus();return false}save();return true}
 let joining=false;
-async function start(c,typed){if(joining||!ready())return;joining=true;const bs=$('start').querySelectorAll('button');bs.forEach(b=>b.disabled=true);$('err').textContent=c?'승강장으로 가는 중이에요.':'';
-  try{const got=await Promise.race([cloudReady,wait(window.ACCT?15000:3000)]);if(window.ACCT&&!got)throw Error('계정에 저장된 캐릭터를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');if(c)await enterRoom(c,typed);else worldTo('');$('err').textContent='';sess();begin()}catch(e){$('err').textContent=e.message}joining=false;bs.forEach(b=>b.disabled=false)}
+async function start(c,typed){if(joining)return;joining=true;const mine=await chTake(G.pid);if(mine)chFresh();else{await chScan();$('err').textContent=`${josa(G.name||'이 캐릭터','은','는')} 다른 탭에서 타고 있어요. 여기서는 다른 캐릭터를 골라 주세요.`}if(!mine||!ready()){joining=false;if(mine)chDrop();return}const bs=$('start').querySelectorAll('button');bs.forEach(b=>b.disabled=true);$('err').textContent=c?'승강장으로 가는 중이에요.':'';
+  try{const got=await Promise.race([cloudReady,wait(window.ACCT?15000:3000)]);if(window.ACCT&&!got)throw Error('계정에 저장된 캐릭터를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');if(c)await enterRoom(c,typed);else{worldTo('');chatEnter()}$('err').textContent='';sess();begin();setTimeout(chatPull,6000)}catch(e){chDrop();$('err').textContent=e.message}joining=false;bs.forEach(b=>b.disabled=false)}
 $('roomNo').onclick=()=>$('roomDlg').close('');$('mkRoom').onclick=()=>{if(ready())askName('새 방의 이름을 정해 주세요','','만들기',n=>{newName=n;start(newCode())})};$('solo').onclick=()=>start('');
 $('start').onsubmit=e=>{e.preventDefault();const c=$('inCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==4){$('err').textContent='친구가 알려 준 코드 4자를 넣어 주세요.';return}start(c,!ME.rooms.some(r=>r.c===c))};
 function begin(){on=true;document.body.classList.add('on');$('title').hidden=true;$('app').hidden=false;$('myInfo').value=G.info;muteUI();for(const k in last)delete last[k];wasMoving=null;
@@ -909,8 +910,8 @@ $('studioBtn').onclick=()=>{if(!S.busy)open_('studio')};$('helpBtn').onclick=()=
 /* 로그인한 사람의 캐릭터와 서버 목록을 계정에도 둔다 (다른 기기에서 이어 하기). 안 되면 이 브라우저에만 남는다. */
 const domReady=new Promise(r=>document.readyState==='loading'?document.addEventListener('DOMContentLoaded',r):r());
 let cloudPush=async()=>true;
-const cloudReady=(async()=>{try{await domReady;const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const base=`data/users/${id}`,s=await db.collection(base).get();if(s.metadata?.fromCache)return;
-  const seen={};let ch=0;const take=d=>{const o=fill_(JSON.parse(d.json));if(!o||!o.name||ME.del[o.pid])return;const l=o.pid===G.pid?G:charOf(o.pid);if(l&&ME.ch.includes(o.pid)&&l.at>=o.at)return;if(o.pid===G.pid&&on)return;lsSet(CK+o.pid,o);if(!ME.ch.includes(o.pid))ME.ch.push(o.pid);ch=1;if(o.pid===G.pid)useChar(charOf(o.pid)||o)};
+const cloudReady=(async()=>{try{await domReady;const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const base=`data/users/${id}`,s=await db.collection(base).get();if(s.metadata?.fromCache)return;await chScan();
+  const seen={};let ch=0;const take=d=>{const o=fill_(JSON.parse(d.json));if(!o||!o.name||ME.del[o.pid]||chBusy.has(o.pid))return;const l=o.pid===G.pid?G:charOf(o.pid);if(l&&ME.ch.includes(o.pid)&&l.at>=o.at)return;if(o.pid===G.pid&&on)return;lsSet(CK+o.pid,o);if(!ME.ch.includes(o.pid))ME.ch.push(o.pid);ch=1;if(o.pid===G.pid)useChar(charOf(o.pid)||o)};
   const D=s.docs.map(q=>[q.id,q.data()]),ix=D.find(q=>q[0]==='index')?.[1];
   if(ix){for(const k of ['del','rdel'])for(const p in ix[k]||{})ME[k][p]=Math.max(ME[k][p]||0,ix[k][p]);const mine=ME.ch.filter(p=>ME.del[p]&&!(on&&p===G.pid));if(mine.length){ME.ch=ME.ch.filter(p=>!mine.includes(p));for(const p of mine)try{localStorage.removeItem(CK+p)}catch{}ch=1}
     for(const r of ix.rooms||[]){const l=ME.rooms.find(q=>q.c===r.c);if((ME.rdel[r.c]||0)>=r.at)continue;if(!l)ME.rooms.push({...r,w:[...(r.w||[])]});else if(r.at>l.at)Object.assign(l,r)}ME.rooms=ME.rooms.filter(r=>r.at>(ME.rdel[r.c]||0))}
@@ -919,7 +920,7 @@ const cloudReady=(async()=>{try{await domReady;const [db,user]=await Promise.all
   saveMe();for(const p of ME.ch)if(!((charOf(p)?.at||0)<=(seen[p]||-1)))dirty.add(p);
   srvNames();if(!on){if(!ME.ch.includes(G.pid)&&!G.name&&ME.ch.length)useChar(ME.ch.map(charOf).filter(Boolean).sort((a,b)=>b.at-a.at)[0]);charsUI();roomsUI()}
   let busy=false;const push=cloudPush=async()=>{if(busy||window.SAVE_STOP)return false;busy=true;
-    try{for(const p of [...dirty]){dirty.delete(p);const o=p===G.pid?G:charOf(p);if(o&&!ME.del[p])try{await db.doc(`${base}/c-${p}`).set({at:o.at,name:o.name,json:JSON.stringify(o)})}catch{dirty.add(p)}}
+    try{for(const p of [...dirty]){dirty.delete(p);if(chBusy.has(p))continue;const o=p===G.pid?G:charOf(p);if(o&&!ME.del[p])try{await db.doc(`${base}/c-${p}`).set({at:o.at,name:o.name,json:JSON.stringify(o)})}catch{dirty.add(p)}}
       if(meDirty){meDirty=false;try{for(const p in ME.del)if(seen[p]){await db.doc(`${base}/c-${p}`).delete();delete seen[p]}}catch{}try{await db.doc(`${base}/index`).set({ch:ME.ch,rooms:ME.rooms,del:ME.del,rdel:ME.rdel,at:Date.now()})}catch{meDirty=true}}}finally{busy=false}const ok=!dirty.size&&!meDirty;window.onCloud?.(ok);return ok};
   setTimeout(push,1500);setInterval(push,20000);return true}catch{}})();
 Promise.all([domReady,basesReady,Promise.race([Promise.all(['8px Galmuri7','12px Galmuri11'].map(f=>document.fonts.load(f,'No 가'))).catch(()=>{}),wait(1500)])]).then(()=>{ready_=1;pv();charsUI();roomsUI();srvNames();requestAnimationFrame(loop)});
