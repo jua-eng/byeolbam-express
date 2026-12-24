@@ -19,3 +19,14 @@ function chatSend(){clearTimeout(chatW);const c=code,pid=G.pid;if(!c)return;chat
 logC=function(c,n,t,a=Date.now(),p=c==='m'?G.pid:F?.pid){if(chatL.some(q=>q.p===p&&q.a===a))return;chats.push([c,n,t,F&&c==='y'?cur?.col||'':'']);chatLog();if(code&&chatJoin([{a,p,n,t}])){chatKeep();if(c==='m'||!window.ACCOUNTS)chatSend()}};
 /* 들어온 직후에 오간 말과, 화면을 오래 내려 두었다가 돌아온 사이의 말 */
 let chatHid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)chatHid=Date.now();else if(chatHid&&Date.now()-chatHid>2e4)setTimeout(chatPull,800)});
+
+/* ---------- 놀이하는 동안의 채팅 ---------- 창이 열려 있으면 화면의 채팅이 가려지므로, 새로 오간 말만 오른쪽 아래에 잠깐 띄운다. 누르는 데 방해되지 않게 눌리지 않는다 */
+const GCMS=9000,gcEl=el('ul');gcEl.id='gchat';gcEl.setAttribute('aria-hidden','true');$('screen').append(gcEl);let gcL=[],gcK='';
+function gcUI(){const n=Date.now();gcL=gcL.filter(q=>n-q.at<GCMS).slice(-3);const L=on&&panel?gcL:[],k=L.map(q=>q.at+q.n).join();if(k!==gcK){gcK=k;gcEl.replaceChildren(...L.map(q=>{const l=el('li'),b=el('b','',q.n);if(q.c)b.style.color=q.c;l.append(b,q.t);return l}));gcPut()}}
+/* 오른쪽 가장자리에서 단추나 놀이판을 가리지 않는 자리를 아래부터 찾는다. 좁으면 폭을 줄여 본다 */
+function gcPut(){for(const l of gcEl.children)l.hidden=false;for(let n=gcEl.children.length;n>0;n--){if(gcTry()<50||n===1)return;gcEl.children[gcEl.children.length-n].hidden=true}} // 자리가 모자라면 오래된 말부터 접는다
+function gcTry(){const S=$('screen').getBoundingClientRect(),O=[...$('panel').querySelectorAll('button,input,canvas,.pn,textarea')].map(e=>[e.getBoundingClientRect(),e.tagName==='CANVAS'?1:3]).filter(([r])=>r.width&&r.bottom>S.top&&r.top<S.bottom);let best=null;
+  for(const w of [270,215,165]){if(w>S.width*.62)continue;gcEl.style.width=w+'px';const h=gcEl.offsetHeight,x=S.right-12-w;for(let b=12;b+h<S.height-8;b+=10){const y=S.bottom-b-h;let a=b*.01;for(const [r,k] of O)a+=Math.max(0,Math.min(r.right,x+w)-Math.max(r.left,x)+4)*Math.max(0,Math.min(r.bottom,y+h)-Math.max(r.top,y)+4)*k;if(!best||a<best[0]-1)best=[a,w,b]}if(best&&best[0]<50)break}
+  if(best){gcEl.style.width=best[1]+'px';gcEl.style.bottom=best[2]+'px'}return best?best[0]:0}
+{const b=btn('대화',()=>chatShow(true));b.id='pChat';$('pX').before(b)}
+{const base=logC;logC=function(c,n,t,a,p){const was=chats.length,last=chats.at(-1);base(c,n,t,a,p);if(chats.at(-1)===last&&chats.length===was)return;gcL.push({n,t,c:c==='y'?cur?.col||'':'',at:Date.now()});gcUI()}}setInterval(gcUI,250);

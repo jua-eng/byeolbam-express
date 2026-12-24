@@ -578,6 +578,7 @@ $('pX').onclick=close_;
 /* ===== 조작 ===== */
 const keys=new Set(),KEYM={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'};
 const playable=()=>on&&!S.busy&&!panel&&!P.lie&&!P.rid&&!P.pit&&!P.kt&&!snwIn()&&!P.nol&&!P.yank&&!busyT()&&!fallen()&&!dunked()&&!iced()&&$('talk').hidden&&!document.querySelector('dialog[open]');
+let byPtr=false;addEventListener('pointerdown',()=>byPtr=true,true);addEventListener('keydown',e=>{if(e.key==='Tab')byPtr=false},true); // 마우스로 누른 단추에 초점이 남아 있어도 Enter로 대화창을 연다
 const typing=e=>/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
 addEventListener('keydown',e=>{
   if(!on&&$('dressDlg').open&&!typing(e)&&!draw&&G.look.t&&e.key.startsWith('Arrow')){e.preventDefault();return hatMove((e.key==='ArrowRight')-(e.key==='ArrowLeft'),(e.key==='ArrowDown')-(e.key==='ArrowUp'))}
@@ -586,7 +587,7 @@ addEventListener('keydown',e=>{
   if(panel?.t==='rhy'&&rhKey(e))return;if(panel?.t==='spec'&&specKey(e))return;
   if(panel?.t==='studio'&&!draw&&G.look.t&&e.key.startsWith('Arrow')){e.preventDefault();return hatMove((e.key==='ArrowRight')-(e.key==='ArrowLeft'),(e.key==='ArrowDown')-(e.key==='ArrowUp'))}
   if(panel?.t==='piano'&&/^[1-8]$/.test(e.key)&&!e.repeat)return pianoPlay(e.key-1);
-  if(e.key==='Enter'&&!e.repeat&&$('talk').hidden&&e.target.tagName!=='BUTTON'){e.preventDefault();return chatShow(true)}
+  if(e.key==='Enter'&&!e.repeat&&$('talk').hidden&&(e.target.tagName!=='BUTTON'||panel&&byPtr)){e.preventDefault();return chatShow(true)}
   if(e.code==='KeyM'&&!e.repeat&&(panel?.t==='map'||playable()))return panel?close_():open_('map');
   if(P.mg&&!panel&&$('talk').hidden&&(KEYM[e.code]||e.code==='KeyE'||e.code==='Space')){e.preventDefault();if(!e.repeat)KEYM[e.code]?mgOff():mgPress();return}
   if(P.tr&&!panel&&$('talk').hidden&&(KEYM[e.code]||e.code==='KeyE'||e.code==='Space')){e.preventDefault();if(!e.repeat)KEYM[e.code]?trOff():trPress();return}
@@ -896,7 +897,7 @@ function roomsUI(){const L=[...ME.rooms].sort((a,b)=>b.at-a.at),nm=p=>p===G.pid?
     t.append(el('b','',r.n||`방 ${r.c}`),el('small','',[r.n?`코드 ${r.c}`:'',w?`${w}와 함께`.replace(/(.)와 함께$/,(_,c)=>josa(c,'과','와')+' 함께'):'아직 혼자 탄 방',nm(r.who)?`지난번 ${nm(r.who)}`:'',agoOf(r.at)].filter(Boolean).join(' · ')));t.append(btn('이름 바꾸기',()=>renameRoom(r.c),'ren'));d.append(t,btn('들어가기',()=>start(r.c),'go'),x);return d}))}
 function ready(){G.name=str($('inName').value,12).trim();if(!G.name){$('err').textContent='이름을 먼저 적어 주세요.';$('inName').focus();return false}save();return true}
 let joining=false;
-async function start(c,typed){if(joining)return;joining=true;const mine=await chTake(G.pid);if(mine)chFresh();else{await chScan();$('err').textContent=`${josa(G.name||'이 캐릭터','은','는')} 다른 탭에서 타고 있어요. 여기서는 다른 캐릭터를 골라 주세요.`}if(!mine||!ready()){joining=false;if(mine)chDrop();return}const bs=$('start').querySelectorAll('button');bs.forEach(b=>b.disabled=true);$('err').textContent=c?'승강장으로 가는 중이에요.':'';
+async function start(c,typed){if(joining)return;joining=true;const mine=await chTake(G.pid);if(mine)chFresh();else{await chScan();$('err').textContent=chMulti?`${josa(G.name||'이 캐릭터','은','는')} 다른 탭에서 타고 있어요. 여기서는 다른 캐릭터를 골라 주세요.`:'이미 다른 탭에서 타고 있어요. 그 탭에서 내린 다음 다시 눌러 주세요.'}if(!mine||!ready()){joining=false;if(mine)chDrop();return}const bs=$('start').querySelectorAll('button');bs.forEach(b=>b.disabled=true);$('err').textContent=c?'승강장으로 가는 중이에요.':'';
   try{const got=await Promise.race([cloudReady,wait(window.ACCT?15000:3000)]);if(window.ACCT&&!got)throw Error('계정에 저장된 캐릭터를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');if(c)await enterRoom(c,typed);else{worldTo('');chatEnter()}$('err').textContent='';sess();begin();setTimeout(chatPull,6000)}catch(e){chDrop();$('err').textContent=e.message}joining=false;bs.forEach(b=>b.disabled=false)}
 $('roomNo').onclick=()=>$('roomDlg').close('');$('mkRoom').onclick=()=>{if(ready())askName('새 방의 이름을 정해 주세요','','만들기',n=>{newName=n;start(newCode())})};$('solo').onclick=()=>start('');
 $('start').onsubmit=e=>{e.preventDefault();const c=$('inCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==4){$('err').textContent='친구가 알려 준 코드 4자를 넣어 주세요.';return}start(c,!ME.rooms.some(r=>r.c===c))};
