@@ -79,7 +79,12 @@ const GH=new Map(),AIS={casino:144,onsen:228,cabin:153,lounge:143,dining:153,gre
 function ghosts(){if(!code||G.tut)return[];const A=crew.length?pals:[...offs,...pals];return A.map(o=>{let q=GH.get(o.pid);if(!q){const r=pick(['cabin','lounge','dining','onsen']);GH.set(o.pid,q={room:r,x:60+R(400),y:AIS[r],f:1,path:[],st:'',until:0,goal:'',label:'둘러보는 중',dt:R(3000),hold:null,own:true,ver:0})}q.o=o;return q})}
 const ghostDoing=(i=0)=>{const q=ghosts()[i];return q?`${rname(q.room)}에서 ${q.label}`:''};
 const gSay=(q,t,d=2600)=>q.say={t,to:Date.now()+d};
-function gTo(q,x,y){if(CARS[q.room]){const A=AIS[q.room];q.path=[[q.x,A],[x,A],[x,y]]}
+/* 온천탕 둘레: 탕 위쪽 좁은 길에서 바로 내려오면 물 위를 걷게 되므로 가까운 옆으로 돌아간다 */
+const PLR=[132,428,133,219],plTop=(x,y)=>x>PLR[0]&&x<PLR[1]&&y<PLR[3],plSide=x=>x<280?126:434;
+const plCut=(a,b)=>{for(let i=0;i<=24;i++){const x=a[0]+(b[0]-a[0])*i/24,y=a[1]+(b[1]-a[1])*i/24;if(x>PLR[0]&&x<PLR[1]&&y>PLR[2]&&y<PLR[3])return true}return false};
+/* a에서 b로 곧장 가면 탕을 지날 때 먼저 들를 모퉁이 */
+function plWay(a,b){if(!plCut(a,b))return b;const d=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]),C=[[126,129],[434,129],[126,223],[434,223]].filter(c=>!plCut(a,c)&&d(a,c)>3);return C.sort((p,q)=>d(a,p)+d(p,b)+(plCut(p,b)?200:0)-d(a,q)-d(q,b)-(plCut(q,b)?200:0))[0]||b}
+function gTo(q,x,y){if(CARS[q.room]){const A=AIS[q.room],on_=q.room==='onsen',s=on_&&plTop(q.x,q.y)?plSide(q.x):0,e=on_&&plTop(x,y)&&y<150?plSide(x):0;q.path=[...(s?[[s,Math.min(q.y,129)],[s,A]]:[[q.x,A]]),...(e?[[e,A],[e,129]]:[[x,A]]),[x,y]]}
   else{const up=v=>v<204,M=322;q.path=up(q.y)&&up(y)?[[q.x,154],[x,154],[x,y]]:up(q.y)?[[q.x,154],[360,154],[360,M],[x,M],[x,y]]:up(y)?[[q.x,M],[360,M],[360,154],[x,154],[x,y]]:[[q.x,M],[x,M],[x,y]]}q.path=q.path.filter((p,i,a)=>Math.hypot(p[0]-(i?a[i-1][0]:q.x),p[1]-(i?a[i-1][1]:q.y))>1)}
 /* 하고 싶은 일: [가중치, 할 수 있나, 갈 곳, 도착해서 할 일] */
 const gSeats=q=>objs(q.room).filter(o=>o.act==='seat').flatMap(o=>[[o,o.sx,o.f||1],...(o.two?[[o,o.two,-1]]:[])]).filter(([o,x])=>!(P.sit&&G.room===q.room&&Math.abs(P.x-x)<16&&Math.abs(P.y-(o.ly||o.sy))<12)&&!ghosts().some(z=>z!==q&&z.room===q.room&&z.st==='sit'&&Math.abs(z.x-x)<14));
@@ -127,7 +132,7 @@ function gFollow(q,dt,now){q.path=[];q.then=q.next=null;q.goal='';q.label=`${jos
   if(P.lie){if(q.st!=='lie'){q.st='lie';q.bed=P.lie.i;q.back=138}return}
   if(P.sit){const w=P.sit.ph?phNear(phFree(phOf(P.x,P.y)||PHS[0],q),q.x):P.sit.two?.find(x=>Math.abs(x-P.x)>12)??gSeats(q).filter(z=>Math.hypot(z[1]-P.x,(z[0].ly||z[0].sy)-P.y)<76).map(z=>z[1])[0];if(w!==undefined){if(q.st!=='sit'){q.st='sit';q.back=P.sit.back;q.x=w;q.y=P.y;q.f=w<P.x?1:-1}return}}
   if(q.st&&!(q.st==='dance'&&now<q.until))gLeave(q);
-  const d=Math.hypot(P.x-q.x,P.y-q.y);if(d>30||q.go&&d>22){q.go=1;q.f=P.x>q.x?1:-1;const v=Math.min(.12,.045+d*.0006)*dt;q.x+=(P.x-q.x)/d*v;q.y+=(P.y-q.y)/d*v;q.walk=true}else q.go=0}
+  const d=Math.hypot(P.x-q.x,P.y-q.y);if(d>30||q.go&&d>22){q.go=1;q.f=P.x>q.x?1:-1;const v=Math.min(.12,.045+d*.0006)*dt,[tx,ty]=q.room==='onsen'?plWay([q.x,q.y],[P.x,P.y]):[P.x,P.y],e=Math.hypot(tx-q.x,ty-q.y)||1;q.x+=(tx-q.x)/e*Math.min(v,e);q.y+=(ty-q.y)/e*Math.min(v,e);q.walk=true}else q.go=0}
 ACT.ghost=o=>{const q=o.gh,nm=q.o.name;return[[`${josa(nm,'을','를')} 업는다`,()=>pickUp(q)],...(beeOn(G.look)?[['엉덩이 침으로 콕 찌른다',()=>sting(q)]]:[]),q.follow?['이제 따로 다니자고 한다',()=>{q.follow=0;gLeave(q);gSay(q,'응!')}]:['같이 다니자고 한다',()=>{q.follow=Date.now()+18e4;gLeave(q);gSay(q,'좋아!');log(`${josa(nm,'이','가')} 3분 동안 따라다닌다.`)}],['같이 춤추자고 한다',()=>{emote('dance');q.path=[];q.then=null;gLeave(q);gStay(q,4500,'같이 춤추는 중','dance','♪ ♬ ♪')}]]};
 {const m=ACT.ghost;ACT.ghost=o=>m(o).map(([t,fn])=>[t,()=>{palTake(o.gh);fn()}])}
 function lifeStep(dt){palSync();npcStep();waterStep();if(!npcHeld({t:'waiter'}))serveStep(dt);ghostStep(dt)}
