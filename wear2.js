@@ -158,5 +158,5 @@ OUTFITS.push({n:'웨이터 턱시도',top:'#1f1d27',leg:'#1f1d27',at:8,cost:33,s
 /* 기본 그림은 오른쪽을 보고 있다. 앞섶이나 리본이 왼쪽으로 치우쳐 있던 옷과, 끝이 얼굴 앞쪽으로 늘어지던 산타 모자는 좌우로 뒤집어 그린다. turnWas가 1이면 뒤집기 전 모양 */
 const TURNED=new Set(['눈토끼 케이프','나비 한복','등불 한복','벚꽃 한복','분홍 세라복','목욕 가운','산타 모자']);let turnWas=0;
 for(const o of [...OUTFITS,...HATS])if(TURNED.has(o.n)){const f=o.x;o.x=(g,l)=>{if(turnWas)return f(g,l);g.save();g.translate(49,0);g.scale(-1,1);f(g,l);g.restore()}}
-/* 모자는 모두 세 칸 내려 씌운다. turnWas가 1이면 내리기 전 자리 */
-const HATDY=3;for(const h of HATS)if(h.x){const f=h.x;h.x=(g,l)=>{if(turnWas)return f(g,l);g.save();g.translate(0,HATDY);f(g,l);g.restore()}}
+/* 모자는 갓만 빼고 모두 세 칸 내려 씌운다. turnWas가 1이면 내리기 전 자리 */
+const HATDY=3;for(const h of HATS)if(h.x&&h.n!=='갓'){const f=h.x;h.x=(g,l)=>{if(turnWas)return f(g,l);g.save();g.translate(0,HATDY);f(g,l);g.restore()}}
