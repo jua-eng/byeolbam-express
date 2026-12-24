@@ -54,7 +54,7 @@ let zoG=0; // 지금 그리는 동물이 걸친 것(1 산타모자, 2 목도리)
 const zoImg=(g,k,p,f,e,x,y,s)=>{const im=zooArt(k,p,f,e,zoG);g.save();g.translate(Math.round(x),Math.round(y));if(s<0)g.scale(-1,1);g.drawImage(im,-ZX,-ZY);g.restore();return im};
 const zoTowel=(g,k,x,y,s)=>{const c=zooArt(k,'sit'),h=c.hd||=(()=>{const d=c.getContext('2d').getImageData(0,0,ZW,ZH).data,[a]=ZHD[k];for(let y=0;y<ZH;y++)if(d[(y*ZW+ZX+a)*4+3])return[a,y-ZY];return[a,-10]})(),w=ZK[k][2]>2?13:ZK[k][2]?9:7,X=Math.round(x+s*(h[0]+.5)-w/2),Y=Math.round(y+h[1]);px(g,X-1,Y-2,w+2,4,'#8fa0b8');px(g,X,Y-3,w,1,'#8fa0b8');px(g,X,Y-2,w,3,'#ffffff');px(g,X,Y,w,1,'#dbe4f0');px(g,X+w-3,Y-2,1,3,'#ff9db0')};
 /* 앉은 모습에서 머리 가운데의 가로 자리 */
-const ZHD={shiba:[6],golden:[6],collie:[6],wolf:[8],cat:[5],pig:[5],skunk:[6],bbear:[12],pbear:[13],rabbit:[6],mouse:[4],hamster:[1],guinea:[7],squirrel:[2],kangaroo:[8],iguana:[12],pigeon:[8],chicken:[8],parrot:[4]};
+const ZHD={shiba:[6],golden:[6],collie:[6],wolf:[8],cat:[5],pig:[5],skunk:[5],bbear:[12],pbear:[13],rabbit:[6],mouse:[4],hamster:[1],guinea:[7],squirrel:[2],kangaroo:[8],iguana:[12],pigeon:[8],chicken:[8],parrot:[4]};
 /* 어깨 자리: 얼굴을 가리지 않게 앞발만 어깨에 걸친다 */
 const zoSh=k=>clamp(zooArt(k,'sit').box.r+10,16,25);
 /* 머리 위에 동물이 있으면 말풍선을 그만큼 올린다 */

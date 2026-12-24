@@ -35,7 +35,14 @@ function balArt(k){if(balC[k])return balC[k];const [,,c,l,o]=BALA[k],e=k.slice(4
   // 풍선처럼 반짝이는 자국
   px(h,e==='sha'?14:12,22,2,5,'rgba(255,255,255,.85)');px(h,e==='sha'?15:13,20,3,2,'rgba(255,255,255,.85)');return balC[k]=O}
 const balP=new Map();
-function balDraw(g,x,y,f,k,o,look,t){x=Math.round(x);y=Math.round(y);const id=o.pid||'me',hx=x+f*11,hy=y-12,X=x+f*21;let s=balP.get(id);if(!s||t-s.t>400||Math.abs(X-s.x)>90)balP.set(id,s={x:X,t});s.x+=(X-s.x)*(1-Math.exp(-(t-s.t)/210));s.t=t;const lag=clamp(s.x-X,-15,15),bx=Math.round(X+lag+Math.sin(t/900+x*.01)*1.6),by=Math.round(y-62+Math.sin(t/640)*2+Math.abs(lag)*.35),ey=by+17;
+/* 풍선은 늘 손 위(앞쪽 21칸)를 제자리로 삼는다. 걸으면 그 자리에서 살짝 끌려오며 출렁이고, 돌아서면 반대쪽 손 위로 천천히 넘어간다.
+   s {x, y 사람 자리, o, p 사람에게서 떨어진 가로·세로, v, w 그 빠르기, m 걷는 빠르기} */
+function balSway(id,x,y,f,t){let s=balP.get(id);if(!s||t-s.t>400||t<s.t){balP.set(id,s={x,y,t,o:f*21,p:0,v:0,w:0,m:0,n:0});return s}
+  const dt=(t-s.t)/1000;if(dt<=0)return s;let dx=x-s.x,dy=y-s.y;if(Math.hypot(dx,dy)>60)dx=dy=0;s.x=x;s.y=y;s.t=t;s.m+=(dx/dt-s.m)*(1-Math.exp(-dt*9));s.n+=(Math.hypot(dx,dy)/dt-s.n)*(1-Math.exp(-dt*7));
+  s.v-=dx*2.2;s.w-=dy*1.6;const k=Math.min(1,s.n/60),to=f*21-clamp(s.m*.03,-4,4)+Math.sin(t/230)*2.4*k,up=Math.sin(t/170)*2*k;
+  for(let h=dt;h>0;h-=.012){const q=Math.min(h,.012);s.v+=((to-s.o)*46-s.v*6.4)*q;s.w+=((up-s.p)*46-s.w*6.4)*q;s.o+=s.v*q;s.p+=s.w*q}
+  s.o=clamp(s.o,-30,30);s.p=clamp(s.p,-7,7);return s}
+function balDraw(g,x,y,f,k,o,look,t){const s=balSway(o.pid||'me',x,y,f,t);x=Math.round(x);y=Math.round(y);const hx=x+f*11,hy=y-12,lag=clamp(s.o-f*21,-15,15),bx=Math.round(x+s.o+Math.sin(t/900+x*.01)*1.6),by=Math.round(y-62+Math.sin(t/640)*2+s.p),ey=by+17;
   for(let i=0;i<=26;i++){const q=i/26,w=q*(1-q)*2;px(g,hx+(bx-hx)*q-lag*w*.7+Math.sin(q*6+t/500)*1.2*w,hy+(ey-hy)*q,1,2,'#f4ead8')}g.drawImage(balArt(k),bx-24,by-28);px(g,hx-2,hy-1,4,4,SKINS[look.s]?.[1]||'#ffe3d0')}
 
 PT.coin='접속 코인 상점';XUI.coin=()=>ccShop();
