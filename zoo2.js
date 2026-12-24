@@ -62,6 +62,10 @@ function zBird(z,p,f,eye,C){const G=ZY,r=p==='walk',air=r&&(f===1||f===2),Y=G-(p
   z.g(()=>{if(air){z.c(ZX-1,Y-1,3,ZX-6,Y-8,2.4,C.w);z.c(ZX-6,Y-8,2.4,ZX-10,Y-11,1.4,C.t)}else{z.e(ZX-2.4,Y-.2,5.4,3.3,C.w,{rot:-.1});z.e(ZX-4.4,Y+1,3.2,1.8,C.t,{on:1});if(C.s)z.e(ZX+.8,Y-1.6,2.2,1.5,C.s,{on:1,flat:1})}});
   const x=ZX+5,y=Y-6+w;z.g(()=>z.p([[x+4,y-1.4],[x+8+C.k,y+1],[x+4,y+2.6]],C.k?'#5b566c':'#4a4658'));
   zEye(z,x+1,y-1,2,eye,C.e);if(!eye)z.d(x+1,y-1,1,1,'#ffffff');z.d(x-1,y+2,2,1,zBl)}
+/* 아기 물범의 목도리: 기니피그처럼 얼굴 바로 뒤에서 등부터 배까지 한 바퀴 감고, 매듭 끝은 옆구리로 늘어진다. 몸 그림이 있는 칸에만 감는다 */
+function zWrap(z,x){const G=ZY,D='#b02238',on=(a,b)=>z.A[b*ZW+a],R=[];for(let y=G-22;y<G;y++){const v=(y-(G-9))/8,X=Math.round(x-12+v*v*2.4+(v>0?v*1.6:0));if(on(X+1,y)&&on(X+2,y))R.push([X,y])}
+  if(!R.length)return;const [t,b]=[R[0][1],R.at(-1)[1]],k=G-7;z.g(()=>z.c(x-11,k,1.2,x-14,k+2,1.3,ZRED));z.g(()=>z.e(x-15.4,k+3,1.7,1.7,ZWH),{line:'#a9a4c0'});
+  z.g(()=>{for(const [X,y] of R){z.d(X,y,4,1,y<t+2?'#f0666c':y>b-3?D:ZRED);if((y-t)%4===3)z.d(X+1,y,2,1,D)}})}
 /* 알파카: 몸과 목과 얼굴이 한 덩어리 솜뭉치라 사이에 선이 없다. 둘레만 몽글몽글하고 속에는 털결을 조금 둔다. R이면 등에 탈 때의 자세 */
 function zAlp(z,p,f,eye,R=0){const G=ZY,r=p==='walk',W='#fffcf6',S='#ece2de',N='#dccfcd',LN='#8d7674',F={flat:1},sit=p==='sit',L=R?4:0,by=Math.round(G-(sit?8.6:14.6)-(r?[0,.8,0,.8][f]:0)),hx=ZX+10+L,hy=Math.round(by-(sit?16:15)+(r?[0,.6,0,.6][f]:f%2*.5)),lg=(x,q,c)=>{const a=r?Math.cos((f/4+q)*TAU)*3.4:0,u=r?Math.max(0,-Math.sin((f/4+q)*TAU))*2.4:0;z.c(x,by+4,3,x+a,G-3-u,2.4,c,F);z.e(x+a+.4,G-1.6-u,2.9,1.7,c===W?'#d9b99a':'#bf9f84',F)};
   // 귀: 머리 양옆으로 쫑긋
@@ -105,7 +109,7 @@ sealp(z,p,f,eye){const G=ZY,r=p==='walk',q=r?[0,1,1.6,.4][f]:f%2*.5,u=r?[0,1.2,1
   z.g(()=>{z.e(ZX-3,G-6.6-u*.3,11,6.6+u*.3,W,F);z.e(ZX+3,y,10.4,8.6-q*.3,W,F);z.c(ZX-9,G-4,3.6,ZX-2,G-8-u*.4,6.6,W,F);z.e(ZX,G-.4,13,1.5,S,O);z.d(ZX-9,G-3,4,1,S,1)},{line:LN});
   // 배 옆에 붙은 짧은 앞지느러미
   z.g(()=>z.c(ZX-2.6,G-3.4,1.5,ZX-4.6-(r?f%2:0),G-1.6,1.3,W,F),{line:LN});z.d(ZX-3,G-5,3,1,W);
-  const x=ZX+4,Y=Math.round(y-.8+q*.4);zE1=[x-4,Y];if(zGear&2)zNeck(z,[[x-7,G-4],[x-1,G-1.8],[x+6.6,G-3]],1.15,[x-9.4,G-2.6]);
+  const x=ZX+4,Y=Math.round(y-.8+q*.4);zE1=[x-4,Y];if(zGear&2)zWrap(z,x);
   for(const a of [-5,5]){if(eye===1)z.d(x+a-1,Y+1,3,1,'#2a2028');else if(eye===2){z.d(x+a-1,Y+1,1,1,'#2a2028');z.d(x+a,Y,1,1,'#2a2028');z.d(x+a+1,Y+1,1,1,'#2a2028')}else{z.d(x+a,Y-1,2,3,'#1f1820');z.d(x+a,Y-1,1,1,'#ffffff')}}
   z.d(x-3,Y-4,1,1,'#cbb8b4');z.d(x+4,Y-4,1,1,'#cbb8b4');
   // 코와 ω 입

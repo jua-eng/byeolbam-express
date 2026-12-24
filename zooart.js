@@ -78,13 +78,28 @@ shiba:{bl:11,br:6.4,lg:7,lr:2.1,hr:[9,7.8],c:'#e8a050',b:'#fff4e2',paw:'#fff4e2'
   ear(z,x,y){for(const s of [-5.5,5.5]){z.p([[x+s-3.4,y-3],[x+s+(s<0?-.8:.8),y-12.5],[x+s+3.4,y-3]],'#e8a050');z.p([[x+s-1.6,y-4],[x+s+(s<0?-.5:.5),y-10],[x+s+1.8,y-4]],'#ffe0cc')}},
   face(z,x,y){z.e(x-5.5,y+4.6,4,3,'#fff4e2',{on:1});z.e(x+8,y+4.4,3,3,'#fff4e2',{on:1});z.d(x-3,y-4,2,1,'#fff4e2');z.d(x+5,y-4,2,1,'#fff4e2')},
   tail(z,x,y,f,p){const w=zWag(f)*.7;z.g(()=>{if(p==='sit'){z.c(x+1,y-1,2.6,x-4+w,y-6,2.8,'#e8a050');z.e(x-2+w,y-9,3.4,3,'#fff4e2')}else{z.c(x+2,y+1,2.6,x-1+w,y-5,3,'#e8a050');z.e(x+2+w,y-6.5,3.6,3.2,'#e8a050');z.e(x+3+w,y-5.6,2,1.7,'#fff4e2')}})}},
-golden:{bl:14,br:8,lg:8.5,lr:2.7,hr:[9.6,8.8],c:'#f0be6a',b:'#fff0cc',mz:[4.8,3.8],mc:'#fff0cc',ey:3,ex:[-4.6,5.4],nw:3,tong:1,chest:1,cheek:1,paw:'#fae0ac',
-  // 귀는 눈 바깥쪽 옆머리에서 늘어진다. 먼 쪽 귀는 머리 뒤로 들어간다
-  earB(z,x,y){z.g(()=>{z.c(x+7.4,y-4.6,2.4,x+10.2,y+3.4,2.7,'#c98a3c')})},
-  face(z,x,y){z.e(x-5.6,y+4.6,4,3.2,'#fae0ac',{on:1});z.e(x+1.6,y-7,3.4,2,'#fae0ac',{on:1});z.d(x-4,y-5,2,1,'#fff0cc',1);z.d(x+4,y-5,2,1,'#fff0cc',1)},
-  earF(z,x,y){z.g(()=>{z.c(x-7.6,y-5,2.4,x-10,y+3.6,3,'#d2953f')});z.d(x-9,y-2,1,4,'#e6b05c',1)},
-  mark(z,q,p){if(p!=='sit')for(let i=0;i<6;i++)z.d(ZX-7+i*3,q.by+7.4,2,2+i%2,'#fae0ac',1)},
-  tail(z,x,y,f,p){const w=zWag(f)*2;z.g(()=>{const [a,b]=p==='sit'?[x-11,y-1+Math.min(0,w)]:[x-11,y-3+w];z.c(x+2,y+1,2.8,a,b,3.2,'#f0be6a');z.c(x-3,y+1+w*.3,2,a+1,b+4,2.6,'#fae0ac');z.c(x+2,y,2.4,a,b,2.2,'#f0be6a')})}},
+golden:{bl:15.4,br:7.6,lg:9.6,lr:2.4,hr:[8.4,7.4],c:'#eab25c',b:'#fbe3b2',paw:'#f8dca4',st:5,hx:.6,hy:0,
+  /* 넓은 이마와 뭉툭하고 긴 주둥이, 옆으로 늘어진 귀, 가슴의 풍성한 털 */
+  head(z,S,x,y,eye,f){const K='#eab25c',L='#f8d48c',W='#fff0cc',D='#c98a3c',E='#b87a32',F={flat:1};x=Math.round(x);y=Math.round(y);zHd=[x,y,8.4,7.2];
+    // 가슴 털
+    z.g(()=>z.p([[x-7,y+1],[x-9.4,y+6],[x-7,y+6.6],[x-7.4,y+11.4],[x-4,y+10.4],[x-2,y+15],[x+1,y+11.4],[x+3.6,y+13.4],[x+4.6,y+8],[x+5,y+4]],L));for(const [a,b,h] of [[-6,7,3],[-3,9,3],[0,8,3],[3,9,2]])z.d(x+a,y+b,1,h,'#dfa552');for(const [a,b] of [[-4,7],[-1,10],[2,7]])z.d(x+a,y+b,1,2,W);
+    if(zGear&2)zMuff(z,x-1.4,y+7.4,13,2,8);
+    // 먼 쪽 귀
+    z.g(()=>{z.c(x+6,y-4.6,2.2,x+8.6,y+1.4,2.2,E)});
+    z.g(()=>{z.e(x,y-.4,8.2,7,K);z.e(x-3,y+3.4,5.4,3.8,K);z.e(x-1,y-5,5,1.7,L,{on:1,flat:1});
+      // 주둥이
+      z.c(x+3.4,y+2.6,4.4,x+9.4,y+3.6,3.3,W);z.c(x+3.6,y-3,1.2,x+7.4,y+.4,1.2,L,{on:1,flat:1});z.e(x-3.6,y+4.4,3,2,L,{on:1,flat:1});z.d(x+4,y+6,6,1,'#e6c894',1)});
+    // 가까운 귀: 눈 뒤에서 뺨까지
+    z.g(()=>{z.c(x-6,y-4.6,2.4,x-8.4,y+1,3,D);z.c(x-8.4,y+1,3,x-7.8,y+4,2.2,D);z.c(x-6.6,y-4.4,1,x-9,y,1,'#dda04e',{on:1,flat:1})});z.d(x-8,y+3,1,2,E);z.d(x-6,y+1,1,3,E);
+    zEye(z,x-2,y-2,2,eye,'#2c1a14');zEye(z,x+5,y-2,2,eye,'#2c1a14');z.d(x-2,y-4,2,1,W);z.d(x+5,y-4,2,1,W);
+    z.d(x+9,y+1,4,2,'#2a2028');z.d(x+10,y+3,2,1,'#2a2028');z.d(x+10,y+1,1,1,'#8a7a88');z.d(x+10,y+4,1,1,'#7a5648');z.d(x+7,y+5,4,1,'#7a5648');z.d(x+6,y+4,1,1,'#7a5648');z.d(x+7,y+3,1,1,'#dcbc88');z.d(x-3,y+2,2,1,zBl);
+    if(eye===2||f%2===0){z.d(x+7,y+6,3,2,'#ff8a9c');z.d(x+8,y+6,1,2,'#e06a80');z.d(x+7,y+8,2,1,'#f27a8e')}},
+  mark(z,q,p){const L='#f8d48c',D='#d2963f';if(p==='sit'){z.p([[q.cx-3,q.cy-1],[q.cx+7,q.cy-1],[q.cx+6,q.cy+10],[q.cx+2,q.cy+15],[q.cx,q.cy+8]],L,{on:1});for(const [a,b,c] of [[-6,-13,L],[-2,-15,L],[-9,-9,L],[-5,-8,D],[-8,-5,D],[-2,-10,D]]){z.d(q.X+a,q.G+b,1,3,c,1);z.d(q.X+a-1,q.G+b+2,1,2,c,1)}}
+    else{for(const [a,b,c] of [[-11,-4,L],[-6,-6,L],[-1,-4,L],[4,-6,L],[-8,0,D],[-3,1,D],[2,-1,D],[7,1,D]]){z.d(ZX+a,q.by+b,3,1,c,1);z.d(ZX+a-1,q.by+b+1,2,1,c,1)}
+      // 배와 다리 뒤로 늘어진 털
+      for(const a of [-7,-3,1,5])z.p([[ZX+a-2,q.by+5.6],[ZX+a+2.4,q.by+5.6],[ZX+a-1.6,q.by+10]],L)}},
+  // 깃털처럼 늘어진 꼬리
+  tail(z,x,y,f,p){const w=zWag(f)*1.8;z.g(()=>{const [a,b,d,e]=p==='sit'?[x-6,y-1,x-13,y-3+w]:[x-5,y-1+w*.3,x-12.4,y-2.4+w];z.c(x+2,y+1,2.2,a,b,2.4,'#eab25c');z.c(a,b,2.4,d,e,2,'#eab25c');for(let i=0;i<4;i++){const u=i/3,X=x-1+(d-x+1)*u,Y=y+(e-y)*u;z.p([[X-1.6,Y],[X+3,Y],[X-1.8,Y+(p==='sit'?4:7.4)-u*2]],'#f8d48c')}z.c(d,e,1.8,d-2.6,e+.6,1,'#f8d48c')})}},
 collie:{bl:14.4,br:6.6,lg:10.4,lr:1.9,hr:[7.4,6.6],c:'#2f2e42',b:'#ffffff',paw:'#ffffff',st:5,hx:1.4,hy:.6,
   /* 갸름한 주둥이, 끝이 접힌 귀, 이마의 흰 줄, 목의 하얀 갈기 */
   head(z,S,x,y,eye,f){const K='#2f2e42',L='#4a4964',W='#ffffff',sh='#d5d6e6';x=Math.round(x);y=Math.round(y);zHd=[x,y,7.4,6.6];
