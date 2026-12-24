@@ -4,7 +4,7 @@
 /* 종류: [이름, 사는 마을, 크기(0 작음, 1 중간, 2 큼, 3 아주 큼), 분양비, 소개, 우는 소리] */
 const ZK={
   pbear:['북극곰',0,3,300,'눈 언덕이 움직이는 줄 알았는데 곰이었다. 나보다 훨씬 크지만 겁이 많다.','grow'],wolf:['늑대',0,2,240,'달을 보면 노래를 부른다. 의젓한 척하다가도 배를 만지면 눕는다.','howl'],shiba:['시바견',0,1,160,'고집이 세고 웃음이 많다. 꼬리가 늘 돌돌 말려 있다.','bark'],rabbit:['토끼',0,0,90,'폴짝폴짝 뛰어온다. 기분이 좋으면 귀를 쫑긋거린다.','squeak'],
-  cat:['고양이',1,0,100,'부르면 못 들은 척하다가 어느새 옆에 와 있다.','meow'],mouse:['생쥐',1,0,60,'주머니에 쏙 들어가는 크기. 치즈보다 빵 부스러기를 좋아한다.','squeak'],pigeon:['비둘기',1,0,60,'고개를 까딱까딱하며 걷는다. 편지를 나르던 집안 출신이라고 한다.','coo'],hamster:['햄스터',1,0,70,'볼주머니에 해바라기씨가 몇 개 들었는지는 비밀이다.','squeak'],
+  cat:['고양이',1,0,100,'부르면 못 들은 척하다가 어느새 옆에 와 있다.','meow'],bcat:['검은 고양이',1,0,100,'밤이 되면 노란 눈 두 개만 보인다. 만나면 행운이 온다고 등불마을 사람들은 믿는다.','meow'],mouse:['생쥐',1,0,60,'주머니에 쏙 들어가는 크기. 치즈보다 빵 부스러기를 좋아한다.','squeak'],pigeon:['비둘기',1,0,60,'고개를 까딱까딱하며 걷는다. 편지를 나르던 집안 출신이라고 한다.','coo'],hamster:['햄스터',1,0,70,'볼주머니에 해바라기씨가 몇 개 들었는지는 비밀이다.','squeak'],
   golden:['골든 리트리버',2,2,200,'누구를 만나도 꼬리부터 흔든다. 공이라면 바다에도 뛰어든다.','woof'],parrot:['앵무새',2,0,110,'파닥파닥 날아서 따라온다. 들은 말은 절대 잊지 않는다.','chirp'],iguana:['이구아나',2,0,100,'햇볕 드는 자리를 귀신같이 찾는다. 표정은 늘 느긋하다.','hiss'],kangaroo:['캥거루',2,2,220,'껑충껑충 뛰어온다. 주머니 속에 아기가 한 마리 더 있다.','grunt'],
   bbear:['흑곰',3,3,300,'나보다 훨씬 큰 숲의 터줏대감. 꿀 이야기만 나오면 얌전해진다.','grow'],squirrel:['다람쥐',3,0,80,'도토리를 묻어 둔 곳을 절반쯤 까먹는다. 그래서 숲이 자란다.','squeak'],fox:['여우',3,0,120,'살금살금 다가와 발등에 꼬리를 얹는다. 복슬복슬한 꼬리가 제 몸만 하다.','yip'],skunk:['스컹크',3,1,110,'꼬리를 세우면 조심. 친해지면 한 번도 뀌지 않는다.','grunt'],
   pig:['아기 돼지',4,0,100,'킁킁거리며 꽃잎 냄새를 맡는다. 생각보다 깔끔하다.','oink'],guinea:['기니피그',4,0,80,'냉장고 여는 소리가 나면 꾸이꾸이 하고 운다.','squeak'],collie:['보더콜리',4,1,180,'아주 똑똑하다. 일행이 흩어지면 자꾸 한데 모으려고 한다.','bark'],chicken:['닭',4,1,80,'아침마다 누구보다 먼저 일어난다. 걸음걸이가 당당하다.','cluck']};
@@ -72,7 +72,7 @@ let zoG=0; // 지금 그리는 동물이 걸친 것(1 산타모자, 2 목도리)
 const zoImg=(g,k,p,f,e,x,y,s)=>{const im=zooArt(k,p,f,e,zoG);g.save();g.translate(Math.round(x),Math.round(y));if(s<0)g.scale(-1,1);g.drawImage(im,-ZX,-ZY);g.restore();return im};
 const zoTowel=(g,k,x,y,s)=>{const c=zooArt(k,'sit'),h=c.hd||=(()=>{const d=c.getContext('2d').getImageData(0,0,ZW,ZH).data,[a]=ZHD[k];for(let y=0;y<ZH;y++)if(d[(y*ZW+ZX+a)*4+3])return[a,y-ZY];return[a,-10]})(),w=ZK[k][2]>2?13:ZK[k][2]?9:7,X=Math.round(x+s*(h[0]+.5)-w/2),Y=Math.round(y+h[1]);px(g,X-1,Y-2,w+2,4,'#8fa0b8');px(g,X,Y-3,w,1,'#8fa0b8');px(g,X,Y-2,w,3,'#ffffff');px(g,X,Y,w,1,'#dbe4f0');px(g,X+w-3,Y-2,1,3,'#ff9db0')};
 /* 앉은 모습에서 머리 가운데의 가로 자리 */
-const ZHD={fox:[5],shiba:[6],golden:[6],collie:[6],wolf:[8],cat:[5],pig:[5],skunk:[5],bbear:[12],pbear:[13],rabbit:[6],mouse:[4],hamster:[1],guinea:[7],squirrel:[2],kangaroo:[8],iguana:[12],pigeon:[8],chicken:[8],parrot:[4]};
+const ZHD={bcat:[5],fox:[5],shiba:[6],golden:[6],collie:[6],wolf:[8],cat:[5],pig:[5],skunk:[5],bbear:[12],pbear:[13],rabbit:[6],mouse:[4],hamster:[1],guinea:[7],squirrel:[2],kangaroo:[8],iguana:[12],pigeon:[8],chicken:[8],parrot:[4]};
 /* 어깨 자리: 얼굴을 가리지 않게 앞발만 어깨에 걸친다 */
 const zoSh=k=>clamp(zooArt(k,'sit').box.r+10,16,25);
 /* 머리 위에 동물이 있으면 말풍선을 그만큼 올린다 */
