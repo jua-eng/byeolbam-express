@@ -41,7 +41,7 @@ addEventListener('pointerup',bagDrop);addEventListener('pointercancel',bagDrop);
 function bagInfo(){const d=el('div','baginfo'),k=bagAt(bagSel);if(!k){d.append(el('p','sub','물건을 누른 다음 옮길 칸을 누르세요. 물건이 있는 칸을 누르면 서로 바뀌어요. 마우스로는 끌어다 놓아도 돼요.'));return d}
   const t=el('div'),r=el('div','row'),act=f=>()=>{close_();f();renderUI()};d.innerHTML=iconSvg(bagIcon(k));t.append(el('b','',bagName(k)),el('p','sub',bagSay(k)));
   r.append(btn(k==='@cam'?camOn()?'넣기':'꺼내기':k==='@warp'?'지도 열기':k==='@tube'?'가져오기':holding(k)?'내려놓기':isEat(k)||TOOL(k)?'들기':'쓰기',act(()=>P.hold?.k===k?putBack():bagUse(k)),'go'));
-  if(k[0]!=='@'&&F)r.append(btn(`${F.name}에게 건네기`,()=>{give(k);if(!bagAt(bagSel)||bagAt(bagSel)!==k)bagSel=null;renderUI();bagUI()}));
+  if(k[0]!=='@'&&F)r.append(sureBtn(`${F.name}에게 건네기`,'b'+k,()=>{give(k);if(!bagAt(bagSel)||bagAt(bagSel)!==k)bagSel=null;renderUI();bagUI()}));
   const out=bagSel.s==='o',free=G.bagv.indexOf(null);if(out||free>=0)r.append(btn(out?'가방 속으로 넣기':'겉 칸으로 꺼내기',()=>{bagSwap(bagSel,out?{s:'i',i:G.bagi.length}:{s:'o',i:free});bagSel=null;renderUI();bagUI()}));
   t.append(r);d.append(t);return d}
 function bagUI(){if(panel?.t!=='bag')return;bagSync();tipAt('');const B=$('pB'),old=B.querySelector('.bagin .inv'),y=old?.scrollTop||0,top=B.scrollTop,w=el('div','bagw'),

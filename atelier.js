@@ -48,7 +48,7 @@ function viewUI(){const B=$('pB'),L=viewList(),i=L.findIndex(([k,s])=>k===viewAt
 const openView=(k,id)=>{if(!playable()&&panel?.t!=='view')return;viewAt=[k,id];panel?viewUI():open_('view')};
 const mediaKey=()=>shots.map(s=>s.id).join()+'|'+G.pics.map(s=>s.id).join();
 function mediaAlbum(){const out=[];for(const [k,t,L,no] of [['shot','사진',shots,'침대차 탁자의 카메라로 찍으면 여기에 모여요.'],['pic','그림',G.pics,'전망차 캔버스에서 그리면 여기에 모여요.']]){out.push(el('h4','',`${t} ${L.length}장`));if(!L.length){out.push(el('p','sub',no));continue}const g=el('div','shots');for(const s of [...L].reverse()){const b=btn('',()=>openView(k,s.id));b.setAttribute('aria-label',k==='pic'?`그림 ${s.t}`:`사진 ${s.cap}`);if(k==='pic'){const c=el('canvas');c.width=CW;c.height=CH;c.getContext('2d').drawImage(picCanvas(s.d),0,0);b.append(c)}else{const m=el('img');m.src=s.src;m.alt='';b.append(m)}g.append(b)}out.push(g)}return out}
-function picRows(){return[...G.pics].reverse().map(s=>{const d=el('div','it'),c=el('canvas');c.width=CW;c.height=CH;c.getContext('2d').drawImage(picCanvas(s.d),0,0);d.append(c,el('span','',`그림 ‘${s.t}’`),btn('보기',()=>openView('pic',s.id)),F?btn('건네기',()=>givePic(s.id)):el('span'));return d})}
+function picRows(){return[...G.pics].reverse().map(s=>{const d=el('div','it'),c=el('canvas');c.width=CW;c.height=CH;c.getContext('2d').drawImage(picCanvas(s.d),0,0);d.append(c,el('span','',`그림 ‘${s.t}’`),btn('보기',()=>openView('pic',s.id)),F?sureBtn('건네기','p'+s.id,()=>givePic(s.id)):el('span'));return d})}
 
 /* ===== 그림 선물: 옆방에 한 장씩 올리고, 친구가 받았다고 알려 오면 내린다 ===== */
 let picR=null,picUp='';const picLost=new Map();

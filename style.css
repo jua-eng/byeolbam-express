@@ -356,3 +356,5 @@ body:not(.on) .wallet{display:none}
 #screen:has(#gchat li):has(.bdr) #toasts{bottom:112px}#screen:has(#panel:not([hidden])) #away{display:none}
 #pChat{margin-left:auto;margin-right:8px}#dressDlg #pChat{display:none}
 #gchat li[hidden]{display:none}
+
+button.sure{background:#8a3348;border-color:#ff9aa8;color:#fff}
