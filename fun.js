@@ -111,7 +111,7 @@ FRS.push((p,first)=>{const w=Array.isArray(p.wh)?p.wh:[0],n=num(w[0],0,1e9);if(!
 STEPS.push(()=>{const t=performance.now();if(t-whA.at>WHT||G.room!=='casino')return;const s=Math.floor(whAng(t)/TAU*WHS.length);if(s!==whA.last){whA.last=s;if(t-(whA.tk||0)>45){whA.tk=t;bell(hz(24),0,.03,.06)}}});
 
 /* ---------- 도박차와 식당차의 옷걸이 ---------- */
-FIX.casino.push(O('rack','무대 의상 옷걸이','바니복과 긴 셔츠, 산타 드레스가 걸려 있다.',548,150,44,48,{act:'rack',a:7}));
+FIX.casino.push(O('rack','무대 의상 옷걸이','바니복과 산타 드레스가 걸려 있다.',548,150,44,48,{act:'rack',a:7}));
 FIX.dining.push(O('rack','유니폼 옷장','메이드복과 웨이터 턱시도, 머리띠가 걸려 있다.',246,176,44,48,{act:'rack',a:8}));
 ACT.rack=o=>[['옷을 구경한다',()=>{tailorAt=o.a;open_('tailor')}],['살펴본다',tell(o.n,o.d)]];
 DRAW.rack=(g,o)=>{px(g,2,2,3,44,'#a37e3d');px(g,39,2,3,44,'#a37e3d');px(g,2,2,1,44,'#ecd08e');px(g,0,0,44,3,'#c9a35a');px(g,0,0,44,1,'#f3dca0');px(g,0,45,9,3,'#5b3a26');px(g,35,45,9,3,'#5b3a26');const H=(x,c,d,s)=>{px(g,x+5,3,1,3,'#cfd8e8');px(g,x+2,6,7,2,c);px(g,x,8,11,8,c);px(g,x+1,16,9,s?16:12,c);px(g,x+7,8,3,s?24:20,d)};
@@ -119,4 +119,5 @@ DRAW.rack=(g,o)=>{px(g,2,2,3,44,'#a37e3d');px(g,39,2,3,44,'#a37e3d');px(g,2,2,1,
   else{for(const x of [6,17,28]){H(x,'#2b2838','#1b1926',x===17);px(g,x+2,9,7,15,'#ffffff');px(g,x+2,23,7,1,'#b9c2d8');px(g,x+4,7,3,2,'#d8434c')}for(let x=8;x<36;x+=4)px(g,x,-3,3,3,'#ffffff')}};
 
 /* 가게에서 뺀 머리띠와 옷을 산 적이 있으면 옷장에서 빼고 산 값을 돌려준다 */
-STEPS.push(()=>{if(!on||!G.own)return;for(const [t,L_,c,n] of [['t',HATS,10,'사마귀 머리띠'],['o',OUTFITS,18,'사마귀 옷']]){const L=G.own[t];if(!Array.isArray(L)||!L.some(i=>L_[i]?.gone))continue;G.own[t]=L.filter(i=>!L_[i]?.gone);if(L_[G.look[t]]?.gone)G.look[t]=t==='o'?1:0;G.won+=c;save();pushPresence(1);renderUI();log(`${josa(n,'이','가')} 사라져서 은화 ${c}닢을 돌려받았다.`)}});
+const GONE=[['t','없어진 머리띠',10,'사마귀 머리띠'],['o','없어진 옷',18,'사마귀 옷'],['o','없어진 셔츠',21,'긴 셔츠']].map(([t,n,c,was])=>[t,WEARS[t].findIndex(q=>q.n===n),c,was]);
+STEPS.push(()=>{if(!on||!G.own)return;for(const [t,i,c,n] of GONE){const L=G.own[t];if(!Array.isArray(L)||!L.includes(i))continue;const k=L.filter(v=>v===i).length*c;if(G.look[t]===i)unwear(t);G.own[t]=L.filter(v=>v!==i);if(G.adm)G.adm.w+=k;else G.won+=k;save();pushArt();renderUI();log(`${josa(n,'이','가')} 사라져서 은화 ${k}닢을 돌려받았다.`)}});

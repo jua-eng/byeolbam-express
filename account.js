@@ -117,6 +117,12 @@
     if(A.id)get('codes').then(()=>r.append(btn('초대코드 관리',()=>open('admin.html','_blank')))).catch(()=>{});
     seats(B).then(L=>{free=L;p.textContent=joined()}).catch(()=>p.textContent='');if(!A.id){m.textContent=A.email;r.append(btn('아이디 정하기',go_(pickId)));return s}
     r.append(btn('비밀번호 바꾸기',go_(pwForm)));rpOf(A.uid).then(q=>{m.textContent=q?`찾기용 이메일 ${q.e}`:'찾기용 이메일이 없어요. 비밀번호를 잊으면 찾을 수 없으니 적어 두면 좋아요.';r.append(btn(q?'이메일 바꾸기':'이메일 적기',go_(()=>mailForm(q))),btn('계정 지우기',go_(delForm),'link'))});return s});
+  /* 운영 점검: 운영자(codes를 읽을 수 있는 계정)에게만 보인다. 켜면 은화와 접속 코인이 줄지 않고, 끄면 켜기 전 값으로 돌아간다. G.adm {w 은화, c 코인} */
+  let boss=0;const askBoss=()=>get('codes').then(()=>{boss=1}).catch(()=>{boss=boss>0?1:-1}),RICH=99999,RICHC=999;
+  setInterval(()=>{if(!on||!G.adm||boss<0)return;if(!boss){boss=-1;return void askBoss()}if(G.won!==RICH||G.cc!==RICHC){G.won=RICH;G.cc=RICHC;renderUI()}},400);
+  setParts.push(()=>{if(!B||!A.id)return null;const s=el('section');s.hidden=true;askBoss().then(()=>{if(boss<1)return;const show=()=>{s.replaceChildren(el('h3','','운영 점검'));if(!on)return s.append(el('p','','기차에 탄 뒤에 은화 무한을 켤 수 있어요.'));
+      const b=btn(G.adm?'은화 무한 끄기':'은화 무한 켜기',()=>{if(G.adm){G.won=G.adm.w;G.cc=G.adm.c;delete G.adm;toast('원래 은화로 돌아왔어요')}else{G.adm={w:G.won,c:G.cc||0};G.won=RICH;G.cc=RICHC;toast('은화가 줄지 않아요')}save();renderUI();show()},G.adm?'':'go');b.setAttribute('aria-pressed',!!G.adm);
+      s.append(el('p','',G.adm?`켜져 있어요. 끄면 원래 은화 ${G.adm.w}닢과 접속 코인 ${G.adm.c}개로 돌아가요.`:'켜면 은화와 접속 코인이 줄지 않아요.'),b,el('p','sub','운영자 계정에만 보여요. 켜 둔 동안 산 물건은 끈 뒤에도 남아요.'))};show();s.hidden=false});return s});
   /* 문의: ask/<회원>에 쌓이고, ASK_URL이 있으면 운영자에게 이메일도 간다. 20초에 하나씩.
      ask는 운영자만 읽을 수 있어서, 보낸 사람이 다시 볼 기록은 자기 저장 칸(users/<회원>/ph/asklog)에 같이 남긴다 */
   const when=(v,long)=>new Date(v).toLocaleString('ko-KR',long?{year:'numeric',month:'long',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit'}:{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});

@@ -8,7 +8,7 @@ const ZK={
   golden:['골든 리트리버',2,2,200,'누구를 만나도 꼬리부터 흔든다. 공이라면 바다에도 뛰어든다.','woof'],parrot:['앵무새',2,0,110,'파닥파닥 날아서 따라온다. 들은 말은 절대 잊지 않는다.','chirp'],iguana:['이구아나',2,0,100,'햇볕 드는 자리를 귀신같이 찾는다. 표정은 늘 느긋하다.','hiss'],kangaroo:['캥거루',2,2,220,'껑충껑충 뛰어온다. 주머니 속에 아기가 한 마리 더 있다.','grunt'],
   bbear:['흑곰',3,3,300,'나보다 훨씬 큰 숲의 터줏대감. 꿀 이야기만 나오면 얌전해진다.','grow'],squirrel:['다람쥐',3,0,80,'도토리를 묻어 둔 곳을 절반쯤 까먹는다. 그래서 숲이 자란다.','squeak'],skunk:['스컹크',3,1,110,'꼬리를 세우면 조심. 친해지면 한 번도 뀌지 않는다.','grunt'],
   pig:['아기 돼지',4,0,100,'킁킁거리며 꽃잎 냄새를 맡는다. 생각보다 깔끔하다.','oink'],guinea:['기니피그',4,0,80,'냉장고 여는 소리가 나면 꾸이꾸이 하고 운다.','squeak'],collie:['보더콜리',4,1,180,'아주 똑똑하다. 일행이 흩어지면 자꾸 한데 모으려고 한다.','bark'],chicken:['닭',4,1,80,'아침마다 누구보다 먼저 일어난다. 걸음걸이가 당당하다.','cluck']};
-const ZGAP=[22,31,43,62],ZPER={rabbit:105,kangaroo:150,squirrel:85,mouse:70,hamster:75,guinea:85,parrot:85,bbear:190,pbear:200,golden:125,wolf:125,pigeon:105,iguana:120},ZHOP={rabbit:8,kangaroo:15,squirrel:4};
+const ZGAP=[22,31,43,62],ZPER={rabbit:105,kangaroo:150,squirrel:85,mouse:70,hamster:75,guinea:85,parrot:85,bbear:150,pbear:155,golden:125,wolf:125,pigeon:105,iguana:120},ZHOP={rabbit:8,kangaroo:15,squirrel:4};
 const zoMine=()=>G.zoo?.c&&G.zoo.o?.[G.zoo.c]&&ZK[G.zoo.c]?G.zoo.c:'',zoSmall=k=>ZK[k]&&ZK[k][2]===0,zoBig=k=>ZK[k]?.[2]>1;
 /* 올라탄 방식 m: 1 내 머리, 2 내 어깨(작은 동물), 3 내가 큰 동물 등에 탄다 */
 const zoM=(k,m)=>m===3?zoBig(k)?3:0:zoSmall(k)?m:0;
@@ -61,9 +61,9 @@ const zoSh=k=>clamp(zooArt(k,'sit').box.r+10,16,25);
 const zoLift=pid=>{const Z=ZO.get(pid);return Z?.ride===3?ZMT[Z.k][1]:Z?.ride===1?-zooArt(Z.k,'sit').box.t-6+(Z.o?.g&1?7:0):0};
 /* 등에 타기: [빠르기, 등 높이, 동물을 앞으로 미는 칸]. 사람을 먼저 그리고 동물을 덮어 그려서 다리가 등 뒤로 넘어간 것처럼 보인다 */
 const ZMT={pbear:[1.35,37,5],bbear:[1.35,36,5],wolf:[1.7,25,4],golden:[1.5,19,4],kangaroo:[1.7,18,9]};
-const zoFr=(k,t)=>Math.floor(t/(ZPER[k]||110))%4,zoLeap=(k,t)=>ZHOP[k]?Math.max(0,Math.sin((t/ZPER[k]%4-.5)/3*Math.PI))*ZHOP[k]:0;
+const zoStp=(k,u)=>ZS[k]?Math.floor(u*2)/2%4:Math.floor(u)%4,zoFr=(k,t)=>zoStp(k,t/(ZPER[k]||110)),zoLeap=(k,t)=>ZHOP[k]?Math.max(0,Math.sin((t/ZPER[k]%4-.5)/3*Math.PI))*ZHOP[k]:0;
 /* 탄 사람이 떠 있는 높이. 폴짝 올라타고 걸음에 맞춰 들썩인다 */
-function zoUp(pid,t){const Z=ZO.get(pid);if(Z?.ride!==3||Z.room!==G.room)return 0;const q=clamp((Date.now()-(Z.j||0))/260,0,1),u=ZMT[Z.k][1];return Math.max(1,Math.round(u*q+Math.sin(q*Math.PI)*8+(Z.o?.walk?zoLeap(Z.k,t)-zoFr(Z.k,t)%2:0)))}
+function zoUp(pid,t){const Z=ZO.get(pid);if(Z?.ride!==3||Z.room!==G.room)return 0;const q=clamp((Date.now()-(Z.j||0))/260,0,1),u=ZMT[Z.k][1];return Math.max(1,Math.round(u*q+Math.sin(q*Math.PI)*8+(Z.o?.walk?zoLeap(Z.k,t)-(zoFr(Z.k,t)|0)%2:0)))}
 function zoDraw(g,Z,t){zoG=Z.o.g|0;try{zoDraw0(g,Z,t)}finally{zoG=0}}
 function zoDraw0(g,Z,t){const o=Z.o,k=Z.k,n=Date.now(),q=clamp((n-(Z.j||0))/460,0,1),e=zoEye(Z,n,t),hop=n-(Z.pet||0)<700?Math.abs(Math.sin((n-Z.pet)/115))*2.4:0;
   if(Z.ride===3){const [,u,dx]=ZMT[k],w=o.walk;return void zoImg(g,k,w?'walk':'stand',w?zoFr(k,t):Math.floor(t/560)%4,e,o.x+o.f*dx,o.y-hop-(w?zoLeap(k,t):0),o.f)}
@@ -76,7 +76,7 @@ function zoDraw0(g,Z,t){const o=Z.o,k=Z.k,n=Date.now(),q=clamp((n-(Z.j||0))/460,
     cut(yy,Math.min(wb,D+2),.32);px(g,x-hw+1,yy+1,hw*2-2,clamp(Math.min(wb-1,D),0,40),bathTint());cut(yy-90,90,1);if(!(zoG&1))zoTowel(g,k,cx,yy+D-hop,f);
     const w=Math.sin(t/420+x)*2;px(g,x-hw-1,yy,hw*2+2,1,'#f2fffb');px(g,x-hw-6-w,yy+3,7,1,'#d2f3ec');px(g,x+hw-1+w,yy+3,7,1,'#d2f3ec');return}
   if(q<1&&Z.j){x=Z.jx+(x-Z.jx)*q;y=Z.jy+(y-Z.jy)*q-Math.sin(q*Math.PI)*14}
-  const idle=n-Z.at,per=ZPER[k]||110,u=(t-(Z.t0||0))/per,f=Z.mv?Math.floor(u)%4:Math.floor(t/(k==='rabbit'?420:560))%4;let z=Z.hz||0;if(Z.mv&&ZHOP[k])z=Math.max(0,Math.sin((u%4-.5)/3*Math.PI))*ZHOP[k];if(k==='parrot'&&(Z.mv||idle<300))z=22+Math.sin(t/180)*2;
+  const idle=n-Z.at,per=ZPER[k]||110,u=(t-(Z.t0||0))/per,f=Z.mv?zoStp(k,u):Math.floor(t/(k==='rabbit'?420:560))%4;let z=Z.hz||0;if(Z.mv&&ZHOP[k])z=Math.max(0,Math.sin((u%4-.5)/3*Math.PI))*ZHOP[k];if(k==='parrot'&&(Z.mv||idle<300))z=22+Math.sin(t/180)*2;
   const pose=Z.mv||z?'walk':idle>3800?'sit':'stand';g.fillStyle='rgba(5,8,20,.28)';g.beginPath();g.ellipse(Math.round(x),Math.round(y),Math.max(5,(B.r-B.l)*.36-z*.2),ZK[k][2]>2?5:3,0,0,TAU);g.fill();zoImg(g,k,pose,f,e,x,y-z-hop,Z.f);
   if(!Z.mv&&idle>27e3)for(let i=0;i<2;i++){const v=(t/2200+i*.5)%1,X=Math.round(x+Z.f*(B.r*.5)+v*7),Y=Math.round(y+B.t-3-v*12);g.globalAlpha=1-v;px(g,X,Y,4,1,'#ffffff');px(g,X+2,Y+1,1,1,'#ffffff');px(g,X+1,Y+2,1,1,'#ffffff');px(g,X,Y+3,4,1,'#ffffff');g.globalAlpha=1}}
 {const base=waterFloor;waterFloor=function(list,g){base(list,g);const t=performance.now();for(const Z of ZO.values()){if(Z.room!==G.room||!Z.o)continue;const o=Z.o,b=Z.ride?(o.sit&&!o.bath?o.y+22.2:o.y+.3):Z.y-.2;list.push({b,f:()=>zoDraw(g,Z,t)})}}}
