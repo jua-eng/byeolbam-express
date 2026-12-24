@@ -41,7 +41,7 @@ function palApply(q,e){const raw=JSON.stringify(e);if(raw===q.raw)return;const f
   if(st==='fall'){const k=num(ex?.[0],0,1e6);if(k!==q.fallK){q.fallK=k;q.fallAt=n;q.roll=ex?.[1]?1:0;if(here_)bonk({x,y})}}
   if(st==='pit'){const v=num(ex,-3,PITG);if(was!=='pit'){q.fly={at:first?0:n,x0:q.x,y0:q.y-16};q.hit=0}else if(v<q.fill)q.hit=n;q.fill=v}
   if(st==='snow'){const v=num(ex,0,SNFULL);if(v<(q.sn||0))q.hit=n;else if(v>(q.sn||0)&&here_&&!first)snowPuff({x,y},4);q.sn=v}else q.sn=0;
-  const y_=Array.isArray(e[14])?e[14]:null;if(y_&&y_[2]!==q.yankK){q.yankK=y_[2];if(!first)q.yank={at:n+100,x0:q.x,y0:q.y,x1:num(y_[0],0,W),y1:num(y_[1],60,H)}}
+  const y_=Array.isArray(e[14])?e[14]:null;if(y_&&y_[2]!==q.yankK){q.yankK=y_[2];if(!first)q.yank=hookY({at:n+100,x0:q.x,y0:q.y,x1:num(y_[0],0,W),y1:num(y_[1],60,H)},st==='bath')}
   if(st==='carried'||q.yank)return;
   if(pts.length>1){if(Math.hypot(x-q.x,y-q.y)>60){q.x=x;q.y=y}for(let i=0;i+1<pts.length;i+=2)q.path.push([num(pts[i],0,W),num(pts[i+1],60,H)])}
   else if(['','dance','fish'].includes(st)&&!['sit','lie','bath','pit','carried','swim'].includes(was)&&Math.hypot(x-q.x,y-q.y)<90){if(Math.hypot(x-q.x,y-q.y)>1){q.path=[[x,y]];q.fast=1}}else{q.x=x;q.y=y}}

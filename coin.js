@@ -42,8 +42,17 @@ function balSway(id,x,y,f,t){let s=balP.get(id);if(!s||t-s.t>400||t<s.t){balP.se
   s.v-=dx*2.2;s.w-=dy*1.6;const k=Math.min(1,s.n/60),to=f*21-clamp(s.m*.03,-4,4)+Math.sin(t/230)*2.4*k,up=Math.sin(t/170)*2*k;
   for(let h=dt;h>0;h-=.012){const q=Math.min(h,.012);s.v+=((to-s.o)*46-s.v*6.4)*q;s.w+=((up-s.p)*46-s.w*6.4)*q;s.o+=s.v*q;s.p+=s.w*q}
   s.o=clamp(s.o,-30,30);s.p=clamp(s.p,-7,7);return s}
-function balDraw(g,x,y,f,k,o,look,t){const s=balSway(o.pid||'me',x,y,f,t);x=Math.round(x);y=Math.round(y);const hx=x+f*11,hy=y-12,lag=clamp(s.o-f*21,-15,15),bx=Math.round(x+s.o+Math.sin(t/900+x*.01)*1.6),by=Math.round(y-62+Math.sin(t/640)*2+s.p),ey=by+17;
-  for(let i=0;i<=26;i++){const q=i/26,w=q*(1-q)*2;px(g,hx+(bx-hx)*q-lag*w*.7+Math.sin(q*6+t/500)*1.2*w,hy+(ey-hy)*q,1,2,'#f4ead8')}g.drawImage(balArt(k),bx-24,by-28);px(g,hx-2,hy-1,4,4,SKINS[look.s]?.[1]||'#ffe3d0')}
+function balDraw(g,x,y,f,k,o,look,t,q=[0,0],i=0){const s=balSway(o.pid||'me',x,y,f,t);x=Math.round(x);y=Math.round(y);const hx=x+f*(o.hold?-11:11),hy=y-12,lag=clamp(s.o-f*21,-15,15),bx=Math.round(x+s.o+q[0]+Math.sin(t/900+x*.01+i*1.7)*1.6),by=Math.round(y-62+q[1]+Math.sin(t/640+i*1.3)*2+s.p),ey=by+17;
+  for(let j=0;j<=40;j++){const q=j/40,w=q*(1-q)*2;if(o.bals?.length>1||o.hold&&o.bals){const u=1-q,d=o.hold?-f:f;px(g,u*u*hx+2*u*q*(x+d*27)+q*q*bx+Math.sin(q*6+t/500+i)*.8*w,u*u*hy+2*u*q*(y-54)+q*q*ey,1,2,'#f4ead8')}else px(g,hx+(bx-hx)*q-lag*w*.7+Math.sin(q*6+t/500)*1.2*w,hy+(ey-hy)*q,1,2,'#f4ead8')}g.drawImage(balArt(k),bx-24,by-28);px(g,hx-2,hy-1,4,4,SKINS[look.s]?.[1]||'#ffe3d0')}
+
+/* 여러 개를 함께 든다: 다른 물건은 앞손에 들고, 풍선 줄은 뒷손으로 옮겨 쥔다. 풍선은 부채처럼 벌어진다 */
+const BALP=[[],[[0,0]],[[-15,-4],[15,0]],[[0,-24],[-20,0],[20,2]],[[-14,-30],[17,-27],[-22,0],[20,2]],[[-18,-32],[18,-30],[-32,-2],[32,0],[0,2]],[[0,-46],[-29,-30],[29,-28],[-34,0],[34,2],[0,-10]]],BALMAX=6;
+const holding=k=>P.hold?.k===k||P.bal.includes(k),balsOf=p=>Array.isArray(p?.bl)?p.bl.filter(k=>BALA[k]).slice(0,BALMAX):[];
+function balHold(k){const i=P.bal.indexOf(k),n=ITEMS[k][0];if(i>=0){P.bal=P.bal.filter(q=>q!==k);log(`${josa(n,'을','를')} 가방에 넣었다.`)}else{P.bal=[...P.bal,k].slice(-BALMAX);log(P.bal.length>1?`${josa(n,'을','를')} 더 들었다. 풍선 ${P.bal.length}개가 두둥실!`:`${josa(n,'을','를')} 들었다. 머리 위로 둥실 떠올랐다.`);bell(hz(9),0,.05,.25)}pushPresence(1);renderUI()}
+/* 온천에서는 앞쪽 폭포에 가리지 않게 그보다 나중에 그린다 */
+function balPush(list,g,b,x,y,f,o,look,t){if(!o.bals?.length)return;const q=G.room==='onsen'&&FIX.onsen.find(q=>q.t==='bath'),L=BALP[o.bals.length];list.push({b:(q?Math.max(b,q.y+q.h-6):b)+.3,f:()=>o.bals.forEach((k,i)=>balDraw(g,x,y,f,k,o,look,t,L[i],i))})}
+PUBS.push(()=>({bl:P.bal.length?P.bal:0}));
+MENUS.push(m=>P.bal.length&&(playable()||P.sit)&&!P.fish?[...(m||[]),[P.bal.length>1?`풍선 ${P.bal.length}개를 가방에 넣는다`:`${josa(ITEMS[P.bal[0]][0],'을','를')} 가방에 넣는다`,()=>{P.bal=[];pushPresence(1);renderUI()}]]:m);
 
 PT.coin='접속 코인 상점';XUI.coin=()=>ccShop();
 function ccShop(){if(panel?.t!=='coin')return;const B=$('pB'),g=el('div','zog'),p=el('p','sub');p.append(`가진 접속 코인 ${G.cc||0}개. 타고 있는 시간이 한 시간 쌓일 때마다 하나씩 받아요. 다음 코인까지 `,Object.assign(el('b','',String(ccLeft())),{id:'ccT'}),'분');B.replaceChildren(p,g);

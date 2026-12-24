@@ -48,7 +48,9 @@ body:not(.on) .ingame{display:none}
 .join{display:flex;gap:7px}.join input{text-transform:uppercase;font-family:var(--pixel);font-size:16px}.join button{flex:none}
 #title .err{text-align:center;margin-top:10px}
 
-.app{display:grid;gap:12px;grid-template-columns:246px minmax(0,1fr) 262px;grid-template-areas:"me main you" "bag main mini" "bag main note";grid-template-rows:auto auto 1fr;align-items:start}
+.app{display:grid;gap:12px;grid-template-columns:246px minmax(0,1fr) 262px;grid-template-areas:"bag main side";align-items:start}#rcol{grid-area:side;display:grid;gap:12px;align-content:start;min-width:0}
+/* 넓은 화면에서는 내 프로필과 가방을 한 덩어리로 붙인다 */
+#lcol>.card,#rcol>.card{grid-area:auto!important}#lcol>#me{border-radius:14px 14px 0 0;margin-bottom:-13px}#lcol>#me+#bag{border-radius:0 0 14px 14px}
 #me{grid-area:me}#main{grid-area:main;display:grid;gap:12px;min-width:0}#you{grid-area:you}#lcol{grid-area:bag;display:grid;gap:12px;align-content:start;min-width:0}#note{grid-area:note}#mini{grid-area:mini}#miniC{display:block;width:100%;border-radius:8px;cursor:zoom-in}#miniT{margin-top:7px;font-size:13px;color:var(--dim)}.bigmap{display:block;width:100%;border-radius:10px}
 #me{border-top:3px solid var(--gold)}#you{border-top:3px solid var(--rose)}
 .prof{display:grid;grid-template-columns:104px minmax(0,1fr);gap:11px;align-items:start}
