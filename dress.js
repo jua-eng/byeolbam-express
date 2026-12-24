@@ -40,3 +40,11 @@ function dzDone(){const o=dzFind();if(!o||!dzOk(dzL))return dzUI();const was=dzP
 const dzBtn=(k,pid)=>btn('옷 갈아입히기',()=>dzOpen(k,pid));
 {const m=ACT.ghost;ACT.ghost=o=>[...m(o),['옷을 갈아입힌다',()=>dzOpen(o.gh.o.npc?'npc':'off',o.gh.o.pid)]]}
 {const m=ACT.friend;ACT.friend=o=>{const c=o?.c||foc,L=m(o);if(c&&fOf(c)?.p.af)L.push(['잠수 중이다! 옷을 갈아입힌다',()=>dzOpen('af',fOf(c).pid)]);return L}}
+
+/* ---------- 화면을 내려 둔 동안 ----------
+   브라우저는 보이지 않는 창의 그리기를 멈춘다. 그러면 누가 업어 가거나 던져도 내 캐릭터가 따라가지 못하므로,
+   느려지지 않는 작업 스레드의 신호로 움직임과 주고받기만 이어 간다(그리지는 않는다) */
+let hidW=null,hidAt=0;
+function hidTick(){const n=performance.now();if(!document.hidden||!on||n-hidAt<150)return;hidAt=n;try{readFriend();step(50);pushPresence()}catch(e){console.error(e)}}
+function hidSet(){if(document.hidden&&!hidW){try{const u=URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),200)']));hidW=new Worker(u);URL.revokeObjectURL(u);hidW.onmessage=hidTick;hidW.onerror=e=>e.preventDefault?.()}catch{}}else if(!document.hidden&&hidW){hidW.terminate();hidW=null}}
+document.addEventListener('visibilitychange',hidSet);setInterval(hidTick,250);hidSet();

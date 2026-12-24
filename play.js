@@ -18,17 +18,26 @@ const carryN=()=>P.carry?.g?.o.name||fOf(carryC())?.name||'친구';
 const pitI=x=>pitL().reduce((b,q,i,L)=>Math.abs(q[0]-x)<Math.abs(L[b][0]-x)?i:b,0),pitX=x=>pitL()[pitI(x)][0];
 const gPit=i=>ghosts().find(q=>q.st==='pit'&&(i===undefined||pitI(q.x)===i));
 const pitWho=i=>{const c=findF(()=>fPit()&&(i===undefined||pitI(F.x)===i));if(c)return withF(c,()=>({n:num(fPit()[0],0,PITG),name:F.name,c,hide:!!fPit()[2]}));const g=gPit(i);return g?{n:Math.max(0,g.fill),name:g.o.name,g}:null};
-const playPub=()=>({ca:P.carry?.id?[P.carry.id,P.carry.th?1+P.carry.i:0,P.carry.to]:0,rd:P.rid?[P.rid.id,P.rid.taps]:0,rx:lastRid,pt:P.pit?[Math.round(P.pit.n*10)/10,P.pit.taps,P.pit.hide?1:0]:0,dg:myDig,dp:digP,...snwPub(),...festPub()});
+const playPub=()=>({ca:P.carry?.id?[P.carry.id,P.carry.th?1+P.carry.i:0,P.carry.to]:0,rd:P.rid?[P.rid.id,P.rid.taps]:0,rx:lastRid,dn:P.dn||0,pt:P.pit?[Math.round(P.pit.n*10)/10,P.pit.taps,P.pit.hide?1:0]:0,dg:myDig,dp:digP,...snwPub(),...festPub()});
 const playKey=()=>[!!P.carry,!!P.rid,!!P.pit,!!snwIn(),!!P.nol,!!nolMate(),fallen(),!!P.kt].map(Number).join('');
 
 /* ===== 업기 ===== */
 function pickUp(g){if(P.carry||P.nol||P.yank||fallen()||P.rid||P.pit||snwIn()||iced())return;palTake(g);standUp();P.fish=P.go=null;
   if(g){gLeave(g);g.path=[];g.then=g.next=null;g.goal='';g.hold=null;g.follow=0;g.st='carried';g.label=`${G.name}의 등에 업혀 있는 중`;P.carry={g,at:Date.now()};gSay(g,pick(['으앗!','높다~','이랴!','편하다…']))}
-  else{if(!F||live().tut)return;if(Array.isArray(live().rd))return toast(`${josa(F.name,'은','는')} 벌써 업혀 있어요`);P.carry={id:uid(),at:Date.now(),to:F.pid};friendUp(1)}
+  else{if(!F||live().tut)return;if(Array.isArray(live().rd))return toast(`${josa(F.name,'은','는')} 벌써 업혀 있어요`);P.dn=null;P.carry={id:uid(),at:Date.now(),to:F.pid};friendUp(1)}
   bell(hz(4),0,.08,.3);bell(hz(9),.08,.08,.3);log(`${josa(g?g.o.name:F.name,'을','를')} 번쩍 업었다.`);pushPresence(1);renderUI()}
-function putDown(){const c=P.carry,nm=carryN();if(!c||c.th)return;P.carry=null;if(c.g){const q=c.g,x=clamp(P.x+P.face*20,14,roomW(G.room)-14);q.st='';q.room=G.room;q.x=solid(x,P.y)?P.x:x;q.y=P.y;q.until=Date.now()+1800;q.label='옷매무새를 고치는 중'}log(`${josa(nm,'을','를')} 내려놓았다.`);pushPresence(1);renderUI()}
-function rideEnd(){mashT=Date.now()+700;const r=P.rid;P.rid=null;lastRid=r.id;const f=fOf(byPid(r.by))?.f||P.face,x=clamp(P.x+f*20,14,roomW(G.room)-14);if(!solid(x,P.y))P.x=x;P.face=f;save();pushPresence(1);renderUI()}
-function rideStart(id){closeTalk();P.lie=P.sit=P.fish=P.go=P.pit=P.snw=P.carry=P.nol=P.yank=null;P.fall=0;keys.clear();P.rid={id,by:F.pid,n:0,taps:0,hit:0};log(`${josa(F.name,'이','가')} 나를 업었다. E를 연타하면 내려갈 수 있다.`);toast(`${josa(F.name,'이','가')} 업었어요! 내리려면 E 연타`);bell(hz(9),0,.08,.3);pushPresence(1);renderUI()}
+function putDown(){const c=P.carry,nm=carryN();if(!c||c.th)return;const x1=clamp(P.x+P.face*20,14,roomW(G.room)-14),x=solid(x1,P.y)?P.x:x1;if(c.id&&withF(carryC(),carryF))P.dn=[c.id,c.to,G.room,Math.round(x),Math.round(P.y),P.face];P.carry=null;if(c.g){const q=c.g;q.st='';q.room=G.room;q.x=x;q.y=P.y;q.path=[];q.until=Date.now()+2e4;q.label='내려 준 자리에 서 있는 중'}dropFix();log(`${josa(nm,'을','를')} 내려놓았다.`);pushPresence(1);renderUI()}
+function rideEnd(dn){mashT=Date.now()+700;const r=P.rid;P.rid=null;lastRid=r.id;const d=dropOk(dn)&&dn[0]===r.id?dn:null;
+  if(d){const [,,room,x,y,f]=d;if(room!==G.room)go(room,x,y);P.x=num(x,10,roomW(room)-10,P.x);P.y=num(y,60,roomH(room),P.y);P.face=f<0?-1:1}
+  else{const f=fOf(byPid(r.by))?.f||P.face,x=clamp(P.x+f*20,14,roomW(G.room)-14);if(!solid(x,P.y))P.x=x;P.face=f}
+  save();pushPresence(1);renderUI()}
+/* 내려놓은 자리는 업은 쪽이 dn=[번호, 업힌 사람, 칸, x, y, 방향]으로 알린다. 업힌 쪽이 화면을 내려 두어 자기 자리를 제때 못 바꿔도 그 자리에 내린다 */
+const rideTo=r=>!!CARS[r]||r==='st'&&!line().moving&&!line().sub,dropOk=d=>Array.isArray(d)&&d.length===6&&rideTo(d[2]);
+/* 업힌 친구가 아직 옛 자리를 보내오는 동안에는 업은 사람 자리나 내려놓은 자리에 그린다 */
+function dropFix(){eachF(()=>{const id=live()?.rd?.[0];if(!id)return;if(carryF()){if(rideTo(G.room)){F.room=G.room;F.x=P.x;F.y=P.y}return}
+  const me=F,c=crew.find(c=>fOf(c)!==me&&[fOf(c).p.ca?.[0],fOf(c).p.dn?.[0]].includes(id)),o=c&&fOf(c),d=P.dn?.[0]===id?P.dn:o?.p.ca?.[0]===id?null:o?.p.dn;
+  if(d){if(dropOk(d)){F.room=d[2];F.x=num(d[3],0,roomW(d[2]),F.x);F.y=num(d[4],60,900,F.y);F.f=d[5]<0?-1:1}}else if(o&&rideTo(o.room)){F.room=o.room;F.x=o.x;F.y=o.y}})}
+function rideStart(id){closeTalk();if(afOn&&panel)close_();P.mg=P.tr=P.kt=null;P.lie=P.sit=P.fish=P.go=P.pit=P.snw=P.carry=P.nol=P.yank=null;P.fall=0;keys.clear();P.rid={id,by:F.pid,n:0,taps:0,hit:0};log(`${josa(F.name,'이','가')} 나를 업었다. E를 연타하면 내려갈 수 있다.`);toast(`${josa(F.name,'이','가')} 업었어요! 내리려면 E 연타`);bell(hz(9),0,.08,.3);pushPresence(1);renderUI()}
 function struggle(){const s=P.rid||P.pit||snwIn()||P.kt,n=Date.now();if(!s||iced()||n-s.hit<45||s.at&&n-s.at<700)return;s.hit=n;s.taps++;
   if(P.rid){s.n++;bell(hz(2+s.n),0,.05,.15);if(s.n>=DOWN){log('버둥버둥! 등에서 내려왔다.');rideEnd()}}
   else if(P.kt)ktTap(s);else if(!P.pit)snwTap(s);else{clack(.15);if(s.hide)return pitOut();puff(P.x,P.y-4,pitS().c,3);if(s.n>0)s.n=Math.max(0,s.n-.6);else if(++s.out>=OUTN)pitOut()}
@@ -80,7 +89,7 @@ function playStep(dt){const c=P.carry,n=Date.now(),s=dt/1000;
     else if(!carryC())P.carry=null;else withF(carryC(),()=>{if(c.th?n-c.th>5000:!carryF()&&n-c.at>5000){P.carry=null;if(!c.th)toast(`${josa(F.name,'을','를')} 업지 못했어요`)}});
     if(P.carry&&(P.sit||P.lie||P.fish))putDown();if(P.carry?.id)withF(carryC(),()=>{if(carryF())Fpos={x:P.x,y:P.y}})}
   if(P.rid){const cR=carrierMe();if(!cR){const r=P.rid;P.rid=null;lastRid=r.id;renderUI()}
-    else withF(cR,()=>{if(F.room!==G.room&&(CARS[F.room]||(F.room==='st')&&!line().moving&&!line().sub))go(F.room,F.x,F.y);if(Fpos){P.x=Fpos.x;P.y=Fpos.y;P.face=F.f}P.rid.n=Math.max(0,P.rid.n-1.3*s)})}
+    else withF(cR,()=>{if(F.room!==G.room&&rideTo(F.room))go(F.room,F.x,F.y);if(Fpos){P.x=Fpos.x;P.y=Fpos.y;P.face=F.f}P.rid.n=Math.max(0,P.rid.n-1.3*s)})}
   if(P.pit){if(G.room!=='st'||!PITP[line().k])P.pit=null;else{[P.x,P.y]=pitL()[P.pit.i]||pitL()[0];if(n-P.pit.hit>1500)P.pit.out=0}}
   festStep(dt);snwStep(dt);
   eachF(()=>{if(F.room===G.room&&fPit())Fpos={x:pitX(F.x),y:pitY(pitI(F.x))};else if(Fpos&&!carryF()){const r=rideF();if(r)Fpos={x:r.x,y:r.y}}});
@@ -94,7 +103,7 @@ function ghostPlay(q,dt,now,L){if(ghostSnow(q,now))return true;if(festGhost(q,no
 /* ===== 친구가 알려 온 것 ===== */
 function playFriend(p,first){festFriend(p,first);snwFriend(p,first);const ca=Array.isArray(p.ca)&&p.ca[2]===G.pid?[str(p.ca[0],12),p.ca[1]]:null,rd=Array.isArray(p.rd)?p.rd:null,pt=Array.isArray(p.pt)?p.pt:null,dg=num(p.dg,0,1e9),taps=num((rd||pt||[])[1],0,1e6),j=Array.isArray(p.rhy?.j)?p.rhy.j:null,je=num(p.rhy?.e,0,9e15);
   if(first){if(ca)lastRid=ca[0];if(P.rid?.by===F.pid)P.rid=null;if(P.carry?.to===F.pid)P.carry=null;seenDig=dg;fTaps=taps;fFly=null;seenJ=j?num(j[0],0,1e6):0;seenJe=je;if(pt)fFly={at:0,x0:pitX(F.x),y0:F.y}}
-  if(P.rid?.by===F.pid){if(!ca||ca[0]!==P.rid.id){log(`${josa(F.name,'이','가')} 내려 주었다.`);rideEnd()}
+  if(P.rid?.by===F.pid){if(!ca||ca[0]!==P.rid.id){log(`${josa(F.name,'이','가')} 내려 주었다.`);rideEnd(p.dn)}
     else if(ca[1]){const x=P.x,y=P.y-16;lastRid=P.rid.id;P.rid=null;if(G.room==='st'&&ca[1]>=1000)seaFall(num(ca[1],1e3,1e5)-1000);else if(G.room==='st'&&PITP[line().k]){pitIn(x,y,num(ca[1]-1,0,pitL().length-1)|0);log(`${josa(F.name,'이','가')} ${pitS().n}에 던졌다! E를 연타해서 나가자.`);toast(`${pitS().n}에 던져졌어요! E 연타로 탈출`)}else if(G.room==='onsen')bathFall(num(ca[1]-1,0,BATHX.length-1)|0)}}
   else if(ca&&ca[0]&&!ca[1]&&ca[0]!==lastRid&&on&&!G.tut&&!P.rid&&!(P.carry?.to===F.pid&&role()===0))rideStart(ca[0]);
   if(P.carry?.to===F.pid&&str(p.rx,12)===P.carry.id){if(!P.carry.th){log(`${josa(F.name,'이','가')} 버둥거리다 등에서 내려갔다.`);toast(`${josa(F.name,'이','가')} 내려갔어요`)}P.carry=null;renderUI()}
