@@ -54,8 +54,10 @@ const bugKind=(key,v,k)=>{const L=BGT[k],S=L.reduce((s,q)=>s+q[1],0);let q=((key
 const bgSp={};
 function bugSpots(k){if(bgSp[k])return bgSp[k];const B=villageObjs(k).filter(o=>!o.wall),L=[],H=vhOf(k);for(let y=168;y<H-22;y+=16)for(let x=44;x<SUBW-44;x+=16){if(B.some(o=>x>o.x-34&&x<o.x+o.w+34&&(o.t==='water'?y>o.y-20&&y<o.y+o.h+18:y>o.y+Math.min(0,o.h-40)&&y<o.y+o.h+12)))continue;L.push([x,y])}return bgSp[k]=L.length?L:[[360,170]]}
 const inTown=()=>G.room==='st'&&!line().moving&&!line().sub;
+const BUGMAX=4;
 function bugs(){if(!inTown())return[];const {v,k:K}=line(),T=(Date.now()-G.trn.dep)/1000,C=caught(),out=[],H=vhOf(K),S=bugSpots(K);
-  for(let i=0;i<9;i++){const u=T/75+i*.37,gen=Math.floor(u),key=i+gen*10;if(C.includes(key))continue;const k=bugKind(key,v,K),a=Math.min(1,(u-gen)*75,(gen+1-u)*75);
+  // 한 마을에 한꺼번에 나오는 수
+  for(let i=0;i<BUGMAX;i++){const u=T/75+i*.37,gen=Math.floor(u),key=i+gen*10;if(C.includes(key))continue;const k=bugKind(key,v,K),a=Math.min(1,(u-gen)*75,(gen+1-u)*75);
     if(bgFly(k)){const cy=H>500?300+(i*2%5)/4*(H-470):332;out.push({key,k,x:360+300*Math.sin(T*.021*(1+i*.17)+i*2.1)+14*Math.sin(T*1.3+i),y:cy+72*Math.sin(T*.033+i*1.7),z:27+9*Math.sin(T*2.1+i)+3*Math.sin(T*9+i),a,f:Math.cos(T*.021*(1+i*.17)+i*2.1)+Math.cos(T*1.3+i)*.9>0?1:-1})}
     else{const [sx,sy]=S[((key*389+v*57)%S.length+S.length)%S.length],w=.5+i%3*.12,ph=T*w+i,hop=k===13||k===21||k===14?Math.max(0,Math.sin(T*2.6+i))**2*(k===21?9:13)*(Math.sin(T*.7+i*2)>0?1:0):0;
       // 가다가 잠깐씩 멈춘다
