@@ -309,7 +309,7 @@ const ACT={
   board:o=>!G.tut?[['열차에 오른다',()=>go('cabin',520,136)]]:[['열차에 오른다',boardTrain],['들여다본다',tell(o.n,'안쪽에서 따뜻한 불빛과 왈츠 소리가 새어 나온다.')]],
 };
 function menuFor(o){return snwMenu(o,npcMenu(o,ACT[o.act]?.(o)||[['살펴본다',tell(o.n,o.d)]]))}
-function interact(o){if(!playable())return;P.go=null;const m=menuFor(o);if(P.carry&&!P.carry.th&&lapSpot(o)||o.act==='pit'&&(P.carry||!pitWho(o.i)?.hide&&pitWho(o.i)?.n<PITG)||snwOf(o)>0&&snwOf(o)<SNFULL&&!P.carry||o.act==='bath'||o.act==='sfish'||o.act==='kelp'||o.act==='urchin'||o.act==='shore'||o.act==='toss'||o.act==='pick'||o.act==='snow'||o.act==='event'&&evAt(o.i)<GOAL)return m[0][1]();if(o.act==='depart'&&!line().moving)return askDepart();say(o.n,o.d||'무엇을 할까?',m)}
+function interact(o){if(!playable())return;P.go=null;const m=menuFor(o);if(P.carry&&!P.carry.th&&(lapSpot(o)||o.act==='bed')||o.act==='pit'&&(P.carry||!pitWho(o.i)?.hide&&pitWho(o.i)?.n<PITG)||snwOf(o)>0&&snwOf(o)<SNFULL&&!P.carry||o.act==='bath'||o.act==='sfish'||o.act==='kelp'||o.act==='urchin'||o.act==='shore'||o.act==='toss'||o.act==='pick'||o.act==='snow'||o.act==='event'&&evAt(o.i)<GOAL)return m[0][1]();if(o.act==='depart'&&!line().moving)return askDepart();say(o.n,o.d||'무엇을 할까?',m)}
 function cool(k,sec,fn,no,who){if(Date.now()-(G.cd[k]||0)<sec*1000)return say(who,no);G.cd[k]=Date.now();fn();save()}
 /* 출발: 접속한 사람이 모두 열차에 타야 한다 */
 const offCrew=()=>crew.filter(c=>!CARS[fOf(c).room]);
@@ -660,7 +660,7 @@ function step(dt){
   dropFix();eachF(()=>{if(F.room===G.room){if(!Fpos||Math.hypot(Fpos.x-F.x,Fpos.y-F.y)>150)Fpos={x:F.x,y:F.y};const q=1-Math.exp(-dt/90);Fpos.x+=(F.x-Fpos.x)*q;Fpos.y+=(F.y-Fpos.y)*q}else Fpos=null});
   playStep(dt);for(const f of STEPS)f(dt);
   near=null;if(ok&&!P.sit&&!P.fish){let b=16,pd=38,pn=null;for(const o of OB){if((o.act==='friend'||o.act==='ghost')&&near||!o.act)continue;const d=dist(o)-((o.c||o.gh)&&snwOf(o)>0?10:0)-(o.rch||0);if(d<b){b=d;near=o}if(o.act==='pit'&&d<pd){pd=d;pn=o}}if(pn&&(P.carry||pitWho(pn.i)&&!pitWho(pn.i).hide))near=pn;near=shoreObj(near)}
-  const k=(near?near.n+(near.c?fOf(near.c)?.pid:near.gk??near.x)+menuKey(near):'')+G.room+(P.sit?1:0)+ok+G.tut+fishSt()+(iced()?1:0)+playKey();if(k!==nearKey){nearKey=k;if(near?.c&&near.c!==nearC)setFocus(near.c);nearC=near?.c||null;renderUI()}
+  const k=(near?near.n+(near.c?fOf(near.c)?.pid:near.gk??near.x)+menuKey(near)+onKey(near):'')+G.room+(P.sit?1:0)+ok+G.tut+fishSt()+(iced()?1:0)+playKey();if(k!==nearKey){nearKey=k;if(near?.c&&near.c!==nearC)setFocus(near.c);nearC=near?.c||null;renderUI()}
 }
 const menuKey=o=>o.sub?'w'+menuKey(o.sub)+o.sub.n:o.c||o.gh?Math.round(snwOf(o))+(o.c&&fOf(o.c)?.p.af?'z':''):o.act==='event'?evAt(o.i)+'j'+jarGot(o.i):o.act==='pit'?Math.floor(pitWho(o.i)?.n??-1)+'p'+o.i:o.act==='exit'||o.act==='depart'?line().moving:o.act==='plant'?stageOf(G.farm[o.i]):'';
 const dist=o=>Math.hypot(Math.max(o.x-P.x,0,P.x-o.x-o.w),Math.max((o.wall?126:o.t==='bath'?o.y:o.y+o.h-8)-P.y,0,P.y-(o.wall?130:o.y+o.h)));

@@ -101,7 +101,7 @@ function chatDraw(k,bub,x,y,c){const n=Date.now(),A=CS[k].a=CS[k].a.filter(q=>n-
 const kAt={m:0,f:0,mb:0,fb:0};let kissAt=0;
 /* 가까운 사람 옆으로 다가가서 k(뽀뽀, 딱밤)를 한다. g를 주면 접속하지 않은 친구에게 한다 */
 function closeUp(k,g,onG){if(P.lie||P.rid||P.pit||snwIn()||P.nol||fallen()||iced())return emote(k);const near_=q=>q&&Math.hypot(q.x-P.x,(q.y-P.y)*1.5)<90;if(!g&&near?.gh&&near.gh.st!=='carried')g=near.gh; // 상호작용에 이름이 뜬 사람이 먼저다
-  const c=g?null:[near?.c,foc,...crew].find(c=>c&&withF(c,()=>here()&&near_(Fpos)&&!Array.isArray(live().rd))),q=g||(c?posOf(c):ghosts().find(q=>q.room===G.room&&near_(q)&&q.st!=='carried'));if(!q)return emote(k);
+  const c=g?null:[near?.act==='friend'&&near.c,foc,...crew].find(c=>c&&withF(c,()=>here()&&near_(Fpos)&&!Array.isArray(live().rd))),q=g||(c?posOf(c):ghosts().find(q=>q.room===G.room&&near_(q)&&q.st!=='carried'));if(!q)return emote(k);
   const s=P.x<=q.x?1:-1,go_=()=>{P.face=q.x>=P.x?1:-1;if(c&&crew.includes(c))withF(c,()=>emote(k,F.pid));else emote(k,q.o?.npc?q.o.pid:undefined);if(q.o){palTake(q);q.f=q.x>P.x?-1:1;onG(q)}};
   // 온천탕 안에서는 물을 헤치고 옆으로 다가간다. 탕 안팎에서는 서로 닿지 않는다
   const inB=q.o?q.st==='bath':!!(c&&withF(c,()=>live().st===2)),meB=!!P.sit?.bath;

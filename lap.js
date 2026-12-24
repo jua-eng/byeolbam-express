@@ -10,5 +10,22 @@ function lapDown(o){const c=P.carry,s=lapSpot(o);if(!c||c.th||!s)return;if(c.id&
 for(const k of ['seat','cardseat','bdgame']){const base=ACT[k];ACT[k]=o=>P.carry&&!P.carry.th&&lapSpot(o)?[[`${josa(carryN(),'을','를')} 앉힌다 (E)`,()=>lapDown(o)],...base(o)]:base(o)}
 PUBS.push(()=>({ds:P.ds&&P.dn?.[0]===P.ds[0]?P.ds:0}));
 /* 업혀 있던 쪽 */
-function lapSit(dn,ds){if(!Array.isArray(ds)||!dropOk(dn)||ds[0]!==dn[0]||P.rid||G.room!==dn[2])return;const x=num(dn[3],0,roomW(G.room)),y=num(dn[4],60,900),o=objs().find(o=>{const s=lapSpot(o);return s&&Math.abs(s.y-y)<2&&s.L.some(q=>Math.abs(q[0]-x)<2)});if(!o)return;const s=lapSpot(o);
+function lapSit(dn,ds){if(!Array.isArray(ds)||!dropOk(dn)||ds[0]!==dn[0]||P.rid||G.room!==dn[2])return;if(ds[3])return layIn(ds[3]);const x=num(dn[3],0,roomW(G.room)),y=num(dn[4],60,900),o=objs().find(o=>{const s=lapSpot(o);return s&&Math.abs(s.y-y)<2&&s.L.some(q=>Math.abs(q[0]-x)<2)});if(!o)return;const s=lapSpot(o);
   P.go=P.fish=P.lie=null;P.sit={o:o.n,at:Date.now(),win:o.act==='seat'&&o.win,room:G.room,back:s.back,two:o.act==='seat'&&o.two&&[o.sx,o.two]};P.x=x;P.y=y;P.face=dn[5]<0?-1:1;save();pushPresence(1);renderUI()}
+
+/* ===== 업은 캐릭터를 침대에 눕히기 ===== ds의 넷째 칸이 침대 번호다 */
+const bedOf=i=>FIX.cabin.find(o=>o.act==='bed'&&o.i===i),bedN=i=>bedCrew(i).length+ghosts().filter(q=>q.room===G.room&&q.st==='lie'&&q.bed===i).length;
+function layDown(o){const c=P.carry;if(!c||c.th||c.id&&!withF(carryC(),carryF))return;if(bedN(o.i)>1)return toast('둘이 벌써 누워 있어요. 다른 침대에 눕혀 주세요');const nm=carryN(),x=o.x+38;
+  if(c.id){P.dn=[c.id,c.to,G.room,x,134,1];P.ds=[c.id,o.n,134,o.i]}P.carry=null;
+  if(c.g){const q=c.g;Object.assign(q,{room:G.room,x,y:134,back:134,f:1,bed:o.i,path:[],then:null,next:null});gStay(q,18e4,'침대에서 자는 중','lie',pick(['포근해…','고마워, 잘 자!','쿨쿨…']))}
+  dropFix();clack(.1);bell(hz(9),0,.06,.25);bell(hz(4),.12,.06,.4);log(`${josa(nm,'을','를')} 침대에 눕히고 이불을 덮어 주었다.`);pushPresence(1);renderUI()}
+/* E를 연타하던 중이었을 수 있으니 바로 일어나 버리지 않게 잠깐 둔다 */
+function layIn(i){const o=bedOf(i);if(!o||G.room!=='cabin')return;P.go=P.fish=P.sit=P.hold=null;keys.clear();P.lie=o;P.lieAt=Date.now()+600;P.x=o.x+38;P.y=134;log('침대에 눕혀 주었다. 움직이면 일어난다.');save();pushPresence(1);renderUI()}
+{const base=ACT.bed;ACT.bed=o=>P.carry&&!P.carry.th?[[`${josa(carryN(),'을','를')} 침대에 눕힌다 (E)`,()=>layDown(o)],...base(o)]:base(o)}
+
+/* ===== 앉거나 누운 친구 업기 ===== 의자나 침대 앞에 서면 거기 있는 사람을 업을 수 있다 */
+function onIt(o){if(!o||o.wall&&o.act!=='bed'||o.act==='friend'||o.gh||o.sub)return[];const s=lapSpot(o),at=(x,y)=>s?Math.abs(s.y-y)<4&&s.L.some(q=>Math.abs(q[0]-x)<4):x>o.x-8&&x<o.x+o.w+8&&y>o.y&&y<o.y+o.h+12;
+  return[...crew.filter(c=>withF(c,()=>here()&&!Array.isArray(live().rd)&&(live().lie?o.act==='bed'&&live().lie===o.i:live().st===1&&!tubeOf(live())&&at(F.x,F.y)))).map(c=>({c,n:fOf(c).name})),
+    ...ghosts().filter(q=>q.room===G.room&&(q.st==='lie'?o.act==='bed'&&q.bed===o.i:q.st==='sit'&&at(q.x,q.y))).map(q=>({g:q,n:q.o.name}))]}
+const onKey=o=>onIt(o).map(q=>q.n).join();
+{const base=menuFor;menuFor=function(o){const m=base(o);if(P.carry)return m;return[...m,...onIt(o).map(q=>[`${josa(q.n,'을','를')} 업는다`,()=>{if(q.c)setFocus(q.c);pickUp(q.g)}])]}}
