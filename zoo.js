@@ -84,7 +84,7 @@ const zoStp=(k,u)=>ZS[k]?Math.floor(u*2)/2%4:Math.floor(u)%4,zoFr=(k,t)=>zoStp(k
 function zoUp(pid,t){const Z=ZO.get(pid);if(Z?.ride!==3||Z.room!==G.room)return 0;const q=clamp((Date.now()-(Z.j||0))/260,0,1),u=ZMT[Z.k][1];return Math.max(1,Math.round(u*q+Math.sin(q*Math.PI)*8+(Z.o?.walk?zoLeap(Z.k,t)-(zoFr(Z.k,t)|0)%2:0)))}
 function zoDraw(g,Z,t){zoG=Z.o.g|0;try{zoDraw0(g,Z,t)}finally{zoG=0}}
 function zoDraw0(g,Z,t){const o=Z.o,k=Z.k,n=Date.now(),q=clamp((n-(Z.j||0))/460,0,1),e=zoEye(Z,n,t),hop=n-(Z.pet||0)<700?Math.abs(Math.sin((n-Z.pet)/115))*2.4:0;
-  if(Z.ride===3){const [,u,dx]=ZMT[k],w=o.walk;return void zoImg(g,ZS[k+'R']?k+'R':k,w?'walk':'stand',w?zoFr(k,t):Math.floor(t/560)%4,e,o.x+o.f*dx,o.y-hop-(w?zoLeap(k,t):0),o.f)}
+  if(Z.ride===3){const [,u,dx]=ZMT[k],w=o.walk;return void zoImg(g,ZS[k+'R']||ZF[k+'R']?k+'R':k,w?'walk':'stand',w?zoFr(k,t):Math.floor(t/560)%4,e,o.x+o.f*dx,o.y-hop-(w?zoLeap(k,t):0),o.f)}
   if(Z.ride){const step=o.sit?0:o.dance?-Math.abs(Math.round(Math.sin(t/160)*4)):o.walk?-(Math.floor(t/130)%2):0,yy=o.bath?Math.round(o.y+Math.sin(t/700+o.x))+7:o.y+step,f=o.dance?Math.floor(t/420)%2?1:-1:o.f;let x=o.x,y=yy-49+zoTop(o)+4;if(Z.ride===2){x-=f*zoSh(k);y=yy-9}if(q<1){x=Z.jx+(x-Z.jx)*q;y=Z.jy+(y-Z.jy)*q-Math.sin(q*Math.PI)*16}
     return void zoImg(g,k,q<1?'walk':'sit',q<1?1:Math.floor(t/560)%4,e,x,y-hop,f)}
   let x=Z.x,y=Z.y;const B=zooArt(k,'sit').box;

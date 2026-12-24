@@ -1,4 +1,4 @@
-/* ===== 새 반려동물 ===== 물개, 물범, 수달 / 버섯, 고슴도치, 너구리 / 판다, 까치, 카피바라, 아기 코끼리 / 까마귀, 호랑이, 아기 호랑이 / 알파카, 사슴, 래서판다
+/* ===== 새 반려동물 ===== 물개, 물범, 수달 / 버섯, 고슴도치, 라쿤 / 판다, 까치, 카피바라, 아기 코끼리 / 까마귀, 호랑이, 아기 호랑이 / 알파카, 사슴, 래서판다
    그림은 zooart.js의 붓(zPad)과 네 발 틀(zQuad), 머리 틀(zHead)을 그대로 쓴다. 틀에 안 맞는 몸은 ZF에 따로 그린다 */
 /* 둥근 귀 한 쌍 */
 const zRound=(w,dy,r,c,inn,ri=r*.55)=>(z,x,y)=>{for(const s of w){z.e(x+s,y+dy,r,r,c);z.e(x+s,y+dy+r*.2,ri,ri,inn)}};
@@ -9,8 +9,6 @@ const tgFace=k=>(z,x,y)=>{const K=TGK;z.e(x-5.6*k,y+4.4*k,4.6*k,3.6*k,TGW,{on:1}
   const w=Math.max(2,Math.round(5*k));z.d(x+2*k-w/2+.5,y-8.4*k,w,1,K,1);z.d(x+2*k-w/2+1.5,y-6.4*k,Math.max(1,w-2),1,K,1);z.d(x+2*k,y-8.4*k,1,Math.round(4*k),K,1);
   for(const j of [0,3*k]){z.d(x-11*k,y-1.4*k+j,Math.round(3.4*k),1,K,1);z.d(x+9.6*k,y-1.4*k+j,Math.round(3*k),1,K,1)}};
 const tgTail=(r,L,sit)=>(z,x,y,f,p)=>{const w=zWag(f)*r*.6;z.g(()=>{const P=p==='sit'?[[x+1,y],[x-L*.55,y-r*.2],[x-L*.86,y-L*.32+w*.4],[x-L*.8+w,y-L*.72]]:[[x+r,y+1],[x-L*.4,y+1],[x-L*.76,y-L*.26],[x-L*.72+w,y-L*.8]];for(let i=1;i<4;i++)z.c(...P[i-1],r,...P[i],r,TGC);for(const [i,u] of [[1,.7],[2,.45],[3,.15],[3,.62]]){const [a,b]=P[i-1],[c,d]=P[i];z.e(a+(c-a)*u,b+(d-b)*u,r*.62+.4,r*.62+.4,TGK,{on:1,flat:1})}z.e(P[3][0],P[3][1],r,r,TGK)})};
-/* 솜털이 몽글몽글한 등 */
-const zWool=(z,L,r,c)=>{for(const [x,y] of L)z.e(x,y,r,r*.9,c)};
 Object.assign(ZS,{
 panda:{bl:23,br:15,lg:10,lr:5.8,hr:[16,13.6],c:'#fbf9f4',b:'#ffffff',lc:PDK,paw:PDK,mz:[7,5.2],mc:'#ffffff',ey:3,nw:4,cheek:1,st:6.4,amb:1,hx:0,hy:3,sy:3,ex:[-5.4,8],eyy:1,ec:'#0f0c16',
   ear(z,x,y){for(const s of [-11,12])z.e(x+s,y-10.4,5.2,5.2,PDK)},
@@ -29,12 +27,13 @@ redp:{bl:8.8,br:5.2,lg:4.2,lr:1.8,hr:[8.8,7],c:RPC,b:RPK,lc:RPK,paw:RPK,mz:[3.6,
   face(z,x,y){z.e(x-5.6,y+3.6,3.6,2.8,'#fff6ea',{on:1});z.e(x+8,y+3.4,2.8,2.8,'#fff6ea',{on:1});z.d(x-4,y-4,3,1,'#fff6ea',1);z.d(x-3,y-3,1,1,'#fff6ea',1);z.d(x+4,y-4,3,1,'#fff6ea',1);z.d(x+5,y-3,1,1,'#fff6ea',1);z.d(x-3,y+2,1,3,'#a8482a',1);z.d(x+6,y+2,1,3,'#a8482a',1)},
   // 고리 무늬 꼬리
   tail(z,x,y,f,p){const w=zWag(f)*.8,P=p==='sit'?[[x+2,y],[x-6,y-1.6],[x-9.6+w,y-7.4]]:[[x+2,y+1.6],[x-5,y+1.2],[x-12,y-2.6+w]];z.g(()=>{z.c(...P[0],2,...P[1],3,RPC);z.c(...P[1],3,...P[2],3.1,RPC);for(const u of [.1,.7]){const a=P[1][0]+(P[2][0]-P[1][0])*u,b=P[1][1]+(P[2][1]-P[1][1])*u;if(p==='sit'&&u>.5)z.d(a-4,b,8,2,'#f3b27c',1);else z.d(a-1,b-4,2,8,'#f3b27c',1)}z.e(P[2][0]-1,P[2][1]-(p==='sit'?1.6:.4),2.2,2,RPK,{on:1})})}},
-raccoon:{bl:8.8,br:5.6,lg:4,lr:1.7,hr:[8.6,7],c:'#a78a6c',b:'#dcc7a6',lc:'#4c3a38',paw:'#4c3a38',mz:[3.6,2.5],mc:'#f4e8d2',ey:2,nw:2,ex:[-3.4,4.6],eyy:.2,ec:'#17101a',
-  ear:zRound([-6,6.2],-5.6,2.8,'#6b5145','#e2c8ae',1.4),
-  // 눈가의 짙은 털과 하얀 볼
-  face(z,x,y){z.e(x+1.6,y-4.6,5.4,2.4,'#c3a684',{on:1});z.e(x-6,y+4.4,4.4,2.6,'#f4e8d2',{on:1});z.e(x+8.2,y+4.2,3,2.6,'#f4e8d2',{on:1});z.e(x-3.4,y+1,3.2,2.3,'#5a443e',{on:1,rot:-.35,flat:1});z.e(x+6.6,y+1,2.8,2.3,'#5a443e',{on:1,rot:.35,flat:1})},
-  top(z,x,y,f,eye){if(!eye)for(const e of [-3.4,4.6])z.d(x+e,Math.round(y-.8),1,1,'#ffffff')},
-  tail(z,x,y,f,p){const w=zWag(f)*.8,[a,b]=p==='sit'?[x-6.6+w,y-5]:[x-8,y-1+w];z.g(()=>{z.c(x+2,y+1,2.2,a+3,b+2,3.4,'#a78a6c');z.c(a+3,b+2,3.4,a,b,3.2,'#a78a6c');z.e(a-1.4,b-1,2.2,2.2,'#4c3a38',{on:1})})}},
+raccoon:{bl:8.8,br:5.6,lg:4,lr:1.7,hr:[8.8,7],c:'#9c9dac',b:'#d6d6e0',lc:'#6d6c7e',paw:'#34303e',mz:[3.6,2.5],mc:'#ffffff',ey:2,nw:2,ex:[-3.4,4.6],eyy:.4,ec:'#0f0c14',
+  ear(z,x,y){for(const s of [-6.2,6.4]){z.e(x+s,y-5.6,2.9,3,'#f3f3f8');z.e(x+s,y-5.2,1.6,1.8,'#6d6c7e')}},
+  // 까만 눈가 복면과 그 둘레의 하얀 털, 이마의 까만 줄
+  face(z,x,y){const K='#4b4658',W='#ffffff';z.e(x-5,y-1.4,5,2.2,W,{on:1,flat:1,rot:-.12});z.e(x+7.6,y-1.4,3.8,2.2,W,{on:1,flat:1,rot:.12});z.e(x-6,y+4.6,5,2.4,W,{on:1});z.e(x+8,y+4.4,3.4,2.4,W,{on:1});z.e(x-3.8,y+1.4,4,2.2,K,{on:1,rot:-.3,flat:1});z.e(x+6.8,y+1.4,3.4,2.2,K,{on:1,rot:.3,flat:1});z.d(x+1,y-6,2,5,K,1)},
+  top(z,x,y,f,eye){const e2=[-3.4,4.6];if(!eye)for(const e of e2){z.d(x+e-1,Math.round(y-.6),1,3,'#8d88a0');z.d(x+e,Math.round(y-.6),1,1,'#ffffff')}else for(const e of e2){const Y=Math.round(y+.4);z.d(x+e,Y,2,1,'#ffffff');if(eye===2){z.d(x+e-1,Y+1,1,1,'#ffffff');z.d(x+e+2,Y+1,1,1,'#ffffff')}}},
+  // 까만 고리가 있는 통통한 꼬리
+  tail(z,x,y,f,p){const w=zWag(f)*.8,P=p==='sit'?[[x+2,y],[x-6,y-1.8],[x-9+w,y-8.6]]:[[x+2,y+1.4],[x-5,y+.4],[x-11.6,y-4+w]],K='#34303e';z.g(()=>{z.c(...P[0],2,...P[1],3.2,'#a9aab8');z.c(...P[1],3.2,...P[2],3.1,'#a9aab8');const [a,b]=P[1],[c,d]=P[2];if(p==='sit')for(const u of [.12,.56])z.d(a+(c-a)*u-5,b+(d-b)*u-1,10,2,K,1);else for(const u of [-.1,.5])z.d(a+(c-a)*u-1,b+(d-b)*u-5,2,10,K,1);z.e(c-(p==='sit'?0:1.2),d-(p==='sit'?2:.6),2.8,1.9,K,{on:1})})}},
 capy:{bl:12.6,br:8,lg:4.2,lr:2.1,hr:[9.4,7.4],c:'#b98c60',b:'#cfa679',paw:'#6b4a3a',mz:[6.4,5],mc:'#a87c54',ey:2,nw:4,nc:'#4a3530',ny:-1,ex:[-2.6,3.4],eyy:-1.6,hy:2,
   ear(z,x,y){for(const s of [-5.6,3.2]){z.e(x+s,y-6.4,2,2,'#8c6446');z.e(x+s,y-6,1,1,'#5f4234')}},
   // 늘 졸린 듯 반쯤 내려온 눈꺼풀
@@ -46,12 +45,6 @@ eleph:{bl:12.6,br:9.6,lg:5.6,lr:3.2,hr:[10.6,9.6],c:ELC,b:'#c2cee2',paw:'#8e9cba
   // 위로 살짝 말아 올린 코와 정수리 솜털
   top(z,x,y,f){const u=f%2*.8;z.g(()=>{z.c(x+5.4,y+3.6,3,x+9,y+8,2.5,ELC);z.c(x+9,y+8,2.5,x+13.4,y+7.4-u,2,ELC);z.c(x+13.4,y+7.4-u,2,x+14.6,y+3.8-u,1.8,ELC)});z.d(x+7,y+7,2,1,'#8e9cba');z.d(x+10,y+8,1,2,'#8e9cba');z.d(x+14,y+2-u,2,1,'#f3bcc8');for(const [a,b] of [[-1,-11],[1,-12],[3,-11]])z.d(x+a,y+b,1,2,'#7484a4');z.d(x+3,y+5,2,1,zBl)},bl2:0,
   tail(z,x,y,f){const w=zWag(f);z.g(()=>z.c(x+1,y+1,1.1,x-4+w,y+5,.9,ELC));z.d(x-6+w,y+5,2,2,'#5f6d8e')}},
-alpaca:{bl:14,br:9.6,lg:9,lr:2.5,hr:[7.2,6.2],neck:5.2,c:'#fbf0de',b:'#fff8ec',lc:'#f4e6d0',paw:'#b99a78',mz:[4,3],mc:'#e9cfae',ey:2,nw:2,ex:[-1.8,4],hx:-1,hy:-11.5,sy:-9,sx:0,ec:'#2c1c20',
-  ear(z,x,y){for(const s of [-4.4,4.4]){z.e(x+s*1.14,y-8,1.7,4,'#fbf0de',{rot:s<0?-.3:.3});z.e(x+s*1.14,y-7.6,.8,2.4,'#f2bfb4',{rot:s<0?-.3:.3})}},
-  mark(z,q,p){if(p==='sit')zWool(z,[[q.X-7,q.G-15],[q.X-1,q.G-19],[q.X+5,q.G-21],[q.X-11,q.G-9]],3.8,'#fbf0de');else zWool(z,[[ZX-13,q.by-5],[ZX-8,q.by-8.4],[ZX-2,q.by-9.4],[ZX+4,q.by-9],[ZX-14.4,q.by+1],[ZX-9,q.by+7],[ZX-2,q.by+8],[ZX+5,q.by+7.6]],4,'#fbf0de')},
-  // 뽀글뽀글한 앞머리
-  top(z,x,y){z.g(()=>{for(const [a,b,r] of [[-3,-5,2.8],[1,-6.8,3.2],[4.6,-5,2.6],[1,-4.4,2.6]])z.e(x+a,y+b,r,r,'#fff8ec')})},
-  tail(z,x,y,f,p){z.g(()=>z.e(p==='sit'?x-6:x-2,y-1+(f%2)*.5,3.6,3.4,'#fbf0de'))}},
 deer:{bl:13.6,br:7.6,lg:12.4,lr:1.9,hr:[8.2,7],neck:3.8,c:'#c98a54',b:'#fff0d8',paw:'#5a3c34',mz:[4.4,3.2],mc:'#fbe6c8',ey:3,nw:2,ex:[-3.2,4.6],hx:-1,hy:-6.5,sy:-6,chest:1,ec:'#2c1a1c',
   // 뿔은 귀 사이에서 두 갈래로
   earB(z,x,y){z.g(()=>{for(const s of [-1,1]){const X=x+1+s*3;z.c(X,y-5,1.2,X+s*3.4,y-12,1.1,'#8a6248');z.c(X+s*3.4,y-12,1.1,X+s*2.4,y-17.4,.9,'#8a6248');z.c(X+s*2.6,y-10.4,1,X+s*7,y-13.6,.9,'#8a6248')}})},
@@ -69,20 +62,55 @@ function zBird(z,p,f,eye,C){const G=ZY,r=p==='walk',air=r&&(f===1||f===2),Y=G-(p
   z.g(()=>{if(air){z.c(ZX-1,Y-1,3,ZX-6,Y-8,2.4,C.w);z.c(ZX-6,Y-8,2.4,ZX-10,Y-11,1.4,C.t)}else{z.e(ZX-2.4,Y-.2,5.4,3.3,C.w,{rot:-.1});z.e(ZX-4.4,Y+1,3.2,1.8,C.t,{on:1});if(C.s)z.e(ZX+.8,Y-1.6,2.2,1.5,C.s,{on:1,flat:1})}});
   const x=ZX+5,y=Y-6+w;z.g(()=>z.p([[x+4,y-1.4],[x+8+C.k,y+1],[x+4,y+2.6]],C.k?'#5b566c':'#4a4658'));
   zEye(z,x+1,y-1,2,eye,C.e);if(!eye)z.d(x+1,y-1,1,1,'#ffffff');z.d(x-1,y+2,2,1,zBl)}
-/* 물개와 물범의 몸: 엎드려서 앞지느러미로 땅을 짚는다. 걸을 때는 배로 통통 튄다 */
+/* 알파카: 몸과 목과 얼굴이 한 덩어리 솜뭉치라 사이에 선이 없다. 둘레만 몽글몽글하고 속에는 털결을 조금 둔다. R이면 등에 탈 때의 자세 */
+function zAlp(z,p,f,eye,R=0){const G=ZY,r=p==='walk',W='#fffcf6',S='#ece2de',N='#dccfcd',LN='#8d7674',F={flat:1},sit=p==='sit',L=R?4:0,by=Math.round(G-(sit?8.6:14.6)-(r?[0,.8,0,.8][f]:0)),hx=ZX+10+L,hy=Math.round(by-(sit?16:15)+(r?[0,.6,0,.6][f]:f%2*.5)),lg=(x,q,c)=>{const a=r?Math.cos((f/4+q)*TAU)*3.4:0,u=r?Math.max(0,-Math.sin((f/4+q)*TAU))*2.4:0;z.c(x,by+4,3,x+a,G-3-u,2.4,c,F);z.e(x+a+.4,G-1.6-u,2.9,1.7,c===W?'#d9b99a':'#bf9f84',F)};
+  // 귀: 머리 양옆으로 쫑긋
+  z.g(()=>{for(const s of [-1,1]){z.e(hx+1+s*8,hy-5.6,3.6,2.1,W,{flat:1,rot:s*-.55});z.e(hx+1+s*8.2,hy-5.6,2.1,1,'#ffb9c0',{flat:1,rot:s*-.55})}},{line:LN});
+  if(!sit)z.g(()=>{lg(ZX-6-L*.6,.5,S);lg(ZX+9+L*.4,0,S)},{line:LN});
+  z.g(()=>{if(sit){z.e(ZX+8,G-1.6,3.4,1.7,'#d9b99a',F);z.e(ZX-1,G-1.6,3.4,1.7,'#d9b99a',F)}else{lg(ZX-10-L*.6,0,W);lg(ZX+5+L*.4,.5,W)}
+    const w=13+L*.6;z.e(ZX-1.4,by,w,8,W,F);for(let i=0;i<13;i++){const a=i/13*TAU;z.e(ZX-1.4+Math.cos(a)*(w-1.6),by+Math.sin(a)*5.6,3.3,3.3,W,F)}z.e(ZX-w-3.4,by-3+(f%2)*.5,3.2,3,W,F);
+    // 목과 머리
+    const nx=ZX+7+L*.8;z.c(nx,by-2,6.4,hx,hy+4,5.6,W,F);for(let i=0;i<4;i++){const u=i/3,X=nx+(hx-nx)*u,Y=by-3+(hy+5-by+3)*u;z.e(X-5.4+u*.4,Y,2.6,2.7,W,F);z.e(X+5.6-u*.6,Y+1.6,2.5,2.7,W,F)}
+    z.e(hx+1,hy,7.6,6.2,W,F);z.e(hx-5.4,hy+2.2,2.8,2.8,W,F);z.e(hx+7.4,hy+2.2,2.6,2.8,W,F);for(const [a,b,q] of [[-4.6,-4.4,3.1],[-.6,-6.8,3.3],[3.6,-6.6,3.1],[6.6,-4,2.9]])z.e(hx+a,hy+b,q,q,W,F);
+    // 아래쪽 그늘과 털결
+    for(const [a,b,q] of [[-10,6,4],[-3,7,5],[5,6.4,4]])z.d(ZX+a,by+b,q,1,S,1);
+    for(const [a,b] of [[-11,-2],[-5,-5],[-4,1],[-9,4],[2,-2],[3,4]]){z.d(ZX+a,by+b,1,1,N,1);z.d(ZX+a+1,by+b+1,2,1,N,1);z.d(ZX+a+3,by+b,1,1,N,1)}
+    for(const [a,b] of [[-3,10],[2,12]]){z.d(hx+a,hy+b,1,1,N,1);z.d(hx+a+1,hy+b+1,2,1,N,1);z.d(hx+a+3,hy+b,1,1,N,1)}},{line:LN});
+  zHd=[hx,hy,7.2,6.2];if(zGear&2)zMuff(z,hx,hy+8,13,1.7,7);
+  // 앞머리 결, 눈, 볼, 코와 입
+  z.d(hx-3,hy-4,1,1,N);z.d(hx-2,hy-3,2,1,N);z.d(hx,hy-4,2,1,N);z.d(hx+2,hy-3,2,1,N);z.d(hx+4,hy-4,1,1,N);
+  zEye(z,hx-3,hy-1,2,eye,'#2a2028');zEye(z,hx+4,hy-1,2,eye,'#2a2028');z.d(hx-5,hy+2,3,2,'#ffc0c4');z.d(hx+5,hy+2,3,2,'#ffc0c4');z.d(hx,hy+1,3,1,'#6a4a48');z.d(hx+1,hy+2,1,1,'#6a4a48');z.d(hx,hy+3,1,1,'#b08a84');z.d(hx+2,hy+3,1,1,'#b08a84')}
 Object.assign(ZF,{
-seal(z,p,f,eye){const G=ZY,r=p==='walk',b=r?[0,1.4,2,.6][f]:0,c='#77708a',d='#5c566e',up=p==='sit'?2:0,fl=r?[0,2,3,1][f]:0;
-  z.g(()=>{z.c(ZX-13,G-3-b*.4,2.4,ZX-19,G-5-b-(p==='sit'?2:0),1.7,d);z.c(ZX-13,G-2.4-b*.4,2.2,ZX-19.4,G-1.6-b*.3,1.6,d)});
-  z.g(()=>z.c(ZX+6,G-7-b,2.2,ZX+11+fl*.6,G-1.4,1.7,d));
-  z.g(()=>{z.c(ZX-13,G-3.4-b*.4,3,ZX-3,G-6.4-b,6.2,c);z.c(ZX-3,G-6.4-b,6.2,ZX+5,G-12-b-up,5.6,c);z.e(ZX-4,G-6-b,8.6,5.8,c);z.e(ZX+7,G-9-b-up,3,6,'#a59db4',{on:1,rot:.25})});
-  z.g(()=>{z.c(ZX+2,G-7-b,2.4,ZX+.6+fl,G-1.6,1.8,d);z.e(ZX+1.6+fl,G-1.2,3.4,1.2,d)});
-  zHead(z,{c,b:'#c9c2d4',hr:[7.8,6.8],mz:[4.4,3.2],mc:'#c9c2d4',ey:3,nw:2,ex:[-3,4],eyy:-1.2,ny:.8,ec:'#14101c',ear(z,x,y){for(const s of [-7,7.4])z.e(x+s,y-1.6,1.4,1.9,d)},
-    top(z,x,y){for(const j of [0,2]){z.d(x-3,y+4+j,2,1,'rgba(255,255,255,.7)');z.d(x+7,y+4+j,2,1,'rgba(255,255,255,.7)')}}},ZX+7.4,G-19-b-up+(r?0:f%2*.5),eye,f)},
-sealp(z,p,f,eye){const G=ZY,r=p==='walk',b=r?[0,1,1.8,.6][f]:0,c='#eef2f8',s='#a9b4c8',fl=r?[0,1,2,1][f]:0;
-  z.g(()=>{z.c(ZX-9,G-3.6-b*.3,1.8,ZX-14,G-6-b-(p==='sit'?1.4+f%2:0),1.7,'#cfd7e4');z.c(ZX-9,G-3-b*.3,1.8,ZX-14.4,G-2.4-b*.3,1.5,'#cfd7e4')});
-  z.g(()=>{z.c(ZX-8,G-3.6-b*.3,3,ZX-1,G-5.6-b*.6,5.2,c);z.e(ZX,G-5.6-b*.6,8,5.2,c);for(const [x,y,w] of [[-8,-7,2],[-4,-9,3],[-5,-5,2],[-1,-7,2],[-9,-4,1],[-2,-3,1]])z.d(ZX+x,G+y-b*.6,w,w>2?2:w,s,1)});
-  z.g(()=>{z.c(ZX+1,G-4-b*.5,1.7,ZX-.6+fl,G-1.4,1.4,'#d7deea')});
-  zHead(z,{c,b:'#ffffff',hr:[7.4,6.4],mz:[4,2.8],mc:'#ffffff',ey:3,nw:2,ex:[-3,4],eyy:-.8,ny:1,ec:'#1a1826',face(z,x,y){z.d(x-4,y-5,2,2,s,1);z.d(x-1,y-6,1,1,s,1);z.d(x+4,y-6,2,1,s,1)}},ZX+6,G-10.4-b-(p==='sit'?1:0)+(r?0:f%2*.5),eye,f)},
+alpaca(z,p,f,eye){zAlp(z,p,f,eye)},
+/* 물개: 꼬리에서 머리까지 한 줄로 매끈하게 이어진다. 등에는 물기 어린 빛, 배는 밝은 색 */
+seal(z,p,f,eye){const G=ZY,r=p==='walk',b=r?[0,1.4,2,.6][f]:0,c='#6f6a86',h='#8f8aa8',H='#b9b5cc',d='#534e68',w='#d4cfdd',F={flat:1},O={flat:1,on:1},up=p==='sit'?2:0,fl=r?[0,2,3,1][f]:0,n=r?0:f%2*.5,X=ZX+8,Y=Math.round(G-19.4-b-up+n);
+  z.g(()=>{z.c(ZX-14,G-3-b*.4,2,ZX-20,G-6.4-b-up*.6,1.7,d);z.c(ZX-14,G-2.4-b*.4,1.9,ZX-20.6,G-2-b*.3,1.5,d)});
+  z.g(()=>{z.c(ZX+7,G-7-b,2.4,ZX+11.6+fl*.6,G-1.6,1.6,d);z.e(ZX+13+fl*.6,G-1.1,2.6,1.1,d)});
+  z.g(()=>{const P=[[ZX-14,G-3-b*.4,2.6],[ZX-6,G-6-b,5.8],[ZX+1,G-8.4-b,6.6],[ZX+6,G-13-b-up*.6,5.6],[X,Y,7]];
+    for(let i=1;i<P.length;i++)z.c(...P[i-1],...P[i],c,F);
+    // 배와 가슴
+    z.c(ZX+7.4,G-14-b-up*.6,2.6,ZX+6,G-6-b,4,w,O);z.c(ZX+5,G-4-b,2.6,ZX-6,G-1.4-b,1.6,mix(w,c,.45),O);
+    // 등의 빛
+    z.c(ZX-11,G-5.6-b*.6,.9,ZX-4,G-10.4-b,1.3,h,O);z.c(ZX-4,G-10.4-b,1.3,ZX+.6,G-14.6-b-up*.5,1.2,h,O);z.d(ZX-6,G-10-b,3,1,H,1);z.d(ZX-2,G-12-b,1,1,H,1);
+    z.e(X-1.6,Y-4.2,4.6,2,h,O);z.d(X-4,Y-5,3,1,H,1);z.d(X,Y-5,1,1,H,1)});
+  // 앞지느러미
+  z.g(()=>{z.c(ZX+2.6,G-8-b,2.6,ZX+.6+fl,G-2,1.8,d);z.e(ZX+2+fl,G-1.3,3.8,1.3,d);z.d(ZX+1,G-8-b,1,3,c,1)});z.d(ZX+3+fl,G-2,1,1,c);z.d(ZX+1+fl,G-2,1,1,c);
+  zHd=[X,Y,7.4,6.8];if(zGear&2)zMuff(z,X-1.6,Y+7,12,1.8,7);
+  // 귀 하나, 주둥이, 큰 눈
+  z.d(X-5,Y,2,1,d);z.d(X-5,Y+1,1,2,d);z.g(()=>{z.e(X+1.4,Y+3.4,3,2.5,w,F);z.e(X+4.2,Y+3.4,2.8,2.5,w,F)},{bare:1});
+  zEye(z,X-2,Y-2,2,eye,'#14101c');zEye(z,X+5,Y-2,2,eye,'#14101c');z.d(X+2,Y+1,3,1,'#2a2434');z.d(X+3,Y+2,1,1,'#2a2434');z.d(X+3,Y+3,1,1,'#7d7590');z.d(X+2,Y+4,1,1,'#7d7590');z.d(X+4,Y+4,1,1,'#7d7590');for(const [a,q] of [[0,3],[6,3]])z.d(X+a,Y+q,1,1,'#8a829c');z.d(X-4,Y+2,2,1,zBl);z.d(X+6,Y+2,1,1,zBl)},
+/* 아기 물범: 새하얀 찹쌀떡. 목도 어깨도 없이 둥글고, 눈은 멀찍이 떨어진 까만 점 */
+sealp(z,p,f,eye){const G=ZY,r=p==='walk',q=r?[0,1,1.6,.4][f]:f%2*.5,u=r?[0,1.2,1.8,.6][f]:0,W='#ffffff',S='#f1e8e8',LN='#a8928f',F={flat:1},O={flat:1,on:1},y=G-8.6-u*.5;
+  z.g(()=>{const t=p==='sit'?1.4+f%2*.8:u*.6;z.c(ZX-11,G-3.4,2,ZX-16,G-5.6-t,1.6,W,F);z.c(ZX-11,G-3,2,ZX-16.6,G-2.2,1.5,W,F);z.d(ZX-15,G-3,2,1,S,1)},{line:LN});
+  z.g(()=>{z.e(ZX-3,G-6.6-u*.3,11,6.6+u*.3,W,F);z.e(ZX+3,y,10.4,8.6-q*.3,W,F);z.c(ZX-9,G-4,3.6,ZX-2,G-8-u*.4,6.6,W,F);z.e(ZX,G-.4,13,1.5,S,O);z.d(ZX-9,G-3,4,1,S,1)},{line:LN});
+  // 배 옆에 붙은 짧은 앞지느러미
+  z.g(()=>z.c(ZX-2.6,G-3.4,1.5,ZX-4.6-(r?f%2:0),G-1.6,1.3,W,F),{line:LN});z.d(ZX-3,G-5,3,1,W);
+  const x=ZX+4,Y=Math.round(y-.8+q*.4);zE1=[x-4,Y];if(zGear&2)zNeck(z,[[x-7,G-4],[x-1,G-1.8],[x+6.6,G-3]],1.15,[x-9.4,G-2.6]);
+  for(const a of [-5,5]){if(eye===1)z.d(x+a-1,Y+1,3,1,'#2a2028');else if(eye===2){z.d(x+a-1,Y+1,1,1,'#2a2028');z.d(x+a,Y,1,1,'#2a2028');z.d(x+a+1,Y+1,1,1,'#2a2028')}else{z.d(x+a,Y-1,2,3,'#1f1820');z.d(x+a,Y-1,1,1,'#ffffff')}}
+  z.d(x-3,Y-4,1,1,'#cbb8b4');z.d(x+4,Y-4,1,1,'#cbb8b4');
+  // 코와 ω 입
+  z.d(x,Y+1,3,1,'#5e4c50');z.d(x-1,Y+2,2,1,'#b9a5a4');z.d(x+2,Y+2,2,1,'#b9a5a4');z.d(x+1,Y+2,1,1,'#5e4c50');z.d(x,Y+3,1,1,'#d6c6c4');z.d(x+2,Y+3,1,1,'#d6c6c4');
+  z.d(x-7,Y+2,3,2,'#ffc6ca');z.d(x+6,Y+2,2,2,'#ffc6ca')},
 otter(z,p,f,eye){const G=ZY,r=p==='walk',c='#94664a',d='#73493a',b='#ecd6b8',H={c,b,hr:[6.6,5.6],mz:[4,2.8],mc:b,ey:2,nw:2,ex:[-2.4,4],cheek:1,ec:'#1f1418',ear(z,x,y){for(const s of [-5.6,5.8])z.e(x+s,y-3.6,1.6,1.6,d)}};
   if(p==='sit'){const w=zWag(f);z.g(()=>{z.c(ZX-3,G-2.6,2.6,ZX-10,G-2,2,c);z.c(ZX-10,G-2,2,ZX-14,G-3.4-w,1.3,c)});
     z.g(()=>{z.e(ZX+2.4,G-1.2,3.4,1.3,d);z.e(ZX-1,G-5.6,5.6,5.4,c);z.c(ZX,G-7,5,ZX+1.4,G-11,4,c);z.e(ZX+2.8,G-7,3,5,b,{on:1})});zHead(z,H,ZX+2,G-16+(f%2?.5:0),eye,f);
@@ -110,20 +138,20 @@ hedge(z,p,f,eye){const G=ZY,r=p==='walk',b=r?f%2*.6:f%2*.3,y=G-6-b,c='#86654f',d
 magpie(z,p,f,eye){zBird(z,p,f,eye,{c:'#34324a',b:'#ffffff',w:'#3f6fb8',t:'#2b3a6a',s:'#ffffff',L:11,k:0,e:'#0d0b14'})},
 crow(z,p,f,eye){zBird(z,p,f,eye,{c:'#3b3950',b:'#464460',w:'#4a4866',t:'#2f2d42',s:0,L:5,k:1,e:'#0d0b14'})}
 });
-Object.assign(ZGR,{mush:[[2.4,-11.4,8.4],[3.2,5.4,10,.9]],hedge:[[-1.6,-5.6,7.6]],magpie:[[-1,-4,7.6],[-2,5,8.4,1]],crow:[[-1,-4,7.6],[-2,5,8.4,1]]});
-Object.assign(ZQH,{panda:[.06,-.82,1],tiger:[.1,-.82,.94],cub:[.1,-.82,.94],eleph:[.1,-.9,.9],alpaca:[.12,-1.3,1],deer:[.12,-.84,.9],capy:[-.14,-.84,.8],seal:[.06,-.86,.94],sealp:[.06,-.86,.94],otter:[.06,-.86,.94],raccoon:[.08,-.84,.92],redp:[.08,-.84,.92]});
+Object.assign(ZGR,{sealp:[[4.6,-6,8.8]],mush:[[2.4,-11.4,8.4],[3.2,5.4,10,.9]],hedge:[[-1.6,-5.6,7.6]],magpie:[[-1,-4,7.6],[-2,5,8.4,1]],crow:[[-1,-4,7.6],[-2,5,8.4,1]]});
+Object.assign(ZQH,{panda:[.06,-.82,1],tiger:[.1,-.82,.94],cub:[.1,-.82,.94],eleph:[.1,-.9,.9],alpaca:[.06,-1.24,.96],deer:[.12,-.84,.9],capy:[-.14,-.84,.8],seal:[.06,-.86,.94],sealp:[.06,-.86,.94],otter:[.06,-.86,.94],raccoon:[.08,-.84,.92],redp:[.08,-.84,.92]});
 
 /* ---------- 종류와 우는 소리 ---------- */
 Object.assign(ZSND,{arf:()=>{zoTone('sawtooth',420,300,.13,0,.12,24);zoTone('sawtooth',440,290,.16,.2,.12,24)},kak:()=>{for(const a of [0,.11,.22])zoTone('square',980,760,.07,a,.05,60)},caw:()=>{zoTone('sawtooth',560,400,.22,0,.09,45);zoTone('sawtooth',540,360,.28,.3,.09,45)},roar:()=>zoTone('sawtooth',190,95,.65,0,.17,26),mrow:()=>{zoTone('triangle',420,560,.12,0,.14,20);zoTone('triangle',560,340,.24,.11,.13,20)},toot:()=>{zoTone('sawtooth',330,620,.16,0,.1);zoTone('sawtooth',620,560,.34,.15,.1,9)},hum:()=>{zoTone('sine',330,420,.2,0,.15);zoTone('sine',420,300,.34,.18,.14,6)},pop:()=>{zoTone('sine',420,980,.07,0,.14);zoTone('sine',620,1400,.08,.13,.11)}});
 Object.assign(ZK,{
   redp:['래서판다',0,0,140,'놀라면 두 발로 벌떡 서서 만세를 한다. 본인은 무서워 보이는 줄 안다.','squeak'],alpaca:['알파카',0,2,220,'온몸이 이불이다. 추운 날엔 다들 슬쩍 옆에 와서 선다.','hum'],deer:['사슴',0,2,230,'눈밭에 발자국을 또박또박 찍으며 걷는다. 뿔에 눈이 쌓여도 모른다.','hum'],
   crow:['까마귀',1,0,80,'사람 얼굴을 절대 잊지 않는다. 친해지면 반짝이는 걸 선물로 물어 온다.','caw'],tiger:['호랑이',1,2,280,'옛이야기에서 막 걸어 나왔다. 곶감 이야기만 나오면 귀가 눕는다.','roar'],cub:['아기 호랑이',1,0,150,'어흥 하고 울어 보지만 아직은 아흥이다. 제 꼬리를 쫓다가 자주 구른다.','mrow'],
-  seal:['물개',2,1,170,'앞지느러미로 손뼉을 짝짝 친다. 공만 보면 코에 올리고 싶어 한다.','arf'],sealp:['물범',2,0,120,'점박이 찹쌀떡. 배로 통통 튀면서 부지런히 따라온다.','arf'],otter:['수달',2,0,120,'제일 아끼는 조개를 늘 두 손에 쥐고 다닌다. 잘 때는 손을 잡아 줘야 한다.','squeak'],
-  mush:['버섯',3,0,90,'반딧불이를 구경하러 나왔다가 그대로 따라왔다. 비 오는 날 조금 자란다.','pop'],hedge:['고슴도치',3,0,80,'가시를 눕히면 생각보다 부드럽다. 부끄러우면 밤송이가 된다.','squeak'],raccoon:['너구리',3,0,110,'달밤이면 배를 통통 두드린다. 먹을 건 꼭 물에 씻어 먹는다.','grunt'],
+  seal:['물개',2,1,170,'앞지느러미로 손뼉을 짝짝 친다. 공만 보면 코에 올리고 싶어 한다.','arf'],sealp:['물범',2,0,120,'새하얀 찹쌀떡 같은 아기 물범. 배로 통통 튀면서 부지런히 따라온다.','arf'],otter:['수달',2,0,120,'제일 아끼는 조개를 늘 두 손에 쥐고 다닌다. 잘 때는 손을 잡아 줘야 한다.','squeak'],
+  mush:['버섯',3,0,90,'반딧불이를 구경하러 나왔다가 그대로 따라왔다. 비 오는 날 조금 자란다.','pop'],hedge:['고슴도치',3,0,80,'가시를 눕히면 생각보다 부드럽다. 부끄러우면 밤송이가 된다.','squeak'],raccoon:['라쿤',3,0,110,'까만 복면을 쓴 숲의 장난꾸러기. 솜사탕을 물에 씻었다가 한참을 찾은 적이 있다.','grunt'],
   panda:['판다',4,3,300,'나보다 훨씬 큰 솜뭉치. 하루의 절반은 먹고 나머지 절반은 구른다.','grunt'],magpie:['까치',4,0,70,'아침에 울면 반가운 손님이 온다. 꽁지가 길어서 돌아설 때 조심한다.','kak'],capy:['카피바라',4,1,150,'무슨 일이 있어도 괜찮다는 얼굴이다. 온천에 들어가면 나올 생각을 안 한다.','hum'],eleph:['아기 코끼리',4,1,200,'코를 어디에 써야 할지 아직 연습 중이다. 귀를 팔랑이면 바람이 솔솔 분다.','toot']});
-Object.assign(ZHD,{panda:[12],tiger:[9],cub:[5],redp:[5],raccoon:[5],capy:[6],eleph:[7],alpaca:[6],deer:[7],seal:[8],sealp:[7],otter:[3],mush:[0],hedge:[-1],magpie:[5],crow:[5]});
+Object.assign(ZHD,{panda:[12],tiger:[9],cub:[5],redp:[5],raccoon:[5],capy:[6],eleph:[7],alpaca:[11],deer:[7],seal:[8],sealp:[4],otter:[3],mush:[0],hedge:[-1],magpie:[5],crow:[5]});
 Object.assign(ZPER,{panda:155,tiger:130,cub:85,redp:90,raccoon:88,capy:110,eleph:120,alpaca:125,deer:120,seal:120,sealp:105,otter:80,mush:100,hedge:75,magpie:90,crow:95});
 Object.assign(ZHOP,{mush:7,magpie:5,crow:5,sealp:2,seal:2});
-Object.assign(ZMT,{panda:[1.3,34,4],tiger:[1.7,24,4],alpaca:[1.45,25,5],deer:[1.7,24,5]});
+Object.assign(ZMT,{panda:[1.3,34,4],tiger:[1.7,24,4],alpaca:[1.45,21,7],deer:[1.7,24,5]});
 /* 목이 긴 동물은 태울 때 몸을 조금 늘이고 고개를 앞으로 빼서, 탄 사람 얼굴을 가리지 않는다 */
-ZS.alpacaR={...ZS.alpaca,bl:16.4,hx:4};ZS.deerR={...ZS.deer,bl:16,hx:3.6};ZQH.alpacaR=ZQH.alpaca;ZQH.deerR=ZQH.deer;
+ZF.alpacaR=(z,p,f,eye)=>zAlp(z,p,f,eye,1);ZS.deerR={...ZS.deer,bl:16,hx:3.6};ZQH.alpacaR=ZQH.alpaca;ZQH.deerR=ZQH.deer;
