@@ -183,7 +183,7 @@ function zCat(z,x,y,eye,f,C){const F={flat:1},O={on:1,flat:1};x=Math.round(x);y=
   const M=C.k?'#c48a70':'#c9a9b6';z.d(x+1,y+3,2,1,'#f07f92');z.d(x,y+4,1,1,M);z.d(x+3,y+4,1,1,M);z.d(x+1,y+5,2,1,eye===2?'#f0909c':M);
   z.d(x-6,y+3,3,1,zBl);z.d(x+7,y+3,3,1,zBl);if(C.k){z.d(x-6,y+4,2,1,'#ffb7bf');z.d(x+8,y+4,2,1,'#ffb7bf')}for(const j of [0,2]){z.d(x-11,y+3+j,3,1,C.wh);z.d(x+12,y+3+j,3,1,C.wh)}}
 /* 고양이 꼬리: 물음표처럼 끝이 말린다. t 끝 색, k 줄무늬 */
-function zCatT(z,x,y,f,p,c,t,k){const w=zWag(f);z.g(()=>{const P=p==='sit'?[[x+1,y],[x-5,y-.6],[x-8,y-4],[x-6.4+w,y-7.6]]:[[x+2,y+1],[x-3,y-1.6],[x-4.4+w*.5,y-8],[x-1.4+w,y-11.4]];for(let i=1;i<4;i++)z.c(...P[i-1],1.8,...P[i],1.8,c);z.e(P[3][0],P[3][1],1.8,1.8,t,{flat:1});if(k){z.e((P[1][0]+P[2][0])/2,(P[1][1]+P[2][1])/2,1.9,.8,k,{on:1,flat:1});z.e(P[2][0],P[2][1]-1,1.9,.8,k,{on:1,flat:1})}})}
+function zCatT(z,x,y,f,p,c,t,k){const w=zWag(f);z.g(()=>{const P=p==='sit'?[[x+1,y],[x-5,y-.6],[x-8,y-4],[x-6.4+w,y-7.6]]:[[x+2,y+1],[x-3,y-1.6],[x-4.4+w*.5,y-8],[x-1.4+w,y-11.4]];for(let i=1;i<4;i++)z.c(...P[i-1],1.1,...P[i],1.1,c,{flat:1});z.e(P[3][0],P[3][1],1.25,1.25,t,{flat:1});if(k){z.e((P[1][0]+P[2][0])/2,(P[1][1]+P[2][1])/2,1.7,.8,k,{on:1,flat:1});z.e(P[2][0],P[2][1]-1,1.7,.8,k,{on:1,flat:1})}})}
 
 /* ---------- 작은 동물, 새, 캥거루, 이구아나 ---------- */
 const ZF={
