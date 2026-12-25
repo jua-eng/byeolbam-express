@@ -722,12 +722,12 @@ function render(t,dt){
   else if(r==='sea')seaBack(g,t);
   else if(r==='obs')oxBack(g,t);
   else{drawScene(g,L.k,RW,0,t);g.drawImage(platBg(L.k),0,0);g.drawImage(villageBg(L.k),0,0);villageWater(g,L.k,t);g.drawImage(trainSide(),-150,36);px(g,81,56,10,52,'#ffdf9b')}
-  const list=OB.filter(o=>o.act!=='friend'&&o.t!=='ghost'&&o.t!=='water'&&(o.y-50<cy+vh&&o.y+o.h>cy)).map(o=>({b:o.wall?0:['bath','cushion','pit','nol','mat','mgr','kelp','starmat'].includes(o.t)?1:o.t==='dtube'&&pierNear(o.tx,o.ty)?.6:o.y+o.h,f:()=>{
+  const list=OB.filter(o=>o.act!=='friend'&&o.t!=='ghost'&&o.t!=='water'&&(o.y-50<cy+vh&&o.y+o.h>cy)).map(o=>({b:o.wall?0:o.flat?1:['bath','cushion','pit','nol','mat','mgr','kelp','starmat'].includes(o.t)?1:o.t==='dtube'&&pierNear(o.tx,o.ty)?.6:o.y+o.h,f:()=>{
     if(o.t==='npc')return drawChar(g,sprite(COND),o.x+15,o.y+50,P.x<o.x?-1:1,t);
     if(o.t==='folk')return drawChar(g,sprite(VLOOK[o.k][o.i]),o.x+15,o.y+50,P.x<o.x?-1:1,t+o.i*900);
     if(o.hatch){px(g,o.x,o.y,24,78,'#24366b');px(g,o.x,o.y,24,1,GOLD);px(g,o.x,o.y,1,78,GOLD);px(g,o.x+23,o.y,1,78,GOLD);px(g,o.x+5,o.y+8,14,28,L.moving?'#8fa8d0':'#ffdf9b');px(g,o.x+18,o.y+46,2,8,GOLDL)}
     if(o.t==='door')return;
-    if(o.h<60&&!o.wall&&o.act!=='piano'&&o.t!=='mat'&&o.t!=='mgr'&&o.t!=='heap'&&!/^(wh[bfs]|ig|sl[wg])/.test(o.t)&&o.t!=='dtube'&&o.t!=='duck'&&!(o.t==='pit'&&o.k===4)&&r!=='sea')shade(g,o.x+o.w/2,o.y+o.h,o.w*.48);
+    if(o.h<60&&!o.wall&&!o.flat&&o.t!=='arcf'&&o.act!=='piano'&&o.t!=='mat'&&o.t!=='mgr'&&o.t!=='heap'&&!/^(wh[bfs]|ig|sl[wg])/.test(o.t)&&o.t!=='dtube'&&o.t!=='duck'&&!(o.t==='pit'&&o.k===4)&&r!=='sea')shade(g,o.x+o.w/2,o.y+o.h,o.w*.48);
     g.save();g.translate(o.x,o.y);DRAW[o.t]?.(g,o,t);g.restore();if(o.text)labels.push([o.text,o.x+o.w/2,o.y+10.5,7.5,'#ecd08e'])}}));
   for(const o of OB)if(NPCT[o.t]&&npcHeld(o))list.push({b:npcAt(o)[1]+.2,f:()=>npcFxDraw(g,o,t)});
   waterFloor(list,g);
