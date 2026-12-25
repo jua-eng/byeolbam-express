@@ -16,11 +16,11 @@ function bathFall(i){const n=F.name;bathIn(BATHX[i]??256,184);P.face=P.x<280?1:-
 {const base=ACT.bath;ACT.bath=o=>P.carry&&!P.carry.th?[[`${josa(carryN(),'을','를')} 온천에 던져 넣는다`,bathThrow]]:base(o)}
 /* 등에 업혀 있던 사람이 곧바로 탕에 있으면 던져진 것이다: 날아가는 모습을 누구 화면에서나 그린다 */
 const bfSeen=(pid,p)=>{bfLast[pid]={x:p.x,y:p.y,at:Date.now()}};
-function bfNow(pid){const n=Date.now(),a=bfLast[pid];if(a){delete bfLast[pid];if(n-a.at<450)bfOn[pid]={at:n,x:a.x,y:a.y}}const b=bfOn[pid];if(!b)return null;if(n-b.at<BFT)return b;delete bfOn[pid];b.end=1;return b}
+function bfNow(pid){const n=Date.now(),a=bfLast[pid];if(a){delete bfLast[pid];if(n-a.at<450)bfOn[pid]={at:n,x:a.x,y:a.y,h:a.h}}const b=bfOn[pid];if(!b)return null;if(n-b.at<BFT)return b;delete bfOn[pid];b.end=1;return b}
 function bigSplash(x,y,c){puff(x,y-4,'#ffffff',26);puff(x-10,y-2,c||'#bfeee6',18);puff(x+10,y-2,c||'#bfeee6',18);[0,.05,.12].forEach((q,i)=>bell(hz(-9+i*7),q,.09,.3));clack(.4);spl.push({x,y,at:performance.now()})}
 let spl=[];
 function bfDraw(g,sp,x,y,f,b){if(b.end){bigSplash(x,y,bbA()>.15?bbCol():'');if(Math.hypot(DK.x-x,DK.y-y)<70)duckGo(DK.x-x||1,DK.y-y,64,1);return}
-  const q=(Date.now()-b.at)/BFT,X=b.x+(x-b.x)*q,Y=b.y+(y-b.y)*q-Math.sin(q*Math.PI)*46;g.save();g.translate(Math.round(X),Math.round(Y-20));g.rotate(q*TAU*1.25*(x>b.x?1:-1));drawChar(g,sp,0,20,f,1,{noShadow:1});g.restore()}
+  const q=(Date.now()-b.at)/BFT,X=b.x+(x-b.x)*q,Y=b.y+(y-b.y)*q-Math.sin(q*Math.PI)*(b.h||46);g.save();g.translate(Math.round(X),Math.round(Y-20));g.rotate(q*TAU*1.25*(x>b.x?1:-1));drawChar(g,sp,0,20,f,1,{noShadow:1});g.restore()}
 /* 물에 떨어진 자리에 퍼지는 물결과 솟는 물기둥 */
 {const base=funDraw;funDraw=function(g,t,r){base(g,t,r);spl=spl.filter(s=>t-s.at<900);for(const s of spl){const q=(t-s.at)/900;g.lineWidth=1.5;for(const d of [0,.22]){const k=q-d;if(k<0)continue;g.strokeStyle=`rgba(255,255,255,${.8*(1-q)})`;g.beginPath();g.ellipse(s.x,s.y+3,8+k*44,3+k*12,0,0,TAU);g.stroke()}
   if(q<.45)for(let i=-4;i<=4;i++){const h=Math.sin(q/.45*Math.PI)*(30-Math.abs(i)*5);px(g,s.x+i*4,s.y-h,3,h,i%2?'rgba(255,255,255,.8)':'rgba(200,240,236,.8)')}}}}

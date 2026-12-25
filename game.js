@@ -786,6 +786,7 @@ function render(t,dt){
   if(!chatDraw('m',bub,mP.x,top(mP.y)-zoLift(G.pid),'#d9b56d')) if(emoText(me,G.mute))bub(emoText(me,G.mute),mP.x,top(mP.y)-zoLift(G.pid)-(showing(P.show)?52:P.fish?.up?26:0),'#d9b56d');
   eachF(c=>{if(!Fpos)return;const fP=fAt(),fe=em(fEmo);if(!chatDraw('f',bub,fP.x,top(fP.y)-zoLift(F.pid),c.col)) if(emoText(fe,F.p.mu))bub(emoText(fe,F.p.mu),fP.x,top(fP.y)-zoLift(F.pid)-(showing(fShow)?52:F.p.fi===4?26:0),c.col)});
   for(const q of npcSays())bub(q.t,q.x,top(q.y),'#8fd0a5');
+  for(const q of gdSays())bub(q.t,q.x,top(q.y),'#d9b56d');
   for(const q of ftSays())bub(q.t,q.x,top(q.y),'#8fae4a');
   playUI(m,X,Y,fs,cw,t);
   {const far=findF(()=>!(Fpos&&Fpos.x>cx-6&&Fpos.x<cx+vw+6&&Fpos.y>cy&&Fpos.y-46<cy+vh)&&awayTxt());far?withF(far,()=>awayUI()):awayUI(1)}

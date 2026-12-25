@@ -23,7 +23,10 @@ reHat('버섯 모자',shroom);
 /* 사슴뿔: 가지가 셋으로 갈라진 뿔과 보송한 귀 */
 const ANT_=['....oo.....','oo.occo....','cco.occo..o','occo.oco.oc','.occo.occoc','..occ.occco','...occoccd.','....occcdo.','.....occdo.','......ocdo.','......ocdo.','......occd.'];
 reHat('사슴뿔',g=>{const C={o:'#4a2c1c',c:'#b07c4c',d:'#8a5c38'};pair_(g,9,1,ANT_,C);for(const [x,y] of [[17,5],[12,4],[16,9]]){px(g,x,y,1,1,'#dcb482');px(g,49-x,y,1,1,'#dcb482')}
-  pair_(g,6,12,['.ooo....','occcoo..','ocppcco.','.ocpppco','..occpco','...ooooo'],{o:'#5a3420',c:'#b5794a',p:'#f3c9b0'});band(g,'#a86f42');px(g,23,11,3,2,'#6fae72');px(g,21,10,2,2,'#4a7a50');px(g,26,10,2,2,'#4a7a50');px(g,24,9,2,2,'#e2505f')});
+  pair_(g,6,12,['.ooo....','occcoo..','ocppcco.','.ocpppco','..occpco','...ooooo'],{o:'#5a3420',c:'#b5794a',p:'#f3c9b0'});
+  // 뿔 밑동과 귀 밑동을 머리띠까지 이어 내린다
+  const by=x=>Math.round(13+((x-24.5)/13.5)**2*7);for(const m of [0,1]){const X=x=>m?49-x:x;for(const [x,c] of [[15,C.o],[16,C.c],[17,C.c],[18,C.d],[19,C.o]])for(let y=13;y<=by(X(x))+1;y++)px(g,X(x),y,1,1,c);for(const [x,y0,c] of [[11,17,'#b5794a'],[12,16,'#b5794a'],[13,15,'#b5794a'],[14,16,'#5a3420'],[10,18,'#5a3420']])for(let y=y0;y<=by(X(x))+(x>10?1:-1);y++)px(g,X(x),y,1,1,c)}
+  band(g,'#a86f42');for(const m of [0,1])for(const [x,c] of [[15,C.o],[16,'#dcb482'],[17,C.c],[18,C.c],[19,C.o]]){const X=m?49-x:x;px(g,X,by(X)-1,1,2,c)}px(g,23,11,3,2,'#6fae72');px(g,21,10,2,2,'#4a7a50');px(g,26,10,2,2,'#4a7a50');px(g,24,9,2,2,'#e2505f')});
 /* 해군 모자: 둥근 천의 주름과 그늘, 금빛 닻, 뒤로 늘어뜨린 리본 */
 function sailorHat(g,rib='#2f4f8f',lace=0){const o='#5f6f94',s='#cfd8ea',W='#ffffff',d=mix(rib,'#0c1230',.5);
   [[17,5],[21,6],[25,7],[27,8],[27,9],[27,10],[25,11]].forEach(([w,y],j)=>{const x=25-(w+1)/2|0;px(g,x-1,y,w+2,1,o);px(g,x,y,w,1,W);px(g,x+w-3,y,3,1,s);if(j>3)px(g,x+3,y,w-6,1,j>5?s:'#eef2fa')});px(g,16,4,17,1,o);for(const x of [17,22,28,33])px(g,x,9,1,2,s);
