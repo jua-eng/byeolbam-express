@@ -50,5 +50,5 @@ SGP.echo={
 
 /* 돗자리 */
 DRAW.mat=(g,o)=>{for(let y=0;y<26;y++)for(let x=0;x<84;x+=1){if((x<1||x>82)&&(y<1||y>24))continue;px(g,x,y,1,1,(x>>3)%2^(y>>3)%2?'#fff4f0':((x>>3)%2?'#f28a9a':'#f6b0b8'))}px(g,0,25,84,1,'#c86a7a');px(g,37,5,13,9,'#a6764f');px(g,37,5,13,2,'#c69a63');px(g,39,1,1,5,'#8a5c3c');px(g,47,1,1,5,'#8a5c3c');px(g,39,1,9,1,'#8a5c3c');px(g,41,3,3,3,'#e8505f');px(g,45,3,2,3,'#f6cf5e');px(g,55,9,7,3,'#ffffff');icon(g,'hwajeon',55,4)};
-{const base=villageObjs;villageObjs=k=>{const a=base(k),O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,x,y,w,h,k,...e});if(k===4){O_('mat','꽃구경 돗자리','벚나무 아래에 깔아 둔 분홍 돗자리. 둘이 앉을 자리가 있다.',640,352,84,26,{act:'seat',soft:1,sx:658,sy:384,ly:370,win:1,two:704});}return a}}
+{const base=villageObjs;villageObjs=k=>{const a=base(k),O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,x,y,w,h,k,...e});if(k===4){O_('mat','꽃구경 돗자리','벚나무 아래에 깔아 둔 분홍 돗자리. 둘이 앉을 자리가 있다.',696,654,84,26,{act:'seat',soft:1,sx:714,sy:686,ly:672,win:1,two:760});}return a}}
 Object.assign(MC,{mat:'#f28a9a'});

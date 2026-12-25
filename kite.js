@@ -69,7 +69,7 @@ FRS.push((p,first)=>{const n=num(p.kj,0,1e9)|0,was=kiSeen.get(F.pid);if(n&&was!=
 
 /* ---------- 연 가게 ---------- */
 PT.kites='연 가게';XUI.kites=()=>kiShop();
-{const base=villageObjs;villageObjs=k=>{const a=base(k);if(k===4)a.push({t:'kites',n:'연 가게',d:'지붕 위에서 견본 연들이 바람을 타고 논다.',x:486,y:438,w:74,h:70,k,act:'kites',dep:14});return a}}
+{const base=villageObjs;villageObjs=k=>{const a=base(k);if(k===4)a.push({t:'kites',n:'연 가게',d:'지붕 위에서 견본 연들이 바람을 타고 논다.',x:520,y:602,w:74,h:70,k,act:'kites',dep:14});return a}}
 MC.kites='#8fc8f0';ACT.kites=o=>[['연을 구경한다',()=>open_('kites')],['살펴본다',tell(o.n,o.d,2)]];
 function kiShop(){if(panel?.t!=='kites')return;const B=$('pB'),g=el('div','zog');B.replaceChildren(el('p','sub','연을 들고 마을에 서면 바람을 타고 떠올라요. 달리면 더 높이 뜨고, F를 누르면 재주를 넘어요. 다른 마을에서도 날릴 수 있어요.'),g);
   for(const k in KITE){const [n,c,d]=KITE[k],e=el('article','zoc'),v=el('canvas'),t=el('div'),r=el('div','row'),own=G.items[k]||0;v.width=72;v.height=80;v.dataset.k=k;t.append(el('b','',n),el('p','sub',d+(own?` 가방에 ${own}개 있어요.`:'')));
