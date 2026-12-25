@@ -655,7 +655,7 @@ function step(dt){
     if(!dx&&!dy&&P.go){const g=P.go,ex=g.x-P.x,ey=g.y-P.y,d=Math.hypot(ex,ey);g.t+=dt;if(d<3&&g.pts.length>1){g.pts.shift();[g.x,g.y]=g.pts[0]}else if(d<3||g.t>30000||g.stuck>350){P.go=null;if(g.o){const o=OB.find(q=>q.n===g.o.n&&q.x===g.o.x)||OB.find(q=>q.act==='friend'&&q.c===g.o.c);if(o&&dist(o)<34)interact(o)}}else{dx=ex/d;dy=ey/d}}}
   if(P.sit?.tub){tubeMove(dx,dy,dt);dx=dy=0}
   if(P.sit?.bath){const q=P.sit;if(dx||dy){const n=Math.hypot(dx,dy),v=.038*dt,x=P.x,y=P.y;q.mv=1;if(Math.abs(dx)>.2)P.face=dx>0?1:-1;P.x=clamp(P.x+dx/n*v,167,393);P.y=clamp(P.y+dy/n*v,166,196);if((q.wv=(q.wv||0)+dt)>170&&(x!==P.x||y!==P.y)){q.wv=0;puff(P.x-P.face*12,P.y+2,'#e6fbf5',2)}
-      q.out=(dy>0&&P.y>=196||dy<0&&P.y<=166)&&!P.go?(q.out||0)+dt:0;if(q.out>700)standUp()}else q.out=0;dx=dy=0}
+      const ud=dy>0&&P.y>=196||dy<0&&P.y<=166,lr=dx>0&&P.x>=393?1:dx<0&&P.x<=167?-1:0;q.out=(ud||lr)&&!P.go?(q.out||0)+dt:0;if(q.out>700){const y=P.y;standUp();if(!ud){P.x=lr>0?432:128;P.y=y}}}else q.out=0;dx=dy=0}
   if(P.fish?.key){dx=dy=0;P.go=null}
   P.walk=!!(dx||dy);
   if(P.walk){standUp();P.fish=null;const run=(keys.has('run')||P.go)&&G.pep>4,v=.062*(P.carry?.85:ZO.get(G.pid)?.ride===3?ZMT[ZO.get(G.pid).k][0]:1)*(run&&keys.has('run')?1.8:run?1.25:1)*spdMul()*dt/(P.go?1:dx&&dy?1.414:1);if(keys.has('run'))G.pep=Math.max(0,G.pep-dt*.008);if(Math.abs(dx)>.2)P.face=dx>0?1:-1;
