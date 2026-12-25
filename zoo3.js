@@ -2,6 +2,11 @@
    얼굴은 가운데를 기준으로 좌우가 같다. 뛸 때는 몸이 눌렸다 늘어난다 */
 /* 산타모자: 뿔이나 꼭대기 끝에 바로 씌운다 */
 const zTip=(z,x,y,w)=>{if(zGear&1)zSanta(z,x,y,w)};
+/* 달의 산타모자: 위쪽 뾰족한 끝을 모자가 통째로 삼키게 비스듬히 씌운다. 털단은 달의 결을 가로지르고 고깔은 오른쪽으로 접혀 늘어진다. r은 달이 기운 만큼 */
+function zMoonHat(z,cx,cy,r){const C=Math.cos(r),S=Math.sin(r),p=(x,y)=>[cx+x*C-y*S,cy+x*S+y*C],L=(a,ra,b,rb,c,o)=>z.c(...p(...a),ra,...p(...b),rb,c,o);
+  z.g(()=>{z.p([p(-5,-11.4),p(-1,-15),p(4,-16.6),p(8,-15),p(7.4,-10.4),p(4.6,-7),p(1.4,-4.8)],ZRED);L([4,-13],3.4,[8.6,-13],2.6,ZRED,{flat:1});L([8.6,-13],2.6,[11.2,-9.6],1.7,ZRED,{flat:1});
+    L([-1,-13.4],1,[4.4,-15.2],1,'#f0666c',{on:1,flat:1});L([3.6,-7.6],1,[7.4,-10.8],1,'#b02238',{on:1,flat:1});L([7.4,-11],.8,[9.6,-8.8],.8,'#b02238',{on:1,flat:1})});
+  z.g(()=>L([-4.8,-11],1.9,[1.4,-4.9],1.9,ZWH),{line:'#a9a4c0'});z.g(()=>z.e(...p(11.6,-7.4),2.2,2.2,ZWH),{line:'#a9a4c0'})}
 const ZLUM={star:'#ffe58a',moon:'#ffeeb0',sun:'#ffb84a'}; // 밤에 둘레를 밝히는 색
 /* 얼굴: (x, y)는 두 눈 사이의 한가운데, d는 눈까지의 거리 */
 function zMini(z,x,y,d,eye,c,o={}){const h=o.h||3;for(const s of [0,1]){const X=s?x+d:x-d-1;if(eye===1)z.d(X-(s?0:1),y+1,3,1,c);else if(eye===2){z.d(X-(s?0:1),y+1,1,1,c);z.d(X+(s?1:0),y,1,1,c);z.d(X+(s?2:1),y+1,1,1,c)}else{z.d(X,y-1,2,h,c);z.d(X,y-1,1,1,'#ffffff')}
@@ -14,7 +19,7 @@ star(z,p,f,eye){const w=p==='walk',R_=13,sq=p==='sit'?.94:w&&(f===0||f===3)?.95:
 moon(z,p,f,eye){const w=p==='walk',R_=11,a=(w?[0,.12,0,-.12][f]:[0,.03,.05,.03][f])-.5,cx=ZX+1,cy=ZY-R_-.5,C=Math.cos(a),S=Math.sin(a);
   z.g(()=>{for(let j=-R_-1;j<=R_+1;j++)for(let i=-R_-1;i<=R_+1;i++){const u=i+.5,v=j+.5;if(u*u+v*v>R_*R_)continue;const X=u-C*8.6,Y=v-S*8.6;if(X*X+Y*Y<7.4*7.4)continue;const e=Math.hypot(u,v)/R_;z.d(cx+i,cy+j,1,1,e>.84&&(v>2||u<-7&&v>0)?'#d9b45e':v<-3&&e<.86?'#fffbe0':'#ffedA0'.toLowerCase())}
     for(const [i,j,q] of [[-6,-5,2],[-2,8,2],[-9,0,1]])z.d(cx+i,cy+j,q,q,'#e8cb78',1)},{line:'#8a6a3a'});
-  zMini(z,cx-4,Math.round(cy)+1,2,eye,'#4a3828',{m:'#b0604c'});zTip(z,cx+1.5,cy-7.4,9)},
+  zMini(z,cx-4,Math.round(cy)+1,2,eye,'#4a3828',{m:'#b0604c'});if(zGear&1)zMoonHat(z,cx,cy,a+.5)},
 sun(z,p,f,eye){const cx=ZX,cy=ZY-13,r=8.4;
   // 여덟 갈래 햇살: 긴 것과 짧은 것이 번갈아 늘었다 줄었다 한다
   z.g(()=>{for(let i=0;i<8;i++){const a=-Math.PI/2+i*TAU/8,l=i%2===f%2?13:11.2;z.p([[cx+Math.cos(a-.3)*7,cy+Math.sin(a-.3)*7],[cx+Math.cos(a-.09)*l,cy+Math.sin(a-.09)*l],[cx+Math.cos(a+.09)*l,cy+Math.sin(a+.09)*l],[cx+Math.cos(a+.3)*7,cy+Math.sin(a+.3)*7]],i%2?'#ffb23e':'#ff9a34')}},{line:'#a8501e'});
