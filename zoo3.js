@@ -38,4 +38,4 @@ Object.assign(ZK,{
 Object.assign(ZHD,{star:[0],moon:[-3],sun:[0],slime:[0]});
 Object.assign(ZPER,{star:105,moon:125,sun:105,slime:110});Object.assign(ZHOP,{star:8,moon:6,sun:6,slime:9});
 /* 별, 달, 햇님은 밤에 은은하게 빛난다. 밝기는 자리와 상관없이 천천히 변하고, 불빛은 뛰는 높이를 따라간다 */
-{const base=festSky;festSky=function(g,r){base(g,r);if(r==='sea')return;const t=performance.now();for(const Z of ZO.values()){const c=ZLUM[Z.k];if(!c||Z.room!==G.room||!Z.o||Z.fx)continue;const up=Z.ride?46:Z.bath?6:12,x=Z.ride?Z.o.x:Z.x,y=(Z.ride?Z.o.y:Z.y)-up-(Z.ride||Z.bath?0:Z.lz||0);glow(g,Math.round(x),Math.round(y),26,c,(Z.bath?.08:.15)+Math.sin(t/900)*.02)}}}
+{const base=festSky;festSky=function(g,r){base(g,r);if(r==='sea')return;const t=performance.now();for(const Z of ZO.values()){const c=ZLUM[Z.k];if(!c||Z.room!==G.room||!Z.o||Z.fx)continue;const up=Z.ride?46:Z.bath?6:12,rk_=Z.ride?zoRock(Z.o,t):[0,0],x=(Z.ride?Z.o.x:Z.x)+rk_[0],y=(Z.ride?Z.o.y:Z.y)+rk_[1]-up-(Z.ride||Z.bath?0:Z.lz||0);glow(g,Math.round(x),Math.round(y),26,c,(Z.bath?.08:.15)+Math.sin(t/900)*.02)}}}
