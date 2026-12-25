@@ -1,5 +1,5 @@
 /* ===== 고래 분수(바다마을): 고래 등의 물기둥 여섯 개를 타고 오르내린다. 동기화는 ride.js, 노는 방법은 thrill.js와 같이 쓴다 ===== */
-const WHX=575,WHC=552,WHR=98,WHB=562; // 가운데, 몸통 중심 높이, 반폭, 물에 잠기는 높이
+const WHX=745,WHC=552,WHR=98,WHB=562; // 가운데, 몸통 중심 높이, 반폭, 물에 잠기는 높이
 const whTop=u=>Math.round(WHC-34*Math.cbrt(Math.max(0,1-Math.abs(u/WHR)**3))),whPh=(i,s)=>s.a+(i%2)*Math.PI,whH=(i,s)=>s.w*48*(1-Math.cos(whPh(i,s)))/2;
 RIDES.wh={k:2,n:'고래 분수',x:WHX,y:540,max:1,K:.045,om:3,up:[.19,.1,-.07],low:.12,st:.34,by:.22,out:-121,hi:.86,verb:'꾹 누르기',cam:[WHX,506],vh:206,
   pos(i,s){const u=Math.round((i-2.5)*24),h=whH(i,s);return{x:WHX+u,y:whTop(u)+3-h,f:u<0?1:-1,h,u}},
@@ -34,7 +34,7 @@ RIDES.wh.draw=(g,sp,i,f,t)=>{const p=RIDES.wh.pos(i,rdAt('wh'));drawChar(g,sp,p.
 /* 물가의 안내판과 고래까지 이어지는 동그란 부표 */
 DRAW.whs=(g,o,t)=>{px(g,5,12,3,18,'#7a5136');px(g,18,12,3,18,'#7a5136');px(g,-2,-6,30,21,'#5b3a26');px(g,-1,-5,28,19,'#c69a63');px(g,-1,-5,28,1,'#e8c48e');px(g,1,-3,24,15,'#dff2fb');rowsAt(g,3,-2,['......w.w...','.......w....','.D....www...','DDD.BBBBBB..','.DBBBBBBBBB.','..BBBBBBBkBB','..wBBBBBBBBB','...wwwwwwww.','....wwwwww..'],{B:'#5a9fd4',D:'#3f7fb8',w:'#8fd0f0',k:'#1d2a44'});px(g,3,9,20,1,'#4f8fb8');
   for(let i=0;i<4;i++){const X=13+(i%2?5:-5),Y=48+i*22+Math.round(Math.sin(t/600+i*1.3));px(g,X-11,Y+4,22,1,'rgba(255,255,255,.7)');ovl(g,X,Y+2,9,4,'#a83c44');ovl(g,X,Y,9,4,i%2?'#ffffff':'#f0606a');ovl(g,X,Y,4,1,i%2?'#f0606a':'#ffffff')}};
-{const base=villageObjs;villageObjs=k=>{const a=base(k),O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,x,y,w,h,k,...e});if(k===2){O_('whs','고래 분수 타는 곳','바다 위 고래 분수를 타러 가는 안내판.',562,392,26,30,{act:'rdwh',dep:8});O_('whb','고래 분수','',WHX-126,496,252,44,{soft:1,to:'whs'});O_('whf','고래 분수','',WHX-126,496,252,44.5,{soft:1,nohit:1})}return a}}
+{const base=villageObjs;villageObjs=k=>{const a=base(k),O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,x,y,w,h,k,...e});if(k===2){O_('whs','고래 분수 타는 곳','바다 위 고래 분수를 타러 가는 안내판.',732,392,26,30,{act:'rdwh',dep:8});O_('whb','고래 분수','',WHX-126,496,252,44,{soft:1,to:'whs'});O_('whf','고래 분수','',WHX-126,496,252,44.5,{soft:1,nohit:1})}return a}}
 Object.assign(MC,{whs:'#8fd0f0',whb:'#5a9fd4',whf:'#5a9fd4'});
 
 /* ---------- 튜브가 나무다리 밑으로 지나갈 때 ---------- 다리를 튜브 위에 한 번 더 그린다 */

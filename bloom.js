@@ -1,7 +1,7 @@
 /* ===== 벚꽃마을 아래쪽 공원: 얼굴 구멍 포토존, 휘날리는 꽃잎 ===== */
 const PHB=510,PHY=PHB-16,PHG=35,PHS=[
-  {n:'곰과 꿀벌 포토존',x:248,a:['bear','bee']},
-  {n:'봄 소풍 포토존',x:392,a:['bunny','cat','dog','panda']},
+  {n:'곰과 꿀벌 포토존',x:252,a:['bear','bee']},
+  {n:'봄 소풍 포토존',x:440,a:['bunny','cat','dog','panda']},
   {n:'숲속 친구들 포토존',x:12,a:['fox','chick','sheep','frog','racc','bear2']}].map((q,i)=>({...q,i,w:q.a.length*PHG+12,s:q.a.map((_,j)=>q.x+6+PHG*j+(PHG>>1))}));
 const phOf=(x,y)=>G.room==='st'&&line().k===4&&Math.abs(y-PHY)<3?PHS.find(b=>b.s.some(s=>Math.abs(s-x)<4)):null,phAt=(x,y)=>!!phOf(x,y);
 const PHC={bear:['#b07a48','#e6c090','#6a4326'],bear2:['#f4efe8','#ffffff','#9a8f9c'],bee:['#f6c83e','#fff0b0','#6a4a1c'],bunny:['#fbe9ee','#ffffff','#b98598'],cat:['#8d8a9c','#e9e6f0','#4a4658'],dog:['#e3a860','#fff0d8','#80522a'],panda:['#ffffff','#ffffff','#3a3644'],fox:['#e8803c','#fff0e0','#8a4018'],chick:['#ffe066','#fff6c0','#b08424'],sheep:['#ffffff','#fff6ee','#a79ab4'],frog:['#86c45c','#e0f4b8','#3f7030'],racc:['#9a90a0','#efe8ee','#4a4252']};
@@ -65,5 +65,5 @@ function petalAir(g,t){const s=t/1000,w=lo.width+40,h=lo.height+30,G_=gust(s),dt
     if(z>1.4){px(g,x,y+1,f%2?5:3,f%2?2:4,c);px(g,x+1,y,f%2?3:2,1,'#ffffff');return}const d='rgba(196,92,128,.55)';if(f===0){px(g,x,y,3,2,c);px(g,x,y+2,2,1,d)}else if(f===1){px(g,x,y,2,3,c);px(g,x+2,y+1,1,2,d)}else if(f===2){px(g,x,y,3,1,c);px(g,x+1,y+1,2,1,d)}else{px(g,x,y,2,2,c);px(g,x+1,y+2,1,1,d)}};
   const n=Math.round(w*h/1150);for(let i=1;i<=n;i++)one(i,1);for(let i=0;i<Math.round(n*.9*Math.min(1,G_));i++)one(200+i,1.25);for(let i=0;i<5;i++)one(500+i,1.7);
   // 빙글이가 빨라지면 꽃잎이 회오리로 솟는다
-  if(spin>2)for(let i=0;i<Math.round(spin*9);i++){const q=(s*(.35+i%5*.05)+i*.137)%1,A=s*spin*.8+i*2.4,R_=24+q*38;px(g,630+Math.cos(A)*R_,508+4-q*86+Math.sin(A)*R_*.3,i%3?3:2,2,PTC[i%5])}}
+  if(spin>2)for(let i=0;i<Math.round(spin*9);i++){const q=(s*(.35+i%5*.05)+i*.137)%1,A=s*spin*.8+i*2.4,R_=24+q*38;px(g,MGX+Math.cos(A)*R_,508+4-q*86+Math.sin(A)*R_*.3,i%3?3:2,2,PTC[i%5])}}
 {const base=funDraw;funDraw=function(g,t,r){base(g,t,r);if(r==='st'&&line().k===4)petalAir(g,t)}}

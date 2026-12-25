@@ -46,7 +46,7 @@ function eggCrack(me){if(P.hold?.k!=='egg'||!playable()||!G.items.egg)return;con
   if(c){if(Math.abs(c.x-P.x)>3)P.face=c.x>P.x?1:-1;eggFx(c.x,c.y-44);myEg=[myEg[0]+1,c.f?fOf(c.f).pid:'',Math.round(c.x),Math.round(c.y)];if(c.q)gSay(c.q,pick(['아얏! 내 머리!','톡 소리 났어!','달걀 냄새다…']),2000);else if(c.o)npcSay(c.o,pick(['“아야! 손님, 제 머리는 그릇이 아닙니다.”','“허허, 잘 깨지는군요.”']));if(c.f){setFocus(c.f);withF(c.f,()=>friendUp(1))}log(`${aimName(c)} 머리에 구운달걀을 톡 깼다! 이제 Q로 먹자.`)}
   else{eggFx(P.x,P.y-44);myEg=[myEg[0]+1,G.pid,Math.round(P.x),Math.round(P.y)];emote('egg1');log('내 머리에 구운달걀을 톡 깼다. 이제 Q로 먹자.')}save();pushPresence(1);renderUI()}
 PUBS.push(()=>({eg:myEg[0]?myEg:null}));
-FRS.push((p,first)=>{const e=Array.isArray(p.eg)?p.eg:[0],n=num(e[0],0,1e9),was=egSeen.get(F.pid)||0;egSeen.set(F.pid,n);if(first||n<=was||F.room!==G.room)return;const me=e[1]===G.pid;eggFx(me?P.x:num(e[2],0,720,F.x),(me?P.y:num(e[3],90,640,F.y))-44);if(me){const nm=F.name;log(`${josa(nm,'이','가')} 내 머리에 구운달걀을 깼다!`);emote('egg2')}});
+FRS.push((p,first)=>{const e=Array.isArray(p.eg)?p.eg:[0],n=num(e[0],0,1e9),was=egSeen.get(F.pid)||0;egSeen.set(F.pid,n);if(first||n<=was||F.room!==G.room)return;const me=e[1]===G.pid;eggFx(me?P.x:num(e[2],0,960,F.x),(me?P.y:num(e[3],90,640,F.y))-44);if(me){const nm=F.name;log(`${josa(nm,'이','가')} 내 머리에 구운달걀을 깼다!`);emote('egg2')}});
 
 /* 미니 오리: 탕 안에서 몸으로 밀면 물 위를 떠다닌다. 가장 나중에 민 사람의 것을 모두가 따른다 */
 const DK={n:0,x:226,y:178,vx:0,vy:0,f:1,at:0},duckO=O('duck','미니 오리','탕에 떠 있는 손바닥만 한 고무 오리. 물속에서 몸으로 밀면 둥실둥실 떠간다.',DK.x-8,DK.y-10,16,13,{act:'duck',soft:1});FIX.onsen.push(duckO);

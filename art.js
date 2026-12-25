@@ -292,7 +292,7 @@ function trainSide(){
 const platC={};
 function platBg(k){ // k: 0~3 역, 'sub' 지하철 승강장. 위쪽은 비워 두고 바닥만
   if(platC[k])return platC[k];
-  const W=720,PH=k==='sub'?RH:200,c=mkc(W,PH),g=c.getContext('2d'),r=rng(k==='sub'?9:k+1);
+  const W=k==='sub'?720:960,PH=k==='sub'?RH:200,c=mkc(W,PH),g=c.getContext('2d'),r=rng(k==='sub'?9:k+1);
   if(k==='sub'){
     px(g,0,0,W,128,'#1c2236');
     for(let y=14;y<96;y+=7)for(let x=(y/7%2)*7;x<W;x+=14)px(g,x,y,13,6,r()<.08?'#c9bfa4':r()<.5?'#d8cfb6':'#e0d8c1');
@@ -306,7 +306,7 @@ function platBg(k){ // k: 0~3 역, 'sub' 지하철 승강장. 위쪽은 비워 �
   const F={sub:['#8d8a94','#7c7985','#6a6773'],0:['#e9edf6','#d3daea','#b6c0d8'],1:['#6b5a72','#5d4d65','#4b3e55'],2:['#e2bd8f','#d5ab7b','#bd9267'],3:['#4d6b5a','#42604f','#355042'],4:['#e6d3cc','#d9c0ba','#bd9f9c']}[k];
   px(g,0,128,W,PH-128,F[0]);
   for(let y=134;y<PH;y+=11)for(let x=(y%2)*14;x<W;x+=28){px(g,x,y,28,1,F[2]);px(g,x,y,1,11,F[2]);if(r()<.35)px(g,x+1,y+1,27,10,F[1])}
-  for(let i=0;i<420;i++)px(g,r()*W,130+r()*(PH-132),2,1,r()<.5?F[1]:F[2]);
+  for(let i=0;i<(k==='sub'?420:560);i++)px(g,r()*W,130+r()*(PH-132),2,1,r()<.5?F[1]:F[2]);
   px(g,0,126,W,3,mix(F[0],'#ffffff',.4));px(g,0,129,W,2,mix(F[2],'#000000',.3));
   for(let x=0;x<W;x+=22)px(g,x,133,15,2,k==='sub'?'#e0b545':'#f7f3e6');
   if(k===0)for(let i=0;i<40;i++)px(g,r()*W,140+r()*56,8+r()*16,2,'#ffffff');

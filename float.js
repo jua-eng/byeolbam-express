@@ -30,17 +30,17 @@ function bfDraw(g,sp,x,y,f,b){if(b.end){bigSplash(x,y,bbA()>.15?bbCol():'');if(M
    타는 사람은 P.sit.tub에 튜브 주인의 pid를 둔다. 누가 타고 있으면 튜브는 탄 사람을 따라간다 */
 ITEMS.dtube=['오리 튜브','온천이나 바다에 띄우고 탄다'];PRICE.dtube=10;MC.dtube='#ffd75e';
 ICON.dtube=['...yyy..','...ykyoo','...yyy..','.yyyyyy.','yyOkkOyy','yOkkkkOy','yyOOOOyy','.yyyyyy.'];
-const SEAR=[22,698,444,622],TBR=[184,376,168,186];
-const onSea=(x,y)=>line().k===2&&!line().moving&&y>432&&x>4&&x<SUBW-4&&!onPier(x,y);
+const SEAR=[22,938,444,622],TBR=[184,376,168,186];
+const onSea=(x,y)=>line().k===2&&!line().moving&&y>432&&x>4&&x<VW-4&&!onPier(x,y);
 /* 튜브가 떠 있을 수 있는 자리 */
-const tubeOk=(x,y)=>G.room==='onsen'?x>=TBR[0]&&x<=TBR[1]&&y>=TBR[2]&&y<=TBR[3]:x>=SEAR[0]&&x<=SEAR[1]&&y>=SEAR[2]&&y<=SEAR[3]&&!(x>DECK[0]-26&&x<DECK[0]+DECK[2]+26&&y>DECK[1]-10)&&!(x>250&&x<372&&y>486)&&!(x>446&&y>484); // 끝의 둘은 잠수 가게 뒤와 고래 분수 자리
+const tubeOk=(x,y)=>G.room==='onsen'?x>=TBR[0]&&x<=TBR[1]&&y>=TBR[2]&&y<=TBR[3]:x>=SEAR[0]&&x<=SEAR[1]&&y>=SEAR[2]&&y<=SEAR[3]&&!(x>DECK[0]-26&&x<DECK[0]+DECK[2]+26&&y>DECK[1]-10)&&!(x>250&&x<372&&y>486)&&!(x>WHX-129&&x<WHX+129&&y>484); // 끝의 둘은 잠수 가게 뒤와 고래 분수 자리
 const around=(x,y,ok,R_=360)=>{if(ok(x,y))return[x,y];for(let r=4;r<R_;r+=4)for(let i=0;i<32;i++){const a=i/32*TAU,X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r;if(ok(X,Y))return[X,Y]}return null};
 /* 내려설 뭍: 내린 뒤에도 튜브에 손이 닿는 물가여야 한다 */
-const landAt=(x,y)=>around(x,y,(a,b)=>a>16&&a<SUBW-16&&b>140&&b<SEAR[3]&&!solid(a,b)&&(b<424||onPier(a,b))&&!!around(a,b,tubeOk,45));
+const landAt=(x,y)=>around(x,y,(a,b)=>a>16&&a<VW-16&&b>140&&b<SEAR[3]&&!solid(a,b)&&(b<424||onPier(a,b))&&!!around(a,b,tubeOk,45));
 const tubeOf=q=>typeof q?.tu==='string'?q.tu.slice(0,16):'';
 /* 지금 이 방에 떠 있는 튜브들 */
 function tubeList(){const L=[],here_=(r,v)=>r===G.room&&(r!=='st'||v===line().v);if(G.tube&&here_(G.tube.r,G.tube.v))L.push({by:G.pid,name:G.name,...G.tube});
-  eachF(()=>{const b=F.p.tb;if(!Array.isArray(b)||!here_(b[0],num(b[1],-9,9e9)))return;L.push({by:F.pid,name:F.name,r:b[0],x:num(b[2],0,SUBW,280),y:num(b[3],0,700,180),f:b[4]<0?-1:1})});return L}
+  eachF(()=>{const b=F.p.tb;if(!Array.isArray(b)||!here_(b[0],num(b[1],-9,9e9)))return;L.push({by:F.pid,name:F.name,r:b[0],x:num(b[2],0,VW,280),y:num(b[3],0,700,180),f:b[4]<0?-1:1})});return L}
 const tubeRider=by=>P.sit?.tub===by?G.name:(c=>c?fOf(c).name:'')(findF(()=>here()&&F.p.st===1&&tubeOf(F.p)===by));
 const tubeNm=q=>q.by===G.pid?'내 오리 튜브':`${q.name}의 오리 튜브`;
 const tubeOb=q=>O('dtube',tubeNm(q),'커다란 오리 튜브가 물 위에 둥실둥실 떠 있다.',Math.round(q.x)-22,Math.round(q.y)-16,44,24,{act:'dtube',soft:1,by:q.by,f:q.f,tx:q.x,ty:q.y,rch:P.carry?-99:36});
@@ -73,7 +73,7 @@ function tubeRow(){const d=el('div','it');d.innerHTML=iconSvg('dtube');d.append(
 let tubeN='';
 STEPS.push(()=>{const T=G.tube,n=Date.now();if(T){if(T.r==='st'&&(line().moving||line().v!==T.v))tubeBack('역을 떠나기 전에 오리 튜브를 챙겨 가방에 넣었다.');
     else if(P.sit?.tub===G.pid)Object.assign(T,{x:Math.round(P.x),y:Math.round(P.y),f:P.face});
-    else{const c=findF(()=>F.room===T.r&&F.p.st===1&&tubeOf(F.p)===G.pid);if(c)Object.assign(T,{x:num(fOf(c).x,0,SUBW,T.x),y:num(fOf(c).y,0,700,T.y),f:fOf(c).f<0?-1:1})}}
+    else{const c=findF(()=>F.room===T.r&&F.p.st===1&&tubeOf(F.p)===G.pid);if(c)Object.assign(T,{x:num(fOf(c).x,0,VW,T.x),y:num(fOf(c).y,0,700,T.y),f:fOf(c).f<0?-1:1})}}
   const s=P.sit;if(s?.tub&&s.tub!==G.pid&&s.tub!==SWM){const c=byPid(s.tub),q=c&&withF(c,()=>Array.isArray(F.p.tb)&&F.p.tb[0]===G.room);if(q)s.seen=n;else if(n-s.seen>900)return tubeOff(c?'주인이 튜브를 회수했다! 풍덩!':'튜브 주인이 떠나서 물에 풍덩 빠졌다.');}
   // 두 사람이 동시에 올라탔으면 한 사람만 남는다
   if(s?.tub&&s.tub!==SWM&&n-s.at<4000){const c=findF(()=>here()&&F.p.st===1&&tubeOf(F.p)===s.tub&&F.pid<G.pid);if(c)return tubeOff(`${josa(fOf(c).name,'이','가')} 먼저 올라탔다. 풍덩!`)}

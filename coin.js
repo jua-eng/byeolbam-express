@@ -67,7 +67,7 @@ function cotPuff(g,x,y,r,i,t=0){const [,c,l,d]=COTF[i];if(r<1.5)return;const P_=
 function cotHeld(g,x,y,f,h,look){const [i,big]=COTN[h.k],n=h.n||0,eat=Date.now()-(h.at||0)<SIP,X=Math.round(x)+f*(eat?10:17),Y=Math.round(y)-(eat?21:26),r=(big?12:8)*[1,.8,.58,.3][n];for(let j=0;j<14;j++)px(g,x+f*(eat?9:12)+f*j*.3,y-10-j,2,1,j%4?'#fff6e6':'#e0b8a0');cotPuff(g,X,Y-(big?6:2),r,i);px(g,x+f*(eat?9:12)-1,y-12,4,4,SKINS[look.s]?.[1]||'#ffe3d0')}
 
 /* 기계 */
-{const base=villageObjs;villageObjs=k=>{const a=base(k);if(k===4)a.push({t:'cotm',n:'솜사탕 기계',d:'설탕을 넣고 막대를 빙글빙글 돌리면 솜사탕이 감긴다.',x:392,y:306,w:46,h:60,k,act:'cotm',dep:12});return a}}
+{const base=villageObjs;villageObjs=k=>{const a=base(k);if(k===4)a.push({t:'cotm',n:'솜사탕 기계',d:'설탕을 넣고 막대를 빙글빙글 돌리면 솜사탕이 감긴다.',x:424,y:342,w:46,h:60,k,act:'cotm',dep:12});return a}}
 MC.cotm='#ffb0cc';
 DRAW.cotm=(g,o,t)=>{const p=(x,y,w,h,c)=>px(g,x,y,w,h,c);for(let j=0;j<9;j++)for(let i=0;i<6;i++){const a=1+i*7.4-j*.0;p(a,j+(j<2?0:0),8,1,i%2?'#ffffff':'#ff8fb4')}p(1,0,44,1,'#ffd0e0');for(let i=0;i<6;i++)p(2+i*7.4,9,6,2,i%2?'#f0e4ec':'#e8709c');p(0,8,46,1,'#d05a88');for(const x of [3,41]){p(x,10,2,26,'#e8c8a0');p(x,10,1,26,'#fff0d8')}
   p(4,34,38,20,'#ffb4cc');p(4,34,38,2,'#ffe0ea');p(4,50,38,4,'#e07ea6');p(8,38,30,10,'#fff6f0');cotPuff(g,15,42,3,0);cotPuff(g,23,42,3,1);cotPuff(g,31,42,3,2);for(const x of [9,33]){ovl(g,x+2,55,4,4,'#6a4a5c');ovl(g,x+2,55,2,2,'#d8b8c8')}

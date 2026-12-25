@@ -8,7 +8,7 @@ function seaThrow(){const c=P.carry,p=c&&!c.th&&seaSpot();if(!p)return;const nm=
   else{if(!withF(carryC(),carryF))return;c.i=999+Math.round(p[0]/4)*200+Math.round(p[1]/4);c.th=Date.now();setFocus(carryC());withF(carryC(),()=>friendUp(1))}
   P.face=p[0]>P.x?1:-1;bell(hz(14),0,.09,.25);bell(hz(4),.3,.09,.4);log(`${josa(nm,'을','를')} 바다에 휙 던졌다! 풍덩!`);save();pushPresence(1);renderUI()}
 /* 내가 던져졌을 때. v는 자리를 네 칸 단위로 묶은 수 */
-function seaFall(v){const p=around(clamp((v/200|0)*4,0,SUBW),v%200*4,tubeOk)||[560,470],n=F.name;P.lie=P.fish=P.go=null;P.hold&&!P.hold.n&&(P.hold=null);keys.clear();P.sit={o:'바다',at:Date.now(),tub:SWM,room:G.room,seen:Date.now()};[P.x,P.y]=p;P.tvx=P.tvy=0;G.warm=Math.max(20,G.warm-4);
+function seaFall(v){const p=around(clamp((v/200|0)*4,0,VW),v%200*4,tubeOk)||[560,470],n=F.name;P.lie=P.fish=P.go=null;P.hold&&!P.hold.n&&(P.hold=null);keys.clear();P.sit={o:'바다',at:Date.now(),tub:SWM,room:G.room,seen:Date.now()};[P.x,P.y]=p;P.tvx=P.tvy=0;G.warm=Math.max(20,G.warm-4);
   log(`${josa(n,'이','가')} 바다에 던졌다! 풍덩! 헤엄치다가 E를 누르면 뭍으로 올라간다.`);toast(`${josa(n,'이','가')} 바다에 던졌어요! E로 올라와요`);setTimeout(()=>{if(on&&swimMe())emote('splash')},BFT);save();pushPresence(1);renderUI()}
 {const base=tubeOff;tubeOff=function(why){return base(swimMe()?why||'뭍으로 기어 올라왔다. 온몸에서 짠물이 뚝뚝 떨어진다.':why)}}
 STEPS.push(()=>{if(swimMe()&&!atSea())tubeOff('열차가 떠나기 전에 허둥지둥 올라왔다.')});

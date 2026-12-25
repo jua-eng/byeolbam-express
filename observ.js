@@ -99,7 +99,7 @@ STEPS.push(dt=>{if(!oxIn())return;const B=oxB,s=Math.min(.05,dt/1000),n=performa
 
 /* ---------- 드나들기와 장난감 ---------- */
 function oxGoIn(){if(P.carry)return toast('업고 있는 동안에는 문이 좁아서 들어갈 수 없어요');go('obs',44,170);bell(hz(7),0,.06,.5);bell(hz(14),.12,.06,.8);log('별빛 천문대 안으로 들어왔다. 둥근 천장 가득 별이 떠 있다. 큰 망원경으로 하늘을 둘러보거나 별 장난감을 만져 보자.')}
-function oxGoOut(){go('st',602,648);bell(hz(5),0,.06,.4);log('천문대 밖으로 나왔다. 숲 냄새가 난다.')}
+function oxGoOut(){go('st',OBX+62,648);bell(hz(5),0,.06,.4);log('천문대 밖으로 나왔다. 숲 냄새가 난다.')}
 ACT.obsv=o=>[['안으로 들어간다',oxGoIn],['살펴본다',()=>say(o.n,`${o.d} ${OBT[(line().v+Math.floor(Date.now()/6e4))%OBT.length]}`)]];
 ACT.oxdoor=o=>[['밖으로 나간다',oxGoOut],['살펴본다',tell(o.n,o.d)]];
 ACT.oxtel=o=>[['망원경을 들여다본다',()=>open_('oxs')],['살펴본다',()=>say(o.n,`${o.d} 지금까지 ${OXO.length}가지 중에 ${oxGot().length}가지를 찾았다.`)]];
@@ -114,7 +114,7 @@ FRS.push((p,first)=>{const q=p.ox;if(!Array.isArray(q)||F.room!=='obs')return;co
   const b=q[4];if(Array.isArray(b)&&num(b[0],0,9e15)>oxs.b[0]){oxs.b=[num(b[0],0,9e15),num(b[1],0,OXW,300),num(b[2],0,OXH,262),num(b[3],-260,260,0),num(b[4],-260,260,0)];oxPut(oxs.b,v);if(v)bell(hz(SCALE[R(8)]+12),0,.05,.25)}});
 STEPS.push(()=>{if(oxIn()&&line().k!==3){if(panel?.t==='oxs')close_();oxGoOut()}});
 /* 안에 있다가 새로고침하면 문 앞에서 다시 시작한다 */
-{const base=begin;begin=function(){if(G.room==='obs'){G.room='st';G.x=P.x=602;G.y=P.y=648}base()}}
+{const base=begin;begin=function(){if(G.room==='obs'){G.room='st';G.x=P.x=OBX+62;G.y=P.y=648}base()}}
 
 /* ===== 큰 망원경: 넓은 밤하늘을 끌어서 둘러본다. 가운데에 잠깐 두면 무엇인지 알아보고 관측 일지에 적는다 ===== */
 const OXSW=960,OXSH=420;let ob_=null,oxOpenList=0,oxTile=null;const oxK=new Set(),oxGot=()=>Array.isArray(G.obs)?OXO.filter(o=>G.obs.includes(o.k)):[];

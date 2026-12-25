@@ -33,7 +33,7 @@ function fallDraw(g,sp,x,y,f,at,t,roll){const e=Date.now()-at,q=clamp(Math.min(e
 /* ===== 널뛰기 =====
    널은 둘이고 NBS가 하나씩 맡는다. 누가 어느 널에 있는지는 서 있는 x로 안다(nolI).
    굴러서 상대를 띄우는 쪽이 nj=[번호, 높이, 연속, 판정]을 보낸다. 받은 쪽은 떠올랐다가, 판에 닿는 순간 E를 맞춰 다시 상대를 띄운다 */
-const NXS=[114,654],NY=418,NARM=40,NBS=NXS.map(()=>({seq:0,h:18,cb:0,down:-1,fly:null,k:0,last:0}));let myNj=0,best=0;
+const NXS=[114,838],NY=418,NARM=40,NBS=NXS.map(()=>({seq:0,h:18,cb:0,down:-1,fly:null,k:0,last:0}));let myNj=0,best=0;
 const nolI=x=>x>(NXS[0]+NXS[1])/2?1:0,myNol=()=>P.nol?.i||0;
 const nolGhost=()=>ghosts().find(q=>q.st==='nol'&&q.own&&q.side===-P.nol?.side&&nolI(q.x)===myNol());
 const nolCrew=(s,i=myNol())=>findF(()=>F.room==='st'&&nolI(F.x)===i&&(s?live().nl===s:!!live().nl)); // i번 널에 올라 있는 친구

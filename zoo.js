@@ -183,7 +183,7 @@ const ZOR=['#5f8fc0','#c8563c','#3f8fa8','#6a5a9c','#d87a9a'];
 DRAW.adopt=(g,o,t)=>{const R=ZOR[o.k],D=mix(R,'#1c1228',.35),L=mix(R,'#ffffff',.3);px(g,4,18,46,29,'#6b4a34');px(g,5,18,44,28,'#e8d0a8');for(let y=22;y<46;y+=5)px(g,5,y,44,1,'#cfb285');for(let j=0;j<16;j++){const w=20+j*2;px(g,27-w/2-2,2+j,w+4,1,D);px(g,27-w/2,2+j,w,1,j%4===3?D:j<2?L:R)}px(g,0,18,54,2,D);
   px(g,18,28,18,19,'#5b3a26');px(g,19,29,16,18,'#3a2620');for(let j=0;j<4;j++)px(g,19+j,29-0,16-j*2,1,'#5b3a26');px(g,17,9,20,12,'#5b3a26');px(g,18,10,18,10,'#fff6e2');px(g,24,15,6,4,'#d8763c');for(const [x,y] of [[21,13],[24,11],[28,11],[31,13]])px(g,x,y,2,3,'#d8763c');px(g,8,30,6,7,'#8fc4e0');px(g,8,30,6,1,'#5b3a26');px(g,40,30,6,7,'#8fc4e0');px(g,40,30,6,1,'#5b3a26');
   for(let x=54;x<118;x+=9){px(g,x,34,3,8,'#a5784e');px(g,x,34,3,1,'#d0a070')}px(g,54,36,64,2,'#c08f60');const S=zoTown(o.k),q=t/6500+o.k,i=Math.floor(q)%S.length,k=S[i],u=q%1;ovl(g,88,45,25,3,'rgba(20,30,20,.22)');g.save();g.globalAlpha=Math.min(1,u*9,(1-u)*9);zoImg(g,k,u>.12&&u<.3||u>.8?'stand':'sit',Math.floor(t/560)%4,t%3300<130?1:u>.5&&u<.62?2:0,86,46,-1);g.restore()};
-{const base=villageObjs;villageObjs=k=>{const a=base(k);a.push({t:'adopt',n:'동물 분양소',d:'',x:592,y:144,w:118,h:47,k,act:'adopt',dep:10});return a}}
+{const base=villageObjs;villageObjs=k=>{const a=base(k);a.push({t:'adopt',n:'동물 분양소',d:'',x:760,y:144,w:118,h:47,k,act:'adopt',dep:10});return a}}
 Object.assign(MC,{adopt:'#f0b0c0'});
 
 /* ===== 친구에게 은화 보내기 ===== 선물과 같은 길로 보내서, 받지 못하면 그대로 돌아온다 */
