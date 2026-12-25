@@ -95,7 +95,7 @@ function zoDraw0(g,Z,t){const o=Z.o,k=Z.k,n=Date.now(),q=clamp((n-(Z.j||0))/460,
     const w=Math.sin(t/420+x)*2;px(g,x-hw-1,yy,hw*2+2,1,'#f2fffb');px(g,x-hw-6-w,yy+3,7,1,'#d2f3ec');px(g,x+hw-1+w,yy+3,7,1,'#d2f3ec');return}
   if(q<1&&Z.j){x=Z.jx+(x-Z.jx)*q;y=Z.jy+(y-Z.jy)*q-Math.sin(q*Math.PI)*14}
   const idle=n-Z.at,per=ZPER[k]||110,u=(t-(Z.t0||0))/per,f=Z.mv?zoStp(k,u):Math.floor(t/(k==='rabbit'?420:560))%4;let z=Z.hz||0;if(Z.mv&&ZHOP[k])z=Math.max(0,Math.sin((u%4-.5)/3*Math.PI))*ZHOP[k];if(k==='parrot'&&(Z.mv||idle<300))z=22+Math.sin(t/180)*2;
-  const pose=Z.mv||z?'walk':Z.sat||idle>3800?'sit':'stand';g.fillStyle='rgba(5,8,20,.28)';g.beginPath();g.ellipse(Math.round(x),Math.round(y),Math.max(5,(B.r-B.l)*.36-z*.2),ZK[k][2]>2?5:3,0,0,TAU);g.fill();zoImg(g,k,pose,f,e,x,y-z-hop,Z.f);
+  Z.lz=z+hop;const pose=Z.mv||z?'walk':Z.sat||idle>3800?'sit':'stand';g.fillStyle='rgba(5,8,20,.28)';g.beginPath();g.ellipse(Math.round(x),Math.round(y),Math.max(5,(B.r-B.l)*.36-z*.2),ZK[k][2]>2?5:3,0,0,TAU);g.fill();zoImg(g,k,pose,f,e,x,y-z-hop,Z.f);
   if(!Z.mv&&idle>27e3)for(let i=0;i<2;i++){const v=(t/2200+i*.5)%1,X=Math.round(x+Z.f*(B.r*.5)+v*7),Y=Math.round(y+B.t-3-v*12);g.globalAlpha=1-v;px(g,X,Y,4,1,'#ffffff');px(g,X+2,Y+1,1,1,'#ffffff');px(g,X+1,Y+2,1,1,'#ffffff');px(g,X,Y+3,4,1,'#ffffff');g.globalAlpha=1}}
 {const base=waterFloor;waterFloor=function(list,g){base(list,g);const t=performance.now();for(const Z of ZO.values()){if(Z.room!==G.room||!Z.o)continue;const o=Z.o,b=Z.ride?(o.sit&&!o.bath?o.y+22.2:o.y+.3):Z.y-.2;list.push({b,f:()=>zoDraw(g,Z,t)})}}}
 
@@ -213,10 +213,39 @@ function zoShop(){if(panel?.t!=='adopt')return;const B=$('pB'),g=el('div','zog')
 function zoAdopt(k,name){const [n,,,cost]=ZK[k];if(G.zoo?.o?.[k]||G.won<cost||line().k!==ZK[k][1])return;const v=str(name,10).trim()||n;G.won-=cost;const Z=G.zoo||={o:{},c:'',m:0};Z.o[k]={n:v,l:0,at:Date.now()};zoAsk='';ding();[0,4,7,12].forEach((q,i)=>bell(hz(q+7),i*.12,.07,.6));toast(`${josa(v,'이','가')} 새 가족이 되었어요!`);log(`${n} ${josa(v,'을','를')} 가족으로 맞았다. 이제 어디든 함께 간다.`);zoTake(k);zoShop()}
 /* 분양소 건물: 발바닥 간판을 단 오두막과, 돌아가며 나와 인사하는 동물 */
 const ZOR=['#5f8fc0','#c8563c','#3f8fa8','#6a5a9c','#d87a9a'];
-DRAW.adopt=(g,o,t)=>{const R=ZOR[o.k],D=mix(R,'#1c1228',.35),L=mix(R,'#ffffff',.3);px(g,4,18,46,29,'#6b4a34');px(g,5,18,44,28,'#e8d0a8');for(let y=22;y<46;y+=5)px(g,5,y,44,1,'#cfb285');for(let j=0;j<16;j++){const w=20+j*2;px(g,27-w/2-2,2+j,w+4,1,D);px(g,27-w/2,2+j,w,1,j%4===3?D:j<2?L:R)}px(g,0,18,54,2,D);
-  px(g,18,28,18,19,'#5b3a26');px(g,19,29,16,18,'#3a2620');for(let j=0;j<4;j++)px(g,19+j,29-0,16-j*2,1,'#5b3a26');px(g,17,9,20,12,'#5b3a26');px(g,18,10,18,10,'#fff6e2');px(g,24,15,6,4,'#d8763c');for(const [x,y] of [[21,13],[24,11],[28,11],[31,13]])px(g,x,y,2,3,'#d8763c');px(g,8,30,6,7,'#8fc4e0');px(g,8,30,6,1,'#5b3a26');px(g,40,30,6,7,'#8fc4e0');px(g,40,30,6,1,'#5b3a26');
-  for(let x=54;x<118;x+=9){px(g,x,34,3,8,'#a5784e');px(g,x,34,3,1,'#d0a070')}px(g,54,36,64,2,'#c08f60');const S=zoTown(o.k),q=t/6500+o.k,i=Math.floor(q)%S.length,k=S[i],u=q%1;ovl(g,88,45,25,3,'rgba(20,30,20,.22)');g.save();g.globalAlpha=Math.min(1,u*9,(1-u)*9);zoImg(g,k,u>.12&&u<.3||u>.8?'stand':'sit',Math.floor(t/560)%4,t%3300<130?1:u>.5&&u<.62?2:0,86,46,-1);g.restore()};
-{const base=villageObjs;villageObjs=k=>{const a=base(k);a.push({t:'adopt',n:'동물 분양소',d:'',x:760,y:144,w:118,h:47,k,act:'adopt',dep:10});return a}}
+const ZHO={},ZHW=74,ZHH=64;
+function zhArt(k){if(ZHO[k])return ZHO[k];const M=6,c=mkc(140+M*2,ZHH+M*2),g=c.getContext('2d');g.translate(M,M);const R=ZOR[k],LN='#33223a',P=(x,y,w,h,q)=>px(g,x,y,w,h,q),cx=37,T=[mix(R,'#1c1228',.42),mix(R,'#1c1228',.2),R,mix(R,'#ffffff',.2),mix(R,'#ffffff',.42)],DK=(x,y,r,q)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(i*i+j*j<=r*r+r*.6)P(x+i,y+j,1,1,typeof q==='function'?q(i,j):q)};
+  // 마당 울타리: 끝이 둥근 하얀 널
+  P(70,49,68,1,LN);P(70,50,68,2,'#e2cdb4');P(70,52,68,1,LN);for(let x=74;x<137;x+=8){P(x,43,5,17,LN);P(x+1,42,3,1,LN);P(x+1,43,3,16,'#fff4e2');P(x+3,44,1,15,'#d8c0a6');P(x+1,50,3,1,'#e2cdb4')}
+  // 벽
+  P(6,30,62,33,LN);P(7,30,60,32,'#f6e4c4');P(7,30,5,32,'#fff2da');P(62,30,5,32,'#dcc39c');for(let y=36;y<56;y+=5)for(let x=8+(y%2)*7;x<64;x+=15)P(x,y,5,1,'#e4cca4');P(7,32,60,3,'rgba(60,34,50,.28)');
+  for(const x of [7,63]){P(x,30,4,27,'#a9744a');P(x,30,1,27,'#cf9a68');P(x+3,30,1,27,'#80533a')}
+  // 돌 기단
+  P(6,56,62,7,LN);for(let i=0;i<8;i++){P(7+i*8-(i?1:0),57,i?7:6,5,i%2?'#a9a2ac':'#b9b2ba');P(7+i*8-(i?1:0),57,i?7:6,1,'#d6d0d8')}P(66,57,1,5,'#8d8692');
+  // 고양이 귀가 달린 지붕
+  for(const s of [-1,1]){const X=cx+s*19;for(let j=0;j<15;j++){const a=Math.round(j*.8)+1;P(X-a-1+(s<0?0:0),-3+j,a*2+2,1,LN);P(X-a,-3+j,a*2,1,s<0?T[3]:T[2]);if(j>2&&j<8)P(X-Math.round((j-1)*.5),-3+j,Math.round((j-1)*.5)*2,1,'#ffb9c4')}}
+  const hw=j=>Math.round(25+12*Math.sin(j/27*Math.PI/2));
+  for(let j=0;j<27;j++){const w=hw(j),y=5+j;P(cx-w-1,y,w*2+2,1,LN);for(let i=-w;i<w;i++){const row=j/6|0,v=j%6,u=((i+(row%2?4:0))%8+8)%8,edge=v>=4&&(u===0||u===7)||v===5&&(u<2||u>5),sh=i<-w*.45?3:i>w*.55?1:2;let q=T[sh];if(edge)q=T[0];else if(v===5||v===4&&(u===1||u===6))q=T[Math.max(1,sh-1)];else if(v===0&&u>1&&u<6)q=T[Math.min(4,sh+1)];P(cx+i,y,1,1,q)}}
+  P(cx-26,4,52,1,LN);P(cx-25,5,50,2,T[4]);P(cx-25,7,50,1,T[1]);
+  P(cx-38,31,76,4,LN);P(cx-37,32,74,2,'#fff0d8');P(cx-37,33,74,1,'#d8bfa0');
+  if(k===0){for(let i=-26;i<26;i++){const h=3+((i*7+91)%5+5)%5;P(cx+i,3,1,h,'#ffffff');P(cx+i,3+h,1,1,'#c4d4ee')}for(let i=-37;i<37;i++)if(((i%9)+9)%9<5)P(cx+i,31,1,((i%3)+3)%3+2,'#ffffff')}
+  if(k===4)for(const [x,y] of [[8,20],[17,11],[24,25],[52,13],[60,24],[66,18]]){P(x,y,2,1,'#ffe0ea');P(x+1,y+1,1,1,'#ffffff')}
+  // 발바닥 간판
+  DK(cx,18,11,LN);DK(cx,18,10,(i,j)=>i+j<-8?'#e8bc84':'#c08a58');DK(cx,18,8,(i,j)=>i*i+j*j>54?'#e8d2b0':'#fff8ea');const PW='#e0784a';DK(cx,21,3,PW);P(cx-4,21,9,2,PW);for(const [x,y] of [[-6,16],[-3,12],[2,12],[5,16]]){P(cx+x,y,2,3,PW);P(cx+x,y,1,1,'#ffb48a')}
+  // 둥근 문과 동물 전용 쪽문
+  const da=(r,y)=>y<r?Math.round(Math.sqrt(Math.max(0,1-((r-y-.5)/r)**2))*r):r;for(const [r,y0,q] of [[11,36,LN],[10,37,'#fff0d8'],[8,39,LN]])for(let y=y0;y<63;y++){const w=da(r,y-y0);P(cx-w,y,w*2,1,q)}
+  for(let y=40;y<62;y++){const w=da(7,y-40);for(let i=-w;i<w;i++)P(cx+i,y,1,1,i===-w?T[4]:i===w-1||i===-3||i===2?T[1]:T[2])}
+  P(cx-4,42,8,5,LN);P(cx-3,41,6,7,LN);P(cx-3,42,6,5,'#ffe2a0');P(cx-3,42,3,2,'#fff6d4');P(cx-5,52,10,10,LN);P(cx-4,51,8,1,LN);P(cx-4,52,8,10,T[3]);P(cx-4,52,8,1,T[4]);P(cx-1,56,2,2,'#fff8ea');P(cx-2,55,1,1,'#fff8ea');P(cx+1,55,1,1,'#fff8ea');P(cx+5,49,2,2,'#ffdf8a');P(cx-12,61,24,3,LN);P(cx-11,61,22,2,'#cfc8d0');P(cx-11,61,22,1,'#ece6ec');
+  // 창문: 안에서 내다보는 고양이와 강아지
+  for(const s of [-1,1]){const X=cx+s*20,L=X-6;P(L-1,37,14,14,LN);P(L,38,12,12,'#fff4e2');P(L+1,39,10,10,'#ffd98c');P(L+1,39,10,3,'#ffeab8');const K=s<0?'#5a4a78':'#8a5a3c';if(s<0){P(L+3,43,1,2,K);P(L+8,43,1,2,K);P(L+3,44,6,5,K);P(L+4,45,1,2,'#ffe58a');P(L+7,45,1,2,'#ffe58a')}else{P(L+3,43,6,6,K);P(L+2,44,1,4,'#5f3a28');P(L+9,44,1,4,'#5f3a28');P(L+4,45,1,1,'#2a1a20');P(L+7,45,1,1,'#2a1a20');P(L+5,47,2,1,'#2a1a20')}P(L+5,39,1,3,'#fff4e2');
+    P(L-2,50,16,5,LN);P(L-1,51,14,3,'#a9744a');P(L-1,51,14,1,'#cf9a68');for(let i=0;i<7;i++){P(L-1+i*2,49-(i%2),2,2,i%2?'#5f9a55':'#86bf6c');if(i%2)P(L-1+i*2,47,2,2,[['#ffffff','#bfe0ff','#ffffff'],['#ffd06a','#ff9a6a','#ffd06a'],['#ffffff','#ffb3a0','#fff0a0'],['#c8b4ff','#fff0a0','#c8b4ff'],['#ffb3c8','#ffffff','#ffb3c8']][k][i>>1])}}
+  // 발치의 풀과 밥그릇
+  for(const x of [1,67])for(let i=0;i<4;i++){const h=3+(i*5+x)%3;P(x+i*2,63-h,1,h,k===0?'#8fa8b8':'#3f6b45');P(x+i*2+1,64-h,1,h-1,k===0?'#c4d4ee':'#76a868')}
+  c.M=M;return ZHO[k]=c}
+const zhBowl=(g,k)=>{const R=ZOR[k];px(g,122,59,14,5,'#33223a');px(g,123,58,12,1,'#33223a');px(g,124,57,10,2,'#8a5a38');px(g,126,56,3,1,'#a9744a');px(g,130,56,2,1,'#a9744a');px(g,123,59,12,1,mix(R,'#ffffff',.45));px(g,123,60,12,3,R);px(g,128,60,2,2,'#fff8ea')};
+DRAW.adopt=(g,o,t)=>{const c=zhArt(o.k);g.drawImage(c,-c.M,-c.M);
+  const S=zoTown(o.k),q=t/6500+o.k,i=Math.floor(q)%S.length,k=S[i],u=q%1;ovl(g,102,62,25,3,'rgba(20,30,20,.22)');g.save();g.globalAlpha=Math.min(1,u*9,(1-u)*9);zoImg(g,k,u>.12&&u<.3||u>.8?'stand':'sit',Math.floor(t/560)%4,t%3300<130?1:u>.5&&u<.62?2:0,102,63,-1);g.restore();zhBowl(g,o.k)};
+{const base=villageObjs;villageObjs=k=>{const a=base(k);a.push({t:'adopt',n:'동물 분양소',d:'',x:750,y:127,w:138,h:64,k,act:'adopt',dep:10});return a}}
 Object.assign(MC,{adopt:'#f0b0c0'});
 
 /* ===== 친구에게 은화 보내기 ===== 선물과 같은 길로 보내서, 받지 못하면 그대로 돌아온다 */
