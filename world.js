@@ -204,7 +204,6 @@ function fishArt(k){if(FC[k])return FC[k];const c=mkc(28,20),g=c.getContext('2d'
   else{px(g,8,3,7,12,'#7a5136');px(g,8,11,13,5,'#8a5c3c');px(g,8,3,7,2,'#a6764f');px(g,8,16,13,2,'#3a2a20');px(g,9,6,1,6,'#a6764f');px(g,17,11,4,1,'#a6764f')}
   const o=mkc(28,20),h=o.getContext('2d');for(const [x,y] of [[-1,0],[1,0],[0,-1],[0,1]])h.drawImage(c,x,y);h.globalCompositeOperation='source-in';px(h,0,0,28,20,'#2a2440');h.globalCompositeOperation='source-over';h.drawImage(c,0,0);return FC[k]=o}
 DRAW.snowpile=g=>{for(const [x,y,r] of [[8,12,7],[18,11,8],[13,7,6],[25,13,5]]){g.fillStyle='#b9c8e2';g.beginPath();g.arc(x,y+1,r,0,TAU);g.fill();g.fillStyle='#ffffff';g.beginPath();g.arc(x-1,y,r-1,0,TAU);g.fill()}};
-DRAW.fishspot=(g,o)=>{px(g,0,8,30,7,'#8a5c3c');for(let x=0;x<30;x+=6)px(g,x,8,1,7,'#5b3a26');px(g,2,3,8,7,'#9aa3bd');px(g,3,4,6,2,'#6fb0c4');px(g,24,-16,1,25,'#5b3a26');px(g,14,-16,11,1,'#5b3a26');px(g,14,-15,1,10,'#dfe6f2')};
 DRAW.campfire=(g,o,t)=>{px(g,2,14,24,4,'#5b3a26');px(g,5,11,18,4,'#7a5136');const f=Math.floor(t/130)%3;px(g,8,4-f,12,10+f,'#ff8a3c');px(g,11,1+f,6,12-f,'#ffcf6b');px(g,13,6,3,7,'#fff3c0')};
 DRAW.parasol=(g,o)=>{px(g,26,4,2,34,'#f3ecdc');for(let i=0;i<14;i++){const w=8+i*3.4;px(g,27-w/2,i-4,w,1,'#e0606b');px(g,27-w/6,i-4,w/3,1,'#fff3e2')}px(g,0,27,o.w,4,'#c69a63');px(g,0,27,o.w,1,'#e3bd86');px(g,4,31,3,6,'#8a5c3c');px(g,o.w-7,31,3,6,'#8a5c3c')};
 /* 주민: 0,1 산책하는 사람, 2 가게 주인 */
@@ -219,10 +218,9 @@ function villageObjs(k){const V=VIL[k],a=[],O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,
   O_('folk',VTALK[k][0][0],'이 마을 사람이다.',164,258,30,50,{act:'folk',i:0,soft:1});O_('folk',VTALK[k][1][0],'이 마을 사람이다.',504,262,30,50,{act:'folk',i:1,soft:1});
   for(const [x,y,alt] of [[14,226],[302,226,1],[386,226],[642,232,1],[684,226]])O_('tree',['눈 덮인 전나무','등불 나무','야자나무','별숲 나무','벚나무'][k],'가지가 천천히 흔들린다.',x,y,30,56,{alt,soft:0});
   a.push({t:'water',n:'물가',d:'',x:V.water[0],y:V.water[1],w:V.water[2],h:V.water[3],full:1,k,nohit:1});
-  V.fishAt.forEach(([x,y],i)=>O_('fishspot','낚시터','빌려 쓰는 낚싯대와 양동이.',x,y-8,30,15,{act:'fish',dep:12,i}));
   EVPOS[k].forEach(([x,y],i)=>O_('event',['눈사람','풍등','모래성','별빛 병','꽃수레'][k],'',x,y,46,46,{act:'event',e:k,i,dep:12,prog:()=>evAt(i)/GOAL}));
   O_('spec',SPG[k].o,SPG[k].d,...SPG[k].at,{act:'spec'});
-  // 물가 낚시터 옆
+  // 낚싯대 거치대
   for(const [x,y] of [[[253,350],[310,403],[20,390],[458,350],[130,700]][k]])O_('rodbin','낚싯대 거치대','누구나 하나씩 가져가도 되는 낚싯대.',x,y,28,30,{act:'rodbin'});
   if(k===0){PILES.forEach(([x,y],i)=>O_('snowpile','눈덩이 더미','뭉쳐서 던지기 딱 좋은 눈이다.',x,y,30,18,{act:'snow',soft:1}));O_('campfire','모닥불','타닥타닥.',430,464,28,18,{act:'fire'});O_('bench','통나무 벤치','호수와 산이 보인다.',600,424,54,30,{act:'seat',sx:614,sy:462,ly:443,win:1,two:642})}
   if(k===1)O_('bench','강가 벤치','강에 등불이 비친다.',386,398,54,30,{act:'seat',sx:400,sy:434,ly:417,win:1,two:428});

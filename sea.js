@@ -13,7 +13,6 @@ function pierBg(g,top){const [x,y,w,h]=PIER,[a,b,c,d]=DECK,r=rng(12),D='#7d5236'
 function pierFoam(g,t){const [a,b,c,d]=DECK;for(let i=0;i<9;i++){const q=(t/1500+i*.31)%1;px(g,a+4+i*17,b+d+6+q*5,8-q*4,1,`rgba(255,255,255,${.7*(1-q)})`)}for(let i=0;i<5;i++)for(const X of [PIER[0]-10,PIER[0]+PIER[2]+5])px(g,X+Math.sin(t/500+i)*1,446+i*26,5,1,'rgba(255,255,255,.55)')}
 {const base=villageObjs;villageObjs=k=>{const a=base(k),O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,x,y,w,h,k,...e});if(k===2){
   O_('divehut','잠수 가게','다리 끝의 작은 오두막. 잠수복과 헬멧을 판다.',280,508,66,66,{act:'divehut',dep:20});
-  O_('fishspot','낚시터','다리 끝에서는 바다 한가운데까지 줄이 닿는다.',366,580,30,15,{act:'fish',dep:9,i:2});
   O_('ladder','바다로 내려가는 사다리','물속이 훤히 비친다. 뛰어들기 좋은 자리.',404,584,24,34,{act:'dive',dep:14})}return a}}
 Object.assign(MC,{divehut:'#5cbcc0',ladder:'#ffe58a'});
 DRAW.divehut=(g,o,t)=>{px(g,4,20,58,46,'#d8c8a8');for(let y=24;y<66;y+=6)px(g,4,y,58,1,'#b8a482');px(g,4,20,2,46,'#efe2c4');px(g,60,20,2,46,'#a08c6c');
