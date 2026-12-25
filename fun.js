@@ -26,13 +26,22 @@ const TRX=[132,186,240],TRY=404,TRW=196,SMX=Array.from({length:8},(_,i)=>70+i*36
 Object.assign(MC,{hammock:'#d9a066',fgrove:'#e2f08c',tramp:'#e8606a',singm:'#f0cc50'});
 /* 두 나무 사이에 매단 줄무늬 해먹. 가장자리의 술과 매듭까지 바람에 천천히 흔들린다 */
 const HMT=0;
+/* 해먹 베개: 네 귀가 살짝 나온 폭신한 쿠션이 천의 기울기를 따라 눕는다. 테두리 끈, 눌린 주름, 별과 달 자수 */
+let hmP=null;function hmPil(){if(hmP)return hmP;const W=32,H=26,c=hmP=mkc(W,H),g=c.getContext('2d'),A=.2,C=Math.cos(A),S=Math.sin(A),a=10.6,b=6.9,
+  uv=(x,y)=>{const X=x+.5-W/2,Y=y+.5-H/2;return[X*C+Y*S,-X*S+Y*C]},
+  in_=(x,y,m=0)=>{const [u,v]=uv(x,y);return(Math.abs(u)/(a-m))**3.4+(Math.abs(v)/(b-m))**3.4<=1};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!in_(x,y)){if(in_(x-1,y)||in_(x+1,y)||in_(x,y-1)||in_(x,y+1))px(g,x,y,1,1,'#3a3f6c');continue}const [u,v]=uv(x,y);if(!in_(x,y,1)){px(g,x,y,1,1,v+u*.25>1?'#c9a4b4':'#fff3e2');continue}
+    const l=-v/b*.8-u/a*.3+(((x*7+y*13)%5)-2)*.03;let k=l>.5?'#dfe6ff':l>.02?'#c3cef8':l>-.5?'#a5b2ea':'#8794d4';
+    // 귀퉁이에서 가운데로 모이는 주름
+    const p=Math.abs(u)/a,q=Math.abs(v)/b;if(p>.6&&p<.84&&Math.abs(p-q-.08)<.07)k=v<0?'#a5b2ea':'#7683c4';px(g,x,y,1,1,k)}
+  const M='#fff0a8',D='#e6c46a';rowsAt(g,W/2-5,H/2-4,['..mm..','.mm...','mm....','mm...m','mmmmmm','.dmmd.'],{m:M,d:D});px(g,W/2+3,H/2-3,1,3,M);px(g,W/2+2,H/2-2,3,1,M);return c}
 DRAW.hammock=(g,o,t)=>{const s=Math.sin(t/1100)*1.6,Y=i=>19+Math.sin(i/84*Math.PI)*11+s*Math.sin(i/84*Math.PI);ell(g,50,45,38,3,'rgba(10,16,24,.28)');
   for(const x of [2,98]){g.save();g.translate(x-15,-11);DRAW.tree(g,{k:3,alt:HMT,x:x+477},t);g.restore();px(g,x-3,20,7,5,'#8a6a44');px(g,x-3,20,7,1,'#e8d8b0');px(g,x-3,22,7,1,'#e8d8b0')}
   for(const [d,c] of [[-3,'#a8936c'],[0,'#e8d8b0'],[4,'#a8936c']])for(let i=0;i<=14;i++)for(const q of [i,84-i])px(g,6+q+(q<42?-1:5)*(1-i/14),21+(Y(14)+d-21)*(i/14),1,1,c);
   for(let i=13;i<72;i++){const y=Y(i),c=['#c8694f','#f0dcb0','#c8694f','#f0dcb0','#5f9aa0','#f0dcb0'][Math.floor((i-13)/5)%6];px(g,8+i,y-4,1,15,'#4a2a2a');px(g,8+i,y-3,1,13,c);px(g,8+i,y-3,1,1,mix(c,'#ffffff',.45));px(g,8+i,y,1,3,mix(c,'#000000',.2));px(g,8+i,y+7,1,3,mix(c,'#000000',.14))}
   for(const i of [12,72]){px(g,8+i,Y(i)-5,2,16,'#8a5a3a');px(g,8+i,Y(i)-5,1,16,'#c08a58')}
   for(let i=15;i<71;i+=4){const w=Math.sin(t/500+i)*.8;px(g,8+i,Y(i)+11,2,1,'#f0dcb0');px(g,8+i+w,Y(i)+12,1,4,'#e8d8b0')}
-  px(g,16,Y(14)-3,11,7,'#33506e');px(g,17,Y(14)-4,9,7,'#7fb0d0');px(g,17,Y(14)-4,9,1,'#b8dcec')};
+  g.drawImage(hmPil(),16,Math.round(Y(23))-16)};
 DRAW.fgrove=(g,o,t)=>{for(const [x,y,r,c] of [[14,24,15,'#1d4538'],[44,22,17,'#1d4538'],[29,16,17,'#245243'],[10,34,11,'#2c6350'],[50,34,11,'#2c6350']])for(let j=-r;j<=r;j++){const w=Math.sqrt(r*r-j*j);px(g,x-w,y+j,w*2,1,j<-r*.4?mix(c,'#8fd0a0',.18):c)}for(let i=0;i<34;i++)px(g,(i*23)%58,4+(i*17)%36,2,1,i%3?'#3a7a5e':'#17382e');for(let j=0;j<24;j++){const w=Math.sqrt(1-((24-j)/25)**2)*13;px(g,29-w,22+j,w*2,1,'#0c1c1c')}
   for(let i=0;i<9;i++){const a=Math.max(0,Math.sin(t/(420+i*37)+i*2.1)),x=29+Math.cos(i*2.4+t/1900)*(i%2?9:23),y=28+Math.sin(i*1.7+t/1500)*(i%2?10:18);if(a<.05)continue;px(g,x-1,y-1,4,4,`rgba(226,240,140,${a*.25})`);px(g,x,y,2,2,`rgba(244,250,150,${a})`)}px(g,20,45,18,2,'#5b4a36')};
 const capAt=(g,x,y,w,h,c,sq=0)=>{const H=h-sq,d=mix(c,'#3a1020',.35),l=mix(c,'#ffffff',.35);for(let j=0;j<H;j++){const q=1-(H-j)/(H+.5),k=Math.round(Math.sqrt(Math.max(0,1-(1-q)**2))*w/2)+sq;px(g,x-k,y-H+j,k*2,1,j>H-3?d:c);if(j<H*.5)px(g,x-k*.7,y-H+j,k*.5,1,l)}};
