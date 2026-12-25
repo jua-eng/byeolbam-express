@@ -48,8 +48,7 @@ SGP.echo={
 {const S=SGP.echo,i0=S.init;S.init=()=>{sg.bad=0;i0.call(S)}}
 {const base=DRAW.spec;DRAW.spec=(g,o,t)=>{if(o.k!==4)return base(g,o,t);px(g,16,8,4,22,'#7a4f52');px(g,17,8,1,22,'#9a6c6c');px(g,6,8,24,2,'#7a4f52');for(const [x,y,w] of [[4,-6,28],[1,-2,34],[4,3,28],[10,-10,16]]){px(g,x,y,w,6,'#f9b4ca');px(g,x+1,y,w-4,2,'#ffe3ec')}for(let i=0;i<9;i++)px(g,3+i*13%30,-8+i*7%14,2,1,'#fff6fa');ECHO.forEach(([c],i)=>{const x=4+i*8,y=13+Math.round(Math.sin(t/600+i)*1);px(g,x+1,9,1,4,'#7a4f52');px(g,x-1,y,5,5,c);px(g,x,y-1,3,7,c);px(g,x,y,1,1,'#fff')});px(g,9,28,18,2,'#7ea268')}}
 
-/* 돗자리와 꽃그네 */
+/* 돗자리 */
 DRAW.mat=(g,o)=>{for(let y=0;y<26;y++)for(let x=0;x<84;x+=1){if((x<1||x>82)&&(y<1||y>24))continue;px(g,x,y,1,1,(x>>3)%2^(y>>3)%2?'#fff4f0':((x>>3)%2?'#f28a9a':'#f6b0b8'))}px(g,0,25,84,1,'#c86a7a');px(g,37,5,13,9,'#a6764f');px(g,37,5,13,2,'#c69a63');px(g,39,1,1,5,'#8a5c3c');px(g,47,1,1,5,'#8a5c3c');px(g,39,1,9,1,'#8a5c3c');px(g,41,3,3,3,'#e8505f');px(g,45,3,2,3,'#f6cf5e');px(g,55,9,7,3,'#ffffff');icon(g,'hwajeon',55,4)};
-DRAW.fswing=(g,o,t)=>{const s=Math.sin(t/900)*1.5;for(const x of [0,o.w-4]){px(g,x,-6,4,50,'#8a5c3c');px(g,x,-6,1,50,'#b58258')}px(g,-2,-8,o.w+4,4,'#8a5c3c');for(const x of [10,o.w-12]){px(g,x+s,-4,1,34,'#d9cfb8');for(let y=0;y<30;y+=6)px(g,x+s-1,y,2,2,y%12?'#ffd3e0':'#6fae72')}px(g,6+s,30,o.w-12,4,'#c69a63');for(let i=0;i<16;i++){px(g,-3+i*4.2,-11+i%3,4,4,i%2?'#f9b4ca':'#ffe3ec');if(i%4===0)px(g,-1+i*4.2,-6,3,2,'#7fae62')}};
-{const base=villageObjs;villageObjs=k=>{const a=base(k),O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,x,y,w,h,k,...e});if(k===4){O_('mat','꽃구경 돗자리','벚나무 아래에 깔아 둔 분홍 돗자리. 둘이 앉을 자리가 있다.',640,352,84,26,{act:'seat',soft:1,sx:658,sy:384,ly:370,win:1,two:704});O_('fswing','꽃그네','줄에 꽃을 감아 둔 그네. 둘이 타면 천천히 흔들린다.',860,384,60,44,{act:'seat',sx:878,sy:432,ly:419,win:1,two:904})}return a}}
-Object.assign(MC,{mat:'#f28a9a',fswing:'#f7a8c0'});
+{const base=villageObjs;villageObjs=k=>{const a=base(k),O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,x,y,w,h,k,...e});if(k===4){O_('mat','꽃구경 돗자리','벚나무 아래에 깔아 둔 분홍 돗자리. 둘이 앉을 자리가 있다.',640,352,84,26,{act:'seat',soft:1,sx:658,sy:384,ly:370,win:1,two:704});}return a}}
+Object.assign(MC,{mat:'#f28a9a'});
