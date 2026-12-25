@@ -53,9 +53,9 @@ const DK={n:0,x:226,y:178,vx:0,vy:0,f:1,at:0},duckO=O('duck','미니 오리','�
 ACT.duck=o=>[['꾹 눌러 본다 (꽥꽥)',()=>quack()],['손으로 톡 민다',()=>{duckGo(DK.x>=P.x?1:-1,(Math.random()-.5)*.8,46);log('미니 오리를 톡 밀었다. 둥실.')}],['살펴본다',tell(o.n,o.d)]];
 function duckGo(dx,dy,v,quiet){const d=Math.hypot(dx,dy)||1;DK.vx=dx/d*v;DK.vy=dy/d*v*.6;if(Math.abs(DK.vx)>4)DK.f=DK.vx>0?1:-1;if(quiet)return;const n=Date.now();if(n-DK.at<160)return;DK.at=n;DK.n++;puff(DK.x-DK.f*7,DK.y,'#e6fbf5',3);pushPresence(1)}
 /* 꽥꽥: 오리를 누르면 난다. 친구가 누른 소리도 들린다 */
-let qkN=0,qkAt=0;const qkSeen=new Map();JT.push(['꽥꽥!','#ffe58a']);
+let qkN=0,qkAt=0;const qkSeen=new Map();const JTQ=8;JT[JTQ]=['꽥꽥!','#ffe58a'];
 function quackSnd(){if(!ac)return;for(const [d,f] of [[0,560],[.19,500]]){const n=ac.currentTime+d,o=ac.createOscillator(),b=ac.createBiquadFilter(),b2=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f*.8,n);o.frequency.linearRampToValueAtTime(f,n+.03);o.frequency.exponentialRampToValueAtTime(f*.62,n+.15);b.type='bandpass';b.Q.value=2.4;b.frequency.setValueAtTime(1050,n);b.frequency.linearRampToValueAtTime(1700,n+.05);b.frequency.linearRampToValueAtTime(900,n+.15);b2.type='lowpass';b2.frequency.value=3200;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.3,n+.012);g.gain.setValueAtTime(.26,n+.09);g.gain.linearRampToValueAtTime(0,n+.165);o.connect(b);b.connect(b2);b2.connect(g);g.connect(sfx);o.start(n);o.stop(n+.18)}}
-function quackFx(){qkAt=Date.now();quackSnd();judge(()=>({x:DK.x,y:DK.y+26}),3,0);puff(DK.x,DK.y,'#e6fbf5',4)}
+function quackFx(){qkAt=Date.now();quackSnd();judge(()=>({x:DK.x,y:DK.y+26}),JTQ,0);puff(DK.x,DK.y,'#e6fbf5',4)}
 function quack(){if(Date.now()-qkAt<220)return;qkN++;quackFx();feel(0,1);pushPresence(1)}
 const quackAt=(x,y)=>{if(G.room!=='onsen'||Math.abs(x-DK.x)>13||y<DK.y-15||y>DK.y+7)return false;quack();return true};
 PUBS.push(()=>({qk:qkN}));

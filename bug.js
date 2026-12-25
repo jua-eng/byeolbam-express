@@ -73,8 +73,5 @@ BUGX.forEach(([n,,,p],i)=>{const k='bug'+(i+5),T=bugTown(i+5).map(q=>VIL[q].n);I
 /* 반딧불이는 뺐다. 번호가 밀리지 않게 자리만 남기고, 가방에 있던 것은 값을 돌려준다 */
 const BUGL=BUGS.map((_,i)=>i).filter(i=>i!==19);
 STEPS.push(()=>{const n=G.items?.bug19;if(!on||!n)return;delete G.items.bug19;G.won+=n*PRICE.bug19;save();renderUI();log(`반딧불이 ${n}마리를 숲으로 돌려보내고 은화 ${n*PRICE.bug19}닢을 받았다.`)});
-/* 잠자리채 통은 마을마다 낚싯대 거치대 옆에 있다 */
-{const base=villageObjs;villageObjs=k=>{const a=base(k);if(k!==2){const [x,y]=NBN[k];a.push({t:'netbin',n:'잠자리채 통',d:'누구나 하나씩 가져가도 되는 잠자리채.',x,y,w:26,h:30,k,act:'netbin'})}return a}}
-const NBN={0:[884,350],1:[398,406],3:[396,352],4:[720,696]};
 /* 잠자리채 없이 곤충을 누르면 어디서 얻는지 알려 준다 */
-function bugClick(x,y){const b=bugs().find(b=>Math.hypot(b.x-x,b.y-b.z-y)<13);if(!b)return false;toast(G.items.net?`${BUGS[b.k][0]}! 가방에서 잠자리채를 꺼내 들어요`:`${BUGS[b.k][0]}! 잠자리채 통에서 잠자리채를 가져와요`);return true}
+function bugClick(x,y){const b=bugs().find(b=>Math.hypot(b.x-x,b.y-b.z-y)<13);if(!b)return false;toast(G.items.net?`${BUGS[b.k][0]}! 가방에서 잠자리채를 꺼내 들어요`:`${BUGS[b.k][0]}! 마을 가게나 주민에게서 잠자리채를 사요`);return true}

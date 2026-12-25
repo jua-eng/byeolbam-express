@@ -126,12 +126,14 @@ function bodySprite(look,art){
   if(sprC.size>120)sprC.delete(sprC.keys().next().value);
   return s;
 }
+/* 물에 몸을 담그고 춤출 때(wade): 위로는 한 칸만 들썩이고 좌우로 살랑인다 */
+const wadeX=(o,t)=>o.dance?Math.round(Math.sin(t/320)*3):0;
 function drawChar(g,sp,x,y,face,t,o={}){
   if(!sp)return;x=Math.round(x);y=Math.round(y);
   if(!o.noShadow){g.fillStyle='rgba(5,8,20,.32)';g.beginPath();g.ellipse(x,y,12,3,0,0,TAU);g.fill()}
   let fr=0,dy=0;
   if(o.walk){fr=1+(Math.floor(t/130)%2);dy=-(Math.floor(t/130)%2)}
-  else if(o.dance){dy=-Math.abs(Math.round(Math.sin(t/160)*4));face=Math.floor(t/420)%2?1:-1}
+  else if(o.dance){dy=o.wade?-Math.round(Math.abs(Math.sin(t/160))*.8):-Math.abs(Math.round(Math.sin(t/160)*4));face=Math.floor(t/420)%2?1:-1}
   else if((t+x*37)%3900<140)fr=3;
   if(o.sleep)fr=3;
   g.save();g.translate(x,y-49+dy);

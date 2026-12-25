@@ -382,3 +382,5 @@ button.sure{background:#8a3348;border-color:#ff9aa8;color:#fff}
 .gdd{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:grid;justify-items:center;color:var(--gold);font-size:26px;line-height:1;animation:gdd 1s ease-in-out infinite;pointer-events:none}.gdd[hidden]{display:none}.gdd span{font-size:15px;margin:5px 0;background:#101938;border-radius:9px;padding:6px 12px}
 @keyframes gdd{50%{transform:translate(-50%,10px)}}.gdblink{animation:gdblink .7s steps(2) infinite}@keyframes gdblink{50%{opacity:.25}}
 @media(max-width:620px){.gdb{grid-template-columns:48px minmax(0,1fr);padding:11px 12px;font-size:14px}.gdb canvas{width:48px;height:48px}.gdb .row button{flex:1}}
+/* 태블릿에서 화면을 누를 때 브라우저가 어두운 막을 잠깐 덧씌우지 않게 한다 */
+html{-webkit-tap-highlight-color:transparent}#map{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}button:active:not(:disabled){border-color:var(--gold)}

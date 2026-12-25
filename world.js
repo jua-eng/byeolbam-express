@@ -222,13 +222,10 @@ function villageObjs(k){const V=VIL[k],a=[],O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,
   a.push({t:'water',n:'물가',d:'',x:V.water[0],y:V.water[1],w:V.water[2],h:V.water[3],full:1,k,nohit:1});
   EVPOS[k].forEach(([x,y],i)=>O_('event',['눈사람','풍등','모래성','별빛 병','꽃수레'][k],'',x,y,46,46,{act:'event',e:k,i,dep:12,prog:()=>evAt(i)/GOAL}));
   O_('spec',SPG[k].o,SPG[k].d,...SPG[k].at,{act:'spec'});
-  // 낚싯대 거치대
-  for(const [x,y] of [[[253,350],[214,400],[20,390],[692,350],[130,700]][k]])O_('rodbin','낚싯대 거치대','누구나 하나씩 가져가도 되는 낚싯대.',x,y,28,30,{act:'rodbin'});
   if(k===0){PILES.forEach(([x,y],i)=>O_('snowpile','눈덩이 더미','뭉쳐서 던지기 딱 좋은 눈이다.',x,y,30,18,{act:'snow',soft:1}));O_('campfire','모닥불','타닥타닥.',756,450,28,18,{act:'fire'});O_('bench','통나무 벤치','호수와 산이 보인다.',740,404,54,30,{act:'seat',sx:754,sy:442,ly:423,win:1,two:782})}
   if(k===1)O_('bench','강가 벤치','강에 등불이 비친다.',500,398,54,30,{act:'seat',sx:514,sy:434,ly:417,win:1,two:542});
   if(k===2)O_('parasol','파라솔 벤치','파도 소리가 가까이 들린다.',392,380,54,38,{act:'seat',sx:406,sy:422,ly:411,win:1,two:434});
   if(k===1){NXS.forEach((x,i)=>O_('nol','널뛰기','긴 널빤지 하나. 양쪽 끝에 한 사람씩 올라서서 번갈아 구른다.',x-52,402,104,20,{act:'nol',soft:1,i}));O_('fwbox','폭죽 상자','불을 붙이면 하늘에서 꽃이 핀다. 둘이 동시에 쏘면 특별한 불꽃이 터진다.',620,400,34,26,{act:'fwbox'})}
-  if(k===2)O_('netbin','잠자리채 통','누구나 하나씩 가져가도 되는 잠자리채.',884,392,26,30,{act:'netbin'});
   if(k===2)PITP[2].forEach(([x,PITY],i)=>O_('pit',`모래구멍 ${i+1}`,'허리까지 들어가는 깊은 모래구멍. 누군가를 묻기에 딱 좋다.',x-28,PITY-16,56,28,{act:'pit',soft:1,i}));
   if(k===3)O_('hammock','나무 사이 해먹','둘이 누워 흔들리면 별이 천천히 돈다.',478,378,100,48,{act:'seat',dep:10,sx:512,sy:436,ly:417,win:1,two:544});
   return a}
