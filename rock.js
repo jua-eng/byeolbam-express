@@ -1,7 +1,7 @@
 /* ===== 별숲마을 연못가의 나무 흔들의자 =====
    지붕 달린 A자 틀에 쇠사슬로 매단 긴 의자. 앉기 고정을 하고 방향키를 누르거나 '발을 구른다'를 고르면 더 크게 흔들린다.
    rk=[마지막으로 구른 때의 세기, 그때]. 시각으로 계산하므로 같이 앉은 친구 화면에서도 똑같이 움직인다 */
-const RKX=484,RKY=342,RKW=112,RKH=90,RKC=RKX+RKW/2,RKS=RKY+78,RKL=50,RKT=2600;
+const RKX=836,RKY=342,RKW=112,RKH=90,RKC=RKX+RKW/2,RKS=RKY+78,RKL=50,RKT=2600;
 let rk=[0,0],rkAt=0;
 const rkAmp=()=>.16+rk[0]*Math.exp(-Math.max(0,Date.now()-rk[1])/7000),rkTh=()=>rkAmp()*.3*Math.sin(Date.now()/RKT*TAU);
 const rkOn=()=>P.sit?.o==='나무 흔들의자';

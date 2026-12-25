@@ -23,7 +23,16 @@ const TRX=[132,186,240],TRY=404,TRW=196,SMX=Array.from({length:8},(_,i)=>70+i*36
   O_('fgrove','별빛 숲 어귀','깜깜한 덤불 안쪽에서 작은 불빛이 끔뻑인다.',26,348,60,46,{act:'fgrove',dep:14});
   TRX.forEach((x,i)=>O_('tramp','통통 버섯','올라서면 통통 튀어 오르는 커다란 버섯. 공중에서 재주를 넘을 수 있다.',x-20,TRY-20,40,26,{act:'tramp',i,soft:1}));
   SMX.forEach((x,i)=>O_('singm','노래하는 버섯','밟고 지나가면 소리가 난다. 여덟 개가 한 음계다.',x-9,SMY-10,18,12,{act:'singm',i,soft:1}))}return a}}
-Object.assign(MC,{fgrove:'#e2f08c',tramp:'#e8606a',singm:'#f0cc50'});
+Object.assign(MC,{hammock:'#d9a066',fgrove:'#e2f08c',tramp:'#e8606a',singm:'#f0cc50'});
+/* 두 나무 사이에 매단 줄무늬 해먹. 가장자리의 술과 매듭까지 바람에 천천히 흔들린다 */
+const HMT=0;
+DRAW.hammock=(g,o,t)=>{const s=Math.sin(t/1100)*1.6,Y=i=>19+Math.sin(i/84*Math.PI)*11+s*Math.sin(i/84*Math.PI);ell(g,50,45,38,3,'rgba(10,16,24,.28)');
+  for(const x of [2,98]){g.save();g.translate(x-15,-11);DRAW.tree(g,{k:3,alt:HMT,x:x+477},t);g.restore();px(g,x-3,20,7,5,'#8a6a44');px(g,x-3,20,7,1,'#e8d8b0');px(g,x-3,22,7,1,'#e8d8b0')}
+  for(const [d,c] of [[-3,'#a8936c'],[0,'#e8d8b0'],[4,'#a8936c']])for(let i=0;i<=14;i++)for(const q of [i,84-i])px(g,6+q+(q<42?-1:5)*(1-i/14),21+(Y(14)+d-21)*(i/14),1,1,c);
+  for(let i=13;i<72;i++){const y=Y(i),c=['#c8694f','#f0dcb0','#c8694f','#f0dcb0','#5f9aa0','#f0dcb0'][Math.floor((i-13)/5)%6];px(g,8+i,y-4,1,15,'#4a2a2a');px(g,8+i,y-3,1,13,c);px(g,8+i,y-3,1,1,mix(c,'#ffffff',.45));px(g,8+i,y,1,3,mix(c,'#000000',.2));px(g,8+i,y+7,1,3,mix(c,'#000000',.14))}
+  for(const i of [12,72]){px(g,8+i,Y(i)-5,2,16,'#8a5a3a');px(g,8+i,Y(i)-5,1,16,'#c08a58')}
+  for(let i=15;i<71;i+=4){const w=Math.sin(t/500+i)*.8;px(g,8+i,Y(i)+11,2,1,'#f0dcb0');px(g,8+i+w,Y(i)+12,1,4,'#e8d8b0')}
+  px(g,16,Y(14)-3,11,7,'#33506e');px(g,17,Y(14)-4,9,7,'#7fb0d0');px(g,17,Y(14)-4,9,1,'#b8dcec')};
 DRAW.fgrove=(g,o,t)=>{for(const [x,y,r,c] of [[14,24,15,'#1d4538'],[44,22,17,'#1d4538'],[29,16,17,'#245243'],[10,34,11,'#2c6350'],[50,34,11,'#2c6350']])for(let j=-r;j<=r;j++){const w=Math.sqrt(r*r-j*j);px(g,x-w,y+j,w*2,1,j<-r*.4?mix(c,'#8fd0a0',.18):c)}for(let i=0;i<34;i++)px(g,(i*23)%58,4+(i*17)%36,2,1,i%3?'#3a7a5e':'#17382e');for(let j=0;j<24;j++){const w=Math.sqrt(1-((24-j)/25)**2)*13;px(g,29-w,22+j,w*2,1,'#0c1c1c')}
   for(let i=0;i<9;i++){const a=Math.max(0,Math.sin(t/(420+i*37)+i*2.1)),x=29+Math.cos(i*2.4+t/1900)*(i%2?9:23),y=28+Math.sin(i*1.7+t/1500)*(i%2?10:18);if(a<.05)continue;px(g,x-1,y-1,4,4,`rgba(226,240,140,${a*.25})`);px(g,x,y,2,2,`rgba(244,250,150,${a})`)}px(g,20,45,18,2,'#5b4a36')};
 const capAt=(g,x,y,w,h,c,sq=0)=>{const H=h-sq,d=mix(c,'#3a1020',.35),l=mix(c,'#ffffff',.35);for(let j=0;j<H;j++){const q=1-(H-j)/(H+.5),k=Math.round(Math.sqrt(Math.max(0,1-(1-q)**2))*w/2)+sq;px(g,x-k,y-H+j,k*2,1,j>H-3?d:c);if(j<H*.5)px(g,x-k*.7,y-H+j,k*.5,1,l)}};

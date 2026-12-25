@@ -230,5 +230,5 @@ function villageObjs(k){const V=VIL[k],a=[],O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,
   if(k===1){NXS.forEach((x,i)=>O_('nol','널뛰기','긴 널빤지 하나. 양쪽 끝에 한 사람씩 올라서서 번갈아 구른다.',x-52,402,104,20,{act:'nol',soft:1,i}));O_('fwbox','폭죽 상자','불을 붙이면 하늘에서 꽃이 핀다. 둘이 동시에 쏘면 특별한 불꽃이 터진다.',620,400,34,26,{act:'fwbox'})}
   if(k===2)O_('netbin','잠자리채 통','누구나 하나씩 가져가도 되는 잠자리채.',884,392,26,30,{act:'netbin'});
   if(k===2)PITP[2].forEach(([x,PITY],i)=>O_('pit',`모래구멍 ${i+1}`,'허리까지 들어가는 깊은 모래구멍. 누군가를 묻기에 딱 좋다.',x-28,PITY-16,56,28,{act:'pit',soft:1,i}));
-  if(k===3)O_('swing','둘이 타는 그네','덩굴이 감긴 그네.',850,344,60,44,{act:'seat',sx:870,sy:394,ly:380,win:1,two:896});
+  if(k===3)O_('hammock','나무 사이 해먹','둘이 누워 흔들리면 별이 천천히 돈다.',478,378,100,48,{act:'seat',dep:10,sx:512,sy:436,ly:417,win:1,two:544});
   return a}
