@@ -45,10 +45,11 @@
   const isBoss=B=>boss_||=(async()=>{try{await B.db.ref('codes').limitToFirst(1).once('value');return true}catch{return false}})();
   // 다른 탭에서 로그인이나 로그아웃을 하면 이 탭도 맞춘다
   addEventListener('storage',e=>{if(e.key!==AK)return;let u='';try{u=JSON.parse(e.newValue)?.uid||''}catch{}if(u!==(acct?.uid||'')){try{save()}catch{}window.SAVE_STOP=1;location.reload()}});
-  const claim=B=>claimed||=(async()=>{if(await isBoss(B))SID=shared();const me=B.db.ref(`users/${acct.uid}/on`),was=(await me.once('value')).val();await me.set(SID);if(was&&was!==SID)await new Promise(r=>setTimeout(r,1500));let out=false;
-    const kick=async()=>{if(out)return;out=true;me.off();con.off();await me.onDisconnect().cancel().catch(()=>{});window.onKicked?.()},con=B.db.ref('.info/connected');
+  // seen/<회원>에 마지막으로 접속한 때를 적는다(들어올 때와 나갈 때). 운영자가 admin.html에서 본다. 규칙이 아직 없으면 그냥 넘어간다
+  const claim=B=>claimed||=(async()=>{if(await isBoss(B))SID=shared();const me=B.db.ref(`users/${acct.uid}/on`),at=B.db.ref('seen/'+acct.uid),now=firebase.database.ServerValue.TIMESTAMP,was=(await me.once('value')).val();await me.set(SID);if(was&&was!==SID)await new Promise(r=>setTimeout(r,1500));let out=false;
+    const kick=async()=>{if(out)return;out=true;me.off();con.off();await me.onDisconnect().cancel().catch(()=>{});at.onDisconnect().cancel().catch(()=>{});window.onKicked?.()},con=B.db.ref('.info/connected');
     me.on('value',s=>{if(s.val()&&s.val()!==SID)kick();else if(!s.val())setTimeout(async()=>{if(out||window.SAVE_STOP)return;try{if(!(await me.once('value')).val())await me.set(SID)}catch{}},3000)}); // 다른 탭이 닫히며 지운 표는 남은 탭이 다시 적는다
-    con.on('value',async s=>{if(!s.val()||out)return;const v=(await me.once('value')).val();if(v&&v!==SID)return kick();if(!out){me.onDisconnect().remove();if(!v)me.set(SID).catch(()=>{})}})})();
+    con.on('value',async s=>{if(!s.val()||out)return;const v=(await me.once('value')).val();if(v&&v!==SID)return kick();if(!out){me.onDisconnect().remove();at.onDisconnect().set(now).catch(()=>{});at.set(now).catch(()=>{});if(!v)me.set(SID).catch(()=>{})}})})();
   window.BBACC={boot,sub,remember,clear:uid=>{const k=`byeolbam.u.${uid}.`;for(const q of Object.keys(localStorage))if(q.startsWith(k))localStorage.removeItem(q)}};
   window.claude={use:async n=>{if(n==='downloads')return{save:async o=>save_(o)};if(n==='user'){const B=acct&&await boot();return B?{id:async()=>{await claim(B);return acct.uid},isOwner:()=>isBoss(B)}:null}if(n!=='room'&&n!=='db')return null;const B=await boot();return B&&(n==='room'?{join:c=>joinRoom(B,c)}:mkDb(B))}};
 })();
