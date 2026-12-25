@@ -101,15 +101,16 @@ function zoDraw0(g,Z,t){const o=Z.o,k=Z.k,n=Date.now(),q=clamp((n-(Z.j||0))/460,
 
 /* ---------- 장난감 ---------- 공은 누구나 있고 나머지는 마을 분양소마다 하나씩 판다. 던진 자리만 친구에게 보내고 움직임은 화면마다 만든다
    [이름, 파는 마을, 값, 소개, 고르는 말, 짧은 이름, 날아가는 거리, 날아가는 시간]. 거리가 0이면 곁에서 노는 장난감 */
-const TOYS={ball:['공',-1,0,'','공을 던진다','공',95,950],disc:['눈꽃 원반',0,30,'멀리 날아가는 원반. 땅에 닿기 전에 뛰어올라 문다.','원반을 날린다','원반',135,1300],feather:['깃털 낚싯대',1,30,'방울 달린 깃털이 달랑달랑. 앞발로 잡으려고 폴짝폴짝 뛴다.','깃털 낚싯대를 흔든다','깃털',0,5200],beach:['비치볼',2,30,'크고 가벼워서 통통 여러 번 튄다.','비치볼을 던진다','비치볼',90,1500],star:['별빛 막대',3,30,'어두운 곳에서도 반짝여서 잘 찾아온다.','별빛 막대를 던진다','막대',115,950],bubble:['꽃잎 비눗방울',4,25,'꽃잎이 든 비눗방울이 퐁퐁. 뛰어올라 하나씩 터뜨린다.','비눗방울을 분다','비눗방울',0,5200]};
+const TOYS={ball:['공',-1,0,'','공을 던진다','공',95,950],disc:['눈꽃 원반',0,30,'멀리 날아가는 원반. 땅에 닿기 전에 뛰어올라 문다.','원반을 날린다','원반',135,1300],feather:['깃털 낚싯대',1,30,'방울 달린 깃털이 달랑달랑. 앞발로 잡으려고 폴짝폴짝 뛴다. 깃털을 누른 채 움직이면 따라온다.','깃털 낚싯대를 흔든다','깃털',0,5200],beach:['비치볼',2,30,'크고 가벼워서 통통 여러 번 튄다.','비치볼을 던진다','비치볼',90,1500],star:['별빛 막대',3,30,'어두운 곳에서도 반짝여서 잘 찾아온다.','별빛 막대를 던진다','막대',115,950],bubble:['꽃잎 비눗방울',4,25,'꽃잎이 든 비눗방울이 퐁퐁. 뛰어올라 하나씩 터뜨린다.','비눗방울을 분다','비눗방울',0,5200]};
 const toyMine=()=>Object.keys(TOYS).filter(k=>k==='ball'||G.zoo?.t?.[k]),toySeen=new Map();let toyQ=null;
 function toyPlay(k){if(zoSat()&&(P.sit?.bath||G.room==='sea'||zoBusyMe()||!playable()&&!P.sit))return;if(zoSat()&&!ZO.get(G.pid))return toast('먼저 불러 주세요');const Z=ZO.get(G.pid),D=TOYS[k][6];if(!Z||!playable()&&!P.sit)return;if(P.sit?.bath||G.room==='sea'||zoBusyMe())return toast('여기서는 던질 수 없어요');if(Z.fx)return toast(`${josa(Z.o.n,'이','가')} 아직 놀고 있어요`);if(zoSat()&&Math.hypot(Z.x-P.x,Z.y-P.y)>190)return toast('먼저 불러 주세요');
   const far=f=>{let d=12;while(d<D&&!solid(P.x+f*(d+4),P.y)&&P.x+f*(d+4)>24&&P.x+f*(d+4)<roomW(G.room)-24)d+=4;return d};let f=P.face,x=P.x+f*24;if(D){let d=far(f);if(d<44&&far(-f)>d){f=-f;d=far(f)}if(d<28)return toast('던지기에는 자리가 좁아요');x=P.x+f*d;P.face=f}
-  G.zoo.s=null;toyQ=[Math.max((toyQ?.[0]||0)+1,Date.now()),k,Math.round(P.x),Math.round(P.y),Math.round(x),Math.round(P.y+1)];toyGo(G.pid,toyQ);bell(hz(k==='bubble'?19:9),0,.05,.2);pushPresence(1);renderUI()}
+  G.zoo.s=null;toyQ=[Math.max((toyQ?.[0]||0)+1,Date.now()),k,Math.round(P.x),Math.round(P.y),Math.round(x),Math.round(P.y+1)];toyGo(G.pid,toyQ);bell(hz(k==='bubble'?19:9),0,.05,.2);if(k==='feather'&&!toyPlay.f){toyPlay.f=1;toast('깃털을 누른 채 움직이면 따라오면서 뛰어요')}pushPresence(1);renderUI()}
 function toyGo(pid,[,k,x0,y0,x1,y1]){const Z=ZO.get(pid);if(!Z||Z.bath)return;Z.fx={k,x0,y0,x1,y1,at:Date.now(),got:0};Z.at=Date.now()}
 function toyStep(Z,o,s,n){const q=Z.fx,[,,,,,,D,T]=TOYS[q.k],u=(n-q.at)/T,run=(x,y,v)=>{const d=Math.hypot(x-Z.x,y-Z.y),m=Math.min(d,v*s);if(d>1){Z.x+=(x-Z.x)/d*m;Z.y+=(y-Z.y)/d*m;if(Math.abs(x-Z.x)>1.5)Z.f=x>Z.x?1:-1;if(!Z.mv)Z.t0=performance.now();Z.mv=1}else Z.mv=0;Z.at=n;return d};Z.tr=[];Z.hz=0;
   const end=()=>{Z.fx=null;Z.hz=0;Z.mv=0;Z.at=n;Z.pet=n;const r=zoRect(Z);for(let i=0;i<4;i++)parts.push({x:r.x+r.w*(.2+Math.random()*.6),y:r.y+4,vx:(Math.random()-.5)*24,vy:-28,g:16,l:1,c:i%2?'#ff8aa4':'#ffb4c4',h:1});ZSND[ZK[Z.k][5]]();if(o.pid===G.pid){const a=G.zoo.o[Z.k];if(a){a.l=(a.l||0)+1;feel(0,3);log(D?`${josa(a.n,'이','가')} ${josa(TOYS[q.k][0],'을','를')} 물어 왔다! 또 던져 달라는 눈빛이다.`:`${josa(a.n,'과','와')} ${TOYS[q.k][0]} 놀이를 신나게 했다.`)}save();zoCard(1);}};
   if(n-q.at>12e3||n<q.at-1e3)return end();
+  if(q.d)return ftChase(Z,q,s,n,run);
   if(!D){if(u>=1)return end();const side=Math.sign(q.x1-q.x0)||1,x=q.x1+side*(ZGAP[ZK[Z.k][2]]*.45),d=run(x,q.y1,150);if(d<4){Z.f=-side;Z.mv=0;const j=(n-q.at)%1050;Z.hz=j<420?Math.sin(j/420*Math.PI)*(ZK[Z.k][2]>2?7:13):0;if(Z.hz>2)Z.mv=1}return}
   const reach=Math.max(8,zooArt(Z.k,'stand').box.r*.8);
   if(!q.got){if(n-q.at<220)return;const s_=q.x1>=Z.x?1:-1,d=run(q.x1-s_*reach,q.y1,ZK[Z.k][2]>2?165:195);if(q.k==='disc'&&u>.72&&u<1&&d<30)Z.hz=Math.sin((u-.72)/.28*Math.PI)*14;if(u>=1&&d<4){q.got=n;Z.f=s_;clack(.12)}return}
@@ -122,11 +123,31 @@ function toyArt(g,x,y,k,t){const O=(rx,ry,c,a=0,b=0)=>{for(let j=-ry;j<=ry;j++){
   else if(k==='feather'){for(let j=0;j<11;j++){const w=Math.round(Math.sin((j+1)/12*Math.PI)*3);px(g,x-w+(j>>2),y-5+j,w*2+1,1,j<3?'#ff9ac0':j<7?'#ffd070':'#7ad0c0')}px(g,x+1,y-4,1,11,'#fff6e8');px(g,x-1,y+6,4,3,'#ecc040');px(g,x,y+8,1,1,'#7a5410')}
   else{for(const [a,b,r] of [[-4,2,4],[4,-3,5],[4,6,2]]){O(r,r,'rgba(170,215,250,.55)',a,b);O(r-1,r-1,'rgba(240,250,255,.6)',a,b);px(g,x+a-1,y+b-1,2,2,'#ff9ac0');px(g,x+a-r+1,y+b-r+2,1,2,'#ffffff')}}}
 function toyDraw(g,Z,t){const q=Z.fx,o=Z.o,n=Date.now(),[,,,,,,D,T]=TOYS[q.k],u=clamp((n-q.at)/T,0,1),L=(a,b)=>a+(b-a)*u;
-  if(q.k==='feather'){const f=Math.sign(q.x1-q.x0)||1,hx=o.x+f*9,hy=o.y-11,a=Math.sin(t/260),tx=hx+f*15,ty=hy-20+a*3;for(let i=0;i<=14;i++)px(g,hx+(tx-hx)*i/14,hy+(ty-hy)*i/14,2,2,i%4?'#a8744a':'#ecc568');const X=q.x1+f*4+a*8,Y=q.y1-30+Math.cos(t/190)*4;for(let i=0;i<=10;i++)px(g,tx+(X-tx)*i/10,ty+(Y-6-ty)*i/10+Math.sin(i/10*Math.PI)*3,1,1,'#ffffff');return toyArt(g,X,Y,'feather',t)}
+  if(q.k==='feather'){const f=Math.sign(q.x1-q.x0)||1,hy=o.y-11,a=Math.sin(t/260);let hx=o.x+f*9,tx=hx+f*15,ty=hy-20+a*3;for(let i=0;i<=14;i++)px(g,hx+(tx-hx)*i/14,hy+(ty-hy)*i/14,2,2,i%4?'#a8744a':'#ecc568');const X=q.d?q.d.x:q.x1+f*4+a*8,Y=q.d?q.d.y:q.y1-30+Math.cos(t/190)*4;q.ft=[X,Y];if(q.d){const e=ftTip(o,q.d);hx=o.x+e[2]*9;tx=e[0];ty=e[1]}for(let i=0;i<=10;i++)px(g,tx+(X-tx)*i/10,ty+(Y-6-ty)*i/10+Math.sin(i/10*Math.PI)*3,1,1,'#ffffff');return toyArt(g,X,Y,'feather',t)}
   if(q.k==='bubble'){for(let i=0;i<9;i++){const v=(n-q.at)/2100-i*.17;if(v<0||v>1)continue;const X=q.x0+(q.x1-q.x0)*(.5+v*1.7)+Math.sin(v*7+i)*5,Y=q.y0-17-v*30+(i%3)*5,r=2+i%3;if(v>.93){for(let a=0;a<6;a++)px(g,X+Math.cos(a)*6,Y+Math.sin(a)*6,1,1,'#ffffff');continue}for(let j=-r;j<=r;j++){const w=Math.round(Math.sqrt(r*r+.6-j*j));px(g,X-w,Y+j,w*2+1,1,'rgba(200,232,255,.5)');px(g,X-w,Y+j,1,1,'#ffffff');px(g,X+w,Y+j,1,1,'#c8a8f0')}px(g,X,Y,2,1,'#ff8ab4')}return}
   let x,y;if(q.got){const B=zooArt(Z.k,'stand').box;x=Z.x+Z.f*B.r*.86;y=Z.y+B.t*(ZK[Z.k][2]>2?.5:.42)-(Z.k==='parrot'?22:0)}else{x=L(q.x0,q.x1);const by=L(q.y0,q.y1),B=(a,b,h)=>u>=a&&u<b?Math.sin((u-a)/(b-a)*Math.PI)*h:0,z=q.k==='disc'?20+Math.sin(u*Math.PI)*9-(u>.85?(u-.85)*90:0):q.k==='beach'?(u<.4?14*(1-u/.4)+B(0,.4,26):B(.4,.7,22)+B(.7,.9,12)+B(.9,1,5)):(u<.55?14*(1-u/.55)+B(0,.55,24):B(.55,.82,12)+B(.82,1,4));px(g,x-4,by,8,2,'rgba(20,20,40,.25)');y=by-z-(q.k==='beach'?6:4)}
   if(q.k==='star')glow(g,x,y,20,'#d8b8ff',.35);toyArt(g,x,y,q.k,u<1||q.got&&0?t:0)}
 {const base=waterFloor;waterFloor=function(list,g){base(list,g);const t=performance.now();for(const Z of ZO.values())if(Z.fx&&Z.o&&Z.room===G.room)list.push({b:(Z.fx.got?Z.y:Z.fx.y1)+.4,f:()=>Z.fx&&toyDraw(g,Z,t)})}}
+
+/* 깃털을 누른 채 움직이면 깃털이 손을 따라다니고, 동물은 쫓아와서 폴짝폴짝 뛴다. 손을 떼면 조금 뒤에 놀이가 끝난다.
+   q.d={x,y 깃털 자리, tx,ty 손이 있는 자리, up 뗀 때}. ft=[놀이 번호, x, y, 누르는 중]으로 친구에게도 보인다 */
+const FTR=120;let ftOn=false,ftSent=0;
+const ftMine=()=>{const q=ZO.get(G.pid)?.fx;return on&&q?.k==='feather'?q:null},ftTip=(o,d)=>{const f=d.x>=o.x?1:-1,a=Math.atan2(d.y-10-(o.y-11),d.x-(o.x+f*9)),L=22+Math.min(14,Math.hypot(d.x-o.x,d.y-o.y)*.12);return[o.x+f*9+Math.cos(a)*L*.8,o.y-11+Math.sin(a)*L*.6-14,f]};
+function ftChase(Z,q,s,n,run){const d=q.d,big=ZK[Z.k][2]>2;if(d.up&&n-d.up>1400){q.d=null;q.at=n-5200;return}q.at=n-900;const e=1-Math.exp(-s*14),vx=d.tx-d.x;d.x+=vx*e;d.y+=(d.ty-d.y)*e;
+  const side=Z.x<=d.x?-1:1,ok=(x,y)=>!solid(x,y),W=roomW(G.room),p=around(clamp(d.x+side*8,14,W-14),clamp(d.y+30,130,roomH(G.room)-14),ok,60)||[Z.x,Z.y];
+  const gap=run(p[0],p[1],big?210:255);
+  // 가까이 오면 뛰고, 깃털이 높이 있을수록 더 높이 뛴다
+  if(gap<34||Z.jp&&n-Z.jp<460){if(!Z.jp||n-Z.jp>620){Z.jp=n;Z.jh=clamp(Z.y-d.y-16,big?8:12,big?16:30);bell(hz(12+R(5)),0,.02,.12)}const j=(n-Z.jp)/460;Z.hz=j<1?Math.sin(j*Math.PI)*Z.jh:0;if(Z.hz>2){Z.mv=1;if(Math.abs(d.x-Z.x)>4)Z.f=d.x>Z.x?1:-1}if(j>.4&&j<.6&&Z.jp!==Z.jc&&Math.hypot(d.x-Z.x,d.y-(Z.y-Z.hz-14))<20){Z.jc=Z.jp;puff(d.x,d.y,'#ffd070',4);d.ty-=5}}}
+const ftSet=e=>{const q=ftMine();if(!q)return;const [x,y]=atPt(e),a=Math.atan2(y-(P.y-20),x-P.x),r=Math.min(FTR,Math.hypot(x-P.x,y-(P.y-20)));Object.assign(q.d||={x:q.ft[0],y:q.ft[1]},{tx:P.x+Math.cos(a)*r,ty:P.y-20+Math.sin(a)*r,up:0});if(!P.sit)P.face=x>P.x?1:-1;const n=Date.now();if(n-ftSent>120){ftSent=n;pushPresence(1)}};
+const ftHit=e=>{const q=ftMine();if(!q?.ft||e.target!==mcv)return false;const [x,y]=atPt(e);return Math.hypot(x-q.ft[0],y-q.ft[1])<30};
+$('screen').addEventListener('pointerdown',e=>{if(e.button||!ftHit(e))return;e.preventDefault();e.stopImmediatePropagation();ftOn=true;P.go=null;try{mcv.setPointerCapture(e.pointerId)}catch{}ftSet(e);mcv.style.cursor='grabbing'},true);
+$('screen').addEventListener('pointermove',e=>{if(ftOn){e.stopImmediatePropagation();return ftSet(e)}if(mcv.dataset.ft){mcv.dataset.ft='';mcv.style.cursor=''}if(ftHit(e)){mcv.dataset.ft=1;mcv.style.cursor='grab';e.stopImmediatePropagation()}},true);
+let ftSkip=0;const ftUp=()=>{if(!ftOn)return;ftOn=false;ftSkip=Date.now();mcv.style.cursor='';const q=ftMine();if(q?.d)q.d.up=Date.now();pushPresence(1)};
+for(const t of ['pointerup','pointercancel'])addEventListener(t,ftUp,true);
+$('screen').addEventListener('click',e=>{if(Date.now()-ftSkip<250){e.preventDefault();e.stopImmediatePropagation()}},true);
+$('screen').addEventListener('touchmove',e=>{if(ftOn)e.preventDefault()},{passive:false,capture:true});
+PUBS.push(()=>{const q=ftMine();return{ft:q?.d?[Math.round(q.d.tx),Math.round(q.d.ty),q.d.up?0:1]:null}});
+FRS.push(p=>{const v=p.ft,q=ZO.get(F.pid)?.fx;if(q?.k!=='feather')return;if(!Array.isArray(v)){if(q.d&&!q.d.up)q.d.up=Date.now();return}const x=num(v[0],0,960,0),y=num(v[1],0,900,0);if(q.d)Object.assign(q.d,{tx:x,ty:y});else if(q.ft&&v[2])q.d={x:q.ft[0],y:q.ft[1],tx:x,ty:y,up:0};if(q.d&&!v[2]&&!q.d.up)q.d.up=Date.now()});
 
 /* ---------- 쓰다듬기 ---------- */
 function zoRect(Z){const B=zooArt(Z.k,Z.mv?'stand':'sit').box,o=Z.o,f=Z.f||1;let x=Z.x,y=Z.y;if(Z.ride===3)x=o.x+o.f*ZMT[Z.k][2];else if(Z.ride){x=o.x-(Z.ride===2?o.f*zoSh(Z.k):0);y=Z.ride===2?o.y-9:o.y-45+zoTop(o)}else if(Z.bath){x-=f*(B.r+B.l)/2;y+=-B.t*.36}else if(G.room==='sea')y+=6;return{x:x+(f>0?B.l:-B.r),y:y+B.t,w:B.r-B.l,h:-B.t}}

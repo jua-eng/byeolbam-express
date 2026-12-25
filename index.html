@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="game-ver" content="064d1561a029">
+<meta name="game-ver" content="0a9d11c84720">
 <title>별밤 특급 열차</title>
 <meta name="description" content="친구들과 19세기 특급 열차를 타고 여행하는 도트 힐링 게임. 한 방에 여섯 명까지">
 <meta property="og:title" content="별밤 특급 열차">
 <meta property="og:description" content="혼자서도, 친구 여럿과도 타는 밤 열차. 한 방에 여섯 명까지">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
-<link rel="stylesheet" href="style.css?v=064d1561a029">
-<link rel="stylesheet" href="site.css?v=064d1561a029">
+<link rel="stylesheet" href="style.css?v=0a9d11c84720">
+<link rel="stylesheet" href="site.css?v=0a9d11c84720">
 </head>
 <body>
 <div class="wrap">
@@ -58,7 +58,8 @@ try{const s=JSON.parse(sessionStorage.getItem('byeolbam.session')),n=performance
           <button type="button" id="mkRoom">새 방 만들기</button>
           <div class="join"><input type="text" id="inCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="친구 방 코드 4자" aria-label="방 코드"><button type="submit">들어가기</button></div>
           <small>만든 방은 계속 남아 있어요. 내가 없을 때도 친구가 코드로 들어올 수 있고, 방마다 다른 캐릭터로 타도 돼요.</small></section>
-        <section><h3>혼자 타기</h3><button type="button" id="solo">먼저 둘러보기</button><small>친구와 연결하지 않고 둘러봐요. 은화와 가방은 고른 캐릭터의 것을 그대로 써요.</small></section>
+        <section><h3>혼자 타기</h3><button type="button" id="solo">먼저 둘러보기</button><small>친구와 연결하지 않고 둘러봐요. 은화와 가방은 고른 캐릭터의 것을 그대로 써요.</small>
+          <button type="button" id="tutBtn">튜토리얼 다시 보기</button><small>차장이 승강장부터 화면, 칸 이야기까지 처음부터 다시 안내해 줘요.</small></section>
       </div>
       <div class="err" id="err" role="alert"></div>
     </form>
@@ -119,7 +120,7 @@ try{const s=JSON.parse(sessionStorage.getItem('byeolbam.session')),n=performance
 <dialog id="help">
   <div class="dlgh"><h2>도움말</h2><form method="dialog"><button class="go">닫기</button></form></div>
   <h4>움직이기</h4>
-  <ul><li>WASD나 방향키로 걷고, Shift를 누르면 뜁니다. 바닥을 눌러도 걸어갑니다.</li><li>물건 가까이에서 E를 누르거나, 클릭하거나, 화면 아래 선택지를 누르세요.</li><li>객차 양 끝으로 걸어가면 옆 칸으로 넘어갑니다. 도박차, 온천칸, 침대차, 전망차, 식당차, 온실차가 있습니다.</li><li>Enter를 누르면 대화창이, M을 누르면 큰 지도가, B를 누르면 가방이 열립니다. 가방에서는 화면에 보이는 겉 칸과 가방 속의 물건을 서로 바꿔 넣을 수 있습니다. 지도에서 다른 칸과 마을도 볼 수 있습니다.</li></ul>
+  <ul><li>WASD나 방향키로 걷고, Shift를 누르면 뜁니다. 바닥을 눌러도 걸어갑니다.</li><li>물건 가까이에서 E를 누르거나, 클릭하거나, 화면 아래 선택지를 누르세요.</li><li>객차 양 끝으로 걸어가면 옆 칸으로 넘어갑니다. 도박차, 온천칸, 침대차, 전망차, 식당차, 온실차, 기관실이 있습니다.</li><li>Enter를 누르면 대화창이, M을 누르면 큰 지도가, B를 누르면 가방이 열립니다. 가방에서는 화면에 보이는 겉 칸과 가방 속의 물건을 서로 바꿔 넣을 수 있습니다. 지도에서 다른 칸과 마을도 볼 수 있습니다.</li></ul>
   <h4>여행</h4>
   <ul><li>역에서는 시간 제한 없이 머무릅니다. 칸마다 벽에 붙은 빨간 출발 버튼을 누르면 행선지를 고릅니다. 다음 역으로 가도 되고, 중간 역을 지나쳐 가고 싶은 역으로 바로 가도 됩니다. 친구가 접속 중이면 모두 타야 출발하고, 친구가 없을 때는 혼자서도 출발할 수 있습니다. 마을에서 접속을 끊은 사이 열차가 떠났다면, 다음에 접속할 때 침대차 침대에서 눈을 뜹니다.</li><li>마을마다 은화를 조금씩 버는 놀이 기구가 하나씩 있습니다. 눈꽃마을 컬링, 벚꽃마을 꿀벌 비행, 등불마을 축제 사격, 바다마을 꽃게 콩콩, 별숲마을 별 달리기이고, 돈을 걸지 않고 몇 번이든 할 수 있습니다.</li><li>역 아래쪽은 마을입니다. 마을마다 파는 씨앗, 옷, 물고기가 다릅니다.</li><li>마을마다 특산품을 얻는 놀이가 하나씩 있습니다. 눈꽃마을은 얼음 작업대에서 얼음꽃 캐기, 등불마을은 강가에서 꼬마 등불 건지기, 바다마을은 조개 탁자에서 진주 찾기, 별숲마을은 별 바구니로 별 조각 받기, 벚꽃마을은 구슬 나무가 울린 차례를 따라 치기입니다. 모은 특산품은 마을 사람에게 특별한 옷과 바꿀 수 있습니다.</li><li>음식은 소지품에서 ‘들기’를 누르면 손에 들고, Q를 세 번 누르면 다 먹거나 마십니다.</li><li>도박차에서는 폭죽 룰렛, 과일 게임기, 리듬 게임, 행운의 돌림판으로 은화를 불릴 수 있습니다.</li><li>전망차 캔버스에서 그린 그림은 가져가거나 친구에게 선물할 수 있습니다. 침대차 창가 탁자의 카메라를 가져가면 C로 화면을 찍어 앨범에 모읍니다. 카메라는 소지품에 넣었다가 다시 꺼낼 수 있습니다.</li><li>마을 가게와 고양이 매점에서는 가진 물건도 팔 수 있습니다. 다른 마을 물건은 더 비싸게 팔립니다.</li><li>마을마다 승강장에 낚싯대 거치대가 있습니다. 낚싯대를 가져가면 가방에 남아서 어디서든 꺼내 들 수 있고, 들고 연못이나 강, 바다 가까이 가면 E로 낚시합니다.</li><li>낚시는 찌가 쑥 들어가고 느낌표가 뜰 때 E나 클릭으로 낚아챈 다음, 연타해서 끌어올립니다. 별이 많은 물고기일수록 더 많이, 더 오래 당겨야 합니다.</li><li>마을마다 분홍빛으로 반짝이는 특산품이 있습니다. 모아서 그 마을 주민에게 가져가면 특별한 옷, 머리 장식, 목도리, 꼬리와 날개로 바꿔 줍니다.</li><li>먹거나 마시면 기운이 오르고, 침대에 누워 있으면 훨씬 빨리 찹니다. 움직이면 일어납니다.</li><li>식당차 자리에 앉으면 웨이터에게 음식을 주문할 수 있습니다. 화덕에서는 물고기 한 마리만 넣어도 구이가 됩니다. 꿀을 함께 넣으면 꿀 바른 요리가 됩니다. 온실차 화분은 각자 따로 쓰고, 친구가 심은 것은 보이지 않습니다.</li><li>도박차 딜러의 진열장에서 순간이동 회중시계를 팝니다.</li><li>친구가 접속하지 않았을 때는 친구의 캐릭터가 열차와 마을을 돌아다닙니다. 말을 걸면 함께 다닐 수도 있습니다.</li><li>의상실에서 산 옷은 ‘꾸미기’나 친구 선택지에서 선물할 수 있습니다.</li><li>창가에 앉아 있으면 풍경 엽서가 생깁니다. 둘이 앉으면 도장이 하나 더 찍힙니다.</li><li>다치거나 지는 일은 없습니다. 온기와 여유가 낮아지면 차를 마시거나 쉬면 됩니다.</li></ul>
   <h4>서버와 캐릭터</h4>
@@ -131,33 +132,33 @@ try{const s=JSON.parse(sessionStorage.getItem('byeolbam.session')),n=performance
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-auth-compat.js"></script>
 <script src="vendor/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=064d1561a029"></script>
-<script src="net.js?v=064d1561a029"></script>
-<script src="art.js?v=064d1561a029"></script>
-<script src="hair.js?v=064d1561a029"></script><script src="blink.js?v=064d1561a029"></script>
-<script src="world.js?v=064d1561a029"></script>
-<script src="wear.js?v=064d1561a029"></script><script src="wear2.js?v=064d1561a029"></script>
-<script src="game.js?v=064d1561a029"></script>
-<script src="casino.js?v=064d1561a029"></script>
-<script src="life.js?v=064d1561a029"></script>
-<script src="play.js?v=064d1561a029"></script><script src="fest.js?v=064d1561a029"></script>
-<script src="atelier.js?v=064d1561a029"></script>
-<script src="dot.js?v=064d1561a029"></script>
-<script src="spec.js?v=064d1561a029"></script><script src="town.js?v=064d1561a029"></script>
-<script src="angler.js?v=064d1561a029"></script>
-<script src="prank.js?v=064d1561a029"></script>
-<script src="water.js?v=064d1561a029"></script>
-<script src="crew.js?v=064d1561a029"></script>
-<script src="snow.js?v=064d1561a029"></script>
-<script src="server.js?v=064d1561a029"></script>
-<script src="npc.js?v=064d1561a029"></script>
-<script src="make.js?v=064d1561a029"></script>
-<script src="move.js?v=064d1561a029"></script>
-<script src="fun.js?v=064d1561a029"></script><script src="spa.js?v=064d1561a029"></script><script src="sea.js?v=064d1561a029"></script><script src="ride.js?v=064d1561a029"></script><script src="pile.js?v=064d1561a029"></script><script src="tipsy.js?v=064d1561a029"></script><script src="energy.js?v=064d1561a029"></script><script src="float.js?v=064d1561a029"></script><script src="whale.js?v=064d1561a029"></script><script src="board.js?v=064d1561a029"></script><script src="zooart.js?v=064d1561a029"></script><script src="zoo.js?v=064d1561a029"></script><script src="zoo2.js?v=064d1561a029"></script><script src="coin.js?v=064d1561a029"></script><script src="dress.js?v=064d1561a029"></script><script src="dive.js?v=064d1561a029"></script><script src="bug.js?v=064d1561a029"></script><script src="book.js?v=064d1561a029"></script><script src="dex.js?v=064d1561a029"></script><script src="bloom.js?v=064d1561a029"></script><script src="winter.js?v=064d1561a029"></script><script src="toss.js?v=064d1561a029"></script><script src="bag.js?v=064d1561a029"></script><script src="tabs.js?v=064d1561a029"></script><script src="chat.js?v=064d1561a029"></script><script src="ver.js?v=064d1561a029"></script><script src="notice.js?v=064d1561a029"></script><script src="updlog.js?v=064d1561a029"></script>
-<script src="lap.js?v=064d1561a029"></script><script src="ring.js?v=064d1561a029"></script><script src="duck.js?v=064d1561a029"></script><script src="cry.js?v=064d1561a029"></script>
-<script src="thrill.js?v=064d1561a029"></script><script src="arcade.js?v=064d1561a029"></script><script src="observ.js?v=064d1561a029"></script>
-<script src="pin.js?v=064d1561a029"></script><script src="set.js?v=064d1561a029"></script><script src="back.js?v=064d1561a029"></script>
-<script src="site.js?v=064d1561a029"></script>
-<script src="account.js?v=064d1561a029"></script>
+<script src="firebase-config.js?v=0a9d11c84720"></script>
+<script src="net.js?v=0a9d11c84720"></script>
+<script src="art.js?v=0a9d11c84720"></script>
+<script src="hair.js?v=0a9d11c84720"></script><script src="blink.js?v=0a9d11c84720"></script>
+<script src="world.js?v=0a9d11c84720"></script>
+<script src="wear.js?v=0a9d11c84720"></script><script src="wear2.js?v=0a9d11c84720"></script>
+<script src="game.js?v=0a9d11c84720"></script>
+<script src="casino.js?v=0a9d11c84720"></script>
+<script src="life.js?v=0a9d11c84720"></script>
+<script src="play.js?v=0a9d11c84720"></script><script src="fest.js?v=0a9d11c84720"></script>
+<script src="atelier.js?v=0a9d11c84720"></script>
+<script src="dot.js?v=0a9d11c84720"></script>
+<script src="spec.js?v=0a9d11c84720"></script><script src="town.js?v=0a9d11c84720"></script>
+<script src="angler.js?v=0a9d11c84720"></script>
+<script src="prank.js?v=0a9d11c84720"></script>
+<script src="water.js?v=0a9d11c84720"></script>
+<script src="crew.js?v=0a9d11c84720"></script>
+<script src="snow.js?v=0a9d11c84720"></script>
+<script src="server.js?v=0a9d11c84720"></script>
+<script src="npc.js?v=0a9d11c84720"></script>
+<script src="make.js?v=0a9d11c84720"></script>
+<script src="move.js?v=0a9d11c84720"></script>
+<script src="fun.js?v=0a9d11c84720"></script><script src="spa.js?v=0a9d11c84720"></script><script src="sea.js?v=0a9d11c84720"></script><script src="ride.js?v=0a9d11c84720"></script><script src="pile.js?v=0a9d11c84720"></script><script src="tipsy.js?v=0a9d11c84720"></script><script src="energy.js?v=0a9d11c84720"></script><script src="float.js?v=0a9d11c84720"></script><script src="whale.js?v=0a9d11c84720"></script><script src="board.js?v=0a9d11c84720"></script><script src="zooart.js?v=0a9d11c84720"></script><script src="zoo.js?v=0a9d11c84720"></script><script src="zoo2.js?v=0a9d11c84720"></script><script src="coin.js?v=0a9d11c84720"></script><script src="dress.js?v=0a9d11c84720"></script><script src="dive.js?v=0a9d11c84720"></script><script src="bug.js?v=0a9d11c84720"></script><script src="book.js?v=0a9d11c84720"></script><script src="dex.js?v=0a9d11c84720"></script><script src="bloom.js?v=0a9d11c84720"></script><script src="winter.js?v=0a9d11c84720"></script><script src="rock.js?v=0a9d11c84720"></script><script src="cab.js?v=0a9d11c84720"></script><script src="guide.js?v=0a9d11c84720"></script><script src="toss.js?v=0a9d11c84720"></script><script src="bag.js?v=0a9d11c84720"></script><script src="tabs.js?v=0a9d11c84720"></script><script src="chat.js?v=0a9d11c84720"></script><script src="ver.js?v=0a9d11c84720"></script><script src="notice.js?v=0a9d11c84720"></script><script src="updlog.js?v=0a9d11c84720"></script>
+<script src="lap.js?v=0a9d11c84720"></script><script src="ring.js?v=0a9d11c84720"></script><script src="duck.js?v=0a9d11c84720"></script><script src="cry.js?v=0a9d11c84720"></script>
+<script src="thrill.js?v=0a9d11c84720"></script><script src="arcade.js?v=0a9d11c84720"></script><script src="observ.js?v=0a9d11c84720"></script>
+<script src="pin.js?v=0a9d11c84720"></script><script src="set.js?v=0a9d11c84720"></script><script src="back.js?v=0a9d11c84720"></script>
+<script src="site.js?v=0a9d11c84720"></script>
+<script src="account.js?v=0a9d11c84720"></script>
 </body>
 </html>

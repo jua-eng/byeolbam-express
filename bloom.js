@@ -55,7 +55,8 @@ MENUS.push(m=>P.sit?.ph?[['하나, 둘, 셋! 자동 사진을 찍는다',snGo],[
 {const base=villageObjs;villageObjs=k=>{const a=base(k),O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,x,y,w,h,k,...e});if(k===4){for(const b of PHS)O_('board',b.n,`${b.s.length}명이 얼굴을 넣고 사진을 찍는 팻말.`,b.x,PHB-66,b.w,66,{act:'phsign',i:b.i,dep:12})}return a}}
 Object.assign(MC,{board:'#c99a6c'});
 /* 사진 찍을 때와 빙글이를 탈 때는 화면이 사람을 따라 흔들리지 않고 가운데에 멈춘다 */
-const camAt=()=>{const m=rdCam();if(m)return m;if(G.room==='obs')return oxCam();const b=P.sit?.ph&&phOf(P.x,P.y);return b?[b.x+b.w/2,PHY]:[P.x,P.y]};
+let gdCam=null,gdMan=null; // 차장 안내(guide.js)가 화면을 옮길 자리와, 따라다니는 차장
+const camAt=()=>{if(gdCam)return gdCam;const m=rdCam();if(m)return m;if(G.room==='obs')return oxCam();const b=P.sit?.ph&&phOf(P.x,P.y);return b?[b.x+b.w/2,PHY]:[P.x,P.y]};
 
 /* ---------- 휘날리는 꽃잎 ---------- 바람이 약했다 세졌다 하고, 화면을 따라 끝없이 이어진다 */
 const PTC=['#ff9fbf','#ffc2d4','#fff0f5','#f7a8c0','#ffd9e4'],gust=s=>Math.max(0,Math.sin(s*.42)*.7+Math.sin(s*.17+2)*.6);

@@ -227,7 +227,9 @@ guinea(z,p,f,eye){const G=ZY,r=p==='walk',cy=G-6.6+(r?f%2*.6:f%2*.3),w='#fffaf2'
   if(zGear&2){const D='#b02238',X=[-5,-5,-6,-6,-6,-6,-6,-6,-5,-5,-4,-3,-2,-1,0],Y=Math.round(cy)-8;
     z.g(()=>z.c(ZX-5.5,Y+7,1.2,ZX-8,Y+8.6,1.3,ZRED));z.g(()=>z.e(ZX-9.4,Y+9.6,1.6,1.6,ZWH),{line:'#a9a4c0'});
     z.g(()=>X.forEach((x,j)=>{z.d(ZX+x,Y+j,j>7?4:3,1,j<2?'#f0666c':j>11?D:ZRED);if(j===4||j===8)z.d(ZX+x+(j===4?1:0),Y+j,2,1,D)}))}
-  z.g(()=>z.e(ZX+1,cy-2.6,2.6,1.8,'#a8643a',{rot:.7}));zEye(z,ZX+5,cy-2,2,eye);zEye(z,ZX+11,cy-2,2,eye);z.d(ZX+9,cy,1,1,'#e87888');z.d(ZX+8,cy+1,1,1,'#a87870');z.d(ZX+10,cy+1,1,1,'#a87870');z.d(ZX+9,cy+2,1,1,'#a87870');z.d(ZX+4,cy+1,2,1,zBl)},
+  // 귀는 정수리에서 돋아 옆으로 늘어진 꽃잎 모양. 뿌리는 머리털에 이어지고 끝에만 그늘이 진다
+  {const q=f%2*.4,E='#a8643a',X=ZX+1,Y=Math.round(cy)-7;for(const [a,b,w] of [[2,-1,3],[0,0,5],[-1,1,5],[-2,2,5],[-2,3,4],[-2,4,3]])z.d(X+a,Y+b+q,w,1,E);for(const [a,b,w] of [[1,1,2],[0,2,2],[0,3,1]])z.d(X+a,Y+b+q,w,1,'#e8a090');for(const [a,b,w] of [[-2,1,1],[-3,2,1],[-3,3,1],[-3,4,1],[-2,5,3],[1,4,1],[2,3,1],[1,-1,1],[2,-2,3]])z.d(X+a,Y+b+q,w,1,'#6e3c26');
+    for(const [a,b,w] of [[5,0,3],[5,1,4],[6,2,3]])z.d(X+a,Y+b,w,1,E);for(const [a,b,w] of [[5,-1,3],[8,0,1],[9,1,1],[9,2,1]])z.d(X+a,Y+b,w,1,'#6e3c26')}zEye(z,ZX+5,cy-2,2,eye);zEye(z,ZX+11,cy-2,2,eye);z.d(ZX+9,cy,1,1,'#e87888');z.d(ZX+8,cy+1,1,1,'#a87870');z.d(ZX+10,cy+1,1,1,'#a87870');z.d(ZX+9,cy+2,1,1,'#a87870');z.d(ZX+4,cy+1,2,1,zBl)},
 squirrel(z,p,f,eye){const G=ZY,r=p==='walk',c='#d07c42',b='#fff0d8',air=r&&(f===1||f===2),w=zWag(f)*.8;
   z.g(()=>{const X=ZX-7,Y=G-4-(air?2:0);z.c(X+3,Y+1,2.2,X-2,Y-5,4,c);z.c(X-2,Y-5,4,X-1+w,Y-13,4.8,c);z.e(X+3+w,Y-16,3.6,3,c);z.c(X-2,Y-5,1.4,X-1+w,Y-13,2,'#e8a468');z.e(X+3+w,Y-15.6,1.6,1.2,'#e8a468')});
   const by=G-5.6-(air?1.4:0);let x,y;z.g(()=>{if(r){if(air){z.c(ZX-3,by+1,1.8,ZX-8,G-2,1.4,c);z.c(ZX+3,by+1,1.3,ZX+8,G-3,1.2,c)}else{z.e(ZX-3,G-1.2,3,1.4,c);z.e(ZX+4,G-1.2,2,1.3,c)}z.e(ZX,by,6.4,4.2,c);z.e(ZX+1,by+2.6,4.4,2,b,{on:1})}else{z.e(ZX+1,G-1.2,3.6,1.4,c);z.e(ZX-1,G-5.4,5,5.2,c);z.e(ZX+2,G-5,2.6,3.8,b,{on:1})}});

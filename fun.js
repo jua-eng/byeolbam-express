@@ -16,15 +16,14 @@ function lampBody(g,k,t){const p=(x,y,w,h,c)=>px(g,x,y,w,h,c);p(0,0,1,5,'#e9dcc0
 function lampDraw(g,x,y,f,k,o,look,t){x=Math.round(x);y=Math.round(y);const a=lampA(o.pid||'me',x,f,t),[X,Y]=lampTip(x,y,f);for(let i=0;i<=16;i++)px(g,x+f*(9+i*.65),y-9-i,2,1,i%5===4?'#ecc568':'#7a5136');g.save();g.translate(X,Y);g.rotate(a);if(f<0)g.scale(-1,1);lampBody(g,k,t);g.restore();px(g,x+f*10-2,y-13,4,4,SKINS[look.s]?.[1]||'#ffe3d0')}
 function lampGlow(g,p,k,t){const [X,Y]=lampTip(p.x,p.y,p_f(p)),c=LAMPS[k].c;glow(g,X,Y+12,64,c,.3+Math.sin(t/260)*.03);glow(g,X,Y+12,18,c,.22)}
 
-/* ---------- 별숲마을: 버섯 트램펄린, 노래하는 버섯길, 해먹, 별빛 숲 ---------- */
+/* ---------- 별숲마을: 버섯 트램펄린, 노래하는 버섯길, 별빛 숲 ---------- */
 const TRX=[132,186,240],TRY=404,TRW=196,SMX=Array.from({length:8},(_,i)=>70+i*36),SMY=454,SMC=['#e8606a','#f09a4a','#f0cc50','#7cc46a','#5cbcc0','#6a90e0','#9a7ad8','#e88ab8'];
 {const base=villageObjs;villageObjs=k=>{const a=base(k),O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,x,y,w,h,k,...e});if(k===3){
   const sp=a.find(o=>o.t==='spec');sp.x=302;sp.y=352;
   O_('fgrove','별빛 숲 어귀','깜깜한 덤불 안쪽에서 작은 불빛이 끔뻑인다.',26,348,60,46,{act:'fgrove',dep:14});
   TRX.forEach((x,i)=>O_('tramp','통통 버섯','올라서면 통통 튀어 오르는 커다란 버섯. 공중에서 재주를 넘을 수 있다.',x-20,TRY-20,40,26,{act:'tramp',i,soft:1}));
-  O_('hammock','나무 사이 해먹','둘이 누워 흔들리면 별이 천천히 돈다.',372,400,70,34,{act:'seat',sx:392,sy:440,ly:424,win:1,two:424});
   SMX.forEach((x,i)=>O_('singm','노래하는 버섯','밟고 지나가면 소리가 난다. 여덟 개가 한 음계다.',x-9,SMY-10,18,12,{act:'singm',i,soft:1}))}return a}}
-Object.assign(MC,{fgrove:'#e2f08c',tramp:'#e8606a',hammock:'#d9a066',singm:'#f0cc50'});
+Object.assign(MC,{fgrove:'#e2f08c',tramp:'#e8606a',singm:'#f0cc50'});
 DRAW.fgrove=(g,o,t)=>{for(const [x,y,r,c] of [[14,24,15,'#1d4538'],[44,22,17,'#1d4538'],[29,16,17,'#245243'],[10,34,11,'#2c6350'],[50,34,11,'#2c6350']])for(let j=-r;j<=r;j++){const w=Math.sqrt(r*r-j*j);px(g,x-w,y+j,w*2,1,j<-r*.4?mix(c,'#8fd0a0',.18):c)}for(let i=0;i<34;i++)px(g,(i*23)%58,4+(i*17)%36,2,1,i%3?'#3a7a5e':'#17382e');for(let j=0;j<24;j++){const w=Math.sqrt(1-((24-j)/25)**2)*13;px(g,29-w,22+j,w*2,1,'#0c1c1c')}
   for(let i=0;i<9;i++){const a=Math.max(0,Math.sin(t/(420+i*37)+i*2.1)),x=29+Math.cos(i*2.4+t/1900)*(i%2?9:23),y=28+Math.sin(i*1.7+t/1500)*(i%2?10:18);if(a<.05)continue;px(g,x-1,y-1,4,4,`rgba(226,240,140,${a*.25})`);px(g,x,y,2,2,`rgba(244,250,150,${a})`)}px(g,20,45,18,2,'#5b4a36')};
 const capAt=(g,x,y,w,h,c,sq=0)=>{const H=h-sq,d=mix(c,'#3a1020',.35),l=mix(c,'#ffffff',.35);for(let j=0;j<H;j++){const q=1-(H-j)/(H+.5),k=Math.round(Math.sqrt(Math.max(0,1-(1-q)**2))*w/2)+sq;px(g,x-k,y-H+j,k*2,1,j>H-3?d:c);if(j<H*.5)px(g,x-k*.7,y-H+j,k*.5,1,l)}};
@@ -32,7 +31,6 @@ let trHit={};
 DRAW.tramp=(g,o,t)=>{const n=performance.now()-(trHit[o.i]||-1e4),sq=n<260?Math.round(Math.sin(n/260*Math.PI)*5):0;px(g,13,12,14,13,'#f1e4cc');px(g,13,12,3,13,'#fffaf0');px(g,23,12,4,13,'#cdbb9c');px(g,8,14,24,2,'#d8c4a4');capAt(g,20,16,38,17,['#d84a50','#7a62c8','#3fa090'][o.i%3],sq);for(const [x,y] of [[9,8],[18,3],[27,8],[21,10]])px(g,x,y+sq,5,3,'#fff6e8');px(g,10,25,20,2,'#35594a')};
 const smHit=[];
 DRAW.singm=(g,o,t)=>{const n=performance.now()-(smHit[o.i]||-1e4),q=n<500?1-n/500:0,c=SMC[o.i];if(q)glow(g,9,6,26,c,q*.8);px(g,7,6,4,6,'#f1e4cc');capAt(g,9,8,17,9,q?mix(c,'#ffffff',q*.5):c,q>.6?2:0);px(g,5,3,2,1,'#ffffff');px(g,11,4,2,1,'#ffffff')};
-DRAW.hammock=(g,o,t)=>{const s=Math.sin(t/1100)*1.5;for(const x of [0,66]){px(g,x,-8,4,42,'#6e4b34');px(g,x,-8,1,42,'#94694a');px(g,x-1,-10,6,3,'#7fae62')}for(let i=0;i<=62;i++){const y=6+Math.sin(i/62*Math.PI)*16+s*Math.sin(i/62*Math.PI);if(i>7&&i<55){const c=(i>>3)%2?'#e8d8b0':'#c8694f';px(g,4+i,y,1,7,c);px(g,4+i,y+6,1,1,mix(c,'#000000',.3))}else px(g,4+i,y,1,2,'#d9cfb8')}for(let i=10;i<54;i+=4)px(g,4+i,13+Math.sin(i/62*Math.PI)*16+s,1,3,'#f3ead0')};
 ACT.singm=o=>[['버섯을 톡 두드린다',()=>smRing(o.i)],['살펴본다',tell(o.n,o.d)]];
 function smRing(i,far){smHit[i]=performance.now();bell(hz(SCALE[i]+7),0,far?.06:.1,1.1);puff(SMX[i],SMY-8,SMC[i],4)}
 const smLast=new Map();

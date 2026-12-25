@@ -105,7 +105,8 @@ DRAW.fridge=(g,o)=>{px(g,0,0,30,48,'#d9e2ec');px(g,0,0,30,3,'#ffffff');px(g,3,6,
 DRAW.bucket=(g)=>{px(g,0,6,18,12,'#c69a63');px(g,0,6,18,2,'#e3bd86');px(g,0,12,18,1,'#8a5c3c');px(g,22,10,14,4,'#b58258');px(g,23,14,3,5,'#8a5c3c');px(g,32,14,3,5,'#8a5c3c')};
 DRAW.depart=(g,o,t)=>{const on=o.ready?.();px(g,0,0,16,22,'#4a3226');px(g,1,1,14,20,GOLD);px(g,2,2,12,18,'#17224a');const b=on&&Math.floor(t/500)%2;px(g,4,5,8,8,'#6d2129');px(g,5,5,6,6,on?(b?'#ff8a7a':'#e0505a'):'#7a5a60');px(g,5,5,3,2,on?'#ffd0c0':'#a08a90');px(g,4,15,8,1,GOLDL);px(g,5,17,6,1,GOLDL)};
 DRAW.books=g=>{px(g,2,12,22,6,'#8b3a45');px(g,0,7,24,5,'#3f6f8c');px(g,3,2,20,5,'#5f8f63');px(g,3,3,20,1,'#f3ecdc');px(g,2,14,20,1,'#f3ecdc')};
-DRAW.cushion=(g,o)=>{px(g,0,6,o.w,20,'#b3834f');px(g,2,7,o.w-4,17,'#c99a63');for(let x=6;x<o.w-4;x+=10)px(g,x,14,4,1,'#ecd08e');px(g,8,2,26,12,'#8b3a45');px(g,8,2,26,2,'#b25a63');px(g,o.w-34,2,26,12,'#3f6f8c');px(g,o.w-34,2,26,2,'#6595b0')};
+DRAW.cushion=(g,o)=>{const w=o.w;px(g,1,0,w-2,28,'#7a5434');px(g,0,1,w,26,'#7a5434');px(g,1,1,w-2,25,'#c99a63');px(g,1,1,w-2,1,'#e6c08c');px(g,3,3,w-6,21,'#b3834f');px(g,4,4,w-8,19,'#d4a870');for(let x=1;x<w-1;x+=4)px(g,x,27,2,2,'#e6c08c');
+  for(const [x,a,b,c] of [[w*.27-14,'#6b2833','#9c4552','#c87683'],[w*.73-14,'#2c4f68','#4a7f9e','#82b2cc']]){const X=Math.round(x);px(g,X+1,7,26,14,a);px(g,X,8,28,12,a);px(g,X+2,8,24,10,b);px(g,X+1,9,26,8,b);px(g,X+3,8,22,1,c);px(g,X+13,12,2,2,c);px(g,X+11,13,1,1,a);px(g,X+16,13,1,1,a);px(g,X,7,2,2,GOLDL);px(g,X+26,7,2,2,GOLDL);px(g,X,19,2,2,GOLDL);px(g,X+26,19,2,2,GOLDL)}};
 DRAW.toytrain=(g,o,t)=>{px(g,0,14,60,14,'#7a5136');px(g,2,12,56,10,'#5f8f63');px(g,4,13,52,1,'#d9e2ec');px(g,4,20,52,1,'#d9e2ec');const x=6+(Math.sin(t/1600)+1)*18|0;px(g,x,14,8,5,'#17224a');px(g,x+9,14,8,5,'#17224a');px(g,x+1,15,5,2,'#ffdf9b');px(g,x+10,15,5,2,'#ffdf9b')};
 DRAW.easel=(g,o)=>{px(g,4,0,2,40,'#8a5c3c');px(g,22,0,2,40,'#8a5c3c');px(g,0,4,28,20,'#fffaf0');px(g,2,6,24,9,'#e7a884');px(g,2,15,24,7,'#7a5a8c');px(g,16,9,4,4,'#ffe3a3');px(g,0,25,28,3,'#7a5136')};
 DRAW.cart=(g)=>{px(g,0,8,40,4,'#f3ecdc');px(g,0,8,40,1,'#ffffff');px(g,2,12,2,20,GOLD);px(g,36,12,2,20,GOLD);px(g,0,24,40,3,'#c9b38a');px(g,1,31,5,5,'#2b3047');px(g,34,31,5,5,'#2b3047');for(const [x,c] of [[4,'#f2b8c4'],[16,'#f6dd92'],[28,'#8a5c3c']]){px(g,x,2,9,6,c);px(g,x,1,9,2,'#ffffff');px(g,x+4,-1,2,2,'#d8434c')}};
@@ -222,7 +223,7 @@ function villageObjs(k){const V=VIL[k],a=[],O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,
   EVPOS[k].forEach(([x,y],i)=>O_('event',['눈사람','풍등','모래성','별빛 병','꽃수레'][k],'',x,y,46,46,{act:'event',e:k,i,dep:12,prog:()=>evAt(i)/GOAL}));
   O_('spec',SPG[k].o,SPG[k].d,...SPG[k].at,{act:'spec'});
   // 낚싯대 거치대
-  for(const [x,y] of [[[253,350],[214,400],[20,390],[560,350],[130,700]][k]])O_('rodbin','낚싯대 거치대','누구나 하나씩 가져가도 되는 낚싯대.',x,y,28,30,{act:'rodbin'});
+  for(const [x,y] of [[[253,350],[214,400],[20,390],[692,350],[130,700]][k]])O_('rodbin','낚싯대 거치대','누구나 하나씩 가져가도 되는 낚싯대.',x,y,28,30,{act:'rodbin'});
   if(k===0){PILES.forEach(([x,y],i)=>O_('snowpile','눈덩이 더미','뭉쳐서 던지기 딱 좋은 눈이다.',x,y,30,18,{act:'snow',soft:1}));O_('campfire','모닥불','타닥타닥.',756,450,28,18,{act:'fire'});O_('bench','통나무 벤치','호수와 산이 보인다.',740,404,54,30,{act:'seat',sx:754,sy:442,ly:423,win:1,two:782})}
   if(k===1)O_('bench','강가 벤치','강에 등불이 비친다.',500,398,54,30,{act:'seat',sx:514,sy:434,ly:417,win:1,two:542});
   if(k===2)O_('parasol','파라솔 벤치','파도 소리가 가까이 들린다.',392,380,54,38,{act:'seat',sx:406,sy:422,ly:411,win:1,two:434});

@@ -74,7 +74,7 @@ const pitG=q=>q.st==='pit'?Object.assign(q.fly,{i:pitI(q.x),n:q.fill,hit:q.hit})
 /* 등에 업힌 자리: 업은 사람의 뒤쪽 위 */
 const back=(c,hit)=>({x:c.x,y:c.y,f:p_f(c),dx:-p_f(c)*6,dy:-27,hit:hit||0});
 const carrierMe=()=>P.rid?byPid(P.rid.by):null;
-const rideMe=()=>{const c=carrierMe();return c?withF(c,()=>Fpos?{...back(Fpos,P.rid.hit),look:F.look,walk:F.p.w}:null):null},
+const rideMe=()=>{if(gdMan?.carry)return{...back({...gdMan,face:gdMan.f},0),look:COND,walk:gdMan.walk};const c=carrierMe();return c?withF(c,()=>Fpos?{...back(Fpos,P.rid.hit),look:F.look,walk:F.p.w}:null):null},
   /* 지금 꺼낸 친구가 업혀 있으면, 업은 사람(나 또는 다른 친구)의 등 자리 */
   rideF=()=>{const id=live()?.rd?.[0];if(!id)return null;if(carryF())return{...back(P,fHit),look:G.look,walk:P.walk};const h=fHit,c=crew.find(c=>{const q=fOf(c);return q!==F&&q.room===G.room&&q.p.ca?.[0]===id&&posOf(c)});return c?withF(c,()=>({...back(Fpos,h),look:F.look,walk:F.p.w})):null},rideG=q=>P.carry?.g===q?{...back(P,0),look:G.look,walk:P.walk}:q.st==='carried'&&!q.own&&withF(byPid(q.ctl),()=>Fpos?{...back(Fpos,0),look:F.look,walk:F.p.w}:null)||null;
 const rideAt=(r,p)=>r?{x:p.x+r.dx,y:p.y+r.dy}:p;

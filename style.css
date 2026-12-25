@@ -373,3 +373,12 @@ button.sure{background:#8a3348;border-color:#ff9aa8;color:#fff}
 /* 채팅 가리기: 눈에 잘 안 띄게 대화창 열기 옆에 둔다 */
 #chatHide{position:absolute;bottom:10px;z-index:5;background:none;border:0;padding:6px 4px;font-size:12px;opacity:.38;text-shadow:0 1px 3px #000}#chatHide:hover,#chatHide:focus-visible{opacity:.9}#chatHide[hidden]{display:none}
 @media(pointer:coarse){#chatHide{bottom:110px}}#screen:has(#panel:not([hidden])) #chatHide,#screen:has(#talk:not([hidden])) #chatHide{display:none}
+/* 차장의 안내 (guide.js) */
+#gd{position:fixed;inset:0;z-index:60;font:15px/1.6 var(--sans,"IBM Plex Sans KR",sans-serif)}#gd[hidden]{display:none}#gd.free{pointer-events:none}
+.gdh{position:fixed;display:block;border:2px solid var(--gold);border-radius:12px;box-shadow:0 0 0 200vmax rgba(6,10,24,.66),0 0 18px 3px #d9b56d88;pointer-events:none;transition:left .22s,top .22s,width .22s,height .22s}
+.gdb{position:fixed;left:0;top:0;width:min(460px,calc(100vw - 20px));display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px 12px;align-items:start;background:#101938;color:var(--fg);border:1px solid var(--gold);border-radius:16px;padding:13px 15px;box-shadow:0 14px 40px #000a;pointer-events:auto}
+.gdb canvas{width:64px;height:64px;image-rendering:pixelated;background:#24366b;border-radius:12px}.gdt b{color:var(--gold)}.gdt small{color:var(--dim);margin-left:9px;font-size:12px}.gdt p{margin:3px 0 0;word-break:keep-all;min-height:3.2em}
+.gdb .row{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}.gdb .row button{min-height:42px;padding:8px 18px}.gdb .gdx{margin-right:auto;background:none;border-color:transparent;color:var(--dim)}
+.gdd{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:grid;justify-items:center;color:var(--gold);font-size:26px;line-height:1;animation:gdd 1s ease-in-out infinite;pointer-events:none}.gdd[hidden]{display:none}.gdd span{font-size:15px;margin:5px 0;background:#101938;border-radius:9px;padding:6px 12px}
+@keyframes gdd{50%{transform:translate(-50%,10px)}}.gdblink{animation:gdblink .7s steps(2) infinite}@keyframes gdblink{50%{opacity:.25}}
+@media(max-width:620px){.gdb{grid-template-columns:48px minmax(0,1fr);padding:11px 12px;font-size:14px}.gdb canvas{width:48px;height:48px}.gdb .row button{flex:1}}
