@@ -99,7 +99,7 @@ function zoDraw0(g,Z,t){const o=Z.o,k=Z.k,n=Date.now(),q=clamp((n-(Z.j||0))/460,
   const idle=n-Z.at,per=ZPER[k]||110,u=(t-(Z.t0||0))/per,f=Z.mv?zoStp(k,u):Math.floor(t/(k==='rabbit'?420:560))%4;let z=Z.hz||0;if(Z.mv&&ZHOP[k])z=Math.max(0,Math.sin((u%4-.5)/3*Math.PI))*ZHOP[k];if(k==='parrot'&&(Z.mv||idle<300))z=22+Math.sin(t/180)*2;
   Z.lz=z+hop;const pose=Z.mv||z?'walk':Z.sat||idle>3800?'sit':'stand';g.fillStyle='rgba(5,8,20,.28)';g.beginPath();g.ellipse(Math.round(x),Math.round(y),Math.max(5,(B.r-B.l)*.36-z*.2),ZK[k][2]>2?5:3,0,0,TAU);g.fill();zoImg(g,k,pose,f,e,x,y-z-hop,Z.f);
   if(!Z.mv&&idle>27e3)for(let i=0;i<2;i++){const v=(t/2200+i*.5)%1,X=Math.round(x+Z.f*(B.r*.5)+v*7),Y=Math.round(y+B.t-3-v*12);g.globalAlpha=1-v;px(g,X,Y,4,1,'#ffffff');px(g,X+2,Y+1,1,1,'#ffffff');px(g,X+1,Y+2,1,1,'#ffffff');px(g,X,Y+3,4,1,'#ffffff');g.globalAlpha=1}}
-{const base=waterFloor;waterFloor=function(list,g){base(list,g);const t=performance.now();for(const Z of ZO.values()){if(Z.room!==G.room||!Z.o)continue;const o=Z.o,b=Z.ride?(o.sit&&!o.bath?o.y+22.2:o.y+.3):Z.y-.2;list.push({b,f:()=>zoDraw(g,Z,t)})}}}
+{const base=waterFloor;waterFloor=function(list,g){base(list,g);const t=performance.now();for(const Z of ZO.values()){if(Z.room!==G.room||!Z.o)continue;const o=Z.o,b=Z.ride?(o.sit&&!o.bath?phAt(o.x,o.y)?o.y+(Z.ride===2?-.3:.3):o.y+22.2:o.y+.3):Z.y-.2;list.push({b,f:()=>zoDraw(g,Z,t)})}}}
 
 /* ---------- 장난감 ---------- 공은 누구나 있고 나머지는 마을 분양소마다 하나씩 판다. 던진 자리만 친구에게 보내고 움직임은 화면마다 만든다
    [이름, 파는 마을, 값, 소개, 고르는 말, 짧은 이름, 날아가는 거리, 날아가는 시간]. 거리가 0이면 곁에서 노는 장난감 */

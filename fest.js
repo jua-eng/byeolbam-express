@@ -123,7 +123,7 @@ const flkPush=(pid,f)=>{const n=Date.now(),q=flkOn[pid],e=q?n-q.at:-1,w=n-(flkBy
 function flkMark(g,x,y,e){const a=clamp((FLKRED-e)/900,0,1);px(g,x-3,y-27,6,4,`rgba(232,72,72,${.8*a})`);px(g,x-2,y-28,4,1,`rgba(232,72,72,${.8*a})`);px(g,x-2,y-27,2,1,`rgba(255,205,195,${a})`);
   if(e<260){const r=5+e/26;for(let i=0;i<8;i++){const q=i/8*TAU;px(g,x+Math.cos(q)*r,y-26+Math.sin(q)*r,2,2,i%2?'#ffffff':'#ffd75e')}}}
 function flkDraw(g,list,x,y,o){const h=Date.now()-(flkOn[o.pid]?.at||0);if(o.lie||o.ride||o.pit||o.fall)return;
-  if(h>=0&&h<FLKRED)list.push({b:y+(o.sit?22:0)+.1,f:()=>flkMark(g,x,y-(o.up||0)+(o.bath?7:o.snow?-6:0),h)})}
+  if(h>=0&&h<FLKRED)list.push({b:y+(o.sit&&!phAt(x,y)?22:0)+.1,f:()=>flkMark(g,x,y-(o.up||0)+(o.bath?7:o.snow?-6:0),h)})}
 
 /* ===== 볼콕콕 ===== 딱밤처럼 앞으로 움찔하고, 찔린 쪽 볼이 폭 들어간다 */
 const pkBy={},pkOn={},PKWAIT=120,PKRED=2600;
