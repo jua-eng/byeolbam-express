@@ -93,7 +93,7 @@ const GDR={
     {scene:1,on:()=>gdEgg(),off:()=>{if(gdMan)gdMan.egg=0},t:'“구운달걀은 까는 법이 따로 있습니다. 친구 머리에 톡! 하고 깨는 거지요. 실례했습니다.”'},
     {o:'bath',t:'“이제 노천탕입니다. 탕 가까이에서 들어가기를 누르면 몸을 담글 수 있고, 안에서 이리저리 움직일 수도 있습니다.”'},
     {scene:1,on:()=>gdThrow(),off:()=>gdThrowEnd(),t:'“그리고 친구를 업은 채 탕 앞에 서면 이렇게, 읏차! 던져 넣을 수도 있습니다. 직접 겪어 보시는 게 빠르지요.”'},
-    {o:'basket',on:()=>gdOut(),t:'“흠뻑 젖으셨군요. 물기는 시간이 지나면 저절로 마르지만, 빨리 닦고 싶으시면 가운으로 갈아입는 이 바구니에서 수건을 쓰세요.”'}],
+    {o:'basket',on:()=>gdSoak(),t:'“천천히 몸을 녹이세요. 나오신 뒤에 물기는 저절로 마르지만, 빨리 닦고 싶으시면 가운으로 갈아입는 이 바구니에서 수건을 쓰세요.”'}],
   lounge:[{o:'sofa',n:1,t:'“전망칸입니다. 소파에 앉으면 창밖 풍경 이야기가 들리고, 풍경 엽서도 모입니다.”'},{o:'piano',t:'“피아노는 직접 칠 수 있습니다. 친구와 나란히 이중주도 되지요.”'},{o:'gram',t:'“축음기에서는 듣고 싶은 곡을 고릅니다.”'},{o:'star',t:'“망원경으로는 별을 이어 별자리를 찾습니다.”'},{o:'card',t:'“카드 탁자에서는 친구와 인디언 포커를 합니다.”'},{o:'easel',t:'“아래쪽 캔버스에는 그림을 그려서 걸어 둘 수 있습니다.”'}],
   dining:[{o:'chair',n:2,t:'“식당칸입니다. 의자에 앉으면 음식을 주문할 수 있고, 웨이터가 자리로 가져다줍니다.”'},{o:'cook',t:'“화덕에서는 가방 속 재료로 직접 요리합니다. 무엇을 섞느냐에 따라 요리가 달라집니다.”'},{o:'catshop',t:'“고양이 매점에서는 재료와 함께 머리 장식도 몇 가지 팝니다. 쓰다듬어 주면 좋아합니다.”'},{o:'samovar',t:'“사모바르의 차와 카트의 케이크는 서비스입니다. 지나가다 하나씩 드세요.”'}],
   green:[{o:'planter',n:3,t:'“온실칸입니다. 마을 가게에서 산 씨앗을 화분에 심으면 몇 분 만에 자랍니다. 거둔 것은 요리에 쓰거나 팝니다.”'},{o:'hive',t:'“벌통에는 꿀벌들이 삽니다. 꿀을 조금 나눠 받을 수 있습니다.”'},{o:'seat',n:1,t:'“벤치와 덩굴 그네는 둘이 함께 앉을 수 있습니다. 쉬어 가기 좋지요.”'}],
@@ -108,7 +108,8 @@ function gdThrow(){standUp();gdSide=P.x<280?'l':'r';const T=GDTH[gdSide],s=T[0]<
   go2(P.x-4*s,P.y,()=>{gdMan.carry=1;P.go=null;clack(.3);bell(hz(9),0,.06,.2);
     gdLater(()=>go2(T[0],222,()=>go2(T[0],T[1],()=>{gdMan.f=s;gdLater(()=>{if(!gdMan?.carry)return;const o=rideMe();bfSeen(G.pid,rideAt(o,o));bfLast[G.pid].h=14;gdMan.carry=0;bathIn(T[2],T[3]);bell(hz(14),0,.09,.25);bell(hz(4),.3,.09,.4);log('차장이 나를 온천에 휙 던졌다! 풍덩!');renderUI()},700)})),350)})}
 function gdThrowEnd(){if(gdMan?.carry){gdMan.carry=0;P.x=GDTH[gdSide][0];P.y=228}if(gdMan){gdMan.t0=0;gdMan.walk=false}}
-function gdOut(){if(P.sit?.bath){P.sit=null;P.wet=Date.now()+WETT}P.x=GDTH[gdSide][0];P.y=226;pushPresence(1);renderUI()}
+/* 던져진 뒤에는 탕에 그대로 둔다. 던지기 전에 넘겼으면 바로 담가 준다. 나오는 것은 손님 마음이다 */
+function gdSoak(){if(!P.sit?.bath)bathIn(GDTH[gdSide][2],GDTH[gdSide][3]);renderUI()}
 
 /* ---------- 시작과 이어 가기 ---------- */
 const gdSeen=r=>{if(!G.gd)G.gd={on:0,v:{}};G.gd.v[r]=1;if([...ORDER,'st'].every(k=>G.gd.v[k]))G.gd.on=0;save()};
