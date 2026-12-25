@@ -10,10 +10,9 @@ ICON.camera=['........','..kkk...','kkkkkkkk','kSkcckyk','kSccwckk','kSkcckkk','
 DRAW.easel=(g,o)=>{px(g,5,0,2,40,'#8a5c3c');px(g,27,0,2,40,'#8a5c3c');px(g,16,28,2,10,'#6b4630');px(g,0,2,34,26,'#c99a63');const s=G.easel[o.i];if(s){g.imageSmoothingEnabled=false;g.drawImage(picCanvas(s),1,3,32,24)}else{px(g,1,3,32,24,'#fffdf6');px(g,12,14,10,1,'#e3dccb')}px(g,-1,28,36,3,'#7a5136')};
 const camOn=()=>!!G.cam&&!G.camIn;
 function camFlip(){if(!G.cam)return;G.camIn=G.camIn?0:1;log(G.camIn?'카메라를 소지품에 넣었다.':'카메라를 꺼내 목에 걸었다. C를 누르면 찍는다.');bell(hz(G.camIn?5:9),0,.06,.2);save();pushPresence(1);renderUI()}
-const camLeft=()=>Math.max(0,CREWMAX-(G.cam?1:0)-crew.filter(c=>fOf(c).p.cam).length); // 한 사람에 한 대씩, 모두 여섯 대
 Object.assign(ACT,{
   easel:o=>[[G.easel[o.i]?'이어서 그린다':'그림을 그린다',()=>{paintAt=o.i;open_('paint')}],['살펴본다',tell(o.n,G.easel[o.i]?'그리다 만 그림이 걸려 있다.':'새하얀 캔버스와 물감 스물네 가지.')]],
-  cam:o=>[G.cam?['카메라를 돌려놓는다',()=>{G.cam=0;save();pushPresence(1);say(o.n,'카메라를 제자리에 두었다.')}]:['카메라를 한 대 가져간다',()=>{if(camLeft()<1)return say(o.n,'남은 카메라가 없다.');G.cam=1;G.camIn=0;save();ding();pushPresence(1);say(o.n,'카메라를 목에 걸었다. C를 누르거나 ‘찰칵’ 버튼을 누르면 지금 보이는 화면이 사진으로 남는다. 소지품에 넣었다가 언제든 다시 꺼낼 수 있다.')}],['살펴본다',tell(o.n,`카메라가 ${['없다','한 대 있다','두 대 있다','세 대 있다','네 대 있다','다섯 대 있다','여섯 대 있다'][camLeft()]}. 한 사람에 한 대씩 가져가도 된다고 적혀 있다.`)]]});
+  cam:o=>[G.cam?['카메라를 돌려놓는다',()=>{G.cam=0;save();pushPresence(1);say(o.n,'카메라를 제자리에 두었다.')}]:['카메라를 한 대 가져간다',()=>{G.cam=1;G.camIn=0;save();ding();pushPresence(1);say(o.n,'카메라를 목에 걸었다. C를 누르거나 ‘찰칵’ 버튼을 누르면 지금 보이는 화면이 사진으로 남는다. 소지품에 넣었다가 언제든 다시 꺼낼 수 있다.')}],['살펴본다',tell(o.n,G.cam?'카메라가 한 대 놓여 있다. 한 사람에 한 대씩이라 더 가져갈 수는 없다.':'카메라가 한 대 놓여 있다. 한 사람에 한 대씩, 누구나 가져가도 된다고 적혀 있다.')]]});
 Object.assign(PT,{paint:'캔버스',view:'앨범'});
 
 /* ===== 그리기 ===== */
