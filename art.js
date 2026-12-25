@@ -227,10 +227,10 @@ function drawTunnel(g,w,dist,t){px(g,0,0,w,SH+40,'#1c2236');const o=-((dist%90)+
 /* ===== 객차 안 ===== */
 const GOLD='#c9a35a',GOLDL='#ecd08e';
 const CARS={
-  cabin:{n:'침대차',no:'No 3539',w:560,win:[[66,32,58,46],[196,32,58,46],[300,32,58,46],[432,32,58,46]],wall:'#5b3a2c',wall2:'#472b21',floor:'#2c3a63',ceil:'#e7dcc6',cur:'#2f4a86',carpet:'#8b3a45'},
-  lounge:{n:'전망차',no:'No 3483',w:640,win:[[36,22,176,62],[232,22,176,62],[428,22,176,62]],wall:'#234a52',wall2:'#1a3840',floor:'#6b4632',ceil:'#efe4cd',cur:'#a5525e',carpet:'#33567a'},
-  dining:{n:'식당차',no:'No 2979',w:600,win:[[60,30,70,50],[154,30,70,50],[248,30,70,50],[342,30,70,50]],wall:'#7a3038',wall2:'#5c2229',floor:'#5d3f2e',ceil:'#f1e6cf',cur:'#e8d9b8',carpet:'#7c4a34'},
-  green:{n:'온실차',no:'No 1883',w:520,win:[[24,14,104,72],[142,14,104,72],[260,14,104,72],[378,14,104,72]],wall:'#2e5243',wall2:'#234034',floor:'#7b6a55',ceil:'#3d6a57',cur:'',carpet:''},
+  cabin:{n:'침대칸',no:'No 3539',w:560,win:[[66,32,58,46],[196,32,58,46],[300,32,58,46],[432,32,58,46]],wall:'#5b3a2c',wall2:'#472b21',floor:'#2c3a63',ceil:'#e7dcc6',cur:'#2f4a86',carpet:'#8b3a45'},
+  lounge:{n:'전망칸',no:'No 3483',w:640,win:[[36,22,176,62],[232,22,176,62],[428,22,176,62]],wall:'#234a52',wall2:'#1a3840',floor:'#6b4632',ceil:'#efe4cd',cur:'#a5525e',carpet:'#33567a'},
+  dining:{n:'식당칸',no:'No 2979',w:600,win:[[60,30,70,50],[154,30,70,50],[248,30,70,50],[342,30,70,50]],wall:'#7a3038',wall2:'#5c2229',floor:'#5d3f2e',ceil:'#f1e6cf',cur:'#e8d9b8',carpet:'#7c4a34'},
+  green:{n:'온실칸',no:'No 1883',w:520,win:[[24,14,104,72],[142,14,104,72],[260,14,104,72],[378,14,104,72]],wall:'#2e5243',wall2:'#234034',floor:'#7b6a55',ceil:'#3d6a57',cur:'',carpet:''},
 };
 const carC={};
 function carBg(id){
@@ -268,7 +268,7 @@ const glowC={};
 function glow(g,x,y,r,c,a){const key=r+c;let q=glowC[key];if(!q){q=glowC[key]=mkc(r*2,r*2);const h=q.getContext('2d'),gr=h.createRadialGradient(r,r,1,r,r,r);gr.addColorStop(0,c);gr.addColorStop(1,c+'00');h.fillStyle=gr;h.fillRect(0,0,r*2,r*2)}g.save();g.globalAlpha=a;g.globalCompositeOperation='lighter';g.drawImage(q,x-r|0,y-r|0);g.restore()}
 function wallLamp(g,x,y){px(g,x-1,y+4,3,10,GOLD);px(g,x-4,y-4,9,9,'#fff0c4');px(g,x-3,y-6,7,2,'#ffe09a');px(g,x-5,y+4,11,1,GOLDL)}
 
-/* ===== 바깥에서 본 특급 열차 (사진 속 남색 침대차) ===== */
+/* ===== 바깥에서 본 특급 열차 (사진 속 남색 침대칸) ===== */
 function trainSide(){
   if(trainSide.c)return trainSide.c;
   const W=900,c=mkc(W,96),g=c.getContext('2d'),B='#17224a',B2='#101836';

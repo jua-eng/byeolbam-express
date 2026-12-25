@@ -1,4 +1,4 @@
-/* 도박차: 폭죽 룰렛, 과일 게임기, 리듬 게임. 은화는 게임 안에서만 쓰는 장난감 돈이다 */
+/* 도박칸: 폭죽 룰렛, 과일 게임기, 리듬 게임. 은화는 게임 안에서만 쓰는 장난감 돈이다 */
 Object.assign(ICON,{cherry:['....GG..','...G.G..','..G...G.','.rr..rr.','rrrrrrrr','rwrrrwrr','rrrrrrrr','.rr..rr.'],lemonf:['........','...GG...','..yyyy..','.ywyyyy.','yywyyyyy','.yyyyyy.','..yyyy..','........'],grape:['...GG...','....G...','.VVVVVV.','.VwVVwV.','..VVVV..','..VwVV..','...VV...','...VV...']});
 const DEALER={b:'short',h:3,e:5,s:0,o:4,t:1};
 DRAW.slotm=(g,o,t)=>{px(g,0,6,30,46,'#8e2436');px(g,1,7,28,44,'#b8324a');px(g,0,0,30,10,GOLD);px(g,2,2,26,6,'#6d1428');for(let i=0;i<5;i++)px(g,4+i*5,4,2,2,(Math.floor(t/220)+i+o.x)%3?'#8a5c3c':'#fff0b0');px(g,3,13,24,13,'#fffaf0');px(g,10,13,1,13,'#c9b38a');px(g,19,13,1,13,'#c9b38a');const k=['cherry','grape','lemonf'];for(let i=0;i<3;i++)icon(g,k[(i+(o.x/36|0)+Math.floor(t/2400))%3],3+i*8,16);px(g,5,30,20,3,'#6d1428');px(g,8,38,14,8,'#3a0d18');px(g,9,43,12,2,GOLD);px(g,30,16,3,2,'#c9d2e4');px(g,32,10,2,8,'#c9d2e4');px(g,31,7,4,4,'#ff6a5a')};

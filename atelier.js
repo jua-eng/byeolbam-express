@@ -1,4 +1,4 @@
-/* 전망차의 캔버스와 침대차의 카메라. 그림은 64x48칸, 색 24가지라서 글자 한 줄로 저장하고 친구에게 보낸다 */
+/* 전망칸의 캔버스와 침대칸의 카메라. 그림은 64x48칸, 색 24가지라서 글자 한 줄로 저장하고 친구에게 보낸다 */
 const CW=64,CH=48,CN=CW*CH,INK=['#ffffff','#1c1b26','#6f6480','#c9c3d6','#8b2f3a','#d8434c','#ff7a8a','#f2b8c4','#e8853c','#f6b45c','#ffd36b','#fff0b0','#2f6a4a','#5f9a5c','#a8d08a','#d6efc4','#17224a','#2f4f8f','#4f8fd0','#a9dcee','#5a3f8c','#a98ad8','#5b3a26','#c99a63'];
 const inkRgb=INK.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
 const picPack=a=>{let o='';for(let i=0;i<CN;){let j=i;while(j<CN&&a[j]===a[i])j++;o+=String.fromCharCode(97+a[i])+(j-i>1?j-i:'');i=j}return o};
@@ -47,7 +47,7 @@ function viewUI(){const B=$('pB'),L=viewList(),i=L.findIndex(([k,s])=>k===viewAt
   B.replaceChildren(f,r)}
 const openView=(k,id)=>{if(!playable()&&panel?.t!=='view')return;viewAt=[k,id];panel?viewUI():open_('view')};
 const mediaKey=()=>shots.map(s=>s.id).join()+'|'+G.pics.map(s=>s.id).join();
-function mediaAlbum(){const out=[];for(const [k,t,L,no] of [['shot','사진',shots,'침대차 탁자의 카메라로 찍으면 여기에 모여요.'],['pic','그림',G.pics,'전망차 캔버스에서 그리면 여기에 모여요.']]){out.push(el('h4','',`${t} ${L.length}장`));if(!L.length){out.push(el('p','sub',no));continue}const g=el('div','shots');for(const s of [...L].reverse()){const b=btn('',()=>openView(k,s.id));b.setAttribute('aria-label',k==='pic'?`그림 ${s.t}`:`사진 ${s.cap}`);if(k==='pic'){const c=el('canvas');c.width=CW;c.height=CH;c.getContext('2d').drawImage(picCanvas(s.d),0,0);b.append(c)}else{const m=el('img');m.src=s.src;m.alt='';b.append(m)}g.append(b)}out.push(g)}return out}
+function mediaAlbum(){const out=[];for(const [k,t,L,no] of [['shot','사진',shots,'침대칸 탁자의 카메라로 찍으면 여기에 모여요.'],['pic','그림',G.pics,'전망칸 캔버스에서 그리면 여기에 모여요.']]){out.push(el('h4','',`${t} ${L.length}장`));if(!L.length){out.push(el('p','sub',no));continue}const g=el('div','shots');for(const s of [...L].reverse()){const b=btn('',()=>openView(k,s.id));b.setAttribute('aria-label',k==='pic'?`그림 ${s.t}`:`사진 ${s.cap}`);if(k==='pic'){const c=el('canvas');c.width=CW;c.height=CH;c.getContext('2d').drawImage(picCanvas(s.d),0,0);b.append(c)}else{const m=el('img');m.src=s.src;m.alt='';b.append(m)}g.append(b)}out.push(g)}return out}
 function picRows(){return[...G.pics].reverse().map(s=>{const d=el('div','it'),c=el('canvas');c.width=CW;c.height=CH;c.getContext('2d').drawImage(picCanvas(s.d),0,0);d.append(c,el('span','',`그림 ‘${s.t}’`),btn('보기',()=>openView('pic',s.id)),F?sureBtn('건네기','p'+s.id,()=>givePic(s.id)):el('span'));return d})}
 
 /* ===== 그림 선물: 옆방에 한 장씩 올리고, 친구가 받았다고 알려 오면 내린다 ===== */

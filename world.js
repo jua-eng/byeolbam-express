@@ -91,7 +91,7 @@ Object.assign(ICON,{seed_carrot:seedI('O'),seed_cabbage:seedI('G'),seed_pumpkin:
 /* ===== 온천칸 ===== */
 CARS.onsen={n:'온천칸',no:'No 1000',w:560,win:[[60,20,176,60],[304,20,176,60]],wall:'#8a6242',wall2:'#6b4a33',floor:'#6f7683',ceil:'#ead9bb',cur:'',carpet:''};
 CARS.dining.w=640;
-CARS.casino={n:'도박차',no:'No 777',w:600,win:[[36,30,62,46],[524,30,46,46]],wall:'#4a2450',wall2:'#321838',floor:'#3a2a4a',ceil:'#e8d2b0',cur:'#a8324a',carpet:'#7a1f3c'};
+CARS.casino={n:'도박칸',no:'No 777',w:600,win:[[36,30,62,46],[524,30,46,46]],wall:'#4a2450',wall2:'#321838',floor:'#3a2a4a',ceil:'#e8d2b0',cur:'#a8324a',carpet:'#7a1f3c'};
 DRAW.bath=(g,o,t)=>{const w=o.w,h=o.h;for(let x=0;x<w;x+=14){px(g,x,0,13,9,['#8c93a1','#7d8493','#9aa1ae'][x/14%3]);px(g,x,h-13,13,13,['#7d8493','#949baa','#868d9c'][x/14%3]);px(g,x,h-13,13,2,'#b3bac6')}
   for(let y=6;y<h-10;y+=10){px(g,0,y,10,9,'#868d9c');px(g,w-10,y,10,9,'#868d9c')}
   px(g,9,8,w-18,h-21,'#74bfb8');px(g,9,8,w-18,4,'#4f9691');px(g,9,12,w-18,2,'#62aba5');for(let i=0;i<22;i++){const x=12+(i*47+Math.sin(t/900+i)*8)%(w-44),y=18+i*13%(h-38);px(g,x,y,8+i%5*3,1,i%3?'#a2dbd2':'#e8faf4')}

@@ -25,7 +25,7 @@ const bkCan=i=>{const L=RECIPES[i][1].split(',');return L.every(k=>(G.items[k]||
 const BKT=[['all','전체',()=>true],['can','지금 가능',bkCan],['meal','식사',i=>bkOf(i)==='meal'],['fish','생선',i=>bkOf(i)==='fish'],['sweet','디저트',i=>bkOf(i)==='sweet'],['tea','차',i=>bkOf(i)==='tea'],['honey','꿀 요리',i=>bkOf(i)==='honey']];
 const BKN={'모둠 생선구이':'물고기는 아무거나 두 가지 이상 섞어도 돼요','꿀 바른 모둠 생선구이':'꿀에 물고기를 두 가지 이상 섞어도 돼요','꿀 바른 모둠 접시':'꿀과 아무 재료나 섞어도 돼요'};
 /* 책 목록. 낚시 도감과 곤충 도감은 dex.js에서 더한다 */
-const BKS={dish:{n:'요리 레시피북',u:'요리',T:BKT,L:()=>RECIPES.map((_,i)=>i),row:i=>bkRow(i),top:()=>`만들어 본 요리 ${RECIPES.filter((_,i)=>G.alb.dish[i]).length} / ${RECIPES.length}`,c:'가지',no:'지금 가진 재료로 만들 수 있는 요리가 없어요. 온실차에서 채소를 키우거나, 역에 내려서 재료를 주워 보세요.'}};
+const BKS={dish:{n:'요리 레시피북',u:'요리',T:BKT,L:()=>RECIPES.map((_,i)=>i),row:i=>bkRow(i),top:()=>`만들어 본 요리 ${RECIPES.filter((_,i)=>G.alb.dish[i]).length} / ${RECIPES.length}`,c:'가지',no:'지금 가진 재료로 만들 수 있는 요리가 없어요. 온실칸에서 채소를 키우거나, 역에 내려서 재료를 주워 보세요.'}};
 const bk={b:'dish',t:'all',p:0},BKPER=4;
 const bkWide=()=>innerWidth>760,bkSpan=()=>bkWide()?2:1;
 {const d=el('dialog');d.id='bookDlg';d.setAttribute('aria-label','요리 레시피북');document.body.append(d);

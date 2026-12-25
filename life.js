@@ -1,4 +1,4 @@
-/* 식당차 웨이터와 주문, 딜러의 진열장과 순간이동 시계, 큰 지도, 접속하지 않은 친구 캐릭터의 하루 */
+/* 식당칸 웨이터와 주문, 딜러의 진열장과 순간이동 시계, 큰 지도, 접속하지 않은 친구 캐릭터의 하루 */
 Object.assign(ICON,{crab:['.r....r.','rr....rr','.r.kk.r.','.rrrrrr.','rrorrorr','.rrrrrr.','r.r..r.r','........'],
   pasta:['..n.....','...n....','..yryy..','.yyrryy.','yyrGyryy','wwwwwwww','.wwwwww.','........'],carbo:['.....n..','....n...','..yyyy..','.ywyoyy.','yyoywyyy','wwwwwwww','.wwwwww.','........'],steak:['........','..nnnn..','.nknkpn.','nknknnpn','nnknnnnn','wwwGGoww','.wwwwww.','........'],
   pizza:['yyyyyyyy','nyryyryn','.yyyGyy.','.nyryyn.','..yyry..','..nyyn..','...yy...','...n....'],omrice:['........','..yyyy..','.yyrryy.','yyyrryyy','yyyyyyyy','wwwwwwGG','.wwwwww.','........'],burger:['..oooo..','.owoowo.','oooooooo','GGGGGGGG','nnnnnnnn','yyyyyyyy','oooooooo','.oooooo.'],
@@ -14,13 +14,13 @@ RECIPES.forEach((r,i)=>{if(!r[1].includes(',')&&FISHES.includes(r[1]))ICON['dish
 const HONEYED={toast:['........','.nnnnnn.','nyyOyyyn','nyOyyOyn','noyOyoon','noooyoon','.no.noo.','wwwwwwww'],fish:['........','..yOyy.n','.yOyyOyn','nkyyOynO','.OoyOoyy','..oyo..o','wwyywwww','.wwwwww.'],veg:null};
 RECIPES.forEach((r,i)=>{if(i<HONEY0)return;const k=r[1].split(',').find(q=>q!=='honey')||'honey';ICON['dish'+i]=k==='honey'||['salt','lav','straw','berry','snow'].includes(k)?HONEYED.toast.map((q,y)=>y===1&&k!=='honey'?({straw:'.nrnnrn.',lav:'.nVnnVn.',snow:'.nwwwwn.',salt:'.nwnwnn.',berry:'.nrnnrn.'})[k]:q):FISHES.includes(k)&&!['octopus','starfish','crab'].includes(k)?HONEYED.fish:ICON[k]?ICON[k].map((q,y)=>y===7?'wwwwwwww':[...q].map((c,x)=>c==='.'||c==='k'?c:y<2||x%3===1&&y<5?(x+y)%3?'y':'O':c).join('')):HONEYED.toast});
 
-/* ===== 식당차 주문 ===== [이름, 값, [온기, 여유, 기운], 설명] */
+/* ===== 식당칸 주문 ===== [이름, 값, [온기, 여유, 기운], 설명] */
 const CARTE={pasta:['토마토 파스타',17,[20,12,30],'바질을 얹은 새콤한 파스타'],carbo:['크림 스파게티',19,[25,15,30],'베이컨과 노른자, 후추 듬뿍'],steak:['스테이크',29,[30,15,50],'겉은 바삭하고 속은 분홍빛'],pizza:['마르게리타 피자',22,[25,15,35],'치즈가 끝없이 늘어난다'],omrice:['오므라이스',16,[25,12,30],'케첩으로 하트를 그려 준다'],burger:['수제 햄버거',17,[20,10,38],'두 손으로 잡아야 한다'],soup:['양파 수프',12,[40,10,15],'추운 날의 정답'],
   pudding:['커스터드 푸딩',10,[5,25,12],'숟가락을 대면 부르르 떤다'],sundae:['딸기 선데이',13,[-5,35,15],'맨 위의 체리는 마지막에'],cake:['조각 케이크',9,[5,25,10],'오늘의 케이크'],coffee:['커피',7,[15,10,25],'흔들려도 쏟지 않는 솜씨'],juice:['오렌지 주스',7,[0,15,20],'방금 짰다'],milktea:['밀크티',9,[20,20,12],'달콤하고 진하다'],wine:['레드 와인',13,[20,30,0],'한 잔이면 볼이 발그레, 석 잔이면 다리가 풀린다']};
 const GOODS={rose:['장미 한 송이',9,'식탁에 꽂혀 있던 것과 같은 장미'],choco:['초콜릿 상자',15,'먹어도 되고 선물해도 된다'],bear:['곰 인형',45,'별밤 특급 열차 제복을 입은 곰'],orgel:['오르골',60,'누르면 짧은 왈츠가 나온다']};
 for(const [k,q] of Object.entries(CARTE)){ITEMS[k]||=[q[0],q[3]];EAT[k]||=q[2];PRICE[k]??=Math.floor(q[1]/3)}
 for(const [k,q] of Object.entries(GOODS)){ITEMS[k]=[q[0],q[2]];PRICE[k]=Math.floor(q[1]/3)}EAT.choco=[5,30,15];
-Object.assign(PT,{order:'식당차 차림표',deal:'딜러의 진열장'});
+Object.assign(PT,{order:'식당칸 차림표',deal:'딜러의 진열장'});
 let ordTab='meal';
 XUI.order=()=>{const B=$('pB'),g=el('div','goods'),tabs=el('div','row'),K=Object.keys(CARTE),L=ordTab==='goods'?Object.keys(GOODS):ordTab==='meal'?K.slice(0,7):K.slice(7);
   for(const [k,t] of [['meal','식사'],['sweet','디저트·음료'],['goods','기념품·잡화']]){const b=btn(t,()=>{ordTab=k;XUI.order()});b.setAttribute('aria-pressed',ordTab===k);tabs.append(b)}
@@ -54,7 +54,7 @@ const mapRooms=()=>[...ORDER,line().sub?'sub':'st'];
 function mapOpen(){keys.clear();P.go=null;$('talk').hidden=true;panel={t:'map',act:''};mapR=G.room==='sea'||G.room==='obs'?'st':G.room;$('mapov').hidden=false;mapTabs();mapDraw();pushPresence(1);renderUI();$('mapX').focus({preventScroll:true})}
 function mapTabs(){$('mapTabs').replaceChildren(...mapRooms().map(r=>{const b=btn(CARS[r]?.n||(r==='sub'?'승강장':VIL[line().k].n),()=>{mapR=r;mapTabs();mapDraw()});b.setAttribute('aria-pressed',mapR===r);if(G.room===r)b.append(el('i'));for(const c of crew)if(fOf(c).room===r){const i=el('i','y');i.style.background=c.col;b.append(i)}if(ghosts().some(q=>q.room===r))b.append(el('i','y'));return b}))}
 function mapDraw(){const r=mapR,L=line(),W=roomW(r),H=roomH(r),top=CARS[r]?0:36,c=$('mapC'),t=performance.now();if(c.width!==W||c.height!==H-top){c.width=W;c.height=H-top}c.style.width=`min(100%,${(62*W/(H-top)).toFixed(1)}vh)`;const g=c.getContext('2d');g.setTransform(1,0,0,1,0,-top);g.imageSmoothingEnabled=false;px(g,0,0,W,H,'#0a0e1e');roomPic(g,r,L,t,W,H);g.setTransform(1,0,0,1,0,0);
-  const who=[];if(G.room===r)who.push(G.name);who.push(...namesF(()=>F.room===r));for(const q of ghosts())if(q.room===r)who.push(q.o.name);$('mapT').textContent=rname(r);const far=r==='st'&&L.moving,n=who.length?`${who.join(', ')} 여기 있음`:'아무도 없음';$('mapN').textContent=`${n} · ${far?'달리는 중이라 아직 내릴 수 없다':G.room===r?'바닥을 누르면 그곳으로 걸어간다':G.warp?'순간이동 회중시계를 쓸 수 있다':'도박차 딜러가 순간이동 회중시계를 판다'}`;$('mapGo').hidden=!G.warp||G.room===r||far||!!G.tut}
+  const who=[];if(G.room===r)who.push(G.name);who.push(...namesF(()=>F.room===r));for(const q of ghosts())if(q.room===r)who.push(q.o.name);$('mapT').textContent=rname(r);const far=r==='st'&&L.moving,n=who.length?`${who.join(', ')} 여기 있음`:'아무도 없음';$('mapN').textContent=`${n} · ${far?'달리는 중이라 아직 내릴 수 없다':G.room===r?'바닥을 누르면 그곳으로 걸어간다':G.warp?'순간이동 회중시계를 쓸 수 있다':'도박칸 딜러가 순간이동 회중시계를 판다'}`;$('mapGo').hidden=!G.warp||G.room===r||far||!!G.tut}
 function roomPic(g,r,L,t,W,H){const car=CARS[r];
   if(car){g.save();g.beginPath();g.rect(0,0,W,140);g.clip();g.translate(0,-CARY);L.sub?drawTunnel(g,W,L.dist,t):drawScene(g,L.k,W,L.dist,t,CARY);g.restore();g.drawImage(carBg(r),0,0);for(const [x,y] of lampsOf(r))wallLamp(g,x,y)}
   else{if(r==='st')drawScene(g,L.k,W,0,t);g.drawImage(platBg(r==='sub'?'sub':L.k),0,0);if(r==='st'){g.drawImage(villageBg(L.k),0,0);villageWater(g,L.k,t)}g.drawImage(trainSide(),-150,36);px(g,81,56,10,52,'#ffdf9b')}

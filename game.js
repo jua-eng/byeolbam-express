@@ -37,12 +37,12 @@ function renameRoom(c){askName(`방 ${c}의 이름 바꾸기`,roomName(c),'저�
 function roomMet(pid,name){const r=code&&ME.rooms.find(q=>q.c===code);if(!r||!name||ME.ch.includes(pid))return;const was=JSON.stringify(r.w);r.w=[{pid,name},...(r.w||[]).filter(q=>q.pid!==pid&&q.name!==name)].slice(0,3);if(JSON.stringify(r.w)!==was)saveMe()}
 
 /* ===== 물건, 요리, 작물 ===== */
-const ITEMS={ticket:['반쪽 승차권','나머지 반쪽은 친구가 가지고 있다'],seed_potato:['감자 씨앗','온실차 화분에 심는다'],seed_tomato:['토마토 씨앗','온실차 화분에 심는다'],seed_straw:['딸기 씨앗','온실차 화분에 심는다'],seed_tea:['찻잎 씨앗','온실차 화분에 심는다'],
+const ITEMS={ticket:['반쪽 승차권','나머지 반쪽은 친구가 가지고 있다'],seed_potato:['감자 씨앗','온실칸 화분에 심는다'],seed_tomato:['토마토 씨앗','온실칸 화분에 심는다'],seed_straw:['딸기 씨앗','온실칸 화분에 심는다'],seed_tea:['찻잎 씨앗','온실칸 화분에 심는다'],
   potato:['감자','요리 재료'],tomato:['토마토','요리 재료'],straw:['딸기','요리 재료'],tea:['찻잎','요리 재료'],snow:['눈꽃 결정','눈꽃역에서 주운 재료'],honey:['꿀','등불역에서 얻은 재료'],salt:['바다 소금','바다역에서 주운 재료'],mushroom:['버섯','별숲역에서 딴 재료'],berry:['산딸기','별숲역에서 딴 재료'],
   cone:['솔방울','눈꽃역 기념품'],star:['종이별','등불역 기념품'],shell:['조개껍데기','바다역 기념품'],flower:['들꽃','별숲역 기념품'],sugar:['각설탕','단것은 힘이 된다'],dishx:['정체 모를 수프','뭔지 몰라도 따뜻하다'],
   carrot:['당근','눈 밑에서 자라 달다'],cabbage:['눈배추','요리 재료'],pumpkin:['호박','요리 재료'],melon:['수박','요리 재료'],corn:['옥수수','요리 재료'],blue:['블루베리','요리 재료'],lav:['라벤더','요리 재료'],
   smelt:['빙어','눈꽃마을 물고기'],trout:['송어','눈꽃마을 물고기'],carp:['잉어','등불마을 물고기'],goldfish:['등불 금붕어','등불마을 물고기. 요리하기엔 좀 아깝게 예쁘다'],mackerel:['고등어','바다마을 물고기'],octopus:['문어','바다마을 친구'],ayu:['은어','별숲마을 물고기'],starfish:['별물고기','별숲마을 물고기. 밤에 빛난다'],crab:['꽃게','바다마을 게. 집게를 조심하자'],boot:['장화 한 짝','누군가의 추억'],
-  cocoa:['코코아','눈꽃마을 간식'],bung:['붕어빵','등불마을 간식'],lemon:['레모네이드','바다마을 간식'],skewer:['버섯 꼬치','별숲마을 간식'],milk:['바나나우유','목욕 뒤에 마신다'],cake:['조각 케이크','식당차 카트의 케이크'],
+  cocoa:['코코아','눈꽃마을 간식'],bung:['붕어빵','등불마을 간식'],lemon:['레모네이드','바다마을 간식'],skewer:['버섯 꼬치','별숲마을 간식'],milk:['바나나우유','목욕 뒤에 마신다'],cake:['조각 케이크','식당칸 카트의 케이크'],
   icef:['얼음꽃','눈꽃마을 특산품. 주민이 특별한 옷과 바꿔 준다'],wish:['꼬마 등불','등불마을 특산품. 주민이 특별한 옷과 바꿔 준다'],pearl:['무지개 진주','바다마을 특산품. 주민이 특별한 옷과 바꿔 준다'],jar:['별빛 병','손에 들면 주변이 은은하게 밝아진다'],stard:['별 조각','별숲마을 특산품. 주민이 특별한 옷과 바꿔 준다']};
 const EAT={sugar:[0,4,25],cocoa:[30,10,5],bung:[25,12,10],lemon:[-5,20,25],skewer:[20,8,25],milk:[5,25,15],cake:[5,25,10]};
 const RECIPES=[['따뜻한 홍차','tea',[15,20,0]],['꿀 홍차','honey,tea',[25,30,0]],['소금 감자구이','potato,salt',[30,5,30]],['버섯 감자 수프','mushroom,potato',[45,15,10]],['토마토 샐러드','salt,tomato',[5,15,35]],['산딸기 잼 토스트','berry,honey',[15,25,20]],['산딸기 차','berry,tea',[20,35,0]],['눈꽃 딸기 빙수','snow,straw',[-10,45,20]],['별숲 스튜','mushroom,salt,tomato',[50,20,30]],['등불 파르페','honey,snow,straw',[0,60,30]],
@@ -55,7 +55,7 @@ const FOOD=['potato','tomato','straw','tea','carrot','cabbage','pumpkin','melon'
 const isEat=k=>k.startsWith('dish')||!!EAT[k];
 const CROPS={potato:[4,6],tomato:[3,5],straw:[5,8],tea:[2,3],carrot:[3,5],cabbage:[4,7],pumpkin:[6,10],melon:[7,12],corn:[5,8],blue:[4,7],lav:[3,6]}; // 분, 파는 값
 const SEEDP={potato:5,tomato:4,straw:6,tea:2,carrot:4,cabbage:5,pumpkin:8,melon:9,corn:6,blue:5,lav:5};
-for(const k in CROPS)ITEMS['seed_'+k]||=[ITEMS[k][0]+' 씨앗','온실차 화분에 심는다'];
+for(const k in CROPS)ITEMS['seed_'+k]||=[ITEMS[k][0]+' 씨앗','온실칸 화분에 심는다'];
 const PRICE={cone:4,star:4,shell:4,flower:4,snow:3,honey:3,salt:3,mushroom:3,berry:3,sugar:1,icef:3,wish:3,pearl:3,stard:3,smelt:5,trout:9,carp:7,goldfish:12,mackerel:7,octopus:12,crab:10,ayu:8,starfish:15,boot:1,jar:6};for(const k in CROPS)PRICE[k]=CROPS[k][1];RECIPES.forEach((q,i)=>PRICE['dish'+i]=q[1].includes(',')?14:Math.round((PRICE[q[1]]||4)*1.4));
 const FORAGE=[['snow','cone'],['honey','star'],['salt','shell'],['mushroom','berry','flower']];
 const EVENTS=[['눈사람','눈덩이를 굴린다','눈사람을 무너뜨린다','눈사람이 와르르 무너졌다.'],['풍등','풍등에 온기를 불어넣는다','하늘로 띄운다','풍등이 하늘로 올라갔다.'],['모래성','모래를 쌓는다','모래성을 부순다','모래성을 신나게 부쉈다!'],['별빛 병','별빛을 살며시 모은다','별빛을 풀어 준다','별빛 한꺼번에 날아올랐다.']];
@@ -221,11 +221,11 @@ const FIX={
     O('telescope','황동 망원경','렌즈에 별이 몇 개 묻어 있다.',392,82,32,46,{act:'star'}),O('sofa','긴 소파','쿠션 밑에서 누군가의 지난 여행이 만져진다.',466,92,100,36,{act:'seat',sx:496,sy:132,ly:120,win:1,two:536,c:'#3f6f8c'}),
     O('chair','탁자 의자','초록 융단 앞자리.',282,150,24,37,{act:'cardseat',f:1,sx:297,ly:175}),O('cardtable','카드 탁자','각설탕으로 내기하는 자리.',310,154,44,33,{act:'card'}),O('chair','탁자 의자','맞은편 자리.',358,150,24,37,{act:'cardseat',f:-1,sx:367,ly:175}),DEP(214,58),
     ...[0,1,2].map(i=>O('easel',`캔버스 ${i+1}`,'젖은 물감 냄새.',72+i*44,190,34,40,{act:'easel',i})),O('cushion','창 아래 깔개','엎드려서 풍경을 보는 자리.',470,196,84,26,{act:'seat',sx:492,sy:228,ly:214,win:1,two:532})],
-  dining:[O('chair','식당차 의자','냅킨이 백조 모양으로 접혀 있다.',50,98,24,37,{act:'seat',f:1,sx:65,sy:134,ly:123,win:1}),O('table','식탁','하얀 식탁보에 빵과 찻잔.',78,101,34,33,{act:'table'}),O('chair','식당차 의자','맞은편 자리다.',116,98,24,37,{act:'seat',f:-1,sx:125,sy:134,ly:123,win:1}),
-    O('samovar','사모바르','늘 뜨거운 물이 끓고 있다.',178,82,22,42,{act:'samovar'}),O('chair','식당차 의자','창밖이 잘 보인다.',238,98,24,37,{act:'seat',f:1,sx:253,sy:134,ly:123,win:1}),O('table','식탁','설탕 그릇이 가득하다.',266,101,34,33,{act:'table'}),O('chair','식당차 의자','맞은편 자리다.',304,98,24,37,{act:'seat',f:-1,sx:313,sy:134,ly:123,win:1}),
+  dining:[O('chair','식당칸 의자','냅킨이 백조 모양으로 접혀 있다.',50,98,24,37,{act:'seat',f:1,sx:65,sy:134,ly:123,win:1}),O('table','식탁','하얀 식탁보에 빵과 찻잔.',78,101,34,33,{act:'table'}),O('chair','식당칸 의자','맞은편 자리다.',116,98,24,37,{act:'seat',f:-1,sx:125,sy:134,ly:123,win:1}),
+    O('samovar','사모바르','늘 뜨거운 물이 끓고 있다.',178,82,22,42,{act:'samovar'}),O('chair','식당칸 의자','창밖이 잘 보인다.',238,98,24,37,{act:'seat',f:1,sx:253,sy:134,ly:123,win:1}),O('table','식탁','설탕 그릇이 가득하다.',266,101,34,33,{act:'table'}),O('chair','식당칸 의자','맞은편 자리다.',304,98,24,37,{act:'seat',f:-1,sx:313,sy:134,ly:123,win:1}),
     O('stove','화덕','두 사람이 나란히 서면 꽉 차는 주방.',428,72,58,54,{act:'cook'}),O('catshop','고양이 매점','노란 고양이가 앞치마를 두르고 있다.',508,69,60,58,{act:'shop'}),DEP(592,56),
-    O('chair','식당차 의자','조용한 자리.',90,178,24,37,{act:'seat',f:1,sx:105,sy:214,ly:203}),O('table','식탁','꽃 한 송이가 꽂혀 있다.',118,181,34,33,{act:'table'}),O('chair','식당차 의자','맞은편 자리다.',156,178,24,37,{act:'seat',f:-1,sx:165,sy:214,ly:203}),O('cart','케이크 카트','오늘의 케이크. 하나씩 가져가도 된다.',330,186,40,36,{act:'cart'}),
-    O('chair','식당차 의자','조용한 자리.',450,178,24,37,{act:'seat',f:1,sx:465,sy:214,ly:203}),O('table','식탁','촛불이 켜져 있다.',478,181,34,33,{act:'table'}),O('chair','식당차 의자','맞은편 자리다.',516,178,24,37,{act:'seat',f:-1,sx:525,sy:214,ly:203})],
+    O('chair','식당칸 의자','조용한 자리.',90,178,24,37,{act:'seat',f:1,sx:105,sy:214,ly:203}),O('table','식탁','꽃 한 송이가 꽂혀 있다.',118,181,34,33,{act:'table'}),O('chair','식당칸 의자','맞은편 자리다.',156,178,24,37,{act:'seat',f:-1,sx:165,sy:214,ly:203}),O('cart','케이크 카트','오늘의 케이크. 하나씩 가져가도 된다.',330,186,40,36,{act:'cart'}),
+    O('chair','식당칸 의자','조용한 자리.',450,178,24,37,{act:'seat',f:1,sx:465,sy:214,ly:203}),O('table','식탁','촛불이 켜져 있다.',478,181,34,33,{act:'table'}),O('chair','식당칸 의자','맞은편 자리다.',516,178,24,37,{act:'seat',f:-1,sx:525,sy:214,ly:203})],
   green:[...Array.from({length:12},(_,i)=>O('planter',`화분 ${i+1}`,'흙이 포슬포슬하다. 내가 심은 것은 내 눈에만 보인다.',(i<6?34:210)+i%3*44,i%6<3?98:186,34,32,{act:'plant',i,stage:()=>stageOf(G.farm[i]),crop:()=>G.farm[i]?.k})),
     O('bench','온실 벤치','잎 사이로 풍경이 지나간다.',388,100,54,30,{act:'seat',sx:402,sy:134,ly:119,win:1,two:430}),DEP(485,62),O('hive','벌통','온실의 꿀벌들은 멀미를 하지 않는다.',380,188,28,34,{act:'hive'}),O('swing','덩굴 그네','둘이 타면 천천히 흔들린다.',430,182,60,44,{act:'seat',sx:448,sy:230,ly:217,two:474})],
 };
@@ -248,7 +248,7 @@ function objs(r=G.room){
   else if(r==='sub'){a=[O('newsstand','신문 가판대','신문 날짜가 전부 다르다.',560,176,52,46,{act:'news'}),O('bench','나무 벤치','반들반들하게 닳았다.',250,204,54,30,{act:'seat',sx:264,sy:240,ly:221,two:292}),O('bench','나무 벤치','누가 놓고 간 장갑이 한 짝.',400,204,54,30,{act:'seat',sx:414,sy:240,ly:221,two:442}),O('sign','승강장 표지','‘지하 특급 승강장’. 노선도에는 없는 이름이다.',236,13,120,20,{text:'지하 특급 승강장',wall:1,hang:1,act:'subsign'}),O('bench','나무 벤치','방금까지 여기서 졸고 있었다.',120,120,54,30,{act:'subbench'}),O('lamp','가스등','지하철역에 가스등이라니.',70,84,15,67,{soft:1}),O('lamp','가스등','불꽃이 조용히 흔들린다.',430,84,15,67,{soft:1}),O('machine','승차권 기계','‘오늘은 이미 발권되었습니다.’',470,98,28,50,{act:'machine'}),
       O('npc','차장','남색 제복에 금단추. 회중시계를 보고 있다.',330,108,30,50,{act:'conductor',soft:1})];
     if((S.train&&Date.now()-S.train>4200)||!G.tut)a.push(O('door','특급 열차 승강구','금빛 손잡이가 달린 문이 열려 있다.',74,54,24,76,{act:'board',wall:1}))}
-  else{a=[O('door','특급 열차','돌아갈 침대차.',74,54,24,76,{act:'reboard',wall:1}),O('sign',SCENES[L.k].st,'역 이름이 금박으로 적혀 있다.',520,86,84,46,{text:SCENES[L.k].st,act:'stsign'}),O('bench','역 벤치','둘이 앉으면 남는 자리가 없다.',420,112,54,30,{act:'seat',sx:434,sy:150,ly:130,win:1,two:460}),O('lamp','역 등불','따뜻한 불빛.',392,80,15,67,{soft:1}),O('lamp','역 등불','벌레 대신 별이 모인다.',640,80,15,67,{soft:1}),...vObjs(L.k)];
+  else{a=[O('door','특급 열차','돌아갈 침대칸.',74,54,24,76,{act:'reboard',wall:1}),O('sign',SCENES[L.k].st,'역 이름이 금박으로 적혀 있다.',520,86,84,46,{text:SCENES[L.k].st,act:'stsign'}),O('bench','역 벤치','둘이 앉으면 남는 자리가 없다.',420,112,54,30,{act:'seat',sx:434,sy:150,ly:130,win:1,two:460}),O('lamp','역 등불','따뜻한 불빛.',392,80,15,67,{soft:1}),O('lamp','역 등불','벌레 대신 별이 모인다.',640,80,15,67,{soft:1}),...vObjs(L.k)];
     if(G.picked.v!==L.v)G.picked={v:L.v,ids:[]};
     for(const s of spots())if(!G.picked.ids.includes(s.i))a.push(O('spark',ITEMS[s.k][0],'반짝이는 것이 있다.',s.x,s.y-7,13,14,{act:'pick',k:s.k,i:s.i,soft:1,c:SPEC.includes(s.k)?'#ffb0dc':''}))}
   if(r==='dining')a.push(waiterObj());for(const q of ghosts())if(q.room===r&&!['lie','carried','pit'].includes(q.st))a.push(O('ghost',q.o.name,q.o.npc?q.o.info||'함께 여행하는 친구 캐릭터.':'지금은 접속해 있지 않다. 열차 안에서 느긋하게 지내는 중.',q.x-13,q.y-42,26,42,{act:'ghost',soft:1,gh:q}));
@@ -285,7 +285,7 @@ const ACT={
   news:o=>[['한 부 읽는다',tell(o.n,pick(['1883년 10월 4일. ‘특급 열차, 첫 운행. 승객 전원 창가를 원해’','내일 신문이다. ‘승객 두 명, 풍등 여섯 개를 모두 띄우다’','‘눈꽃마을 눈싸움 대회 무승부. 양측 모두 코코아로 화해’','날씨란에 ‘가는 곳마다 다름’이라고만 적혀 있다.']),2)]],
   snow:()=>[['눈덩이를 뭉친다',()=>{G.snow=Math.min(20,(G.snow||0)+3);bell(hz(24),0,.04,.4);puff(P.x,P.y-6,'#ffffff',5);renderUI()}]],
   fire:o=>[['불을 쬔다',()=>{feel(20,6);say(o.n,'손바닥을 뒤집어 가며 쬐었다. (온기 +20)')}],['장작을 넣는다',tell(o.n,'불티가 별처럼 올라간다.',4)]],
-  vshop:o=>[['물건을 산다',()=>{shopTab='buy';open_('vshop')}],['가진 물건을 판다',()=>{shopTab='sell';open_('vshop')}],['말을 건다',tell(o.n,`“${VIL[line().k].seeds.map(k=>ITEMS[k][0]).join(', ')} 씨앗은 우리 마을에서만 팔아요. 온실차 화분에 심어 보세요.”`,2)]],
+  vshop:o=>[['물건을 산다',()=>{shopTab='buy';open_('vshop')}],['가진 물건을 판다',()=>{shopTab='sell';open_('vshop')}],['말을 건다',tell(o.n,`“${VIL[line().k].seeds.map(k=>ITEMS[k][0]).join(', ')} 씨앗은 우리 마을에서만 팔아요. 온실칸 화분에 심어 보세요.”`,2)]],
   tailor:()=>[['옷을 구경한다',()=>{tailorAt=line().k===4?6:line().k;open_('tailor')}],['창문을 들여다본다',tell(VIL[line().k].tailor,'마네킹이 이 마을 옷을 입고 서 있다.')]],
   house:o=>[['문을 두드린다',tell(o.n,pick(['“들어와요, 라고 하고 싶은데 지금 빵이 부풀고 있어요.” 달콤한 냄새가 난다.','안에서 웃음소리가 난다. 누군가 손을 흔들어 주었다.','“여행 중이시군요. 기차 소리가 나면 오늘도 하루가 갔구나 해요.”','고양이가 창가에서 이쪽을 보다가 눈을 천천히 감았다.']),3)]],
   folk:o=>folkMenu(o),
@@ -296,8 +296,8 @@ const ACT={
   table:o=>[['각설탕을 하나 챙긴다',()=>{if(Date.now()-(G.sug||0)<12e4)return say(o.n,'주머니가 아직 달다. 조금 있다가 또 챙기자.');G.sug=Date.now();add('sugar');say(o.n,'각설탕 하나를 냅킨에 싸서 챙겼다.')}],['살펴본다',tell(o.n,o.d)]],
   samovar:o=>[['뜨거운 물을 마신다',()=>{feel(12,3,0);say(o.n,'찻잔을 두 손으로 감쌌다. 손끝부터 풀린다. (온기 +12)');save()}],['찻잎이 있으면 화덕으로',tell(o.n,'찻잎은 옆의 화덕에서 우릴 수 있다. 꿀이 있으면 더 좋다.')]],
   cook:o=>[['요리한다',()=>open_('pot')],['불을 쬔다',()=>{feel(10,4);say(o.n,'장작이 타닥거린다. 볼이 따끈하다. (온기 +10)')}]],
-  shop:o=>[['물건을 본다',()=>open_('shop')],['장식을 산다',()=>{tailorAt=5;open_('tailor')}],['말을 건다',tell('고양이 매점',pick(['어서 오라냥. 둘이 왔으면 둘 다 단골이다냥.','씨앗은 온실차 화분에 심는 거다냥. 물을 주면 더 빨리 자란다냥.','역에서 주운 것도 산다냥. 솔방울이 요즘 인기다냥.','서두르는 손님은 못 봤다냥. 이 열차는 원래 그렇다냥.']),2)],['쓰다듬는다',tell('고양이 매점','골골골. 앞치마 주머니에서 각설탕 냄새가 난다.',6)]],
-  plant:o=>{const f=G.farm[o.i];if(!f){const s=Object.keys(CROPS).filter(k=>G.items['seed_'+k]);return s.length?s.map(k=>[`${ITEMS['seed_'+k][0]}을 심는다`,()=>{add('seed_'+k,-1);G.farm[o.i]={k,at:Date.now(),w:0};log(`${o.n}에 ${josa(ITEMS[k][0],'을','를')} 심었다. ${CROPS[k][0]}분이면 다 자란다.`);feel(0,3);save()}]):[['흙을 만져 본다',tell(o.n,'비어 있다. 식당차 고양이가 씨앗을 판다.')]]}
+  shop:o=>[['물건을 본다',()=>open_('shop')],['장식을 산다',()=>{tailorAt=5;open_('tailor')}],['말을 건다',tell('고양이 매점',pick(['어서 오라냥. 둘이 왔으면 둘 다 단골이다냥.','씨앗은 온실칸 화분에 심는 거다냥. 물을 주면 더 빨리 자란다냥.','역에서 주운 것도 산다냥. 솔방울이 요즘 인기다냥.','서두르는 손님은 못 봤다냥. 이 열차는 원래 그렇다냥.']),2)],['쓰다듬는다',tell('고양이 매점','골골골. 앞치마 주머니에서 각설탕 냄새가 난다.',6)]],
+  plant:o=>{const f=G.farm[o.i];if(!f){const s=Object.keys(CROPS).filter(k=>G.items['seed_'+k]);return s.length?s.map(k=>[`${ITEMS['seed_'+k][0]}을 심는다`,()=>{add('seed_'+k,-1);G.farm[o.i]={k,at:Date.now(),w:0};log(`${o.n}에 ${josa(ITEMS[k][0],'을','를')} 심었다. ${CROPS[k][0]}분이면 다 자란다.`);feel(0,3);save()}]):[['흙을 만져 본다',tell(o.n,'비어 있다. 식당칸 고양이가 씨앗을 판다.')]]}
     if(stageOf(f)===2)return[['거둔다',()=>{const n=2+(f.w?1:0);G.farm[o.i]=null;add(f.k,n);log(`${ITEMS[f.k][0]} ${n}개를 거뒀다.`);feel(0,5);ding()}]];
     return[['물을 준다',()=>{if(f.w)return say(o.n,'흙이 이미 촉촉하다.');f.w=1;f.at-=CROPS[f.k][0]*6e4*.2;save();say(o.n,'물을 줬다. 잎이 조금 고개를 들었다. 더 빨리 자란다.')}],['들여다본다',tell(o.n,`${ITEMS[f.k][0]}. 다 자라려면 ${mmss(Math.max(0,f.at+CROPS[f.k][0]*6e4-Date.now()))} 남았다.`)]]},
   reboard:o=>[['열차에 오른다',()=>{go('cabin',520,136);log('열차에 올랐다. 칸마다 벽에 출발 버튼이 있다.')}],['차체를 만져 본다',tell(o.n,'래커를 여러 번 칠한 남색. 얼굴이 비칠 만큼 매끈하다.',2)]],
@@ -381,7 +381,7 @@ function putBack(){if(P.hold&&!P.hold.n)P.hold=null;pushPresence(1);renderUI()}
 function use(k){
   if(k.startsWith('dish')){const r=RECIPES[k.slice(4)];const f=r?r[2]:[15,5,5];feel(...f);log(`${josa(ITEMS[k][0],'을','를')} 다 ${isDrink(k)?'마셨다':'먹었다'}. ${r?'속이 따뜻해진다.':'무슨 맛인지 설명할 수 없지만 따뜻하다.'}`);nearUp(1);emote(isDrink(k)?'cya':'eat')}
   else if(EAT[k]){feel(...EAT[k]);log(`${josa(ITEMS[k][0],'을','를')} 다 ${isDrink(k)?'마셨다. 캬.':'먹었다. 맛있다.'}`);nearUp(1);emote(isDrink(k)?'cya':'eat')}
-  else if(FOOD.includes(k))return say(ITEMS[k][0],ITEMS[k][1]+'. 식당차 화덕에서 쓴다.');
+  else if(FOOD.includes(k))return say(ITEMS[k][0],ITEMS[k][1]+'. 식당칸 화덕에서 쓴다.');
   else return say(ITEMS[k][0],ITEMS[k][1]+'.');
   save();renderUI();
 }
@@ -424,17 +424,17 @@ async function matched(){
   log('남색 특급 열차가 섰다. 금빛 손잡이가 달린 문이 열렸다.');toast('왼쪽 승강구로 열차에 올라 보세요');renderUI()}
 async function boardTrain(){
   G.tut=0;delete G.items.ticket;myTicket=false;go('cabin',500,140);save();await wait(500);
-  await sayW('차장','“여기가 손님들의 침대차입니다. 왼쪽 문은 온천칸과 도박차, 오른쪽 문은 전망차. 그 너머가 식당차와 온실차입니다.”');
+  await sayW('차장','“여기가 손님들의 침대칸입니다. 왼쪽 문은 온천칸과 도박칸, 오른쪽 문은 전망칸. 그 너머가 식당칸과 온실칸입니다.”');
   await sayW('차장','“칸마다 벽에 빨간 출발 버튼이 있습니다. 일행이 모두 타신 뒤에 누르시면 출발하지요. 역에서는 얼마든지 머무르셔도 됩니다.”');log('열차에 올랐다. 벽의 빨간 버튼을 누르면 출발한다.')}
 function skipTut(){G.tut=0;delete G.items.ticket;S.busy=false;$('lids').hidden=true;$('led').hidden=true;$('talk').hidden=true;talkDone=null;go('cabin',300,150);log('열차에 올랐다.');save()}
 $('skipBtn').onclick=skipTut;
-/* 마을에 있던 채로 접속을 끊은 사이 열차가 떠났으면, 다음에 접속할 때 침대차 침대에서 눈을 뜬다. G.stAt = 내린 [방, 구간] */
+/* 마을에 있던 채로 접속을 끊은 사이 열차가 떠났으면, 다음에 접속할 때 침대칸 침대에서 눈을 뜬다. G.stAt = 내린 [방, 구간] */
 let beganAt=0;
 const behind=()=>on&&G.room==='st'&&!G.tut&&(Array.isArray(G.stAt)?G.stAt[0]!==code||G.stAt[1]!==G.trn.v:line().moving&&Date.now()-beganAt<20000);
 const lieN=i=>crew.filter(c=>fOf(c).room==='cabin'&&fOf(c).p.lie===i).length;
 async function wakeBed(){if(room)readFriend();const same=!G.stAt||G.stAt[0]===code,b=FIX.cabin.find(o=>o.act==='bed'&&o.i===(lieN(1)>lieN(2)?2:1));close_();closeTalk();go('cabin',b.x+38,134);P.face=1;P.lie=b;P.lieAt=Date.now();S.busy=true;pushPresence(1);renderUI();
   const L=$('lids'),[u,d]=L.children,lid=v=>{u.style.height=d.style.height=50-v+'%'};L.hidden=false;lid(0);await wait(900);lid(12);await wait(500);lid(0);await wait(350);lid(50);await wait(450);L.hidden=true;S.busy=false;if(!on)return;
-  const t=same?'잠든 사이 열차가 떠났나 보다. 눈을 떠 보니 침대차다.':'깜빡 잠들었나 보다. 눈을 떠 보니 침대차다.';log(t);toast(same?'잠든 사이 열차가 떠났어요. 차장이 침대차로 옮겨 주었어요':'침대차에서 눈을 떴어요');renderUI()}
+  const t=same?'잠든 사이 열차가 떠났나 보다. 눈을 떠 보니 침대칸이다.':'깜빡 잠들었나 보다. 눈을 떠 보니 침대칸이다.';log(t);toast(same?'잠든 사이 열차가 떠났어요. 차장이 침대칸으로 옮겨 주었어요':'침대칸에서 눈을 떴어요');renderUI()}
 function go(r,x,y){P.kt=P.snw=P.pit=P.nol=P.yank=P.tr=P.mg=null;P.fall=0;G.room=r;if(r==='st')G.stAt=[code,G.trn.v];P.x=x;P.y=y;P.sit=P.lie=P.fish=P.go=null;fade=1;Fpos=null;for(const c of crew)c.Fpos=null;balls=[];waters=[];puddles=[];parts=[];spl=[];shells=[];roomN++;evBase.v=null;OB=objs();save();pushPresence(1);renderUI()}
 let fade=0,roomN=0; // roomN: 칸을 옮길 때마다 1씩 는다. 조금 뒤에 나올 효과가 다음 칸에 따라가지 않게 할 때 본다
 
@@ -500,7 +500,7 @@ function potUI(){if(panel?.t!=='pot')return;const B=$('pB'),d=duo('pot'),f=potF(
   if(d)for(let i=0;i<2;i++){const b=el('i','t');if(f[i]){b.innerHTML=iconSvg(f[i]);b.title=ITEMS[f[i]][0]}pot.append(b)}
   const key=potKey(),r=key?recipeAt(key):-1,known=r>=0&&G.alb.dish[r],p=el('p','center',!key?'가진 재료를 냄비에 넣어 주세요.':r<0?'무엇이 될지 모르겠다. 그래도 따뜻할 것 같다.':known?RECIPES[r][0]:'좋은 냄새가 난다. 처음 만드는 요리다!');
   const ing=el('div','ing');for(const k of FOOD.filter(k=>G.items[k])){const n=G.items[k]-c.it.filter(q=>q===k).length,b=btn(`${ITEMS[k][0]} ${n}`,()=>{if(c.it.length>=max)return;c.it.push(k);c.rdy='';potUI();pushPresence(1)},'',n<1||c.it.length>=max);b.insertAdjacentHTML('afterbegin',iconSvg(k));ing.append(b)}
-  if(!ing.children.length)ing.append(el('p','sub','쓸 재료가 없다. 온실차에서 키우거나, 역에 섰을 때 주울 수 있다.'));
+  if(!ing.children.length)ing.append(el('p','sub','쓸 재료가 없다. 온실칸에서 키우거나, 역에 섰을 때 주울 수 있다.'));
   const rf=d&&duP().pot?.rdy===key,go_=btn(c.rdy?`${josa(duN(),'을','를')} 기다리는 중`:rf?'끓인다 (친구는 준비됐어요)':'끓인다',()=>{c.rdy=potKey();pushPresence(1);potSync()},'go',!key||!!c.rdy||Date.now()<potLock||!c.it.length&&!d);const row=el('div','row center');row.append(go_,btn('레시피북 보기',()=>bookOpen()));
   B.replaceChildren(el('p','sub center',d?`금색 칸은 내 재료, 분홍 칸은 ${duN()}의 재료예요. 둘 다 누르면 한 그릇씩 나와요.`:'친구가 화덕 앞에 오면 재료를 나눠 넣고 한 그릇씩 받을 수 있어요.'),pot,p,row,ing)}
 
@@ -538,7 +538,7 @@ function shopUI(){const vs=panel?.t==='vshop',V=VIL[line().k],B=$('pB'),g=el('di
   B.replaceChildren(tabs,el('p','sub',`가진 은화 ${G.won}닢. ${shopTab==='sell'?vs?'다른 마을에서 난 물건은 조금 더 쳐준다.':'“뭐든 산다냥. 마을에 가져가면 더 쳐줄지도 모른다냥.”':vs?'이 마을 씨앗은 여기서만 판다.':'“마을마다 파는 씨앗이 다르다냥.”'}`),g)}
 /* 지역 의상실 */
 let tailorAt=0;
-const isSp=a=>a>9&&a<20,SHOPN={4:'목욕 바구니',5:'고양이 용품',7:'도박차 옷걸이',8:'식당차 유니폼 옷장',20:'다리 끝 잠수 가게'},shopName=a=>isSp(a)?`${VIL[a-10].n} 특산품 교환`:SHOPN[a]||VIL[a===6?4:a].tailor;
+const isSp=a=>a>9&&a<20,SHOPN={4:'목욕 바구니',5:'고양이 용품',7:'도박칸 옷걸이',8:'식당칸 유니폼 옷장',20:'다리 끝 잠수 가게'},shopName=a=>isSp(a)?`${VIL[a-10].n} 특산품 교환`:SHOPN[a]||VIL[a===6?4:a].tailor;
 const dressed=a=>{if(!a)return a;const [u,c]=a.split('#'),q=(c||'').split('.');while(q.length<8)q.push(0);q[8]=1;return u+'#'+q.join('.')};
 const owned=(q,i,t)=>!q.gone&&(q.at===undefined||!!G.own[t]?.includes(i));
 const rowOf=(...b)=>{const r=el('div','col');r.append(...b);return r};
@@ -816,7 +816,7 @@ function renderUI(){
   for(const f of MENUS)menu=f(menu,o);menu=playMenu(menu);
   $('camBtn').hidden=!camOn();$('eatBtn').hidden=!P.hold||TOOL(P.hold.k);$('eatBtn').textContent=P.hold&&isDrink(P.hold.k)?'마시기':'먹기';
   const c1n=P.nol?'널뛰기':P.rid?`${fOf(byPid(P.rid.by))?.name||'친구'}의 등`:P.pit?`${pitS().n} 속`:snwIn()?(P.snw.full?'눈사람이 되었다':'눈 속'):P.sit?P.sit.o:o?o.n:rname(G.room);$('c1t').textContent='상호작용';
-  set('c1',c1n+(menu?menu.map(q=>q[0]).join('|'):'-')+(o?o.gk??o.x:'')+playable()+!!P.lie,()=>$('c1').replaceChildren(...(menu?menu.map(q=>btn(q[0],()=>{P.go=null;q[1]();renderUI()})):[el('p','',{sub:'가스등이 켜진 낯선 승강장. 차장이 오른쪽에 서 있다.',casino:'폭죽 룰렛, 과일 게임기, 리듬 게임기가 있는 칸. 은화를 불릴 수 있다.',onsen:'왼쪽 문은 도박차. 뜨거운 물과 큰 창이 있는 칸. 목욕 뒤에는 바나나우유.',cabin:'침대가 둘 있는 침대차. 왼쪽 문은 온천칸, 오른쪽 문은 전망차다.',lounge:'창이 가장 큰 칸. 피아노와 망원경, 카드 탁자가 있다.',dining:'화덕과 매점이 있는 칸. 좋은 냄새가 난다.',green:'잎사귀 냄새가 나는 칸. 화분이 열두 개 있다.',st:'아래로 내려가면 마을이다. 가게와 의상실, 물가가 있다.',obs:'둥근 천장 아래의 별 방. 큰 망원경과 별 장난감이 있다. 왼쪽 문으로 나간다.',sea:'물고기 가까이 가서 E로 잡는다. 위로 올라가거나 밧줄을 잡으면 다리로 돌아간다.'}[G.room])])));
+  set('c1',c1n+(menu?menu.map(q=>q[0]).join('|'):'-')+(o?o.gk??o.x:'')+playable()+!!P.lie,()=>$('c1').replaceChildren(...(menu?menu.map(q=>btn(q[0],()=>{P.go=null;q[1]();renderUI()})):[el('p','',{sub:'가스등이 켜진 낯선 승강장. 차장이 오른쪽에 서 있다.',casino:'폭죽 룰렛, 과일 게임기, 리듬 게임기가 있는 칸. 은화를 불릴 수 있다.',onsen:'왼쪽 문은 도박칸. 뜨거운 물과 큰 창이 있는 칸. 목욕 뒤에는 바나나우유.',cabin:'침대가 둘 있는 침대칸. 왼쪽 문은 온천칸, 오른쪽 문은 전망칸이다.',lounge:'창이 가장 큰 칸. 피아노와 망원경, 카드 탁자가 있다.',dining:'화덕과 매점이 있는 칸. 좋은 냄새가 난다.',green:'잎사귀 냄새가 나는 칸. 화분이 열두 개 있다.',st:'아래로 내려가면 마을이다. 가게와 의상실, 물가가 있다.',obs:'둥근 천장 아래의 별 방. 큰 망원경과 별 장난감이 있다. 왼쪽 문으로 나간다.',sea:'물고기 가까이 가서 E로 잡는다. 위로 올라가거나 밧줄을 잡으면 다리로 돌아간다.'}[G.room])])));
   const ks=Object.keys(G.items);set('c2',JSON.stringify(G.items)+(F?F.name+(crew.length>1):'')+P.hold?.k+P.bal+mediaKey()+G.cam+G.camIn+G.warp+!!G.tube,()=>{const L=ks.filter(isEat).concat(ks.filter(k=>!isEat(k)&&canUse(k))).slice(0,40),rest=ks.some(k=>k!=='ticket'&&!canUse(k));
     $('c2').replaceChildren(...(L.length?L.map(k=>{const d=el('div','it');d.innerHTML=iconSvg(k);d.append(el('span','',`${ITEMS[k][0]} ${G.items[k]}`));const eat=isEat(k)||TOOL(k);d.append(eat?btn(BALN[k]&&holding(k)?'넣기':holding(k)?'들고 있음':'들기',()=>hold(k),'',holding(k)&&!BALN[k]):FPOW[k]?btn('자랑하기',()=>showOff(k)):k==='dtube'?btn('띄우기',()=>{if(playable())tubePut()}):BOMBS[k]?btn('풀기',()=>{if(playable())bombDrop(k)}):usesNow(k)?btn(k.startsWith('bug')?'놓아주기':k==='orgel'?'틀기':k==='bear'?'안아 주기':k==='rose'?'향기 맡기':'쓰기',()=>{if(playable())use(k)}):el('span'));d.append(F?sureBtn(crew.length>1?`${F.name}에게`:'건네기',k,()=>give(k)):el('span'));return d}):G.pics.length||rest?[]:[el('p','','가방이 가볍다.')]),...picRows(),...(rest?[el('p','sub','씨앗과 재료는 가방에 있어요.')]:[]));if(G.cam){const d=el('div','it');d.innerHTML=iconSvg('camera');d.append(el('span','','카메라'),btn(camOn()?'넣기':'꺼내기',camFlip),camOn()?btn('찰칵',takePhoto):el('span'));$('c2').prepend(d);$('c2').querySelector(':scope>p')?.remove()}if(G.tube)$('c2').prepend(tubeRow());});bagInv();
   if(!$('c3').children.length)$('c3').append(...[['손 흔들기','wave'],['춤추기','dance'],['꽃잎 뿌리기','petal'],['하트','heart']].map(([t,k])=>btn(t,()=>{emote(k);if(k==='wave'&&near?.gh){const q=near.gh;palTake(q);setTimeout(()=>gSay(q,'안녕!'),500)}})),btn('뽀뽀하기',()=>kiss()),btn('딱밤 때리기',()=>flick()),btn('볼콕콕',()=>poke()),btn('응원하기',()=>cheer()),btn('엉엉 울기',()=>cryGo('cry')),btn('화내기',()=>cryGo('mad')));
@@ -858,7 +858,7 @@ setInterval(()=>{if(on){miniDraw();if(panel?.t==='map')mapDraw()}},200);
 
 /* 수첩 */
 let noteTab='todo';
-function todo(){if(G.tut)return[['차장에게 표를 보여 준다',G.tut>2],['특급 열차에 오른다',false]];const A=G.alb,n=o=>Object.keys(o).length;return[['창가에 앉아 풍경 엽서를 받는다',n(A.post)>0],['화덕에서 요리를 하나 만든다',n(A.dish)>0],['온실차 화분에 씨앗을 심는다',G.farm.some(Boolean)||G.alb.grew],['벽의 버튼으로 출발을 부탁한다',G.trn.v>=0],['온천에 몸을 담근다',!!A.bath],['마을에서 무언가를 줍는다',n(A.keep)>0],['마을에서 물고기를 낚는다',n(A.fish)>0],['눈사람, 풍등, 모래성, 별빛 병 중 하나를 만든다',n(A.event)>0],['마을 의상실에서 옷을 산다',G.own.o.length+G.own.t.length+(G.own.n?.length||0)+(G.own.r?.length||0)>0],['도박차에서 한 번 이긴다',G.luck>0],['캔버스에 그림을 완성한다',G.pics.length+G.picOut.length>0],['카메라로 사진을 찍는다',shots.length>0],['친구를 눈덩이로 맞힌다',G.hits>0],['피아노 한 곡을 끝까지 친다',n(A.song)>0],['별자리를 하나 찾는다',n(A.star)>0],['친구에게 딱밤을 때린다',flkDone>0||G.five],['친구와 ‘길동무’가 된다',Object.values(G.fr).some(v=>v>=15)]]}
+function todo(){if(G.tut)return[['차장에게 표를 보여 준다',G.tut>2],['특급 열차에 오른다',false]];const A=G.alb,n=o=>Object.keys(o).length;return[['창가에 앉아 풍경 엽서를 받는다',n(A.post)>0],['화덕에서 요리를 하나 만든다',n(A.dish)>0],['온실칸 화분에 씨앗을 심는다',G.farm.some(Boolean)||G.alb.grew],['벽의 버튼으로 출발을 부탁한다',G.trn.v>=0],['온천에 몸을 담근다',!!A.bath],['마을에서 무언가를 줍는다',n(A.keep)>0],['마을에서 물고기를 낚는다',n(A.fish)>0],['눈사람, 풍등, 모래성, 별빛 병 중 하나를 만든다',n(A.event)>0],['마을 의상실에서 옷을 산다',G.own.o.length+G.own.t.length+(G.own.n?.length||0)+(G.own.r?.length||0)>0],['도박칸에서 한 번 이긴다',G.luck>0],['캔버스에 그림을 완성한다',G.pics.length+G.picOut.length>0],['카메라로 사진을 찍는다',shots.length>0],['친구를 눈덩이로 맞힌다',G.hits>0],['피아노 한 곡을 끝까지 친다',n(A.song)>0],['별자리를 하나 찾는다',n(A.star)>0],['친구에게 딱밤을 때린다',flkDone>0||G.five],['친구와 ‘길동무’가 된다',Object.values(G.fr).some(v=>v>=15)]]}
 function noteUI(force){
   if(flkDone&&!G.five)G.five=1; /* 예전 하이파이브 칸을 그대로 쓴다 */if(G.farm.some(Boolean))G.alb.grew=1;
   set('tabs',noteTab,()=>$('tabs').replaceChildren(...[['todo','할 일'],['album','앨범'],['memo','메모']].map(([k,t])=>{const b=btn(t,()=>{noteTab=k;noteUI(1)});b.setAttribute('aria-pressed',noteTab===k);return b}),...[['레시피북','dish'],['낚시 도감','fish'],['곤충 도감','bug']].map(([t,k])=>btn(t,()=>bookOpen(k),'bookb'))));
@@ -877,7 +877,7 @@ setInterval(()=>{if(!on)return;const L=line();
     if(s>9000&&!L.sub){const v=tg?2:1;if((G.alb.post[L.k]||0)<v){G.alb.post[L.k]=v;log(`‘${SCENES[L.k].n}’ 엽서를 ${v>1?'함께 본 풍경으로':'앨범에'} 붙였다.`);toast(v>1?`‘${SCENES[L.k].n}’ 엽서에 함께 도장이 찍혔어요`:`‘${SCENES[L.k].n}’ 엽서를 받았어요`);ding();save()}}
     if(tg&&++sitT%15===0)eachF(()=>{if(here()&&live().st)friendUp(1)})}
   readFriend();refund();renderUI()},1000);let sitT=0;
-let wasMoving=null;setInterval(()=>{if(!on)return;const m=line().moving;if(wasMoving!==null&&m!==wasMoving&&!G.tut){const L=line();chime();log(m?`열차가 ${josa(SCENES[L.k].st,'을','를')} 향해 떠난다.`:`${stName(L)}에 섰다. 침대차 승강구로 내릴 수 있다.`);toast(m?'출발합니다!':`${stName(L)}에 섰어요. 침대차 승강구로 내려 보세요`);renderUI()}wasMoving=m},500);
+let wasMoving=null;setInterval(()=>{if(!on)return;const m=line().moving;if(wasMoving!==null&&m!==wasMoving&&!G.tut){const L=line();chime();log(m?`열차가 ${josa(SCENES[L.k].st,'을','를')} 향해 떠난다.`:`${stName(L)}에 섰다. 침대칸 승강구로 내릴 수 있다.`);toast(m?'출발합니다!':`${stName(L)}에 섰어요. 침대칸 승강구로 내려 보세요`);renderUI()}wasMoving=m},500);
 setInterval(()=>{if(on){save()}},8000);
 document.addEventListener('visibilitychange',()=>{if(on&&document.hidden){save();srvSave()}});
 

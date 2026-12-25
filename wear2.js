@@ -1,5 +1,5 @@
 /* ===== 동물 머리띠와 꼬리, 마을과 칸마다 새로 들어온 옷 =====
-   at: 0~3 역, 4 온천, 5 고양이 매점, 6 벚꽃역, 7 도박차, 8 식당차, 10~14 특산품 교환, 20 잠수 가게. 번호가 저장되므로 뒤에만 더한다 */
+   at: 0~3 역, 4 온천, 5 고양이 매점, 6 벚꽃역, 7 도박칸, 8 식당칸, 10~14 특산품 교환, 20 잠수 가게. 번호가 저장되므로 뒤에만 더한다 */
 /* 오른쪽을 보고 서 있으므로 등 뒤는 왼쪽이다. 오른쪽에 그린 꽁무니를 왼쪽으로 옮긴다 */
 const behind_=fn=>(g,w)=>{g.save();g.translate(49,0);g.scale(-1,1);fn(g,w);g.restore()};
 const pair_=(g,x,y,rows,C)=>{rowsAt(g,x,y,rows,C);rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(C[c])px(g,49-x-i,y+j,1,1,C[c])}))};
@@ -152,7 +152,7 @@ OUTFITS.push({n:'산타 드레스',top:'#d6323e',leg:'#1c1a22',at:7,cost:36,x:g=
 HATS.push({n:'산타 모자',at:7,cost:15,x:g=>{g.save();g.translate(0,3);const R='#d6323e',D='#a01f30',L='#f0606a',o='#6d1424';const T=[[27,4],[25,8],[23,11],[21,14],[19,17],[17,20],[16,21],[15,23],[14,24]];T.forEach(([x,w],j)=>{px(g,x-1,3+j,w+2,1,o);px(g,x,3+j,w,1,R);px(g,x+1,3+j,2,1,L);px(g,x+w-3,3+j,3,1,D)});px(g,27,2,5,1,o);
   for(const [x,y,w,h] of [[31,3,6,1],[31,4,7,2],[33,6,6,2],[35,8,4,2]]){px(g,x-1,y,w+2,h,o);px(g,x,y,w,h,R)}disc_(g,37,12,3,'#8a93a8');disc_(g,37,12,2,'#ffffff');
   px(g,10,12,29,5,'#a9b2c6');px(g,9,13,31,3,'#a9b2c6');px(g,10,13,29,3,'#ffffff');px(g,11,12,27,1,'#ffffff');for(let x=11;x<38;x+=4)px(g,x,15,2,1,'#d5dbe8');g.restore()}});
-/* 식당차 웨이터와 같은 옷. 하얀 앞치마는 걸을 때마다 위아래로 팔랑인다 */
+/* 식당칸 웨이터와 같은 옷. 하얀 앞치마는 걸을 때마다 위아래로 팔랑인다 */
 OUTFITS.push({n:'웨이터 턱시도',top:'#1f1d27',leg:'#1f1d27',at:8,cost:33,sway:[19,11,47,'#1f1d27'],x:g=>{const W='#ffffff',S='#cfd8e8',K='#0f0d16',L='#3d394c';
   // 셔츠 깃, 조끼 깃, 나비넥타이, 단추
   rowsAt(g,19,38,['.wwwwwwwww.','L.wwwwwww.L','LL.wwwww.LL','.LL.www.LL.'],{w:W,L});rowsAt(g,21,38,['kk...kk','kkkrkkk','kk...kk'],{k:K,r:'#d8434c'});px(g,24,41,1,1,'#ecc568');

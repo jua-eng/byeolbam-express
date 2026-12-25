@@ -1,4 +1,4 @@
-/* ===== 체스와 오목(침대차): 한 판은 {id, 종류, 두 사람, 둔 수 문자열}이다. 둘 다 같은 문자열을 접속 정보에 싣고, 더 긴 쪽을 따라간다 ===== */
+/* ===== 체스와 오목(침대칸): 한 판은 {id, 종류, 두 사람, 둔 수 문자열}이다. 둘 다 같은 문자열을 접속 정보에 싣고, 더 긴 쪽을 따라간다 ===== */
 const A64='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_',BDN={o:'오목',c:'체스'},BDS={o:['흑','백'],c:['백','흑']};
 
 /* ---------- 오목: 15줄. 다섯 이상이면 이기고, 열린 삼을 둘 만드는 쌍삼은 금지 ---------- */
@@ -62,9 +62,9 @@ function bdOffer(k,to=''){bdOf=[uid(),k,to];pushPresence(1);bdUI()}
 const bdSeen=new Map(),bdOffs=()=>{const L=[];eachF(c=>{const o=F.bo;if(o&&(!o[2]||o[2]===G.pid))L.push([c,o,F.name,F.pid])});return L},bdGames=()=>{const L=[];eachF(()=>{const g=F.bg;if(g&&!bdOver(g)&&!g.p.includes(G.pid)&&!L.some(q=>q.id===g.id))L.push(g)});return L};
 function bdTake(o,name,pid){const g=bdMy(),i=g&&bdOver(g)&&g.p.includes(pid)&&g.k===o[1]?1-bdSide(g):undefined;if(bdLive()&&!bdLive().p.includes('npc'))return toast('두고 있는 판을 먼저 끝내 주세요');bdStart(o[1],pid,name,i,o[0])}
 FRS.push((p,first)=>{const g=F.bg=bdRead(p.bd),o=F.bo=Array.isArray(p.bo)&&str(p.bo[0],10)?[str(p.bo[0],10),p.bo[1]==='c'?'c':'o',str(p.bo[2],12)]:null,me=bdMy();
-  if(o&&bdSeen.get(F.pid)!==o[0]){bdSeen.set(F.pid,o[0]);if(!o[2]||o[2]===G.pid)toast(o[2]?`${josa(F.name,'이','가')} 한 판 더 두자고 해요`:`${josa(F.name,'이','가')} 침대차에서 ${BDN[o[1]]} 상대를 기다려요`)}
+  if(o&&bdSeen.get(F.pid)!==o[0]){bdSeen.set(F.pid,o[0]);if(!o[2]||o[2]===G.pid)toast(o[2]?`${josa(F.name,'이','가')} 한 판 더 두자고 해요`:`${josa(F.name,'이','가')} 침대칸에서 ${BDN[o[1]]} 상대를 기다려요`)}
   if(g&&g.p.includes(G.pid)&&g.p.includes(F.pid)){
-    if(bdOf&&g.id===bdOf[0]&&!bdOver(g)&&(!bdLive()||bdLive().p.includes('npc'))){bdSet(g);const s=`${josa(F.name,'과','와')} ${BDN[g.k]} 한 판! 나는 ${BDS[g.k][bdSide(g)]}이에요`;log(s+'.');toast(panel?.t==='board'?s:s+'. 침대차 놀이판으로 오세요');ding();if(panel?.t==='board')bdSit()}
+    if(bdOf&&g.id===bdOf[0]&&!bdOver(g)&&(!bdLive()||bdLive().p.includes('npc'))){bdSet(g);const s=`${josa(F.name,'과','와')} ${BDN[g.k]} 한 판! 나는 ${BDS[g.k][bdSide(g)]}이에요`;log(s+'.');toast(panel?.t==='board'?s:s+'. 침대칸 놀이판으로 오세요');ding();if(panel?.t==='board')bdSit()}
     else if(me&&me.id===g.id&&me.p.join()===g.p.join()){let ch=0;if(g.m.length>me.m.length&&g.m.startsWith(me.m)&&!me.e){me.m=g.m;me.at=Date.now();ch=1;bdSel=-1;bdClack()}if(g.e&&!me.e&&g.e===String(1-bdSide(me))&&g.m===me.m){me.e=g.e;ch=1}if(ch){bdEnd(me);save();pushPresence(1);if(panel?.t!=='board')toast(bdOver(me)?`${josa(F.name,'과','와')} 둔 ${BDN[me.k]}이 끝났어요`:`${josa(F.name,'이','가')} ${josa(BDN[me.k],'을','를')} 두었어요. 내 차례예요`)}}
     else if(me&&!me.m&&!g.m&&!g.e&&me.p.includes(F.pid)&&!bdOver(me)&&g.id<me.id)bdSet(g)}
   if(panel?.t==='board')bdUI()});
@@ -125,7 +125,7 @@ function bdLobby(B,O_,mine){const W_=el('div','bdl'),card=(k,d)=>{const c=el('di
   for(const g of bdGames()){const d=el('div','bdo');d.append(el('span','',`${josa(bdNm(g,0),'과','와')} ${josa(bdNm(g,1),'이','가')} ${josa(BDN[g.k],'을','를')} 두고 있어요.`),btn('구경하기',()=>{bdW=g.id;bdKey='';bdUI()}));W_.append(d)}
   W_.append(card('o','먼저 다섯을 나란히 놓으면 이겨요. 열린 삼을 둘 만드는 쌍삼은 안 돼요.'),card('c','상대의 킹을 잡으면 이겨요. 말을 누르면 갈 수 있는 칸을 보여 줘요.'));if(!crew.length)W_.append(el('p','sub','친구가 타면 함께 둘 수 있어요. 혼자일 때는 차장이 상대해 줘요.'));B.replaceChildren(W_)}
 
-/* ---------- 침대차의 탁자 ---------- */
+/* ---------- 침대칸의 탁자 ---------- */
 Object.assign(PT,{board:'체스와 오목'});XUI.board=bdOpen;
 const BDST=[[217,1],[287,-1]];
 function bdSit(){if(panel?.t!=='board'||G.room!=='cabin'||P.sit?.bd)return;const g=bdLive(),busy=x=>someF(()=>here()&&live().st&&Math.abs(F.x-x)<9&&Math.abs(F.y-216)<12),a=g?bdSide(g):P.x>252?1:0,s=[a,1-a].find(i=>!busy(BDST[i][0]));if(s===undefined)return;P.go=null;P.sit={o:'놀이판 의자',at:Date.now(),room:'cabin',back:237,bd:1};P.x=BDST[s][0];P.y=216;P.face=BDST[s][1];pushPresence(1)}

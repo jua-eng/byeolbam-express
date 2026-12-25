@@ -1,4 +1,4 @@
-/* ===== 손에 드는 등불, 별숲마을 놀거리, 별빛 채집, 도박차 돌림판 ===== */
+/* ===== 손에 드는 등불, 별숲마을 놀거리, 별빛 채집, 도박칸 돌림판 ===== */
 
 /* ---------- 등불: 걸으면 흔들리고 주변을 비춘다 ---------- */
 Object.assign(LAMPS,{lampc:{cost:12,c:'#ffb45c'},lampr:{cost:18,c:'#ffd9a0'},lampl:{cost:18,c:'#ff9ab8'},lampf:{cost:18,c:'#ffc060'}});
@@ -104,7 +104,7 @@ function ffLoop(t){if(panel?.t!=='fire'||!ff?.cv?.isConnected){if(ff)ff.run=0;re
   const a=play?`모은 별빛 ${ff.n}개`:`가진 별빛 병 ${G.items.jar||0}개`,b=play?`남은 시간 ${Math.ceil(FFSEC-ff.at)}초`:'';if(ff.hx!==a+b||!ff.h.firstChild){ff.hx=a+b;ff.h.replaceChildren(el('b','',a),el('span','',b))}requestAnimationFrame(ffLoop)}
 EVENTS[3][0]='별빛 병';
 
-/* ---------- 도박차 돌림판: 스무 칸 가운데 꽝 8, 본전 6, 1.5배 4, 대성공 2 ---------- */
+/* ---------- 도박칸 돌림판: 스무 칸 가운데 꽝 8, 본전 6, 1.5배 4, 대성공 2 ---------- */
 const WHK=[['꽝',0,'#5a6488'],['본전',1,'#5cae8c'],['1.5배',1.5,'#e8a04a'],['대성공 4배',4,'#e8505f']],WHS=[0,1,0,2,1,0,3,0,1,2,0,1,0,2,1,0,3,1,0,2],WHT=5200;
 let whA={at:-1e9,from:0,to:0,i:0},whBet=2,whBusy=0,whPub=[0,0,0],whSeen=new Map();
 const whAng=(t=performance.now())=>{const q=clamp((t-whA.at)/WHT,0,1);return whA.from+(whA.to-whA.from)*(1-(1-q)**3.2)};
@@ -125,7 +125,7 @@ PUBS.push(()=>({wh:whPub}));
 FRS.push((p,first)=>{const w=Array.isArray(p.wh)?p.wh:[0],n=num(w[0],0,1e9);if(!first&&n>(whSeen.get(F.pid)||0)&&F.room==='casino'&&G.room==='casino'&&!whBusy){const i=num(w[1],0,WHS.length-1)|0,nm=F.name;whSpin(i,num(w[2],0,100)/100);setTimeout(()=>{if(on)log(`${josa(nm,'이','가')} 돌림판을 돌려 ${WHK[WHS[i]][0]}!`)},WHT)}whSeen.set(F.pid,n)});
 STEPS.push(()=>{const t=performance.now();if(t-whA.at>WHT||G.room!=='casino')return;const s=Math.floor(whAng(t)/TAU*WHS.length);if(s!==whA.last){whA.last=s;if(t-(whA.tk||0)>45){whA.tk=t;bell(hz(24),0,.03,.06)}}});
 
-/* ---------- 도박차와 식당차의 옷걸이 ---------- */
+/* ---------- 도박칸과 식당칸의 옷걸이 ---------- */
 FIX.casino.push(O('rack','무대 의상 옷걸이','바니복과 산타 드레스가 걸려 있다.',548,150,44,48,{act:'rack',a:7}));
 FIX.dining.push(O('rack','유니폼 옷장','메이드복과 웨이터 턱시도, 머리띠가 걸려 있다.',246,176,44,48,{act:'rack',a:8}));
 ACT.rack=o=>[['옷을 구경한다',()=>{tailorAt=o.a;open_('tailor')}],['살펴본다',tell(o.n,o.d)]];
