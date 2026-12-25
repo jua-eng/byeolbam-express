@@ -192,7 +192,7 @@ DRAW.obsv=(g,o,t)=>{const s=Math.sin(t/5200),X=62+s*16;
   g.drawImage(obsvBase(),0,0);for(const x of [28,96])glow(g,x,88,22,'#ffc873',.4);
   for(let i=0;i<4;i++){const a=t/1500+i*1.6;px(g,62+Math.cos(a)*58,42+Math.sin(a*1.3)*26,2,2,(t/200+i|0)%3?'#e2f08c':'#ffffff')}};
 ACT.obsv=o=>[['천문대에서 별을 본다',()=>{feel(0,6);bell(hz(19),0,.06,1);bell(hz(24),.25,.05,1);say(o.n,OBT[(line().v+Math.floor(Date.now()/6e4))%OBT.length])}],['살펴본다',tell(o.n,o.d)]];
-DRAW.starmat=(g,o,t)=>{px(g,1,4,72,20,'#2a3260');px(g,0,5,74,18,'#2a3260');px(g,2,5,70,17,'#4a5a94');px(g,4,7,66,13,'#3a4880');for(let i=0;i<11;i++){const x=8+i*17%60,y=9+i*5%10;px(g,x-1,y,3,1,'#ffe58a');px(g,x,y-1,1,3,'#ffe58a')}for(let x=2;x<72;x+=4)px(g,x,23,2,2,'#c8b4ec');for(const x of [8,50]){ell(g,x+8,4,8,4,'#8f7ac0');ell(g,x+8,3,7,3,'#c8b4ec');px(g,x+4,1,5,1,'#e8dcff')}px(g,34,8,7,7,'#c8dce8');px(g,35,7,5,2,'#8a5c3c');starJar(g,t)};MC.starmat='#8f7ac0';
+DRAW.starmat=(g,o,t)=>{px(g,1,4,72,20,'#2a3260');px(g,0,5,74,18,'#2a3260');px(g,2,5,70,17,'#4a5a94');px(g,4,7,66,13,'#3a4880');for(let i=0;i<11;i++){const x=8+i*17%60,y=9+i*5%10;px(g,x-1,y,3,1,'#ffe58a');px(g,x,y-1,1,3,'#ffe58a')}for(let x=2;x<72;x+=4)px(g,x,23,2,2,'#c8b4ec');for(const x of [8,50]){ell(g,x+8,15,9,4,'#232a54');ell(g,x+8,14,9,4,'#8f7ac0');ell(g,x+8,13,8,3,'#c8b4ec');px(g,x+4,11,6,1,'#e8dcff')}px(g,34,8,7,7,'#c8dce8');px(g,35,7,5,2,'#8a5c3c');starJar(g,t)};MC.starmat='#8f7ac0';
 {const base=villageObjs;villageObjs=k=>{let a=base(k);const O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,x,y,w,h,k,...e});
   if(k===3){a=a.filter(o=>!(o.t==='tree'&&o.x>380&&o.y>480));for(const [x,y,alt] of [[684,488,1],[686,592],[384,602,1]])O_('tree','별숲 나무','가지가 천천히 흔들린다.',x,y,30,56,{alt,soft:0});
     O_('obsv','별빛 천문대','숲 한가운데에 지은 둥근 천문대. 지붕이 천천히 돌며 하늘을 본다.',540,508,OBW,OBH,{act:'obsv',dep:40});O_('startree','별버들','커다란 버드나무. 바람이 불 때마다 긴 가지가 휘날리고, 잎끝에서 별빛이 흩어진다.',456,446,20,106,{dep:9});O_('starmat','별 보는 담요','별무늬 담요와 베개 두 개. 가운데에 불빛을 조절할 수 있는 별빛 병이 놓여 있다.',428,560,74,25,{act:'seat',soft:1,sx:444,sy:592,ly:577,win:1,two:486})}
@@ -206,14 +206,31 @@ MENUS.push((m,o)=>m&&(P.sit?.o==='별 보는 담요'||!P.sit&&o?.t==='starmat')?
 PUBS.push(()=>({sj:G.room==='st'&&line().k===3&&sjar[2]?sjar:null}));
 FRS.push(p=>{const q=p.sj;if(Array.isArray(q)&&num(q[2],0,9e15)>sjar[2]){sjar=[num(q[0],0,3)|0,num(q[1],0,SJC.length-1)|0,num(q[2],0,9e15)];renderUI()}});
 
-/* ---------- 별버들 ---------- 긴 가지가 바람에 휘날리는 큰 나무. 가지 뒤에 사람이 있으면 비쳐 보인다 */
-let stB=null;const SWL=(()=>{const r=rng(31),L=[];for(let i=0;i<34;i++){const u=i/33*2-1+(r()-.5)*.05;L.push({x:u*50,y:-86+u*u*26+r()*8,n:15+r()*9-Math.abs(u)*3|0,p:r()*6,c:r()*3|0,b:i%2})}return L})();
-DRAW.startree=(g,o,t)=>{g.save();g.translate(10,104);const hid=q=>q&&Math.abs(q.x-466)<56&&q.y>470&&q.y<548;let near_=hid(P);eachF(()=>{if(F.room==='st'&&hid(Fpos))near_=true});const al=near_?.24:1;
-  ell(g,0,1,17,3,'rgba(8,12,26,.35)');for(let y=0;y<66;y++){const w=5+Math.max(0,y-58)**1.5*.5+(y<18?0:0)+(66-y<10?0:0),k=Math.sin(y/17)*2,b=y<10?(10-y)*.7:0,W=5.5+b;px(g,k-W,-y,W*2,1,'#3a2a3c');px(g,k-W+1,-y,W*2-3,1,'#6b4c58');px(g,k-W+1,-y,2,1,'#8f6a70');if(y%9===4)px(g,k-1,-y,3,1,'#523a48')}
-  const wind=x=>Math.sin(t/1500+x/46)*3.6+Math.sin(t/620+x/19)*1.3+Math.max(0,Math.sin(t/5200))*4;
-  const strand=s=>{const [a,b,c]=[['#2f7a78','#4aa898','#8fe0c0'],['#357a8a','#52a6b0','#a0e8dc'],['#4a6aa0','#6f94c8','#b8d4ff']][s.c];for(let i=0;i<s.n;i++){const q=i/s.n,X=s.x+wind(s.x)*q*q*2.2+Math.sin(t/430+i*.5+s.p)*q*1.6,Y=s.y+i*3.6-q*q*Math.abs(wind(s.x))*.6;px(g,X,Y,2,4,a);px(g,X+(i%2?2:-2),Y+1,2,2,i%3?b:c)}const X=s.x+wind(s.x)*2.2+Math.sin(t/430+s.n*.5+s.p)*1.6;if(s.b&&Math.sin(t/700+s.p)>-.3){px(g,X-1,s.y+s.n*3.6-2,3,1,'#fff2b0');px(g,X,s.y+s.n*3.6-3,1,3,'#fff2b0')}};
-  g.globalAlpha=al;for(const s of SWL)if(!s.b)strand(s);
-  g.drawImage(stB||=(()=>{const c=mkc(120,60),g=c.getContext('2d');for(const [x,y,a,b] of [[60,30,50,24],[34,34,28,17],[86,34,28,17],[60,18,34,16]])ell(g,x,y,a+1,b+1,'#1f4a58');for(const [x,y,a,b] of [[60,30,50,24],[34,34,28,17],[86,34,28,17],[60,18,34,16]])ell(g,x,y,a,b,'#2f7a78');for(const [x,y,a,b,c_] of [[42,25,24,12,'#3f9088'],[76,21,24,11,'#3f9088'],[54,12,20,7,'#58b09c'],[30,28,13,6,'#58b09c'],[86,26,14,6,'#58b09c'],[50,9,9,3,'#8fe0c0'],[28,25,6,2,'#8fe0c0'],[84,23,6,2,'#8fe0c0']])ell(g,x,y,a,b,c_);const r=rng(8);for(let i=0;i<150;i++){const a=r()*TAU,q=Math.sqrt(r()),x=60+Math.cos(a)*q*48,y=30+Math.sin(a)*q*22;px(g,x,y,3,2,['#256068','#4aa898','#8fe0c0','#357a8a'][r()*4|0])}return c})(),-60+Math.round(wind(0)*.35),-112);
-  for(const s of SWL)if(s.b)strand(s);
+/* ---------- 별버들 ---------- 줄기가 굵고 잎덩이가 저마다 흔들리는 큰 나무. 가지 뒤에 사람이 있으면 비쳐 보인다 */
+const SWP=['#163a40','#1f5250','#2f7263','#4a9676','#7cc08c','#c0e8a8'],SWF=[['.aa.','aabb','.bb.'],['aab.','.abb'],['.abb','aab.'],['.a.','aab','abb','.b.'],['aaa','abb']];
+/* 잎 한 장을 찍는다. n은 밝기(0~5) */
+const swLeaf=(g,r,x,y,n)=>SWF[r()*SWF.length|0].forEach((w,j)=>{for(let i=0;i<w.length;i++)if(w[i]!=='.')px(g,x+i-2,y+j-1,1,1,SWP[clamp(w[i]==='a'?n:n-1,0,5)])});
+/* 잎덩이: [가운데 x, y, 반지름, 뒤쪽 여부]. 왼쪽 위에서 빛을 받는다 */
+const SWC=[[-34,-62,17,1],[35,-64,17,1],[-14,-94,18,1],[17,-96,17,1],[0,-72,20,1],[-50,-73,14],[51,-74,14],[-31,-86,17],[33,-88,17],[-46,-55,11],[48,-56,11],[1,-107,16],[-20,-70,14],[21,-71,14],[1,-88,17]].map(([x,y,R,k],n)=>({x,y,R,k,n}));
+function swClump(c){const S=c.R*2+16,m=mkc(S,S),g=m.getContext('2d'),r=rng(c.n*37+5),o=S/2,put=(q,f)=>{for(let i=0;i<q;i++){const a=r()*TAU,d=Math.sqrt(r())*c.R,x=Math.cos(a)*d,y=Math.sin(a)*d*.8;f(x,y,d/c.R)}};
+  for(let i=0;i<c.R*5;i++){const a=i/(c.R*5)*TAU,d=c.R+(r()*3|0)-1;swLeaf(g,r,o+Math.cos(a)*d,o+Math.sin(a)*d*.8+1,1)}
+  put(c.R*c.R*.9|0,(x,y)=>swLeaf(g,r,o+x,o+y+1,c.k?1:2));
+  put(c.R*c.R*.55|0,(x,y)=>{const l=-(x*.5+y*.95)/c.R+r()*.5;swLeaf(g,r,o+x*.94,o+y*.94,clamp(Math.round(2.1+l*1.7),1,5)-(c.k?1:0))});
+  if(!c.k)put(c.R*1.3|0,(x,y)=>{if(x*.5+y<-c.R*.25)swLeaf(g,r,o+x*.85,o+y*.85-1,5)});return m}
+/* 줄기: 뿌리에서 넓어지고 위에서 네 갈래로 갈라진다 */
+function swTrunk(){const c=mkc(130,124),g=c.getContext('2d'),T=p=>trunk(g,p.map(([x,y,w])=>[x+65,y+118,w]),'#6f4f56');
+  T([[-6,-3,6],[-13,1,3]]);T([[6,-3,6],[14,1,3]]);T([[-3,-52,8],[-14,-66,6],[-33,-78,4],[-46,-84,2]]);T([[4,-54,8],[16,-68,6],[34,-80,4],[48,-85,2]]);T([[0,-50,9],[-5,-76,6],[-12,-100,3]]);T([[2,-60,7],[10,-84,5],[14,-104,2]]);T([[-1,2,17],[-1,-5,14],[1,-24,12],[-1,-42,12],[0,-56,11]]);
+  for(const [x,y,h] of [[-4,-44,14],[2,-36,18],[-2,-20,12],[4,-14,10],[-5,-12,8]])px(g,65+x,118+y,1,h,'#4d343e'),px(g,64+x,120+y,1,h-4,'#8d6a6c');ell(g,66,93,3,4,'#3a2630');ell(g,66,93,2,3,'#1f1420');px(g,64,88,4,1,'#a07c7a');
+  for(const [x,y] of [[-8,-1],[-6,-4],[5,-2],[9,0],[-4,-10],[-5,-14]])px(g,65+x,118+y,3,2,'#6fa862'),px(g,65+x,118+y,2,1,'#a4d080');return c}
+/* 잎덩이 밑으로 늘어진 덩굴: [x, y, 마디 수, 별 열매] */
+const SWV=[[-54,-64,9,1],[-46,-48,7],[-36,-52,10,1],[-25,-59,6],[25,-59,7],[37,-52,10,1],[47,-49,7],[55,-65,9,1]];
+let swA=null;
+DRAW.startree=(g,o,t)=>{swA||={t:swTrunk(),c:SWC.map(swClump)};g.save();g.translate(10,104);const hid=q=>q&&Math.abs(q.x-o.x-10)<62&&q.y>o.y+8&&q.y<o.y+100;let near_=hid(P);eachF(()=>{if(F.room==='st'&&hid(Fpos))near_=true});const al=near_?.3:1;
+  ell(g,0,2,24,4,'rgba(8,12,26,.3)');
+  const gust=.55+.45*Math.sin(t/3100)*Math.sin(t/1270+1),wind=x=>(Math.sin(t/900-x/38)+.5*Math.sin(t/410-x/17))*(1+gust*1.6)+gust*1.6,clump=c=>g.drawImage(swA.c[c.n],Math.round(c.x+wind(c.x)*(-c.y/100))-c.R-8,Math.round(c.y+Math.sin(t/800-c.x/30)*gust*1.3)-c.R-8);
+  g.globalAlpha=al;for(const c of SWC)if(c.k)clump(c);g.globalAlpha=near_?.55:1;g.drawImage(swA.t,-65,-118);g.globalAlpha=al;
+  for(const [x,y,n,s] of SWV){let X=0,Y=0;for(let i=0;i<=n;i++){const q=i/n;X=Math.round(x+wind(x)*(.7+q*q*2.4));Y=Math.round(y+i*3.4-q*Math.abs(wind(x))*.5);px(g,X,Y,1,4,SWP[1]);if(i&&i<n){const f=i%2?1:-2;px(g,X+f,Y,2,2,SWP[3]);px(g,X+f+(f>0?1:0),Y-1,1,1,SWP[4])}}
+    if(s){const w=.6+.4*Math.sin(t/600+x);glow(g,X,Y+4,10,'#ffe58a',.5*w*al);px(g,X-2,Y+3,5,2,'#ffd76a');px(g,X-1,Y+2,3,4,'#ffe99a');px(g,X,Y+1,1,6,'#fff8d8')}else px(g,X-1,Y+2,2,2,SWP[4])}
+  for(const c of SWC)if(!c.k)clump(c);
   // 바람에 날리는 잎과 별빛
-  for(let i=0;i<13;i++){const q=(t/(4600+i*170)+i*.137)%1,X=-46+i*31%92+q*(34+i*5%26)+Math.sin(q*9+i)*7,Y=-74+i*13%30+q*74;g.globalAlpha=al*Math.sin(q*Math.PI);if(i%3)px(g,X,Y,(t/160+i|0)%2?3:2,(t/160+i|0)%2?1:2,i%2?'#8fe0c0':'#b8d4ff');else{px(g,X-1,Y,3,1,'#fff2b0');px(g,X,Y-1,1,3,'#fff2b0')}}g.globalAlpha=1;g.restore()};MC.startree='#4aa898';
+  for(let i=0;i<14;i++){const q=(t/(4600+i*170)+i*.137)%1,X=Math.round(-50+i*31%96+q*(38+i*5%26)+Math.sin(q*9+i)*7),Y=Math.round(-78+i*13%30+q*78),f=(t/170+i|0)%2;g.globalAlpha=al*Math.sin(q*Math.PI);if(i%4){px(g,X,Y,f?3:2,f?1:2,SWP[3+i%2]);px(g,X+1,Y+(f?1:0),1,1,SWP[2])}else{px(g,X-1,Y,3,1,'#fff2b0');px(g,X,Y-1,1,3,'#fff2b0')}}g.globalAlpha=1;g.restore()};MC.startree='#4aa898';

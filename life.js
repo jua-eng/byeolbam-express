@@ -45,6 +45,7 @@ const use0=use;use=function(k){if(k==='orgel'){[0,4,7,12,7,4,9,7].forEach((q,i)=
 /* ===== 딜러의 진열장 ===== */
 XUI.deal=()=>{const B=$('pB'),g=el('div','goods'),row=(k,n,d,b)=>{const q=el('div');q.innerHTML=iconSvg(k);const t=el('div','',n);t.append(el('small','',d));q.append(t,b);g.append(q)},buy=(c,fn)=>btn(`${c}닢에 산다`,()=>{if(G.won<c)return;G.won-=c;fn();save();ding();XUI.deal();renderUI()},'go',G.won<c);
   row('warp','순간이동 회중시계','지도에서 어느 칸이든 한 번에 간다. 계속 쓸 수 있다',G.warp?btn('가지고 있다',()=>{},'',true):buy(280,()=>{G.warp=1;log('순간이동 회중시계를 샀다. M을 눌러 지도에서 쓴다.');toast('이제 지도(M)에서 순간이동할 수 있어요!')}));
+  for(const k of enSold('deal'))row(k,ITEMS[k][0]+(G.items[k]?` (${G.items[k]}개)`:''),ITEMS[k][1],buy(ENERGY[k].c,()=>add(k)));
   B.replaceChildren(el('p','sub',`가진 은화 ${G.won}닢. “귀한 물건은 값이 좀 나갑니다.”`),g)};
 
 /* ===== 큰 지도 ===== */

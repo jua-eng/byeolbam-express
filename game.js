@@ -363,10 +363,10 @@ function wgiftUI(){const g=el('div','goods wear');for(const [t,i,q] of ownedWear
 function giftMenu(){const ks=Object.keys(G.items).filter(k=>k!=='ticket').slice(0,8);say('선물','무엇을 건넬까?',[...(ownedWears().length?[['옷을 선물한다',()=>open_('wgift')]]:[]),...G.pics.slice(-3).map(p=>[`그림 ‘${p.t}’`,()=>givePic(p.id)]),...ks.map(k=>[ITEMS[k][0],()=>give(k)])])}
 function give(k){if(!F)return toast('친구가 타면 건넬 수 있어요');if(!G.items[k])return;if(G.out.length>=4)return toast('잠깐, 건네는 중이에요');add(k,-1);G.out.push({id:uid(),k,to:F.pid});friendUp(2);log(`${F.name}에게 ${josa(ITEMS[k][0],'을','를')} 건넸다.`);save();pushPresence(1);renderUI()}
 /* 음식: 가방에서 꺼내 손에 들고, 세 번에 나눠 먹거나 마신다 */
-const isDrink=k=>['cocoa','lemon','milk','coffee','juice','milktea','soup','sikhye','ion','wine'].includes(k)||k.startsWith('dish')&&/차$|차 |수프|우유|코코아|주스|에이드/.test(ITEMS[k][0]),SIP=1150;
+const isDrink=k=>['cocoa','lemon','milk','coffee','juice','milktea','soup','sikhye','ion','wine'].includes(k)||k.startsWith('en_')||k.startsWith('dish')&&/차$|차 |수프|우유|코코아|주스|에이드/.test(ITEMS[k][0]),SIP=1150;
 let fHold=null;
 /* 나중에 붙인 놀이들이 끼어드는 자리: 내 상태 보내기, 친구 상태 받기, 매 순간, 선택지 */
-const PUBS=[],FRS=[],STEPS=[],MENUS=[],LAMPS={},BALN={},COTN={},busyT=()=>!!(P.tr||P.mg);
+const PUBS=[],FRS=[],STEPS=[],MENUS=[],LAMPS={},BALN={},COTN={},ENERGY={},enSold=at=>Object.keys(ENERGY).filter(k=>ENERGY[k].at===at),busyT=()=>!!(P.tr||P.mg);
 /* 소지품에는 들거나 바로 쓸 수 있는 물건만 보인다. 씨앗과 재료처럼 다른 곳에서 쓰는 것은 가방에만 있다 */
 const usesNow=k=>k.startsWith('bug')||['orgel','bear','rose','mduck'].includes(k),canUse=k=>isEat(k)||TOOL(k)||!!FPOW[k]||k==='dtube'||!!BOMBS[k]||usesNow(k);
 const TOOL=k=>!!LAMPS[k]||!!BALN[k]||k==='egg'||k==='jar'||k==='net'||k==='rod'||k==='dipper'||k==='fwork';
@@ -528,7 +528,7 @@ const sellAt=(k,vs)=>{const h=homeOf(k);return vs&&h>=0&&h!==line().k?Math.max(1
 function shopUI(){const vs=panel?.t==='vshop',V=VIL[line().k],B=$('pB'),g=el('div','goods'),row=(k,sub,...b)=>{const d=el('div');d.innerHTML=iconSvg(k);const t=el('div','',ITEMS[k][0]);t.append(el('small','',sub));const r=el('div','row');r.append(...b);d.append(t,r);g.append(d)};
   const tabs=el('div','row');for(const [k,t] of [['buy','산다'],['sell','판다']]){const b=btn(t,()=>{shopTab=k;shopUI()});b.setAttribute('aria-pressed',shopTab===k);tabs.append(b)}
   const buy=(k,c,sub)=>row(k,sub,btn(`${c}닢에 산다`,()=>{if(G.won<c)return;G.won-=c;add(k);shopUI();renderUI()},'go',G.won<c));
-  if(shopTab==='buy'){for(const k of vs?V.seeds:['potato','tea'])buy('seed_'+k,SEEDP[k],`${CROPS[k][0]}분이면 자란다`);if(vs){buy(V.snack,5,ITEMS[V.snack][1]);if(line().k===1)for(const k in LAMPS)buy(k,LAMPS[k].cost,ITEMS[k][1])}}
+  if(shopTab==='buy'){for(const k of vs?V.seeds:['potato','tea'])buy('seed_'+k,SEEDP[k],`${CROPS[k][0]}분이면 자란다`);if(vs){buy(V.snack,5,ITEMS[V.snack][1]);for(const k of enSold('v'+line().k))buy(k,ENERGY[k].c,ITEMS[k][1]);if(line().k===1)for(const k in LAMPS)buy(k,LAMPS[k].cost,ITEMS[k][1])}}
   else for(const k of Object.keys(G.items).filter(k=>PRICE[k])){const c=sellAt(k,vs),n=G.items[k],sell=m=>{if((G.items[k]||0)<m)return;add(k,-m);G.won+=c*m;save();bell(hz(16),0,.08,.4);shopUI();renderUI()};row(k,`가진 것 ${n}개${c>sellAt(k)?' · 멀리서 온 물건':''}`,btn(`${c}닢에 판다`,()=>sell(1)),...(n>1?[btn('모두',()=>sell(n))]:[]))}
   if(!g.children.length)g.append(el('p','','팔 물건이 없다.'));
   B.replaceChildren(tabs,el('p','sub',`가진 은화 ${G.won}닢. ${shopTab==='sell'?vs?'다른 마을에서 난 물건은 조금 더 쳐준다.':'“뭐든 산다냥. 마을에 가져가면 더 쳐줄지도 모른다냥.”':vs?'이 마을 씨앗은 여기서만 판다.':'“마을마다 파는 씨앗이 다르다냥.”'}`),g)}
@@ -638,7 +638,7 @@ $('chat').onsubmit=e=>{e.preventDefault();const i=$('chatIn'),v=str(i.value,100)
 $('chatIn').onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();$('chatIn').value='';chatShow(false)}};$('chatIn').onblur=()=>{if(chatOpen&&!$('chatIn').value.trim())chatShow(false)};
 
 /* ===== 움직임 ===== */
-let near=null,nearKey='',nearC=null;
+let near=null,nearKey='',nearC=null,spdMul=()=>1; // spdMul: 에너지 음료 (energy.js)
 function step(dt){
   if(P.hold&&P.hold.k!=='dipper'&&!P.hold.n&&!G.items[P.hold.k])P.hold=null;if(P.bal.some(k=>!G.items[k]))P.bal=P.bal.filter(k=>G.items[k]);
   OB=objs();const L=line();ballStep();if(P.sit&&Date.now()-P.sit.at>500)seatSync();
@@ -653,7 +653,7 @@ function step(dt){
       q.out=(dy>0&&P.y>=196||dy<0&&P.y<=166)&&!P.go?(q.out||0)+dt:0;if(q.out>700)standUp()}else q.out=0;dx=dy=0}
   if(P.fish?.key){dx=dy=0;P.go=null}
   P.walk=!!(dx||dy);
-  if(P.walk){standUp();P.fish=null;const run=(keys.has('run')||P.go)&&G.pep>4,v=.062*(P.carry?.85:ZO.get(G.pid)?.ride===3?ZMT[ZO.get(G.pid).k][0]:1)*(run&&keys.has('run')?1.8:run?1.25:1)*dt/(P.go?1:dx&&dy?1.414:1);if(keys.has('run'))G.pep=Math.max(0,G.pep-dt*.008);if(Math.abs(dx)>.2)P.face=dx>0?1:-1;
+  if(P.walk){standUp();P.fish=null;const run=(keys.has('run')||P.go)&&G.pep>4,v=.062*(P.carry?.85:ZO.get(G.pid)?.ride===3?ZMT[ZO.get(G.pid).k][0]:1)*(run&&keys.has('run')?1.8:run?1.25:1)*spdMul()*dt/(P.go?1:dx&&dy?1.414:1);if(keys.has('run'))G.pep=Math.max(0,G.pep-dt*.008);if(Math.abs(dx)>.2)P.face=dx>0?1:-1;
     const x0=P.x,y0=P.y,stuck=solid(P.x,P.y);if(stuck||!solid(P.x+dx*v,P.y))P.x+=dx*v;if(stuck||!solid(P.x,P.y+dy*v))P.y+=dy*v;const car=!!CARS[G.room];P.y=clamp(P.y,G.room==='sea'?62:car?127:134,roomH(G.room)-10);
     if(P.go&&Math.hypot(P.x-x0,P.y-y0)<v*.4)P.go.stuck=(P.go.stuck||0)+dt;
     if(car){const i=ORDER.indexOf(G.room),W=roomW(G.room);if(P.x>W-11){if(i<ORDER.length-1)go(ORDER[i+1],16,P.y);else{P.x=W-11}}else if(P.x<11){if(i>0)go(ORDER[i-1],roomW(ORDER[i-1])-16,P.y);else P.x=11}}else P.x=clamp(P.x,10,SUBW-10)}
@@ -796,7 +796,7 @@ function render(t,dt){
 const last={};
 function set(id,key,fn){if(last[id]===key)return;last[id]=key;fn()}
 const meters=m=>[['온기','--warm'],['여유','--sky'],['기운','--mint']].map(([n,c],i)=>`<div class="meter" style="--c:var(${c})"><div><span>${n}</span><span>${Math.round(m[i])}</span></div><i><b style="width:${Math.round(m[i])}%"></b></i></div>`).join('');
-function mood(){const a=[];if(G.warm<35)a.push('손이 시리다. 차나 화덕이 필요하다');else if(warmed())a.push('온천 덕에 몸이 따끈따끈하다');else if(G.warm>75)a.push('포근하다');if(G.calm<35)a.push('마음이 바쁘다. 창가에 앉아 보자');else if(G.calm>75)a.push('마음이 잔잔하다');if(G.pep<25)a.push('숨이 차다');if(iced())a.push('꽁꽁 얼었다!');if(P.sit)a.push(P.sit.bath?'뜨끈한 온천에 몸을 담그는 중':P.sit.tub?'오리 튜브를 타는 중':'앉아서 쉬는 중');if(P.fish)a.push('낚시하는 중');a.push(...tpMood());if(wetNow(P))a.push('홀딱 젖었다. 온천칸 수건으로 닦을 수 있다');if(P.rid)a.push('업혀서 편하게 가는 중');if(P.pit)a.push(P.pit.hide?'꽃잎 속에 꼭꼭 숨는 중':line().k===4?'꽃잎에 파묻힌 중':'모래찜질 중');if(P.carry)a.push('등이 묵직하다');{const w=namesF(here);if(w.length)a.push(w.length>2?`${w.length}명과 같은 칸`:`${josa(w.join(', '),'과','와')} 같은 칸`)}return a.length?a:['별일 없이 편안하다']}
+function mood(){const a=[];if(G.warm<35)a.push('손이 시리다. 차나 화덕이 필요하다');else if(warmed())a.push('온천 덕에 몸이 따끈따끈하다');else if(G.warm>75)a.push('포근하다');if(G.calm<35)a.push('마음이 바쁘다. 창가에 앉아 보자');else if(G.calm>75)a.push('마음이 잔잔하다');if(G.pep<25)a.push('숨이 차다');if(iced())a.push('꽁꽁 얼었다!');if(P.sit)a.push(P.sit.bath?'뜨끈한 온천에 몸을 담그는 중':P.sit.tub?'오리 튜브를 타는 중':'앉아서 쉬는 중');if(P.fish)a.push('낚시하는 중');a.push(...enMood(),...tpMood());if(wetNow(P))a.push('홀딱 젖었다. 온천칸 수건으로 닦을 수 있다');if(P.rid)a.push('업혀서 편하게 가는 중');if(P.pit)a.push(P.pit.hide?'꽃잎 속에 꼭꼭 숨는 중':line().k===4?'꽃잎에 파묻힌 중':'모래찜질 중');if(P.carry)a.push('등이 묵직하다');{const w=namesF(here);if(w.length)a.push(w.length>2?`${w.length}명과 같은 칸`:`${josa(w.join(', '),'과','와')} 같은 칸`)}return a.length?a:['별일 없이 편안하다']}
 function face(box,cv,img,look,art,photo){drawFace(cv,sprite(look,art));img.hidden=!photo;if(photo&&img.getAttribute('src')!==photo)img.src=photo}
 function renderUI(){
   if(!on)return;$('wallet').textContent=`은화 ${G.won}닢`;ccUI();$('codeChip').hidden=!code;$('codeChip').textContent=code?roomName(code)?`${roomName(code)} · ${code}`:`방 ${code}`:'';$('skipBtn').hidden=!G.tut;
