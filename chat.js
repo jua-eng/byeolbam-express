@@ -52,4 +52,4 @@ FRS.push(p=>{for(const q of Array.isArray(p.ced)?p.ced.slice(0,3):[]){const a=nu
 /* ---------- 채팅 가리기 ---------- 지금까지 오간 말만 잠깐 안 보이게 한다. 새로 온 말은 그대로 뜨고, 대화창을 열면 모두 다시 보인다 */
 const chHidden=new Set(),chHide=btn('채팅 가리기',()=>{chHide.blur();for(const q of chats)chHidden.add(q[4]||q);chatLog(1)});chHide.id='chatHide';chHide.setAttribute('aria-label','지금까지의 채팅 가리기');$('chatHint').after(chHide);
 {const base=chatLog;chatLog=function(quiet){if(chatOpen)chHidden.clear();base(quiet);const L=[...$('chatLog').children],n=chats.length-L.length;let left=L.length;if(!chatOpen&&chHidden.size)L.forEach((li,i)=>{const q=chats[n+i];if(q&&chHidden.has(q[4]||q)){li.remove();left--}});
-  chHide.hidden=chatOpen||!left;if(!chHide.hidden){const h=$('chatHint');chHide.style.left=h.offsetLeft+h.offsetWidth+8+'px'}}}
+  chHide.hidden=chatOpen||!left;if(!chHide.hidden){const h=$('chatHint');chHide.style.left=h.offsetLeft+h.offsetWidth+14+'px'}}}
