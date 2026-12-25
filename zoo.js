@@ -6,7 +6,7 @@ const ZK={
   pbear:['북극곰',0,3,300,'눈 언덕이 움직이는 줄 알았는데 곰이었다. 나보다 훨씬 크지만 겁이 많다.','grow'],wolf:['늑대',0,2,240,'달을 보면 노래를 부른다. 의젓한 척하다가도 배를 만지면 눕는다.','howl'],shiba:['시바견',0,1,160,'고집이 세고 웃음이 많다. 꼬리가 늘 돌돌 말려 있다.','bark'],rabbit:['토끼',0,0,90,'폴짝폴짝 뛰어온다. 기분이 좋으면 귀를 쫑긋거린다.','squeak'],
   cat:['고양이',1,0,100,'부르면 못 들은 척하다가 어느새 옆에 와 있다.','meow'],bcat:['검은 고양이',1,0,100,'밤이 되면 파란 눈 두 개만 보인다. 만나면 행운이 온다고 등불마을 사람들은 믿는다.','meow'],mouse:['생쥐',1,0,60,'주머니에 쏙 들어가는 크기. 치즈보다 빵 부스러기를 좋아한다.','squeak'],pigeon:['비둘기',1,0,60,'고개를 까딱까딱하며 걷는다. 편지를 나르던 집안 출신이라고 한다.','coo'],hamster:['햄스터',1,0,70,'볼주머니에 해바라기씨가 몇 개 들었는지는 비밀이다.','squeak'],
   golden:['골든 리트리버',2,2,200,'누구를 만나도 꼬리부터 흔든다. 공이라면 바다에도 뛰어든다.','woof'],parrot:['앵무새',2,0,110,'파닥파닥 날아서 따라온다. 들은 말은 절대 잊지 않는다.','chirp'],iguana:['이구아나',2,0,100,'햇볕 드는 자리를 귀신같이 찾는다. 표정은 늘 느긋하다.','hiss'],kangaroo:['캥거루',2,2,220,'껑충껑충 뛰어온다. 주머니 속에 아기가 한 마리 더 있다.','grunt'],
-  bbear:['흑곰',3,3,300,'나보다 훨씬 큰 숲의 터줏대감. 꿀 이야기만 나오면 얌전해진다.','grow'],squirrel:['다람쥐',3,0,80,'도토리를 묻어 둔 곳을 절반쯤 까먹는다. 그래서 숲이 자란다.','squeak'],fox:['여우',3,0,120,'살금살금 다가와 발등에 꼬리를 얹는다. 복슬복슬한 꼬리가 제 몸만 하다.','yip'],skunk:['스컹크',3,1,110,'꼬리를 세우면 조심. 친해지면 한 번도 뀌지 않는다.','grunt'],
+  bbear:['흑곰',3,3,300,'나보다 훨씬 큰 숲의 터줏대감. 꿀 이야기만 나오면 얌전해진다.','grow'],squirrel:['다람쥐',3,0,80,'도토리를 묻어 둔 곳을 절반쯤 까먹는다. 그래서 숲이 자란다.','squeak'],fox:['여우',3,0,120,'살금살금 다가와 발등에 꼬리를 얹는다. 복슬복슬한 꼬리가 제 몸만 하다.','yip'],skunk:['스컹크',3,1,110,'꼬리를 세우면 조심. 친해지면 마음 놓고 자주 뀐다.','grunt'],
   pig:['아기 돼지',4,0,100,'킁킁거리며 꽃잎 냄새를 맡는다. 생각보다 깔끔하다.','oink'],guinea:['기니피그',4,0,80,'냉장고 여는 소리가 나면 꾸이꾸이 하고 운다.','squeak'],collie:['보더콜리',4,1,180,'아주 똑똑하다. 일행이 흩어지면 자꾸 한데 모으려고 한다.','bark'],chicken:['닭',4,1,80,'아침마다 누구보다 먼저 일어난다. 걸음걸이가 당당하다.','cluck']};
 const ZGAP=[22,31,43,62],ZPER={rabbit:105,kangaroo:150,squirrel:85,mouse:70,hamster:75,guinea:85,parrot:85,bbear:150,pbear:155,golden:125,wolf:125,pigeon:105,iguana:120,fox:95},ZHOP={rabbit:8,kangaroo:15,squirrel:4};
 const zoMine=()=>G.zoo?.c&&G.zoo.o?.[G.zoo.c]&&ZK[G.zoo.c]?G.zoo.c:'',zoSmall=k=>ZK[k]&&ZK[k][2]===0,zoBig=k=>ZK[k]?.[2]>1;
@@ -215,3 +215,25 @@ function payUI(){if(panel?.t!=='pay')return;const B=$('pB'),r=el('div','row cent
   for(const v of [1,5,10,30,50,100]){const b=btn(v+'닢',()=>{payN=v;payUI()},'',v>G.won);b.setAttribute('aria-pressed',payN===v);r.append(b)}i.type='number';i.min=1;i.max=Math.min(99999,G.won);i.value=payN;i.setAttribute('aria-label','보낼 은화');const go_=btn('',()=>pay(payN),'go'),ok=()=>{go_.textContent=`${F.name}에게 은화 ${payN||0}닢 보내기`;go_.disabled=!(payN>=1&&payN<=G.won)};i.oninput=()=>{payN=Math.floor(+i.value)||0;ok()};i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&!go_.disabled)pay(payN)};ok();
   const d=el('div','payb');d.append(el('p','sub','받는 사람'),to,el('p','sub',`보낼 은화 (가진 은화 ${G.won}닢)`),r,i,go_);B.replaceChildren(d)}
 function pay(n){if(!F||!(n>=1)||n>G.won||n>99999)return;if(G.out.length>=4)return toast('잠깐, 건네는 중이에요');n=Math.floor(n);G.won-=n;G.out.push({id:uid(),k:`won:${n}`,to:F.pid});friendUp(1);log(`${F.name}에게 은화 ${n}닢을 보냈다.`);toast(`${F.name}에게 은화 ${n}닢을 보냈어요`);[12,16,19].forEach((q,i)=>bell(hz(q),i*.07,.07,.3));save();pushPresence(1);close_();renderUI()}
+
+/* ---------- 스컹크의 방귀 ----------
+   모두의 화면에서 같은 때에 뀌도록 시계로 정한다. 42초마다 한 번, 앞뒤로 조금씩 어긋난다 */
+const FTP=42e3,FTD=2800,FTQ=['뿡!','뽀옹~','뿌웅!','뿡뿡!','피식…'],FTR_=['으악, 냄새!','누가 뀌었어?!','코가 찡하다…','환기! 환기!'];
+const ftSeed=(pid,i)=>{let h=i*2654435761>>>0;for(const c of String(pid))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;h^=h>>>13;return Math.imul(h,1540483477)>>>0};
+/* 지금 뀌는 중이면 {i 몇 번째, u 지난 정도 0~1, w 소리 종류} */
+function ftNow(pid,n=Date.now()){const i=Math.floor(n/FTP),h=ftSeed(pid,i),at=i*FTP+4e3+h%24e3,u=(n-at)/FTD;return u>=0&&u<1?{i,u,w:(h>>>8)%FTQ.length}:null}
+function ftSnd(w){const p=(f,g,d,at)=>zoTone('sawtooth',f,g,d,at,.11,34);w===3?(p(150,95,.14,0),p(165,80,.26,.2)):w===1?p(120,230,.42,0):w===4?zoTone('triangle',420,180,.3,0,.05,40):p(170,70,.4,0)}
+STEPS.push(()=>{for(const [pid,Z] of ZO){if(Z.k!=='skunk'||Z.room!==G.room||!Z.o)continue;const q=ftNow(pid);if(!q){Z.ft=null;continue}if(Z.fti===q.i)continue;Z.fti=q.i;if(q.u>.3)continue;
+  ftSnd(q.w);const r=zoRect(Z),X=r.x+r.w/2;Z.ft={x:Z.f>0?r.x:r.x+r.w,y:r.y+r.h*.72,f:Z.f||1,w:q.w,at:Date.now()};
+  if(Math.hypot(P.x-X,P.y-Z.y)<80)setTimeout(()=>{if(on&&!panel)autoSay(FTR_[q.i%FTR_.length])},900)}});
+{const base=waterFloor;waterFloor=function(list,g){base(list,g);for(const Z of ZO.values()){const q=Z.ft;if(!q||Z.room!==G.room)continue;const u=(Date.now()-q.at)/FTD;if(u<1)list.push({b:Z.y+60,f:()=>ftDraw(g,q,u)})}}}
+/* 엉덩이 뒤로 뭉게뭉게 퍼지며 떠오르는 연둣빛 구름. 테두리, 바탕, 밝은 면을 차례로 겹쳐 한 덩이로 보이게 하고 작은 뭉치가 흩어진다 */
+function ftDraw(g,q,u){const sea=G.room==='sea',e=1-(1-u)**2.4,f=-q.f,cx=q.x+f*(5+e*20),cy=q.y+2-e*9,a=u<.6?1:1-(u-.6)/.4,k=.35+.65*Math.min(1,u*3.2);g.save();
+  if(sea){g.globalAlpha=a;for(let i=0;i<7;i++){const x=q.x+f*(3+e*(6+i*4%19)),y=q.y-e*(8+i*7)+Math.sin(u*9+i)*2,r=1+i%3;px(g,x-r+1,y-r,r*2-1,1,'#eaffd8');px(g,x-r+1,y+r,r*2-1,1,'#a9d68a');px(g,x-r,y-r+1,1,r*2-1,'#eaffd8');px(g,x+r,y-r+1,1,r*2-1,'#a9d68a')}return g.restore()}
+  const B=[[-9,2,4],[-4,-2,5],[3,-4,5],[9,0,4],[3,3,5],[-3,4,4]].map(([x,y,r],i)=>[Math.round(cx+x*k*(1+e*.35)),Math.round(cy+y*k+Math.sin(u*8+i*1.7)*.9),Math.max(1,Math.round(r*k))]);
+  g.globalAlpha=a*.92;for(const [x,y,r] of B)ell(g,x,y,r+1,r+1,'#6f8a34');for(const [x,y,r] of B)ell(g,x,y,r,r,'#a9c653');for(const [x,y,r] of B.slice(0,4))if(r>2)ell(g,x-1,y-1,r-2,r-2,'#cfe486');if(k>.8){px(g,B[1][0]-2,B[1][1]-3,3,1,'#f1fac4');px(g,B[2][0]-1,B[2][1]-3,3,1,'#f1fac4')}
+  // 구불구불 올라가는 냄새 줄과 흩어지는 뭉치
+  for(let i=0;i<3;i++){const X=cx-8+i*8,Y=cy-10-e*5;for(let j=0;j<8;j++)px(g,X+Math.round(Math.sin(j*.9+u*14+i)*1.6),Y-j,1,1,'#b9d466')}
+  for(const [i,d] of [16,21,18].entries()){const x=cx+f*d*e,y=cy-7+i*7-e*4,r=i===1?2:1;ell(g,Math.round(x),Math.round(y),r+1,r,'#6f8a34');ell(g,Math.round(x),Math.round(y),r,Math.max(0,r-1),'#c3db72')}
+  g.restore()}
+const ftSays=()=>[...ZO.values()].filter(Z=>Z.ft&&Z.room===G.room&&Date.now()-Z.ft.at<1300).map(Z=>({t:FTQ[Z.ft.w],x:Z.ft.x-Z.ft.f*12,y:Z.ft.y+24}));
