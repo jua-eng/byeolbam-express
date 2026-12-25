@@ -10,7 +10,7 @@ function dxRow(k,art,name,txt,where,how,dif){const n=G.cnt?.[k]||0,got=dxGot(k,n
   for(const w of where)W.append(el('li','',w));W.append(el('li','ok',how));t.append(h,el('p','dtx',got?txt:'아직 만나지 못했어요.'),W);
   if(got)ef.append(...(dif?[el('span','e0',`힘 ${'●'.repeat(dif)}${'○'.repeat(Math.max(0,5-dif))}`)]:[]),el('span','e1',`팔면 은화 ${PRICE[k]||1}닢`),...((G.items[k]||0)?[el('span','e2',`가방에 ${G.items[k]}개`)]:[]));
   t.append(ef);d.append(pic,t);return d}
-const fdRow=i=>{const [k,w]=FDL[i],sea=w==='sea';return dxRow(k,fishArt(k),ITEMS[k][0],FDX[k]||'',[sea?'바닷속':VIL[w].n],k==='urchin'?'바닥에서 딴다':sea?'손으로 잡거나 낚싯대로 낚는다':'낚싯대로 낚는다',sea?0:FPOW[k][0])};
+const fdRow=i=>{const [k,w]=FDL[i],sea=w==='sea';return dxRow(k,fishArt(k),ITEMS[k][0],FDX[k]||'',[sea?'바닷속':VIL[w].n],k==='urchin'?'바닥에서 딴다':sea?'헤엄쳐서 손으로 잡는다':'낚싯대로 낚는다',sea?0:FPOW[k][0])};
 const bdRow=i=>dxRow('bug'+i,bugArt(i),BUGS[i][0],BDX[i],bugTown(i).map(k=>VIL[k].n),bgFly(i)?'날아다닌다':'땅에 있다',0);
 BKS.fish={n:'낚시 도감',u:'물고기',T:[['all','전체',()=>true],...STOPS.map(k=>['v'+k,VIL[k].n,i=>FDL[i][1]===k]),['sea','바닷속',i=>FDL[i][1]==='sea']],L:()=>FDL.map((_,i)=>i),row:fdRow,top:()=>`잡아 본 물고기 ${FDL.filter(([k])=>dxGot(k,G.cnt?.[k])).length} / ${FDL.length}`,c:'종'};
 BKS.bug={n:'곤충 도감',u:'곤충',T:[['all','전체',()=>true],['fly','나비',i=>i<9],['bug','곤충',i=>i>8],...STOPS.map(k=>['v'+k,VIL[k].n,i=>bugTown(i).includes(k)])],L:()=>BUGL,row:bdRow,top:()=>`잡아 본 곤충 ${BUGL.filter(i=>dxGot('bug'+i,G.cnt?.['bug'+i])).length} / ${BUGL.length}`,c:'종'};

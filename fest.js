@@ -154,7 +154,7 @@ function cheerDraw(g,x,y,pid,skin,t){const c=chC(pid),lt=mix(c,'#ffffff',.6),dk=
 ITEMS.rod=['낚싯대','손에 들고 F를 누르면 친구를 낚아 당긴다'];ICON.rod=['......nn','.....n.w','....n..w','...n...w','..n....w','.n....rr','nn....ww','n.......'];
 const YD=650,FLY=260,RODR=190;let castAt=0,myCast=null,fCast=null,fYank=null,myHk=0,seenHk=0,myPs=[0],seenPs=0,pushAt=0,jingT=0;
 const yUp=y=>{if(!y||y.w)return 0;const e=(Date.now()-y.at)/YD;return e>0&&e<1?Math.max(1,Math.sin(e*Math.PI)*30):0};
-function toolUse(){if(P.lie){pushOut();return true}const k=P.hold?.k;if(k==='egg'){eggCrack();return true}if(k==='net'){swing();return true}if(k==='rod'){G.room==='sea'?shoreCast():castRod();return true}if(k==='dipper'){splash();return true}if(k==='fwork'){fwUse();return true}if(P.sit?.bath||P.sit?.tub){tubSplash();return true}if(beeOn(G.look)&&!P.hold&&!(G.room==='st'&&G.snow)){sting();return true}return false}
+function toolUse(){if(P.lie){pushOut();return true}const k=P.hold?.k;if(k==='egg'){eggCrack();return true}if(k==='net'){swing();return true}if(k==='rod'){castRod();return true}if(k==='dipper'){splash();return true}if(k==='fwork'){fwUse();return true}if(P.sit?.bath||P.sit?.tub){tubSplash();return true}if(beeOn(G.look)&&!P.hold&&!(G.room==='st'&&G.snow)){sting();return true}return false}
 const canHook=()=>{const p=live();return p&&!p.fl&&!p.lie&&!p.nl&&!p.rd&&!p.tut};
 /* 낚은 사람이 탕 안에 있으면 탕 안으로, 밖에 있으면 그 옆 바닥으로 끌려온다. b 탕으로 떨어짐, w 물속에서 물속으로 */
 const hookTo=(p,f,wet)=>{if(!wet)return byMe(p,f);const at=s=>clamp(p.x+s*32,167,393),x=at(f);return[Math.abs(x-p.x)<24?at(-f):x,clamp(p.y,166,196)]},hookY=(y,wasIn)=>{y.b=G.room==='onsen'&&inPool({x:y.x1,y:y.y1});y.w=y.b&&wasIn;return y};

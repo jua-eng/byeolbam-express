@@ -27,7 +27,7 @@ ACT.dive=o=>[[seaRest()?`아직 잠수할 수 없다 (${seaMin()}분 남음)`:'�
 /* ---------- 바닷속 ---------- */
 const SEAF={clownf:[.8,'#f08030'],tang:[.7],puffer:[.6],seahorse:[.55],mackerel:[.5]},SEAK=['clownf','clownf','tang','mackerel','tang','puffer','seahorse','clownf','mackerel','puffer','tang','seahorse'],AIRT=45e3;
 Object.assign(ITEMS,{clownf:['흰동가리','바닷속에서 잡은 줄무늬 물고기'],tang:['파랑쥐치','바닷속에서 잡은 파란 물고기'],puffer:['복어','바닷속에서 잡았다. 볼이 빵빵하다'],seahorse:['해마','바닷속에서 만난 작은 말']});
-Object.assign(PRICE,{clownf:8,tang:9,puffer:11,seahorse:13});Object.assign(FPOW,{clownf:[2,14,.9,9],tang:[2,16,1,9],puffer:[3,22,1.15,11],seahorse:[3,26,1.2,12]});
+Object.assign(PRICE,{clownf:8,tang:9,puffer:11,seahorse:13});Object.assign(FPOW,{clownf:[2,0,0,0],tang:[2,0,0,0],puffer:[3,0,0,0],seahorse:[3,0,0,0]});
 Object.assign(ICON,{clownf:['........','..ooo..o','.owoowoo','okwoowo.','oowoowo.','.owoowoo','..ooo..o','........'],tang:['........','..BBB..y','.BbbbByy','BkbkkBy.','BbbbkBy.','.BbbbByy','..BBB..y','........'],puffer:['..n.n...','.nyyyn.n','nykyyynn','.yyyyyyn','nwwwwyyn','.wwwwwn.','.nwwwn..','..n.n...'],seahorse:['..oo....','.okoo...','oooooo..','...ooy..','..yooo..','..yoo...','...oo.o.','....ooo.']});
 /* 크게 그린 모습(28x20, 왼쪽을 본다) */
 {const base=fishArt,A={clownf:(g)=>{for(let y=0;y<11;y++){const w=Math.sqrt(1-((y-5)/6)**2)*9;px(g,12-w,5+y,w*2,1,y<3?'#ffa050':y>8?'#d86820':'#f08030')}px(g,20,6,5,8,'#f08030');px(g,24,5,2,10,'#2a2020');px(g,9,1,8,4,'#f08030');px(g,9,1,8,1,'#2a2020');px(g,10,15,6,3,'#f08030');for(const [x,w,y,h] of [[7,3,5,11],[14,3,5,11],[20,2,7,7]]){px(g,x-1,y,w+2,h,'#2a2020');px(g,x,y,w,h,'#ffffff')}px(g,4,8,2,2,'#ffffff');px(g,4,8,1,2,'#1a1a2a')},
@@ -54,12 +54,12 @@ const seaGear=l=>!!(OUTFITS[l.o]?.dive||HATS[l.t]?.dive);
 /* 숨이 다해서 저절로 올라오면 30분 동안 쉬어야 한다. 때는 캐릭터에 저장해서 새로 고쳐도 이어진다. 스스로 올라오면 상관없다 */
 const SEARST=30*60e3,seaRest=()=>clamp((+G.seaRest||0)-Date.now(),0,SEARST),seaMin=()=>Math.ceil(seaRest()/60e3);
 const seaTired=()=>{say('바다로 내려가는 사다리',`숨을 너무 오래 참아서 아직 어질어질하다. ${seaMin()}분 뒤에 다시 잠수할 수 있다.`)};
-function seaIn(){if(seaRest())return seaTired();if(P.carry)return toast('업고 있는 동안에는 뛰어들 수 없어요');if(P.hold&&P.hold.k!=='rod'){putBack();P.hold=null}puff(416,612,'#e6f6fb',24);[0,.04,.1].forEach((q,i)=>bell(hz(10-i*6),q,.08,.3));go('sea',402,96);P.air=1;for(let i=0;i<3;i++)setTimeout(()=>G.room==='sea'&&puff(P.x,P.y-30,'#dff6ff',10),i*120);log(seaGear(G.look)?'잠수 장비를 갖추고 바다로 들어왔다. 숨 걱정 없이 돌아다닐 수 있다.':'맨몸으로 바다에 들어왔다. 45초 안에 스스로 올라가지 않으면 30분 동안 다시 잠수할 수 없다.')}
+function seaIn(){if(seaRest())return seaTired();if(P.carry)return toast('업고 있는 동안에는 뛰어들 수 없어요');if(P.hold)putBack();P.hold=null;puff(416,612,'#e6f6fb',24);[0,.04,.1].forEach((q,i)=>bell(hz(10-i*6),q,.08,.3));go('sea',402,96);P.air=1;for(let i=0;i<3;i++)setTimeout(()=>G.room==='sea'&&puff(P.x,P.y-30,'#dff6ff',10),i*120);log(seaGear(G.look)?'잠수 장비를 갖추고 바다로 들어왔다. 숨 걱정 없이 돌아다닐 수 있다.':'맨몸으로 바다에 들어왔다. 45초 안에 스스로 올라가지 않으면 30분 동안 다시 잠수할 수 없다.')}
 function seaOut(why){go('st',412,574);P.wet=Date.now()+WETT;puff(400,612,'#e6f6fb',18);bell(hz(9),0,.08,.4);log(why||'다리 위로 올라왔다. 온몸에서 물이 뚝뚝 떨어진다.');pushPresence(1);renderUI()}
 /* 상어와 거북이는 때맞춰 지나가기만 한다 */
 const seaPass=(per,dur,off,v)=>{const T=seaT()+off,n=Math.floor(T/per),q=(T-n*per)/dur;if(q>1)return null;const f=(n+v)%2?1:-1;return{n,f,x:f>0?-90+q*(SUBW+180):SUBW+90-q*(SUBW+180),y:150+((n*67+v*31)%180)+Math.sin(T*.7)*14}},shark=()=>seaPass(48,17,30,line().v),turtle=()=>seaPass(63,30,8,line().v+1);
 let sharkN=-1,turtN=-1,upT=0;
-STEPS.push(dt=>{if(G.room!=='sea')return;if(line().k!==2)return seaOut();if(P.hold&&!P.hold.n&&P.hold.k!=='rod')P.hold=null;
+STEPS.push(dt=>{if(G.room!=='sea')return;if(line().k!==2)return seaOut();if(P.hold&&!P.hold.n)P.hold=null;
   if(seaGear(G.look))P.air=1;else{P.air=(P.air??1)-dt/AIRT;if(P.air<=0){G.seaRest=Date.now()+SEARST;seaOut('숨이 차서 푸하! 하고 물 위로 올라왔다. 30분은 쉬어야 다시 잠수할 수 있다.');toast('산소가 다 떨어졌어요! 30분 동안은 잠수할 수 없어요');return save()}}
   upT=P.y<=66&&keys.has('up')?upT+dt:0;if(upT>350){upT=0;return seaOut()}
   const s=shark();if(s&&s.n!==sharkN&&Math.hypot(s.x-P.x,s.y-P.y+20)<110){sharkN=s.n;emote('shark');log('바로 옆으로 상어가 스윽 지나갔다. 다행히 배가 부른 모양이다.');[0,.35,.6,.8].forEach(q=>bell(hz(-20),q,.11,.3));G.alb.shark=1;feel(0,4)}
@@ -98,7 +98,6 @@ function sharkDraw(g,s,t){g.save();g.translate(s.x,s.y);if(s.f<0)g.scale(-1,1);c
   px(g,33,-4,3,3,'#ffffff');px(g,34,-4,2,3,'#101828');for(let i=0;i<4;i++)px(g,20-i*3,-3,1,6,d);px(g,28,5,13,1,'#3a4a60');for(let i=0;i<4;i++)px(g,30+i*3,6,2,2,'#ffffff');g.restore()}
 /* 헤엄치는 사람 */
 function swimDraw(g,sp,x,y,f,o,look,t){const b=Math.sin(t/480+x*.03)*2.4,a=o.walk?f*.42:o.dance?0:Math.sin(t/900+x)*.05,gb=o.pid===G.pid&&Date.now()-(P.grab||0)<300;g.save();g.translate(Math.round(x),Math.round(y-20+b));g.rotate(a);if(gb)g.translate(f*4,0);drawChar(g,sp,0,20,f,t+(o.dt||0),{walk:o.walk||!o.dance&&(t/420|0)%4===0,dance:o.dance,noShadow:1,sq:pokeSq(o.pid),sleep:cryOn(o.pid)});pokeMark(g,0,20,o.pid);if(o.cheer)cheerDraw(g,0,20,o.pid,SKINS[look.s][1],t);if(gb)for(const q of [-14,-9])px(g,f*15-(f<0?5:0),q+5,5,3,SKINS[look.s][1]);g.restore();
-  if(o.fish||o.hold?.k==='rod')seaRod(g,x,y+b,f,o,t,SKINS[look.s][1]);if(o.fish===4){g.save();if(f<0){g.translate(Math.round(x)*2,0);g.scale(-1,1)}fishUp(g,x,y+b,t,Date.now()-o.fa,{...o,fdy:SEADY},SKINS[look.s][1]);g.restore()}
   for(let i=0;i<5;i++){const q=(t/1500+i*.2+x*.001)%1,X=x+f*13+Math.sin(q*9+i)*3,Y=y-24-q*44,z=1+i%3;px(g,X,Y,z+1,z+1,`rgba(235,250,255,${.85*(1-q)})`);px(g,X,Y,1,1,`rgba(255,255,255,${1-q})`)}
   if(o.show)showDraw(g,x,y,t,o.show,SKINS[look.s][1]);
   if(o.pid===G.pid&&P.air<1){const w=32,q=Math.max(0,P.air);px(g,x-w/2-1,y+7,w+2,5,'#10203c');px(g,x-w/2,y+8,w*q,3,q<.25?(t/200|0)%2?'#ff7a6a':'#ffd0c0':'#8fe0ff')}}
