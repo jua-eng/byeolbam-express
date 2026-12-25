@@ -3,7 +3,7 @@
    밀어도 빠르기가 서서히 바뀌고, 친구가 보낸 값과 어긋난 만큼은 조금씩 따라가서 튀지 않는다. */
 const RDT=.6; // 밀었을 때 목표 빠르기까지 가는 시간(초)
 const rdWrap=a=>((a+Math.PI)%TAU+TAU)%TAU-Math.PI;
-const MGX=812;
+const MGX=476;
 const RIDES={
   mg:{k:4,n:'꽃바람 빙글이',x:MGX,y:508,max:7,K:.13,up:[.13,.13,0],low:.7,st:1.2,by:1.2,lift:6,out:30,cam:[MGX,522],hi:6,verb:'밀기',
     pos(i,s){const q=s.a+i*TAU/6;return{x:MGX+Math.cos(q)*39,y:508+Math.sin(q)*12,f:Math.sin(q)>0?-1:1}},
@@ -106,7 +106,7 @@ DRAW.fwf=(g,o,t)=>{g.save();g.translate(-o.x,-o.y);const s=rdAt('fw');for(let i=
 {const base=funDraw;funDraw=function(g,t,r){base(g,t,r);if(r==='st'&&line().k===4){const s=rdAt('vk');if(s.w>.45){const h=s.w*Math.sin(s.a),n=Math.round((s.w-.4)*46);for(let i=0;i<n;i++){const z=(t/1000*(.4+i%4*.07)+i*.171)%1,e=i%2?1:-1,X=180+e*70*Math.cos(h)-80*Math.sin(h)+Math.sin(t/300+i)*10+(i*37%40-20),Y=576+e*70*Math.sin(h)+72*Math.cos(h)+z*60-10;px(g,X,Y,i%3?3:2,2,['#ff9fbf','#ffc2d4','#fff0f5'][i%3])}}}}}
 
 {const base=villageObjs;villageObjs=k=>{const a=base(k),O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,x,y,w,h,k,...e}),T=(n,L)=>{for(const [x,y,alt] of L)O_('tree',n,'가지가 천천히 흔들린다.',x,y,30,56,{alt,soft:0})};
-  if(k===4){O_('mgr','꽃바람 빙글이','여섯 명까지 올라타는 회전 놀이기구. 힘껏 연타하는 만큼 빨리 돈다.',MGX-54,490,108,42,{act:'rdmg',dep:36});O_('mgp','꽃바람 빙글이','',MGX-12,452,24,56,{act:'rdmg',soft:1,nohit:1});T('벚나무',[[640,452],[706,446],[900,448],[18,612],[300,606],[404,622],[458,592],[640,618],[724,592],[800,622],[896,604]]);
+  if(k===4){O_('mgr','꽃바람 빙글이','여섯 명까지 올라타는 회전 놀이기구. 힘껏 연타하는 만큼 빨리 돈다.',MGX-54,490,108,42,{act:'rdmg',dep:36});O_('mgp','꽃바람 빙글이','',MGX-12,452,24,56,{act:'rdmg',soft:1,nohit:1});T('벚나무',[[394,352],[572,454],[718,448],[884,458],[18,612],[300,606],[404,622],[458,592],[640,618],[724,592],[800,622],[896,604]]);
     const d='여섯 명까지 타는 꽃배 그네. 양쪽 끝까지 올라간 순간에 구르면 점점 높이 흔들린다. 여럿이 동시에 구르면 하트가 터진다.';O_('vk','꽃잎 바이킹',d,106,570,148,110,{act:'rdvk',dep:12});O_('vkf','꽃잎 바이킹',d,106,570,148,110.5,{act:'rdvk',soft:1,nohit:1})}
   if(k===3){const d='버섯 지붕 칸 여섯 개가 도는 관람차. 가운데 별이 내 칸 색으로 빛날 때 밀면 전구가 켜지며 빨라진다.';O_('fwb','별빛 관람차',d,140,500,112,172,{act:'rdfw',dep:12});O_('fwf','별빛 관람차',d,140,500,112,172.5,{act:'rdfw',soft:1,nohit:1});
     T('별숲 나무',[[24,500],[70,590,1],[292,498,1],[400,494],[470,520,1],[560,496],[640,512,1],[684,560],[420,594,1],[520,596],[610,604]])}
