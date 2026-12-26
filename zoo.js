@@ -259,17 +259,20 @@ function payUI(){if(panel?.t!=='pay')return;const B=$('pB'),r=el('div','row cent
   const d=el('div','payb');d.append(el('p','sub','받는 사람'),to,el('p','sub',`보낼 은화 (가진 은화 ${G.won}닢)`),r,i,go_);B.replaceChildren(d)}
 function pay(n){if(!F||!(n>=1)||n>G.won||n>99999)return;if(G.out.length>=4)return toast('잠깐, 건네는 중이에요');n=Math.floor(n);G.won-=n;G.out.push({id:uid(),k:`won:${n}`,to:F.pid});friendUp(1);log(`${F.name}에게 은화 ${n}닢을 보냈다.`);toast(`${F.name}에게 은화 ${n}닢을 보냈어요`);[12,16,19].forEach((q,i)=>bell(hz(q),i*.07,.07,.3));save();pushPresence(1);close_();renderUI()}
 
-/* ===== 친구에게 특산품 선물하기 ===== 'sp:이름:개수'로 한 번에 여러 개를 보낸다. 은화처럼 받지 못하면 돌아온다 */
+/* ===== 친구에게 선물하기 ===== 가방에서 하나를 골라 건넨다. 특산품은 'sp:이름:개수'로 한 번에 여러 개도 보낸다. 은화처럼 받지 못하면 돌아온다 */
 const spOf=k=>{const m=/^sp:([a-z]{1,6}):([1-9]\d?)$/.exec(k||'');return m&&SPEC.includes(m[1])?{k:m[1],n:+m[2]}:null},spName=s=>`${ITEMS[s.k][0]} ${s.n}개`;
-PT.spgift='특산품 선물하기';let spgK='',spgN=1;XUI.spgift=()=>{if(!G.items[spgK])spgK=SPEC.find(k=>G.items[k])||'';spgN=1;spgUI()};
-function spgUI(){if(panel?.t!=='spgift')return;const B=$('pB'),d=el('div','payb'),to=el('div','row center'),g=el('div','spg'),r=el('div','row center'),have=G.items[spgK]||0,max=Math.min(99,have);spgN=clamp(spgN,1,Math.max(1,max));
+PT.gift='선물하기';let spgK='',spgN=1;XUI.gift=()=>{spgN=1;spgUI()};
+const gfList=()=>{bagSync();return[...G.bagv,...G.bagi].filter(k=>k&&k[0]!=='@'&&k!=='ticket'&&G.items[k])};
+function spgUI(){if(panel?.t!=='gift')return;const L=gfList();if(!L.includes(spgK))spgK='';const B=$('pB'),old=B.querySelector('.gfs'),y=old?.scrollTop||0,top=B.scrollTop,d=el('div','payb gift'),to=el('div','row center'),g=el('div','inv gfs'),k=spgK,sp=SPEC.includes(k),have=G.items[k]||0,max=Math.min(99,have);spgN=sp?clamp(spgN,1,Math.max(1,max)):1;
   for(const c of crew){const b=btn(fOf(c).name,()=>{setFocus(c);spgUI()});b.setAttribute('aria-pressed',fOf(c).pid===F?.pid);to.append(b)}
-  for(const i of STOPS){const k=SPEC[i],n=G.items[k]||0,b=btn('',()=>{spgK=k;spgN=1;spgUI()},'',!n);b.innerHTML=iconSvg(k);b.append(el('b','',ITEMS[k][0]),el('small','',`${VIL[i].n} · ${n}개`));b.setAttribute('aria-pressed',k===spgK);g.append(b)}
-  const num_=(t,l,v)=>{const b=btn(t,()=>{spgN=v;spgUI()},'',!have||v===spgN||v<1||v>max);b.setAttribute('aria-label',l);return b},n=el('b','spn',have?`${spgN}개`:'0개');n.setAttribute('aria-live','polite');
-  r.append(num_('−','하나 줄이기',spgN-1),n,num_('+','하나 늘리기',spgN+1),num_('+5','다섯 개 늘리기',Math.min(max,spgN+5)),num_('전부','가진 만큼 전부',max));
-  d.append(el('p','sub',F?'받는 사람':'친구가 접속해 있을 때 선물할 수 있어요.'),to,el('p','sub',have?'선물할 특산품':'아직 가진 특산품이 없어요. 마을의 특산품 놀이를 하면 모을 수 있어요.'),g,r,btn(F&&have?`${F.name}에게 ${josa(spName({k:spgK,n:spgN}),'을','를')} 선물하기`:'선물하기',()=>giveSp(spgK,spgN),'go',!F||!have));B.replaceChildren(d)}
+  for(const q of L){const b=btn('',()=>{spgK=spgK===q?'':q;spgN=1;spgUI()},q===k?'sel':'');b.innerHTML=iconSvg(q);b.append(el('b','',G.items[q]));b.setAttribute('aria-label',`${ITEMS[q][0]} ${G.items[q]}개`);b.setAttribute('aria-pressed',q===k);b.dataset.k=q;b.onpointerenter=e=>{if(e.pointerType==='mouse')tipAt(ITEMS[q][0],e)};b.onpointerleave=()=>tipAt('');g.append(b)}
+  const pick_=el('div','baginfo');if(k){pick_.innerHTML=iconSvg(k);const t=el('div');t.append(el('b','',ITEMS[k][0]),el('p','sub',ITEMS[k][1]));pick_.append(t);
+    if(sp&&have>1){const r=el('div','row'),num_=(t,l,v)=>{const b=btn(t,()=>{spgN=v;spgUI()},'',v===spgN||v<1||v>max);b.setAttribute('aria-label',l);return b},n=el('b','spn',`${spgN}개`);n.setAttribute('aria-live','polite');r.append(num_('−','하나 줄이기',spgN-1),n,num_('+','하나 늘리기',spgN+1),num_('전부','가진 만큼 전부',max));t.append(r)}}
+  else pick_.append(el('p','sub',L.length?'가방에서 선물할 물건을 하나 골라 주세요.':'가방에 선물할 물건이 없어요.'));
+  const nm=k?sp?spName({k,n:spgN}):ITEMS[k][0]:'';d.append(el('p','sub',F?'받는 사람':'친구가 접속해 있을 때 선물할 수 있어요.'),to,g,pick_,btn(F&&k?`${F.name}에게 ${josa(nm,'을','를')} 선물하기`:'선물하기',()=>sp?giveSp(k,spgN):giveOne(k),'go',!F||!k));B.replaceChildren(d);g.scrollTop=y;B.scrollTop=top}
+function giveOne(k){const n=G.items[k];if(!F||!n)return;const to=F.name;tipAt('');give(k);if((G.items[k]||0)===n)return;toast(`${to}에게 ${josa(ITEMS[k][0],'을','를')} 선물했어요`);emote('heart');spgUI()}
 function giveSp(k,n){if(!F||!SPEC.includes(k)||!(n>=1)||n>99||n>(G.items[k]||0))return;if(G.out.length>=4)return toast('잠깐, 건네는 중이에요');add(k,-n);G.out.push({id:uid(),k:`sp:${k}:${n}`,to:F.pid});friendUp(Math.min(5,1+n));const t=josa(spName({k,n}),'을','를');log(`${F.name}에게 ${t} 선물했다.`);toast(`${F.name}에게 ${t} 선물했어요`);emote('heart');save();pushPresence(1);renderUI();
-  if(!G.items[k])spgK=SPEC.find(q=>G.items[q])||k;spgN=1;spgUI()}
+  spgN=1;spgUI()}
 
 /* ---------- 스컹크의 방귀 ----------
    모두의 화면에서 같은 때에 뀌도록 시계로 정한다. 42초마다 한 번, 앞뒤로 조금씩 어긋난다 */
