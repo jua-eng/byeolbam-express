@@ -407,3 +407,7 @@ html{-webkit-tap-highlight-color:transparent}#map{-webkit-user-select:none;user-
 #stingBtn{right:162px;bottom:30px;width:60px;height:60px;border-radius:50%;padding:0;background:#ffd84f;color:#3a2410;border:2px solid #3a2410;font-weight:700;font-size:13px}
 @media(pointer:fine){#screen:has(#stingBtn:not([hidden])) #dropBtn{right:232px}#screen:has(#stingBtn:not([hidden])) #away{right:238px}#screen:has(#stingBtn:not([hidden])):has(#dropBtn:not([hidden])) #away{right:324px}}
 @media(pointer:coarse){#stingBtn{right:17px;bottom:102px}#screen:has(#stingBtn:not([hidden])) #away{bottom:174px}#screen:has(#stingBtn:not([hidden])):has(#dropBtn:not([hidden])):has(#eatBtn:not([hidden])) #away{bottom:240px}#screen:has(#camBtn:not([hidden])) #stingBtn{bottom:174px}#screen:has(#stingBtn:not([hidden])):has(#camBtn:not([hidden])) #pinBtn{bottom:240px}#screen:has(#stingBtn:not([hidden])):has(#camBtn:not([hidden])) #away{bottom:240px}}
+/* 특산품 선물하기 */
+.spg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.spg button{display:grid;justify-items:center;gap:4px;padding:10px 4px;min-width:0}.spg svg,.spg img,.spg canvas{width:34px;height:34px}.spg b{font-size:13px;word-break:keep-all}.spg small{font-size:11px;opacity:.85;word-break:keep-all}.spn{min-width:52px;text-align:center;align-self:center;font-size:18px}
+@media(max-width:560px){.spg{grid-template-columns:repeat(6,1fr)}.spg button{grid-column:span 2}.spg button:nth-child(4){grid-column:2/span 2}}
+.payb:has(.spg){max-width:560px}
