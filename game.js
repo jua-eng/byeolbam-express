@@ -311,7 +311,7 @@ const ACT={
   board:o=>!G.tut?[['열차에 오른다',()=>go('cabin',520,136)]]:[['열차에 오른다',boardTrain],['들여다본다',tell(o.n,'안쪽에서 따뜻한 불빛과 왈츠 소리가 새어 나온다.')]],
 };
 function menuFor(o){return snwMenu(o,npcMenu(o,ACT[o.act]?.(o)||[['살펴본다',tell(o.n,o.d)]]))}
-function interact(o){if(!playable())return;P.go=null;const m=menuFor(o);if(P.carry&&!P.carry.th&&(lapSpot(o)||o.act==='bed')||o.act==='pit'&&(P.carry||!pitWho(o.i)?.hide&&pitWho(o.i)?.n<PITG)||snwOf(o)>0&&snwOf(o)<SNFULL&&!P.carry||o.act==='bath'||o.act==='sfish'||o.act==='kelp'||o.act==='urchin'||o.act==='shore'||o.act==='toss'||o.act==='pick'||o.act==='snow'||o.act==='event'&&evAt(o.i)<GOAL)return m[0][1]();if(o.act==='depart'&&!line().moving)return askDepart();say(o.n,o.d||'무엇을 할까?',m)}
+function interact(o){if(!playable())return;P.go=null;const m=menuFor(o);if(P.carry&&!P.carry.th&&(lapSpot(o)||o.act==='bed')||o.act==='pit'&&(P.carry||!pitWho(o.i)?.hide&&pitWho(o.i)?.n<PITG)||snwOf(o)>0&&snwOf(o)<SNFULL&&!P.carry||o.act==='bath'||o.act==='sfish'||o.act==='kelp'||o.act==='urchin'||o.act==='shore'||o.act==='toss'||o.act==='seain'||o.act==='pick'||o.act==='snow'||o.act==='event'&&evAt(o.i)<GOAL)return m[0][1]();if(o.act==='depart'&&!line().moving)return askDepart();say(o.n,o.d||'무엇을 할까?',m)}
 function cool(k,sec,fn,no,who){if(Date.now()-(G.cd[k]||0)<sec*1000)return say(who,no);G.cd[k]=Date.now();fn();save()}
 /* 출발: 접속한 사람이 모두 열차에 타야 한다 */
 const offCrew=()=>crew.filter(c=>!CARS[fOf(c).room]);
@@ -900,7 +900,8 @@ document.addEventListener('visibilitychange',()=>{if(on&&document.hidden){save()
 
 /* ===== 반복 ===== */
 let lt=0;
-function loop(t){const dt=Math.min(50,t-lt);lt=t;try{if(on){readFriend();step(dt);render(t,dt);pushPresence();if(panel?.t==='star')starDraw(t)}else titleDraw(t)}catch(e){console.error(e)}requestAnimationFrame(loop)}
+function loop(t){const dt=Math.min(50,t-lt);lt=t;try{if(on){readFriend();step(dt);render(t,dt);pushPresence();if(panel?.t==='star')starDraw(t)}else titleDraw(t);if(++okN===60)window.loadOk?.();badN=0}catch(e){console.error(e);if(++badN===90&&okN<60)window.loadAgain?.()}requestAnimationFrame(loop)}
+let okN=0,badN=0; // 처음부터 계속 그리지 못하면 파일이 덜 온 것이다
 function titleDraw(t){const c=$('titlecv'),g=c.getContext('2d'),k=STOPS[Math.floor(t/9000)%STOPS.length];g.imageSmoothingEnabled=false;px(g,0,0,480,200,'#0a0e1e');g.save();g.translate(0,34);drawScene(g,k,480,t*.03,t);g.restore();px(g,0,0,480,34,SCENES[k].sky[0]);px(g,0,160,480,40,'#1a2038');px(g,0,176,480,2,'#6a7086');for(let x=-(t*.09%14);x<480;x+=14)px(g,x,178,7,6,'#33293a');
   g.drawImage(trainSide(),-400+Math.sin(t/3000)*6|0,87+(Math.floor(t/420)%2?0:0));const X=360+Math.sin(t/3000)*6;for(let i=0;i<7;i++){const q=((t/1400+i/7)%1);g.fillStyle=`rgba(240,240,250,${.4*(1-q)})`;g.beginPath();g.arc(X+86-q*190-0,92-q*46,3+q*12,0,TAU);g.fill()}glow(g,X+118,130,30,'#ffcf87',.45)}
 
