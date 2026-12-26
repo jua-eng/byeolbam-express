@@ -227,7 +227,7 @@ const FIX={
     O('chair','식당칸 의자','조용한 자리.',90,178,24,37,{act:'seat',f:1,sx:105,sy:214,ly:203}),O('table','식탁','꽃 한 송이가 꽂혀 있다.',118,181,34,33,{act:'table'}),O('chair','식당칸 의자','맞은편 자리다.',156,178,24,37,{act:'seat',f:-1,sx:165,sy:214,ly:203}),O('cart','케이크 카트','오늘의 케이크. 하나씩 가져가도 된다.',330,186,40,36,{act:'cart'}),
     O('chair','식당칸 의자','조용한 자리.',450,178,24,37,{act:'seat',f:1,sx:465,sy:214,ly:203}),O('table','식탁','촛불이 켜져 있다.',478,181,34,33,{act:'table'}),O('chair','식당칸 의자','맞은편 자리다.',516,178,24,37,{act:'seat',f:-1,sx:525,sy:214,ly:203})],
   green:[...Array.from({length:12},(_,i)=>O('planter',`화분 ${i+1}`,'흙이 포슬포슬하다. 내가 심은 것은 내 눈에만 보인다.',(i<6?34:210)+i%3*44,i%6<3?98:186,34,32,{act:'plant',i,stage:()=>stageOf(G.farm[i]),crop:()=>G.farm[i]?.k})),
-    O('bench','온실 벤치','잎 사이로 풍경이 지나간다.',388,100,54,30,{act:'seat',sx:402,sy:134,ly:119,win:1,two:430}),DEP(485,62),O('hive','벌통','온실의 꿀벌들은 멀미를 하지 않는다.',380,188,28,34,{act:'hive'}),O('swing','덩굴 그네','둘이 타면 천천히 흔들린다.',430,182,60,44,{act:'seat',sx:448,sy:230,ly:217,two:474})],
+    O('bench','온실 벤치','잎 사이로 풍경이 지나간다.',388,100,54,30,{act:'seat',sx:402,sy:134,ly:119,win:1,two:430}),DEP(485,62),O('hive','벌통','온실의 꿀벌들은 멀미를 하지 않는다.',380,188,28,34,{act:'hive'})],
 };
 function stageOf(f){if(!f)return-1;const k=(Date.now()-f.at)/(CROPS[f.k][0]*6e4);return k>=1?2:k>.45?1:0}
 const stat={};const vObjs=k=>stat[k]||=villageObjs(k);
@@ -841,7 +841,7 @@ function routeUI(){const L=line();set('cars',G.room+crew.map(c=>fOf(c).room+c.co
   const L2=line();$('nextT').textContent=G.tut?'승강장: 특급 열차를 기다리는 중':L.moving?`${SCENES[L.k].n} · ${stName(L)}까지 ${mmss(L.left)}`:`${stName(L)} 정차 중 · 출발 버튼을 누르면 떠나요`;$('nextB').style.width=(L.moving?L2.u/RIDE:1)*100+'%'}
 
 /* ===== 미니맵 ===== */
-const MC={bed:'#8fb0e0',sofa:'#d98a92',chair:'#d98a92',cushion:'#d98a92',bench:'#d9a066',parasol:'#ef8a92',swing:'#d9a066',piano:'#b48cc0',planter:'#8fd0a5',stove:'#ff9a5c',catshop:'#f0a860',stall:'#ecc568',house:'#c08a62',tree:'#6fae72',event:'#fff0b0',snowpile:'#ffffff',campfire:'#ff8a3c',pit:'#a87c4c',nol:'#e0a860',fwbox:'#ff7a8a',folk:'#f2b8c4',npc:'#8fa8f0',depart:'#ff5a64',door:'#ecd08e',telescope:'#ecd08e',basket:'#e9eef6',fridge:'#cfe6f2'};
+const MC={bed:'#8fb0e0',sofa:'#d98a92',chair:'#d98a92',cushion:'#d98a92',bench:'#d9a066',parasol:'#ef8a92',piano:'#b48cc0',planter:'#8fd0a5',stove:'#ff9a5c',catshop:'#f0a860',stall:'#ecc568',house:'#c08a62',tree:'#6fae72',event:'#fff0b0',snowpile:'#ffffff',campfire:'#ff8a3c',pit:'#a87c4c',nol:'#e0a860',fwbox:'#ff7a8a',folk:'#f2b8c4',npc:'#8fa8f0',depart:'#ff5a64',door:'#ecd08e',telescope:'#ecd08e',basket:'#e9eef6',fridge:'#cfe6f2'};
 function drawRoomMap(g,r,x,y,w,h,big){const L=line(),RW=roomW(r),H=roomH(r),top=r==='st'?100:100,z=Math.min(w/RW,h/(H-top)),ox=x+(w-RW*z)/2,oy=y+(h-(H-top)*z)/2,X=q=>ox+q*z,Y=q=>oy+(clamp(q,top,H)-top)*z,car=CARS[r];
   px(g,ox,oy,RW*z,(H-top)*z,car?mix(car.floor,'#0c1228',.35):r==='sub'?'#5b5868':r==='sea'?'#2f7fae':r==='obs'?'#3a2f58':VIL[L.k].g[0]);px(g,ox,oy,RW*z,Math.max(3,27*z),car?car.wall:'#17224a');
   if(r==='st'){const V=VIL[L.k];px(g,X(340),Y(206),40*z,150*z,V.path);px(g,X(30),Y(306),900*z,32*z,V.path);const [a,b,c,d]=V.water;px(g,X(a),Y(b),c*z,d*z,V.w[0])}
