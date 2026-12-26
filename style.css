@@ -410,3 +410,6 @@ html{-webkit-tap-highlight-color:transparent}#map{-webkit-user-select:none;user-
 /* 특산품 선물하기 */
 .spn{min-width:52px;text-align:center;align-self:center;font-size:18px}
 .gfs{grid-template-columns:repeat(auto-fill,minmax(54px,1fr));max-height:236px;overflow:auto;padding:3px}.gfs{grid-auto-rows:56px}.gfs button{min-height:0;min-width:0;aspect-ratio:auto}.payb.gift{max-width:560px}.payb .gfs button[aria-pressed=true]{outline:3px solid #ffd36b;outline-offset:-1px;background:#4a5796;color:inherit}.gift .baginfo .row{align-items:center}
+
+/* 방에 남은 내 캐릭터 기록 */
+.rens{display:flex;flex-wrap:wrap;gap:0 14px}#recDlg{width:min(460px,calc(100% - 24px))}#recDlg p{margin:0;word-break:keep-all}#recDlg .sub{color:var(--dim);font-size:13px;line-height:1.6}#recL{display:grid;gap:8px;margin-top:12px}.rec{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:9px 12px}.rec .photo{width:52px;height:52px}.rec b,.rec small{display:block;overflow-wrap:anywhere}.rec small{color:var(--dim);font-size:13px}.rec .sure{background:var(--red);border-color:var(--red);color:#fff}#recSt{color:var(--gold);min-height:1.6em;margin-top:8px!important;font-size:14px}

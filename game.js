@@ -124,7 +124,7 @@ async function enterRoom(c,typed){
   joinedAt=Date.now();await r.presence({on:1,t:joinedAt,pid:G.pid});await wait(1300);
   const others=r.peers().filter(q=>!q.sameTab&&q.kind==='viewer'&&q.presence?.on&&q.presence.pid!==G.pid);
   if(new Set(others.map(q=>q.presence.pid)).size>=CREWMAX){r.leave();throw Error(`이 방은 ${CREWMAX}명이 모두 찼어요. 다른 탭에 열어 둔 게임이 있으면 닫고 다시 눌러 주세요.`)}
-  room=r;code=c;lastPres='';offP=null;offs=[];GH.clear();palClear();worldTo(c);roomNote(c,{who:G.pid});if(newName)roomNamed(c,newName,Date.now());newName='';chatEnter();const s=await Promise.race([srvLoad(),wait(2500)]);save();setTimeout(()=>{if(typed&&s?.fresh&&code===c&&!F)toast('처음 열린 방이에요. 친구가 알려 준 코드가 맞는지 확인해 주세요')},1500);
+  room=r;code=c;lastPres='';offP=null;offs=[];GH.clear();palClear();worldTo(c);roomNote(c,{who:G.pid});srvDead.delete(`rooms/${c}/p/${G.pid}`);if(newName)roomNamed(c,newName,Date.now());newName='';chatEnter();const s=await Promise.race([srvLoad(),wait(2500)]);save();setTimeout(()=>{if(typed&&s?.fresh&&code===c&&!F)toast('처음 열린 방이에요. 친구가 알려 준 코드가 맞는지 확인해 주세요')},1500);
   h.join(n+'.a').then(q=>{artR=q;pushArt()}).catch(()=>{});h.join(n+'.p').then(q=>{photoR=q;pushArt()}).catch(()=>{});h.join(n+'.g').then(q=>{picR=q;pushPic()}).catch(()=>{});
 }
 function pushArt(){artR?.presence({a:G.art&&G.art.length<3900?G.art:null}).catch(()=>{});photoR?.presence({p:G.photo&&G.photo.length<3900?G.photo:null}).catch(()=>{})}
@@ -924,7 +924,7 @@ $('delChar').onclick=()=>{const p=G.pid;if(delSure!==p){delSure=p;return charsUI
 /* 서버 고르기 */
 function roomsUI(){const L=[...ME.rooms].sort((a,b)=>b.at-a.at),nm=p=>p===G.pid?G.name:charOf(p)?.name;$('rooms').hidden=!L.length;$('mkRoom').className=L.length?'':'go';
   $('rooms').replaceChildren(...L.map(r=>{const d=el('div','rm'),t=el('div'),w=(r.w||[]).map(q=>q.name).join(', '),x=btn('×',()=>{if(x.dataset.sure){ME.rooms=ME.rooms.filter(q=>q!==r);ME.rdel[r.c]=Date.now();saveMe();return roomsUI()}x.dataset.sure=1;x.textContent='목록에서 빼기'},'x');x.setAttribute('aria-label',`방 ${r.c} 목록에서 빼기`);
-    t.append(el('b','',r.n||`방 ${r.c}`),el('small','',[r.n?`코드 ${r.c}`:'',w?`${w}와 함께`.replace(/(.)와 함께$/,(_,c)=>josa(c,'과','와')+' 함께'):'아직 혼자 탄 방',nm(r.who)?`지난번 ${nm(r.who)}`:'',agoOf(r.at)].filter(Boolean).join(' · ')));t.append(btn('이름 바꾸기',()=>renameRoom(r.c),'ren'));d.append(t,btn('들어가기',()=>start(r.c),'go'),x);return d}))}
+    t.append(el('b','',r.n||`방 ${r.c}`),el('small','',[r.n?`코드 ${r.c}`:'',w?`${w}와 함께`.replace(/(.)와 함께$/,(_,c)=>josa(c,'과','와')+' 함께'):'아직 혼자 탄 방',nm(r.who)?`지난번 ${nm(r.who)}`:'',agoOf(r.at)].filter(Boolean).join(' · ')));const rs=el('div','rens');rs.append(btn('이름 바꾸기',()=>renameRoom(r.c),'ren'),btn('내 캐릭터 기록',()=>recOpen(r.c),'ren'));t.append(rs);d.append(t,btn('들어가기',()=>start(r.c),'go'),x);return d}))}
 function ready(){G.name=str($('inName').value,12).trim();if(!G.name){$('err').textContent='이름을 먼저 적어 주세요.';$('inName').focus();return false}save();return true}
 let joining=false;
 async function start(c,typed){if(joining)return;joining=true;const mine=await chTake(G.pid);if(mine)chFresh();else{await chScan();$('err').textContent=chMulti?`${josa(G.name||'이 캐릭터','은','는')} 다른 탭에서 타고 있어요. 여기서는 다른 캐릭터를 골라 주세요.`:'이미 다른 탭에서 타고 있어요. 그 탭에서 내린 다음 다시 눌러 주세요.'}if(!mine||!ready()){joining=false;if(mine)chDrop();return}const bs=$('start').querySelectorAll('button');bs.forEach(b=>b.disabled=true);$('err').textContent=c?'승강장으로 가는 중이에요.':'';

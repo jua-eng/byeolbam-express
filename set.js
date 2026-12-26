@@ -5,5 +5,5 @@ function setUI(){const vol=(k,t)=>{const l=el('label','vol'),i=el('input'),o=el(
     i.oninput=()=>{VOL[k]=+i.value;say_();if(VOL[k]&&!G.bgm)$('bgm').click();volSet()};i.onchange=()=>{lsSet(VOLK,VOL);if(k==='s')ding()};l.append(el('span','',t),i,o);return l};
   const h=el('div','dlgh');h.append(el('h2','','설정'),btn('닫기',()=>setDlg.close())); // 내려도 위에 붙어 있다
   setDlg.replaceChildren(h,setBox('소리',vol('m','배경음'),vol('s','효과음'),el('p','sub','위쪽의 음표 버튼은 모든 소리를 한꺼번에 끄고 켜요.')),
-    ...(on&&code?[setBox('방',el('p','',roomName(code)?`‘${roomName(code)}’ · 방 코드 ${code}`:`방 코드 ${code}`),btn('방 이름 바꾸기',()=>{setDlg.close();renameRoom(code)}))]:[]),...setParts.map(p=>p()).filter(Boolean))}
+    ...(on&&code?[setBox('방',el('p','',roomName(code)?`‘${roomName(code)}’ · 방 코드 ${code}`:`방 코드 ${code}`),btn('방 이름 바꾸기',()=>{setDlg.close();renameRoom(code)}),recSet())]:[]),...setParts.map(p=>p()).filter(Boolean))}
 $('setBtn').onclick=()=>{keys.clear();P.go=null;setUI();setDlg.showModal()};
