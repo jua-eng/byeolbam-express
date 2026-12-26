@@ -52,12 +52,15 @@ let igF=null;function igFull(){if(igF)return igF;const A=igArt(),c=mkc(A.W,A.H+4
   // 문 안쪽: 따뜻한 어둠
   const b=mkc(A.W,A.H+4),h=b.getContext('2d');for(let j=0;j<=47;j++){const w=Math.round(21*Math.sqrt(Math.max(0,1-(j/47)**2.4)));if(w){px(h,A.cx-w,A.base-j,w*2,1,mix('#e0a868','#4a3c5c',clamp(j/34,0,1)))}}
   const o=mkc(A.W,A.H+4),q=o.getContext('2d');q.drawImage(A.c,0,0);q.globalCompositeOperation='destination-out';for(let j=0;j<=47;j++){const w=Math.round(21*Math.sqrt(Math.max(0,1-(j/47)**2.4)));if(w)px(q,A.cx-w,A.base-j,w*2,1,'#000')}q.globalCompositeOperation='source-over';q.drawImage(b,0,0);q.drawImage(igTun(),A.cx-38,A.base-66);return igF=o}
-ACT.igst=o=>[['불을 쬔다',()=>{feel(5,14);puff(P.x,P.y-24,'#ffcf87',8);say(o.n,'얼음집 안인데 뺨이 발그레해진다. (온기 +14)')}],['코코아 냄비를 젓는다',()=>{const c=someF(()=>igIn(F.x,F.y)&&F.room==='st');feel(8,6);bell(hz(12),0,.05,.3);say(o.n,c?'다 같이 한 모금씩 나눠 마셨다. 달콤한 김이 천장까지 올라간다.':'달콤한 김이 천장까지 올라간다.')}],['살펴본다',tell(o.n,o.d)]];
+/* 코코아는 한 사람에 한 잔씩. 받은 잔을 갖고 있거나 받은 지 10분이 안 됐으면 더 주지 않는다 */
+const igCup=o=>{if(G.items.cocoa||P.hold?.k==='cocoa')return say(o.n,'이미 코코아를 한 잔 가지고 있다. 식기 전에 마시자.');
+  cool('igc',600,()=>{add('cocoa');clack(.2);[12,16,19].forEach((q,i)=>bell(hz(q),i*.08,.06,.3));puff(P.x,P.y-20,'#fff2e0',6);log('냄비에서 코코아를 한 잔 떴다. 마시멜로도 동동 띄웠다.');toast('코코아 한 잔을 받았어요');if(!P.hold)hold('cocoa');renderUI()},'코코아는 한 사람에 한 잔씩이다. 10분쯤 지나면 다시 한 잔을 떠 갈 수 있다.',o.n)};
+ACT.igst=o=>[['코코아를 한 잔 받는다',()=>igCup(o)],['불을 쬔다',()=>{feel(5,14);puff(P.x,P.y-24,'#ffcf87',8);say(o.n,'얼음집 안인데 뺨이 발그레해진다. (온기 +14)')}],['코코아 냄비를 젓는다',()=>{const c=someF(()=>igIn(F.x,F.y)&&F.room==='st');feel(8,6);bell(hz(12),0,.05,.3);say(o.n,c?'다 같이 한 모금씩 나눠 마셨다. 달콤한 김이 천장까지 올라간다.':'달콤한 김이 천장까지 올라간다.')}],['살펴본다',tell(o.n,o.d)]];
 ACT.igd=o=>igIn(P.x,P.y)?[['밖으로 나간다',()=>route([IGX,IGY+14])]]:[['안으로 들어간다',()=>{route([IGX,IGY-24]);log('이글루 안으로 허리를 숙이고 들어갔다. 바람 소리가 뚝 그쳤다.')}],['벽을 똑똑 두드린다',tell(o.n,'단단하다. 얼음벽돌 틈으로 노란 불빛이 새어 나온다.',2)]];
 {const base=villageObjs;villageObjs=k=>{const a=base(k);if(k!==0)return a;const O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,x,y,w,h,k,...e}),W=(x,y,w,h,dep)=>O_('igw','','',x,y,w,h,{dep,nohit:1}),D='얼음벽돌을 둥글게 쌓아 만든 집. 안에는 화로와 방석이 있고, 네 명까지 앉을 수 있다.';
   O_('igb','','',IGX-88,IGY-112,176,48,{soft:1,nohit:1});O_('igf','이글루',D,IGX-88,IGY-112,176,108,{soft:1,nohit:1});O_('igd','이글루',D,IGX-21,IGY-47,42,49,{act:'igd',soft:1});
   W(IGX-83,IGY-104,166,50,40);W(IGX-85,IGY-60,4,58,58);W(IGX+81,IGY-60,4,58,58);W(IGX-83,IGY-12,58,10,8);W(IGX+25,IGY-12,58,10,8);
-  O_('igst','코코아 화로','작은 냄비에서 코코아가 보글보글 끓는다.',IGX-11,IGY-68,22,31,{act:'igst',dep:8});
+  O_('igst','코코아 화로','작은 냄비에서 코코아가 보글보글 끓는다. 한 사람에 한 잔씩 떠 갈 수 있다.',IGX-11,IGY-68,22,31,{act:'igst',dep:8});
   [-48,48].forEach((x,i)=>O_('igseat','포근한 방석','둘이 나란히 앉는 두툼한 방석.',IGX+x-30,IGY-40,60,17,{act:'seat',soft:1,i,sx:IGX+x-15,sy:IGY-17,ly:IGY-22,two:IGX+x+15}));
   O_('slw','눈꽃 튜브 썰매','여섯 명까지 타는 튜브 썰매장. 화살표대로 방향을 잡으면 점점 빨라지고, 점프대에서 높이 날아오른다.',SLX-155,SLY-50,310,108,{act:'rdsl',dep:112});O_('slg','','',SLX-8,SLY+44,16,30,{soft:1,nohit:1});
   for(const [x,y,alt] of [[14,470],[60,500,1],[236,480],[340,470,1],[400,560],[446,612,1],[880,470],[904,560,1],[896,628],[232,566,1],[262,622]])O_('tree','눈 덮인 전나무','가지가 천천히 흔들린다.',x,y,30,56,{alt,soft:0});
