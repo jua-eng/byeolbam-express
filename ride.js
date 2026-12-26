@@ -27,7 +27,7 @@ const rdSync=()=>{if(rdV===G.trn.v)return;rdV=G.trn.v;for(const r in RS)RS[r]=rd
 function rdPush(r,dw){rdSync();const T=rdTime(),q=RS[r],c=rdAt(r,T),g=c.s<RDT?q.g:c.w;RS[r]={...q,n:q.n+1,a:RIDES[r].om&&c.w<.04?0:c.a%TAU,w:c.w,g:clamp(g+dw,0,RIDES[r].max),t:T,oa:0,ow:0,dw,my:T};rdLast=r;pushPresence(1)}
 function rdOn(r){if(!playable()||!rdHere(r))return;const R=RIDES[r],T=rdTaken(r),s=rdAt(r),far=k=>Math.min(3,...T.map(t=>Math.min((k-t+6)%6,(t-k+6)%6))),d=k=>{const p=R.pos(k,s);return Math.hypot(p.x-P.x,p.y-P.y)},L=[0,1,2,3,4,5].filter(i=>!T.includes(i)).sort((i,j)=>r==='vk'?Math.abs(i-2.4)-Math.abs(j-2.4):far(j)-far(i)||d(i)-d(j));if(!L.length)return toast('여섯 자리가 다 찼어요');
   standUp();P.fish=P.go=null;P.mg={r,i:L[0],cb:0,at:0,top:0};rdLast=r;bell(hz(7),0,.07,.3);log(R.on);if(!R.press)toast(R.tip);pushPresence(1);renderUI()}
-function mgOff(){if(!P.mg)return;const r=P.mg.r,R=RIDES[r],fast=rdAt(r).w>R.max*.5,mx=P.mg.mx||0;P.mg=null;P.x=R.x+(P.x<R.x?-1:1)*24;P.y=R.y+R.out;if(r==='mg'&&mx>.7)tpSpin(mx/R.max);else if(fast){emote('dizzy');log(R.off)}pushPresence(1);renderUI()}
+function mgOff(){if(!P.mg)return;const r=P.mg.r,R=RIDES[r],fast=rdAt(r).w>R.max*.5,mx=P.mg.mx||0;P.mg=null;P.x=R.x+(P.x<R.x?-1:1)*24;P.y=R.y+R.out;if((r==='mg'||r==='sl')&&mx>(r==='sl'?.5:.7))tpSpin(mx/R.max);else if(fast){emote('dizzy');log(R.off)}pushPresence(1);renderUI()}
 /* 놀이기구마다 노는 방법이 다르다. press가 있으면 그 방식(thrill.js), 없으면 바이킹처럼 순간을 맞춘다 */
 function mgPress(){const q=P.mg,n=Date.now();if(!q)return;const r=q.r,R=RIDES[r],s=rdAt(r);if(R.press)return R.press(q,s,n);if(n-q.at<280)return;q.at=n;
   if(s.w<R.low){rdPush(r,R.st);clack(.3);judge(rdHead,1,0);return}
