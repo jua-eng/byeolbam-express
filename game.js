@@ -416,10 +416,13 @@ function conductor(){
   if(G.tut===2){const f=someF(()=>F.room==='sub'&&live().tut>=1),aboard=someF(()=>F.room!=='sub');
     if(aboard)return[['표를 보여 준다',()=>{log('차장이 표를 맞춰 보았다. 친구가 먼저 타면서 반쪽을 맡겨 두었다.');matched()}]];
     if(f)return[['표 반쪽을 내민다',()=>{myTicket=true;pushPresence(1);log('표 반쪽을 내밀었다. 친구의 반쪽을 기다린다.');coSync()}],['일행과 함께 타도 되냐고 묻는다',tell('차장','“물론입니다. 여섯 분까지 모십니다. 각자 가진 반쪽을 내밀어 주세요.”')]];
-    return[['표를 보여 준다',()=>say('차장',room?'“나머지 반쪽은 친구분이 가지고 계시군요. 기다리셔도 되고, 먼저 타셔도 됩니다. 자리는 비워 두지요.”':'“반쪽이군요. 나머지는 제가 맡아 두겠습니다. 친구분은 언제 오셔도 됩니다.”',[['먼저 탄다',matched],['조금 기다린다',null]])],['어디로 가는 열차냐고 묻는다',tell('차장','“눈꽃역, 등불역, 바다역, 별숲역. 그리고 다시 눈꽃역입니다. 급한 손님은 태우지 않습니다.”')]]}
+    return[['표를 보여 준다',()=>say('차장',room?'“나머지 반쪽은 친구분이 가지고 계시군요. 기다리셔도 되고, 먼저 타셔도 됩니다. 자리는 비워 두지요.”':'“반쪽이군요. 나머지는 제가 맡아 두겠습니다. 친구분은 언제 오셔도 됩니다.”',[['먼저 탄다',matched],['조금 기다린다',null]])],['어디로 가는 열차냐고 묻는다',tell('차장','“'+STOPS.map(k=>SCENES[k].st).join(', ')+'. 그리고 다시 '+SCENES[STOPS[0]].st+'입니다. 급한 손님은 태우지 않습니다.”')]]}
   return[['인사한다',tell('차장','“좋은 밤입니다. 열차가 왔으니 천천히 오르시지요.”')]]}
 async function matched(){
-  if(G.tut!==2)return;G.tut=3;S.busy=true;myTicket=true;save();closeTalk();S.train=Date.now();chime();log('멀리서 기적 소리가 들린다.');
+  if(G.tut!==2)return;G.tut=3;S.busy=true;myTicket=true;save();closeTalk();
+  const V=STOPS.map(k=>VIL[k].n);await sayW('차장',`“열차가 오는 동안 안내해 드리겠습니다. 저희 열차는 현재 ${['한','두','세','네','다섯','여섯','일곱'][V.length-1]} 개의 마을을 번갈아 정차합니다.”`);
+  await sayW('차장',`“${josa(V.join(', '),'을','를')} 순서대로 정차하고, ${V.at(-1)} 다음에는 다시 ${josa(V[0],'으로','로')} 돌아옵니다.”`);if(G.tut!==3||G.room!=='sub')return S.busy=false;
+  S.train=Date.now();chime();log('멀리서 기적 소리가 들린다.');
   await wait(4600);$('led').hidden=false;ding();await wait(3300);$('led').hidden=true;S.busy=false;
   log('남색 특급 열차가 섰다. 금빛 손잡이가 달린 문이 열렸다.');renderUI()}
 async function boardTrain(){

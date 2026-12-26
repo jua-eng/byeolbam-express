@@ -111,7 +111,8 @@ const GDVI=[
   {o:'pick',close:1,all:1,t:()=>`“바닥에서 반짝이는 것은 주우실 수 있습니다. 들르실 때마다 ${josa(gdSp(),'이','가')} 세 개씩 떨어져 있으니 잊지 말고 챙기세요.”`},
   {o:'folk',close:1,all:1,t:'“마을 주민의 부탁을 들어주시면 은화와 특산품을 받습니다. 모은 특산품은 주민에게 가져가면 다른 데서는 못 구하는 옷으로 바꿔 줍니다.”'},
   {o:'folk',close:1,all:1,t:'“낚싯대와 잠자리채도 주민이 팝니다. 낚싯대를 들고 물가에 서면 낚시를 하고, 잠자리채로는 곤충을 잡습니다. 마을마다 잡히는 것이 다릅니다.”'}],
-GDVE=[{o:'adopt',all:1,t:'“여기는 동물 분양소입니다. 함께 여행할 동물을 데려올 수 있고, 마을마다 만날 수 있는 동물이 다릅니다.”'},
+GDVE=[{o:'adopt',t:()=>`“여기는 펫 분양소입니다. ${VIL[line().k].n}에서는 ${josa(zoTown(line().k).slice(0,4).map(i=>ZK[i][0]).join(', '),'을','를')} 비롯해 동물 ${zoTown(line().k).length}종이 새 가족을 기다립니다. 은화를 내고 이름을 지어 주시면 바로 함께 다닙니다.”`},
+  {o:'adopt',all:1,t:'“작은 동물은 머리나 어깨에 올라타고, 큰 동물은 등에 타실 수도 있습니다. 한 번에 한 마리씩 데리고 다니고, 분양소마다 장난감도 팝니다.”'},
   {o:'stsign',all:1,t:'“마을 설명을 다시 듣고 싶으시면 이 역 간판을 눌러 주세요. 다른 마을에도 저마다 놀이기구가 있으니 하나씩 들러 보시지요.”'},
   {o:'reboard',t:'“마을에 계시는 시간은 정해져 있지 않습니다. 실컷 놀다가 이 승강구로 돌아오세요. 즐거운 시간 되십시오!”'}],
 GDV=[
@@ -145,6 +146,7 @@ GDV=[
    {o:'cotm',t:'“솜사탕 기계에서는 막대를 빙글빙글 돌려 솜사탕을 직접 만듭니다. 은화 3닢입니다.”'},
    {o:'pit',close:1,t:'“꽃잎더미 속에는 몸을 숨길 수 있습니다. 숨으면 친구 화면에 이름도 뜨지 않으니 숨바꼭질을 해 보세요.”'}]];
 const gdVil=full=>[...GDVI,...GDV[line().k],...GDVE].filter(s=>(full||!s.all)&&gdHas(s.o)).map(s=>matchMedia('(pointer:coarse)').matches&&typeof s.t==='string'?{...s,t:s.t.replace(/E를 /g,'조사 버튼을 ').replace('F를 누르면 재주를 넘고, ','')}:s);
+const GDN=['첫','두','세','네','다섯','여섯','일곱'],gdNth=()=>`마을은 모두 ${GDN[STOPS.length-1]} 곳이고, 여기는 ${GDN[STOPS.indexOf(line().k)]} 번째 마을인 ${VIL[line().k].n}입니다.`;
 const gdK=r=>r==='st'?'st'+line().k:r,GDALL=()=>[...ORDER,...GDV.map((_,i)=>'st'+i)];
 /* 시범들 */
 function gdEgg(){const f=P.x>300?-1:1;gdMan||gdStand(P.x+60,P.y);Object.assign(gdMan,{egg:1});gdWalk(P.x+f*24,P.y+1,900,()=>{gdMan.f=-f;gdLater(()=>{gdMan.egg=0;eggFx(P.x,P.y-44);clack(.4);emote('ouch')},450)})}
@@ -160,11 +162,13 @@ function gdSoak(){if(!P.sit?.bath)bathIn(GDTH[gdSide][2],GDTH[gdSide][3]);render
 
 /* ---------- 시작과 이어 가기 ---------- */
 const gdSeen=r=>{if(!G.gd)G.gd={on:0,v:{}};G.gd.v[gdK(r)]=1;if(r==='st')G.gd.v.st=1;if(GDALL().every(k=>G.gd.v[k]))G.gd.on=0;save()};
-let gdHi=null,gdAt=-1; // 말풍선 {t, to, r}
+let gdHi=null,gdAt=-1; // 말풍선 {t, to, r, nx: 이어서 띄울 말}
 function gdRoom(r,full){const L=r==='st'?gdVil(full||!G.gd?.v.st):GDR[r];gdSeen(r);gdHi=null;if(P.sit)standUp();gdRun(L.map(s=>({...s})),()=>{log(`차장이 ${rname(r)} 이야기를 들려주었다.`);if(gdMan)gdMan.f=P.x<gdMan.x?-1:1},r==='st'?VIL[line().k].n:rname(r))}
 /* 아직 설명을 듣지 않은 칸에 들어가면 문 옆에 선다. 처음 한 번만 말을 건넨다 */
 function gdWait(r){const w=roomW(r),left=P.x<w/2;if(r!=='cab'){const x=r==='st'?120:r==='cabin'?506:left?82:w-82,y=r==='st'?164:clamp(AIS[r]||150,132,170);gdStand(x,y,P.x<x?-1:1);gdMan.wait=1;if(Math.abs(P.x-x)<30&&Math.abs(P.y-y)<34)gdMan.x=x+(P.x<=x?36:-36)}
-  if(!G.gd.s?.[gdK(r)]){(G.gd.s||={})[gdK(r)]=1;gdHi={r,t:`이 ${r==='st'?'마을':'칸'}의 설명을 듣고 싶으시다면 제게 말씀 주세요.`,to:Date.now()+7000};bell(hz(14),0,.04,.3);log(`차장이 말했다. “${gdHi.t}”`);save()}}
+  if(!G.gd.s?.[gdK(r)]){(G.gd.s||={})[gdK(r)]=1;const t=`이 ${r==='st'?'마을':'칸'}의 설명을 듣고 싶으시다면 제게 말씀 주세요.`;gdHi=null;gdHiSay(r,...(r==='st'?[gdNth(),t]:[t]));save()}}
+function gdHiSay(r,t,nx){gdHi={r,t,nx,to:Date.now()+(nx?8000:7000)};bell(hz(14),0,.04,.3);log(`차장이 말했다. “${t}”`)}
+STEPS.push(()=>{if(gdHi?.nx&&!gq&&gdHi.r===G.room&&Date.now()>=gdHi.to)gdHiSay(gdHi.r,gdHi.nx)});
 const gdSays=()=>gdHi&&!gq&&gdHi.r===G.room&&Date.now()<gdHi.to?[G.room==='cab'?{t:gdHi.t,x:cabAt().x+76,y:cabAt().y}:gdMan&&{t:gdHi.t,x:gdMan.x,y:gdMan.y}].filter(Boolean):[];
 {const base=objs;objs=function(r=G.room){const a=base(r),m=gdMan;if(m?.wait&&!gq&&m.room===r)a.push({t:'gdman',n:'차장',d:'두 손을 모으고 얌전히 서 있다.',x:m.x-13,y:m.y-42,w:26,h:42,act:'gdman',soft:1,rch:16});return a}}
 ACT.gdman=()=>[[`${rname(G.room)} 설명을 듣는다`,()=>gdRoom(G.room)],...(G.gd?.v[gdK(G.room)]?[]:[['설명은 괜찮다고 한다',()=>{gdSeen(G.room);gdHi={r:G.room,t:'알겠습니다. 편히 둘러보십시오.',to:Date.now()+3500};renderUI()}]])];
@@ -189,3 +193,5 @@ $('leaveBtn').addEventListener('click',()=>tutPin.remove());
 {const base=begin;begin=function(){gdStop();gdMan=null;if(gdGo){gdGo=0;G.tut=1;G.gdre=1;G.gd=null}else if(G.gdre){G.gdre=0;G.tut=0;delete G.items.ticket;G.room='cabin';G.x=300;G.y=150}base()}}
 $('leaveBtn').addEventListener('click',()=>{gdStop();gdMan=null});
 $('tutBtn').onclick=()=>{if(!ready())return;gdGo=1;Promise.resolve(start('')).finally(()=>{gdGo=0})};
+/* 차장이 말풍선으로 말하는 동안에는 왼쪽 위 안내 글이 비켜 준다. 좁은 화면에서 말풍선을 가리지 않게 */
+STEPS.push(()=>{const v=gdSays().length&&innerWidth<760?'hidden':'';if($('hint').style.visibility!==v)$('hint').style.visibility=v});
