@@ -72,7 +72,7 @@ function palMake(name,info){if(!code||G.tut||pals.length>=PALMAX)return null;con
 {const d=el('dialog');d.id='palDlg';d.setAttribute('aria-label','친구 만들기');const f=el('form'),cv=el('canvas'),nm=el('input'),inf=el('input'),rows=el('div','palrows'),msg=el('p','mvm');cv.width=60;cv.height=60;msg.setAttribute('role','status');f.noValidate=true;
   for(const [i,l,m] of [[nm,'이름',12],[inf,'한마디',24]]){i.type='text';i.maxLength=m;i.autocomplete='off';i.setAttribute('aria-label',l)}nm.placeholder='이름';inf.placeholder='한마디 (비워도 돼요)';
   const K=[...LKS(),['o','옷',OUTFITS],['t','모자',HATS],['n','목도리',SCARVES],['r','꼬리',TAILS]],
-    step_=(k,L,s)=>{const i=lkGet(palLook,k);let j=(i+s+L.length)%L.length;if(L[j].gone)j=(j+s+L.length)%L.length;lkSet(palLook,k,j);draw_()};
+    step_=(k,L,s)=>{const i=lkGet(palLook,k);let j=(i+s+L.length)%L.length;for(let n=0;L[j].gone&&n<L.length;n++)j=(j+s+L.length)%L.length;lkSet(palLook,k,j);draw_()};
   const draw_=()=>{const g=cv.getContext('2d');g.clearRect(0,0,60,60);drawChar(g,sprite(palLook),30,56,1,200);rows.querySelectorAll('b').forEach((b,i)=>{const [k,,L]=K[i],q=L[lkGet(palLook,k)],v=q.n??q[0];b.textContent=v})};
   for(const [k,t,L] of K){const r=el('div','palrow'),a=btn('‹',()=>step_(k,L,-1)),b=btn('›',()=>step_(k,L,1));a.setAttribute('aria-label',`${t} 이전`);b.setAttribute('aria-label',`${t} 다음`);r.append(el('span','',t),a,el('b'),b);rows.append(r)}
   const go_=btn('만들기',()=>{},'go'),L=el('div','palleft');go_.type='submit';L.append(cv,btn('랜덤으로 바꾸기',()=>{palLook=palRnd();draw_()}));const top=el('div','paltop'),R_=el('div','palright'),end=el('div','row');R_.append(nm,inf,rows);top.append(L,R_);end.append(go_,btn('취소',()=>d.close()));

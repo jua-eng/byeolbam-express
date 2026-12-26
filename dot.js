@@ -33,7 +33,7 @@ function dotDraw(){const c=$('dotC');if(!c)return;const g=c.getContext('2d'),bg=
 function dotUI(){const B=$('pB'),top=B.scrollTop,w=el('div','doted'),L=el('div','dotl'),T=el('div','dott'),c=el('canvas'),sec=(t,...k)=>{const d=el('div');if(t)d.append(el('small','',t));d.append(...k);T.append(d);return d},row=(...k)=>{const r=el('div','row');r.append(...k);return r},tog=(t,on_,fn)=>{const b=btn(t,fn);b.setAttribute('aria-pressed',!!on_);return b};
   $('pT').textContent='도트 찍기 · 50×50';c.id='dotC';c.width=c.height=500;c.setAttribute('aria-label','도트 찍는 판');
   L.append(c,row(...Object.entries(DOTBG).map(([k,[n,q]])=>{const b=tog(n,DT.bg===k,()=>{DT.bg=k;lsSet('byeolbam.dotbg',k);dotUI()}),i=el('i');i.style.background=q||'repeating-conic-gradient(#0c1228 0 25%,#2a3870 0 50%) 0 0/8px 8px';b.prepend(i);return b})));L.lastChild.className='row dotbg';
-  sec('어디에서 시작할까요',row(...HSTY.map((q,i)=>tog(q.n,hstyOf(G.look)===i,()=>dotBase(i)))));
+  sec('어디에서 시작할까요',row(...HSTY.flatMap((q,i)=>q.gone?[]:[tog(q.n,hstyOf(G.look)===i,()=>dotBase(i))])));
   const cut=row(btn('좌우반전',()=>dotFlip(1)),btn('상하반전',()=>dotFlip(0)),btn('놓기',()=>{dotDrop();dotUI()}));cut.hidden=!DT.sel;
   sec('도구',row(...[['pen','펜'],['erase','지우개'],['fill','채우기'],['pick','스포이드'],['cut','가위']].map(([k,n])=>tog(n,DT.tool===k,()=>{if(k!=='cut')dotDrop();DT.tool=k;DT.msg=k==='cut'?'드래그로 잘라내서 끌어 옮겨요. 화살표 키로 한 칸씩 움직이고, 바깥이나 놓기를 누르면 붙어요.':k==='pick'?'그림에서 쓰고 싶은 색을 눌러요. 다른 도구를 쓸 때도 오른쪽 클릭으로 색을 집을 수 있어요.':'';dotUI()}))),cut);
   const m=el('p','dotmsg',DT.msg);m.id='dotMsg';m.setAttribute('aria-live','polite');T.lastChild.append(m);

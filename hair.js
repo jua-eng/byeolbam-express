@@ -40,6 +40,8 @@ const HSTY=[{n:'숏컷',b:'short'},{n:'장발',b:'long'},
   {n:'양쪽 만두머리',b:'short',d:S=>{S.ball('F',11,14,5);S.ball('F',37,14,5);S.cap(BANG);S.mst('F',8,14,14,15,11,9);S.mst('F',10,16,13,12,14,16);S.rows('F',13,17,['.aa','aa.'],1);S.mst('F',22,17,17,25,18,19);S.mst('F',23,17,21,24,21,20);S.mst('F',16,20,12,30,12,24)}},
   {n:'모히칸',b:'short',d:S=>{S.cap(mirP([[11,26],[12,27],[13,23],[14,21],[19,19],[24,19]]),0,13);for(let y=14;y<28;y++)for(let x=11;x<38;x++)S.st('F',x,y,x,y);S.mass('F',[[5,21,28],[8,20,29],[14,19,29],[20,19,29],[23,21,28],[25,23,26]]);S.rows('F',20,1,['..H....H.','.HH.H..H.','.HHHHHHHH','.HHHHHHHH']);S.st('F',22,5,21,20);S.st('F',25,4,25,23);S.st('F',28,6,28,20);BROW(S)}},
 ];
+/* 지금 고를 수 있는 머리는 숏컷과 장발뿐이다. 나머지는 고르는 창에서만 숨기고, 이미 하고 있던 캐릭터는 그대로 그린다. 되살리려면 이 줄에서 빼면 된다 */
+HSTY.forEach((q,i)=>{if(i>1)q.gone=1});
 /* 눈: 왼눈 8칸(14~21줄칸) × 7줄(27~33), 오른눈은 뒤집어서. # 테두리 E 눈동자 e 옅은 눈동자 W 흰빛 g 그늘 */
 const EYE_OPEN=['........','.#####..','###E#E##','#ggEWEE#','#ggE##E.','.WWE##E.','.WWEEEE.'],EYE_SHUT=['','','','','.######.'];
 const EYE_UP=['','','','..####..','.#....#.','#......#'];
@@ -75,4 +77,4 @@ function eyePaint(l,shut,put){const S=EYSH[l.v],A=shut&&!S.shut?EYE_SHUT:S.p||EY
 const lkGet=(l,k)=>k==='m'?hstyOf(l):l[k]||0,lkSet=(l,k,i)=>k==='m'?hstySet(l,i):l[k]=i;
 const LKS=()=>[['m','머리 모양',HSTY],['h','머리색',HAIRS],['v','눈 모양',EYSH],['e','눈 색',EYES],['s','피부',SKINS]];
 function lookPic(l,k,i){const q=normLook({...l,t:0,n:0,r:0});lkSet(q,k,i);const eye=k==='v',c=mkc(eye?26:50,eye?14:50);c.getContext('2d').drawImage(paintLook(normLook(q)),eye?-11:0,eye?-22:0);c.className=eye?'pe':'ph_';return c}
-const lkRnd=()=>{const l={v:Math.random()<.4?0:R(EYSH.length)};hstySet(l,R(HSTY.length));return l};
+const lkRnd=()=>{const l={v:Math.random()<.4?0:R(EYSH.length)};hstySet(l,pick([...HSTY.keys()].filter(i=>!HSTY[i].gone)));return l};
