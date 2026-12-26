@@ -398,3 +398,8 @@ html{-webkit-tap-highlight-color:transparent}#map{-webkit-user-select:none;user-
 .pzo{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;text-align:center;background:#0f1836d9;border-radius:10px;color:#f6efdf}.pzo b{font-size:18px;color:var(--gold)}.pzo p{margin:0;font-size:13px;word-break:keep-all}.pzo .pzn{font:400 52px/1 var(--pixel)}
 .sgv .pzo .go{position:static;transform:none;box-shadow:none;min-width:0}
 #pB:has(#pzo) .pzb{visibility:hidden}#rhC{touch-action:none}.sgv:has(#rhC)+.sgf{min-height:0;margin-bottom:8px}
+/* 눈덩이: 던지기 단추에 단 개수와 옆의 버리기 단추 */
+#snowBtn[data-n]{overflow:visible}#snowBtn[data-n]::after{content:attr(data-n);position:absolute;right:-6px;top:-9px;min-width:26px;padding:3px 7px;box-sizing:border-box;border-radius:12px;background:var(--gold);color:#1a1530;font-size:12px;line-height:1.2;font-weight:700;border:2px solid #0c1228}
+#dropBtn{right:162px;bottom:42px;padding:8px 11px;font-size:13px;background:#0c1228e0}
+@media(pointer:fine){#screen:has(#dropBtn:not([hidden])) #away{right:252px}}
+@media(pointer:coarse){#dropBtn{right:84px;bottom:106px;min-height:38px}#screen:has(#eatBtn:not([hidden])) #dropBtn{bottom:172px}#screen:has(#dropBtn:not([hidden])) #away{bottom:152px}#screen:has(#eatBtn:not([hidden])):has(#dropBtn:not([hidden])) #away{bottom:218px}#screen:has(#eatBtn:not([hidden])):has(#dropBtn:not([hidden])) #pinBtn{bottom:218px}}
