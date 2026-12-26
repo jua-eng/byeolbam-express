@@ -156,7 +156,9 @@
       }
     },
     "ask": {
+      ".read": "auth != null && root.child('acc').child(auth.uid).val() === '운영자회원번호'",
       "$o": {
+        ".write": "auth != null && root.child('acc').child(auth.uid).val() === '운영자회원번호' && !newData.exists()",
         "$k": {
           ".write": "auth != null && auth.token.email != null && root.child('acc').child(auth.uid).val() === $o && !data.exists() && newData.exists()",
           ".validate": "newData.hasChildren(['id', 't', 'at']) && newData.child('at').val() === now && newData.parent().parent().parent().child('askt').child($o).val() === now",
@@ -171,6 +173,35 @@
           },
           "at": {
             ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "reply": {
+      ".read": "auth != null && root.child('acc').child(auth.uid).val() === '운영자회원번호'",
+      "$o": {
+        ".read": "auth != null && auth.token.email != null && root.child('acc').child(auth.uid).val() === $o",
+        ".write": "auth != null && root.child('acc').child(auth.uid).val() === '운영자회원번호' && !newData.exists()",
+        "$r": {
+          ".write": "auth != null && root.child('acc').child(auth.uid).val() === '운영자회원번호' && !data.exists() && root.child('member').child($o).exists()",
+          ".validate": "newData.hasChildren(['k', 'q', 's', 't', 'at'])",
+          "k": {
+            ".validate": "newData.isString() && root.child('ask').child($o).child(newData.val()).exists()"
+          },
+          "q": {
+            ".validate": "newData.isString() && newData.val().length <= 1000"
+          },
+          "s": {
+            ".validate": "newData.isNumber()"
+          },
+          "t": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000"
+          },
+          "at": {
+            ".validate": "newData.val() === now"
           },
           "$other": {
             ".validate": false
