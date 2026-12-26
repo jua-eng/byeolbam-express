@@ -14,7 +14,7 @@ function lampBody(g,k,t){const p=(x,y,w,h,c)=>px(g,x,y,w,h,c);p(0,0,1,5,'#e9dcc0
   else if(k==='lampl'){p(-1,4,3,2,'#6fae72');for(const [x,y,w,h,c] of [[-7,10,4,5,'#e07a9c'],[4,10,4,5,'#e07a9c'],[-5,7,4,8,'#f59ab6'],[2,7,4,8,'#f59ab6'],[-2,6,5,10,'#ffc6d6']]){p(x,y+1,w,h,c);p(x+1,y,Math.max(1,w-2),1,c)}p(-2,10,5,5,'#fff3b8');p(-1,11,3,3,'#ffffff');p(-6,15,13,2,'#c85a80');p(-4,17,9,1,'#6fae72');p(0,18,1,4,'#f59ab6')}
   else{const s=Math.sin(t/220)>0?1:0;p(-6,8,12,8,'#ff9a4a');p(-5,7,10,10,'#ff9a4a');p(-4,8,8,6,'#ffd88a');p(-2,9,4,4,'#fff6d0');p(5,9+s,3,3,'#f0703a');p(7,7+s*2,3,4,'#ffb870');p(7,12-s,3,4,'#ffb870');p(-5,10,2,2,'#3a2030');p(-1,5,4,2,'#f0703a');p(0,17,3,2,'#f0703a')}}
 function lampDraw(g,x,y,f,k,o,look,t){x=Math.round(x);y=Math.round(y);const a=lampA(o.pid||'me',x,f,t),[X,Y]=lampTip(x,y,f);for(let i=0;i<=16;i++)px(g,x+f*(9+i*.65),y-9-i,2,1,i%5===4?'#ecc568':'#7a5136');g.save();g.translate(X,Y);g.rotate(a);if(f<0)g.scale(-1,1);lampBody(g,k,t);g.restore();px(g,x+f*10-2,y-13,4,4,SKINS[look.s]?.[1]||'#ffe3d0')}
-function lampGlow(g,p,k,t){const [X,Y]=lampTip(p.x,p.y,p_f(p)),c=LAMPS[k].c;glow(g,X,Y+12,64,c,.3+Math.sin(t/260)*.03);glow(g,X,Y+12,18,c,.22)}
+function lampGlow(g,p,k,t){const [X,Y]=lampTip(p.x,p.y,p_f(p)),c=LAMPS[k].c;glow(g,X,Y+12,58,c,.13+Math.sin(t/260)*.015);glow(g,X,Y+12,18,c,.1)}
 
 /* ---------- 별숲마을: 버섯 트램펄린, 노래하는 버섯길, 별빛 숲 ---------- */
 const TRX=[132,186,240],TRY=404,TRW=196,SMX=Array.from({length:8},(_,i)=>70+i*36),SMY=454,SMC=['#e8606a','#f09a4a','#f0cc50','#7cc46a','#5cbcc0','#6a90e0','#9a7ad8','#e88ab8'];

@@ -773,14 +773,14 @@ function render(t,dt){
   parts=parts.filter(p=>(p.l-=dt/1000)>0);for(const p of parts){p.vy+=p.g*dt/1000;p.x+=p.vx*dt/1000;p.y+=p.vy*dt/1000;if(p.h){px(g,p.x-2,p.y-2,2,2,p.c);px(g,p.x+1,p.y-2,2,2,p.c);px(g,p.x-2,p.y,5,1,p.c);px(g,p.x-1,p.y+1,3,1,p.c);px(g,p.x,p.y+2,1,1,p.c)}else px(g,p.x,p.y,2,2,p.c)}
   for(const b of balls){const q=clamp((Date.now()-b.t)/b.d,0,1),x=b.x0+(b.x1-b.x0)*q,y=b.y0+(b.y1-b.y0)*q-20-Math.sin(q*Math.PI)*22;px(g,x-3,y-2,6,5,'#ffffff');px(g,x-2,y-3,4,7,'#ffffff');px(g,x-2,y+2,5,1,'#b9c8e2')}
   waterDraw(g);festDraw(g,t,r);
-  floats=floats.filter(q=>t-q.t<26000);if(r==='st')for(const q of floats){const e=(t-q.t)/1000,x=q.x+Math.sin(e*.8+q.x)*10,y=q.y-e*15,z=e>18?Math.max(0,1-(e-18)/8):1;glow(g,x,y,34,'#ffb45c',.26*z/Math.sqrt(floats.length));g.globalAlpha=z;lanFloat(g,x,y,q);g.globalAlpha=1}
+  floats=floats.filter(q=>t-q.t<26000);if(r==='st')for(const q of floats){const e=(t-q.t)/1000,x=q.x+Math.sin(e*.8+q.x)*10,y=q.y-e*15,z=e>18?Math.max(0,1-(e-18)/8):1;g.globalAlpha=z;lanFloat(g,x,y,q);g.globalAlpha=1;glow(g,x,y,30,'#ffb45c',.5*z)}
   if(r==='onsen'){glow(g,210,170,110,'#ff9a50',.1);glow(g,350,170,110,'#ff9a50',.1)}
   if(r==='onsen')for(let i=0;i<14;i++){const q=(t/4200+i/14)%1;g.fillStyle=`rgba(255,255,255,${.22*(1-q)})`;g.beginPath();g.arc(156+i*19+Math.sin(t/900+i*2)*6,200-q*90,5+q*11,0,TAU);g.fill()}
   funDraw(g,t,r);
   // 빛
   g.globalAlpha=car?.35:r==='st'?.6:.7;g.fillStyle=r==='sea'?'rgba(20,70,130,.12)':r==='obs'?'rgba(24,18,70,.2)':r==='sub'||L.sub?'rgba(16,20,60,.22)':SCENES[L.k].amb;g.fillRect(0,0,RW,RH);g.globalAlpha=1;
   if(car){for(const [x,y] of lampsOf(r))glow(g,x,y,56,'#ffc873',.42+Math.sin(t/900+x)*.03)}
-  for(const o of OB){if(o.t==='lamp')glow(g,o.x+7,o.y+5,60,'#ffc873',.5);if(o.t==='stove')glow(g,o.x+16,o.y+34,36,'#ff9a4a',.4+Math.sin(t/160)*.06);if(o.t==='spark')glow(g,o.x+6,o.y+7,o.c?18:12,o.c||'#fff2b8',.4);if(o.t==='event'&&o.e===1)glow(g,o.x+22,o.y+20,34,'#ffb45c',.05+o.prog()*.13);if(o.t==='event'&&o.e===3&&o.prog()>0)glow(g,o.x+22,o.y+30,30,'#e2f08c',o.prog()*.5);if(o.t==='campfire')glow(g,o.x+14,o.y+6,L.k?56:30,'#ff9a4a',(L.k?.5:.22)+Math.sin(t/160)*.05);if(o.t==='house'&&r==='st'&&L.k%2)for(const q of [17,o.w-17])glow(g,o.x+q,o.y+o.h-22,24,'#ffc873',.4)}
+  for(const o of OB){if(o.t==='lamp')glow(g,o.x+7,o.y+5,60,'#ffc873',.5);if(o.t==='stove')glow(g,o.x+16,o.y+34,36,'#ff9a4a',.4+Math.sin(t/160)*.06);if(o.t==='spark')glow(g,o.x+6,o.y+7,o.c?18:12,o.c||'#fff2b8',.4);if(o.t==='event'&&o.e===1)glow(g,o.x+22,o.y+20,34,'#ffb45c',.1+o.prog()*.42);if(o.t==='event'&&o.e===3&&o.prog()>0)glow(g,o.x+22,o.y+30,30,'#e2f08c',o.prog()*.5);if(o.t==='campfire')glow(g,o.x+14,o.y+6,L.k?56:30,'#ff9a4a',(L.k?.5:.22)+Math.sin(t/160)*.05);if(o.t==='house'&&r==='st'&&L.k%2)for(const q of [17,o.w-17])glow(g,o.x+q,o.y+o.h-22,24,'#ffc873',.4)}
   const jarL=(h,p)=>{if(LAMPS[h?.k]&&p)lampGlow(g,p,h.k,t);if(h?.k==='jar'&&p)glow(g,p.x+p_f(p)*13,p.y-12,46+Math.sin(t/300)*3,'#e2f08c',.34)};jarL(P.hold,P);eachF(()=>jarL(fHold,Fpos));
   festSky(g,r);
   if((r==='sub'&&S.train&&Date.now()-S.train>4200)||r==='st')glow(g,86,90,46,'#ffc873',.45);
