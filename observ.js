@@ -103,7 +103,7 @@ function oxGoOut(){go('st',OBX+62,648);bell(hz(5),0,.06,.4);log('천문대 밖�
 ACT.obsv=o=>[['안으로 들어간다',oxGoIn],['살펴본다',()=>say(o.n,`${o.d} ${OBT[(line().v+Math.floor(Date.now()/6e4))%OBT.length]}`)]];
 ACT.oxdoor=o=>[['밖으로 나간다',oxGoOut],['살펴본다',tell(o.n,o.d)]];
 ACT.oxtel=o=>[['망원경을 들여다본다',()=>open_('oxs')],['살펴본다',()=>say(o.n,`${o.d} 지금까지 ${OXO.length}가지 중에 ${oxGot().length}가지를 찾았다.`)]];
-ACT.oxbook=o=>[['관측 일지를 펼친다',()=>{oxOpenList=1;open_('oxs')}],['살펴본다',tell(o.n,o.d)]];
+ACT.oxbook=o=>[['관측 일지를 펼친다',()=>open_('oxb')],['살펴본다',tell(o.n,o.d)]];
 ACT.oxorr=o=>[['휘리릭 돌린다',()=>{oxs.sp=oxNow(oxs.sp);oxDo(1);feel(0,3);pushPresence(1)}],['살펴본다',tell(o.n,o.d)]];
 ACT.oxproj=o=>[['천장의 별빛을 바꾼다',()=>{oxTheme((oxs.th+1)%4,oxNow(oxs.tt));feel(0,3);toast(OXT[oxs.th][0]);pushPresence(1)}],['살펴본다',()=>say(o.n,`${o.d} 지금은 ${OXT[oxs.th][0]}이다.`)]];
 ACT.oxrkt=o=>[['태엽을 감는다',()=>{if(oxRkU()<1)return toast('로켓이 아직 날고 있어요');oxs.rk=oxNow(oxs.rk);oxDo(2);feel(0,3);pushPresence(1)}],['살펴본다',tell(o.n,o.d)]];
@@ -112,12 +112,12 @@ function oxTheme(i,at){oxs.po=oxs.th;oxs.pt=performance.now();oxs.th=i;oxs.tt=at
 PUBS.push(()=>({ox:oxIn()?[oxs.th,oxs.tt,oxs.sp,oxs.rk,oxs.b]:null,oxv:panel?.t==='oxs'&&ob_?[Math.round(ob_.x),Math.round(ob_.y)]:null}));
 FRS.push((p,first)=>{const q=p.ox;if(!Array.isArray(q)||F.room!=='obs')return;const v=!first&&oxIn(),T=i=>num(q[i],0,9e15);if(T(1)>oxs.tt){const i=num(q[0],0,3)|0;if(v&&i!==oxs.th)oxTheme(i,T(1));else{oxs.th=i;oxs.tt=T(1)}}if(T(2)>oxs.sp){oxs.sp=T(2);if(v)oxDo(1)}if(T(3)>oxs.rk){oxs.rk=T(3);if(v)oxDo(2)}
   const b=q[4];if(Array.isArray(b)&&num(b[0],0,9e15)>oxs.b[0]){oxs.b=[num(b[0],0,9e15),num(b[1],0,OXW,300),num(b[2],0,OXH,262),num(b[3],-260,260,0),num(b[4],-260,260,0)];oxPut(oxs.b,v);if(v)bell(hz(SCALE[R(8)]+12),0,.05,.25)}});
-STEPS.push(()=>{if(oxIn()&&line().k!==3){if(panel?.t==='oxs')close_();oxGoOut()}});
+STEPS.push(()=>{if(oxIn()&&line().k!==3){if(['oxs','oxb'].includes(panel?.t))close_();oxGoOut()}});
 /* 안에 있다가 새로고침하면 문 앞에서 다시 시작한다 */
 {const base=begin;begin=function(){if(G.room==='obs'){G.room='st';G.x=P.x=OBX+62;G.y=P.y=648}base()}}
 
 /* ===== 큰 망원경: 넓은 밤하늘을 끌어서 둘러본다. 가운데에 잠깐 두면 무엇인지 알아보고 관측 일지에 적는다 ===== */
-const OXSW=960,OXSH=420;let ob_=null,oxOpenList=0,oxTile=null;const oxK=new Set(),oxGot=()=>Array.isArray(G.obs)?OXO.filter(o=>G.obs.includes(o.k)):[];
+const OXSW=960,OXSH=420;let ob_=null,oxTile=null;const oxK=new Set(),oxGot=()=>Array.isArray(G.obs)?OXO.filter(o=>G.obs.includes(o.k)):[];
 const oxBall=(g,x,y,r,f)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(i*i+j*j<=r*r+r*.5)px(g,x+i,y+j,1,1,f(i,j,(i+j)/(r*1.6)))};
 const oxFuzz=(g,n,s,fn)=>{const r=rng(s);for(let i=0;i<n;i++){const [x,y,c,a,w]=fn(r);g.globalAlpha=a;px(g,x,y,w||2,w||2,c)}g.globalAlpha=1};
 const OXO=[
@@ -148,13 +148,18 @@ function oxLines(g,o,x,y,z,on_,t){const A=o.s.map(q=>[x+(q[0]-.5)*o.w*z,y+(q[1]-
 function oxTileOf(){return oxTile||=(()=>{const c=mkc(OXSW,OXSH),g=c.getContext('2d'),r=rng(99);for(let y=0;y<OXSH;y++)px(g,0,y,OXSW,1,mix('#0a0f30','#1c1c50',y/OXSH));
   for(let n=0;n<5200;n++){const x=r()*OXSW,y=210+Math.sin(x/OXSW*TAU)*110+(r()+r()+r()-1.5)*76;g.globalAlpha=.07+r()*.08;px(g,x,y,3+r()*5,2+r()*3,['#8f9cf0','#c8a8f0','#6a80d8','#f0c8d8'][r()*4|0])}g.globalAlpha=1;
   for(let n=0;n<1500;n++)px(g,r()*OXSW,r()*OXSH,1,1,['#ffffff','#a8bcff','#ffe9b8','#6f7cb8','#6f7cb8'][r()*5|0]);return c})()}
-PT.oxs='큰 망원경';
-XUI.oxs=()=>{oxK.clear();const q=ob_;ob_={x:q?.x??200+R(400),y:q?.y??180,z:1,f:null,ft:0,seen:null,vx:0,vy:0,run:0,list:oxOpenList,idle:0,duo:0};oxOpenList=0;$('pT').textContent=PT.oxs;oxUI()};
+PT.oxs='큰 망원경';PT.oxb='관측 일지';
+/* 찾은 것과 아직 못 찾은 것을 늘어놓은 표 */
+function oxCards(fn){const G_=oxGot(),r=el('div','oxl');for(const q of OXO){const got=G_.includes(q),b=el('button'),i=el('canvas');b.type='button';i.width=46;i.height=34;if(got){const g=i.getContext('2d');g.imageSmoothingEnabled=false;if(q.s)oxLines(g,{...q,w:38,h:27},23,17,1,1,0);else{const s=Math.min(1,44/q.w,33/q.h);g.drawImage(oxArt(q),23-q.w*s/2,17-q.h*s/2,q.w*s,q.h*s)}}b.append(i,el('span','',got?q.n:'???'));b.disabled=!got;b.onclick=()=>fn(q,b);r.append(b)}return r}
+/* 책장의 관측 일지: 읽기만 한다. 하늘을 보고 새로 찾는 것은 망원경으로만 한다 */
+XUI.oxb=()=>{const w=el('div','sg oxs'),h=el('div','sgh'),f=el('div','sgf'),n=oxGot().length;$('pT').textContent=PT.oxb;h.append(el('b','',`찾은 것 ${n}/${OXO.length}`),el('span','','망원경으로 찾으면 적힌다'));f.append(el('p','',n?'찾은 것을 누르면 적어 둔 글을 읽는다.':'아직 비어 있다. 큰 망원경으로 하늘을 둘러보자.'));
+  f.classList.add('oxr');w.append(h,f,oxCards((q,b)=>{for(const e of w.querySelectorAll('.oxl [aria-pressed]'))e.removeAttribute('aria-pressed');b.setAttribute('aria-pressed','true');f.replaceChildren(el('p','sgr',q.n),el('p','',q.d));f.scrollIntoView({block:'nearest'})}));$('pB').replaceChildren(w)};
+XUI.oxs=()=>{oxK.clear();const q=ob_;ob_={x:q?.x??200+R(400),y:q?.y??180,z:1,f:null,ft:0,seen:null,vx:0,vy:0,run:0,list:0,idle:0,duo:0};$('pT').textContent=PT.oxs;oxUI()};
 function oxUI(){const B=$('pB'),o=ob_,w=el('div','sg oxs'),h=el('div','sgh'),c=el('canvas'),v=el('div','sgv'),f=el('div','sgf'),bar=el('div','row center');c.width=SPW*3;c.height=SPH*3;c.tabIndex=0;c.setAttribute('role','img');c.setAttribute('aria-label','망원경으로 본 밤하늘');o.cv=c;o.f_=f;o.h=h;o.hx=o.fx='';
   let d=null;c.onpointerdown=e=>{e.preventDefault();c.focus({preventScroll:true});try{c.setPointerCapture(e.pointerId)}catch{}d=[e.clientX,e.clientY];o.go=null;o.vx=o.vy=0};c.onpointermove=e=>{if(!d)return;const b=c.getBoundingClientRect(),k=SPW/b.width/o.z,x=(d[0]-e.clientX)*k,y=(d[1]-e.clientY)*k;o.x+=x;o.y+=y;o.vx=x*30;o.vy=y*30;o.idle=0;d=[e.clientX,e.clientY]};c.onpointerup=c.onpointercancel=()=>{d=null};
   c.onwheel=e=>{e.preventDefault();oxZoom(e.deltaY<0?2:1)};c.onkeydown=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=KEYM[e.code],ok=e.code==='KeyE'||e.code==='Space';if(!k&&!ok)return;e.preventDefault();e.stopPropagation();if(k){oxK.add(k);o.go=null}else if(!e.repeat)oxZoom(3-o.z)};
   const z=btn(o.z>1?'넓게 보기':'크게 보기',()=>{oxZoom(3-o.z);c.focus({preventScroll:true})});z.id='oxZ';const l=btn(o.list?'하늘 보기':`관측 일지 ${oxGot().length}/${OXO.length}`,()=>{o.list=o.list?0:1;oxUI();if(!o.list)o.cv.focus({preventScroll:true})});l.id='oxL';bar.append(z,l);
-  if(o.list){const G_=oxGot(),r=el('div','oxl');z.hidden=true;for(const q of OXO){const got=G_.includes(q),b=el('button'),i=el('canvas');b.type='button';i.width=46;i.height=34;if(got){const g=i.getContext('2d');g.imageSmoothingEnabled=false;if(q.s)oxLines(g,{...q,w:38,h:27},23,17,1,1,0);else{const s=Math.min(1,44/q.w,33/q.h);g.drawImage(oxArt(q),23-q.w*s/2,17-q.h*s/2,q.w*s,q.h*s)}}b.append(i,el('span','',got?q.n:'???'));b.disabled=!got;b.onclick=()=>{o.list=0;o.go=q;o.z=1;oxUI();o.cv.focus({preventScroll:true})};r.append(b)}w.append(h,el('p','sub','찾은 것을 누르면 망원경이 그쪽으로 돌아간다.'),r,bar)}
+  if(o.list){z.hidden=true;const r=oxCards(q=>{o.list=0;o.go=q;o.z=1;oxUI();o.cv.focus({preventScroll:true})});w.append(h,el('p','sub','찾은 것을 누르면 망원경이 그쪽으로 돌아간다.'),r,bar)}
   else{v.append(c);w.append(h,v,bar,f)}
   B.replaceChildren(w);oxHud();if(!o.list)setTimeout(()=>c.isConnected&&c.focus({preventScroll:true}),0);if(!o.run){o.run=1;o.t0=0;requestAnimationFrame(oxLoop)}}
 function oxZoom(z){if(ob_.z===z)return;ob_.z=z;bell(hz(z>1?14:9),0,.05,.3);const b=$('oxZ');if(b)b.textContent=z>1?'넓게 보기':'크게 보기'}

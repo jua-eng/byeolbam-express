@@ -368,7 +368,7 @@ button.sure{background:#8a3348;border-color:#ff9aa8;color:#fff}
 .sg canvas{-webkit-tap-highlight-color:transparent}
 
 /* 관측 일지 */
-.oxs canvas{cursor:grab}.oxl{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.oxl button{display:grid;justify-items:center;gap:4px;padding:8px 4px;font-size:12px;line-height:1.3;word-break:keep-all}.oxl button canvas{width:69px;aspect-ratio:46/34;cursor:inherit;background:#0d1440;border-radius:6px}.oxl button:disabled{opacity:.5}
+.oxs canvas{cursor:grab}.oxl{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.oxl button{display:grid;justify-items:center;gap:4px;padding:8px 4px;font-size:12px;line-height:1.3;word-break:keep-all}.oxl button canvas{width:69px;aspect-ratio:46/34;cursor:inherit;background:#0d1440;border-radius:6px}.oxl button:disabled{opacity:.5}.oxr{scroll-margin:60px 0;position:sticky;top:0;z-index:1;background:var(--panel,#141b3d);padding:8px 0}
 
 /* 채팅 가리기: 눈에 잘 안 띄게 대화창 열기 옆에 둔다 */
 #chatHide{position:absolute;bottom:10px;z-index:5;background:none;border:0;padding:6px 4px;font-size:13px;text-shadow:0 1px 3px #000,0 0 4px #000}#chatHide[hidden]{display:none}
