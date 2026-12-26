@@ -27,5 +27,5 @@ function ringPut(){const Z=ringZ();if(!Z)return;const B=mcv.getBoundingClientRec
 {const tick=()=>{requestAnimationFrame(tick);if(!ring)return;if(!on||!ringZ()||panel||P.walk||P.fish||!playable())return ringOff();ringPut()};requestAnimationFrame(tick)}
 addEventListener('keydown',e=>{if(ring&&e.key==='Escape'){e.stopImmediatePropagation();ringOff()}},true);
 /* 사람이나 주울 물건이 겹쳐 있으면 그쪽이 먼저다 */
-const zoFirst=o=>!o||!(o.act==='friend'||o.gh||NPCT[o.t]||['pick','sfish','event'].includes(o.act));
+const zoFirst=o=>!o||!(o.act==='friend'||o.gh||NPCT[o.t]||o.bk||['pick','sfish','event'].includes(o.act));
 zoClick=function(x,y){const was=ring?.pid;ringOff();const Z=zoAt(x,y);if(!Z)return false;if(was===Z.o.pid)return true;const r=zoRect(Z);if(Z.o.pid!==G.pid&&Math.hypot(r.x+r.w/2-P.x,r.y+r.h-P.y)>78){toast(`${Z.o.n}에게 조금 더 가까이 가야 해요`);return true}return ringOpen(Z.o.pid)};
