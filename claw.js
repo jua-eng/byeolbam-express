@@ -22,7 +22,7 @@ dol_wha:{k:'#2a4878',b:'#6cb0ec',l:'#a8d8ff',d:'#4a88c8',w:'#f4fbff',e:'#ffffff'
 dol_gho:{k:'#6a5a96',b:'#f4f0ff',l:'#ffffff',d:'#d0c4ee',w:'#ffffff',e:'#ffffff',p:'#ffb4d0',n:'#6a5a96'},
 dol_sta:{k:'#8a5a1c',b:'#ffd23f',l:'#fff3a8',d:'#f0a030',w:'#fff',e:'#ffffff',p:'#ff9a7a',n:'#8a5a1c'}};
 
-const CLK=[['dol_dog','dol_rab','dol_cat','dol_chk'],['dol_pen','dol_wha','dol_gho','dol_sta']],CLP=5,CLH0=4,CLS0=9.5;
+const CLK=[['dol_dog','dol_rab','dol_cat','dol_chk'],['dol_pen','dol_wha','dol_gho','dol_sta']],CLP=15,CLH0=4,CLS0=9.5;
 Object.assign(DOLL,{dol_dog:['강아지 인형','빨간 목도리를 두른 폭신한 강아지.'],dol_rab:['토끼 인형','귀가 축 늘어진 하얀 토끼.'],dol_cat:['고양이 인형','방울을 단 새침한 회색 고양이.'],dol_chk:['병아리 인형','삐약 소리가 날 것 같은 노란 병아리.'],
   dol_pen:['펭귄 인형','빨간 목도리가 잘 어울리는 펭귄.'],dol_wha:['고래 인형','물을 뿜는 아기 고래.'],dol_gho:['꼬마 유령 인형','하나도 안 무서운 꼬마 유령.'],dol_sta:['별 인형','밤하늘에서 떨어진 것 같은 별.']});
 /* 품에 안았을 때의 작은 그림 12x12. 이 크기라야 얼굴을 가리지 않는다 */
