@@ -393,3 +393,8 @@ html{-webkit-tap-highlight-color:transparent}#map{-webkit-user-select:none;user-
 /* 인형뽑기 */
 .clg canvas{aspect-ratio:180/105}.clp{gap:6px;user-select:none}.clp button{min-width:46px;min-height:44px;touch-action:none}.clr{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.clr span{position:relative;width:34px;height:34px;padding:3px;border-radius:8px;background:var(--raise)}.clr svg{width:28px;height:28px;display:block}.clr .no svg{filter:brightness(0) invert(1);opacity:.2}.clr small{position:absolute;right:2px;bottom:-1px;font-size:11px;color:var(--gold)}
 .bdflip{background:#b8324e;border-color:#ef6a7c;color:#fff}.bdflip:hover{background:#d8425c}
+/* 미니게임 정지 */
+.pzb{font-size:13px;padding:7px 14px}.sgv #rhC{margin:8px auto}
+.pzo{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;text-align:center;background:#0f1836d9;border-radius:10px;color:#f6efdf}.pzo b{font-size:18px;color:var(--gold)}.pzo p{margin:0;font-size:13px;word-break:keep-all}.pzo .pzn{font:400 52px/1 var(--pixel)}
+.sgv .pzo .go{position:static;transform:none;box-shadow:none;min-width:0}
+#pB:has(#pzo) .pzb{visibility:hidden}#rhC{touch-action:none}.sgv:has(#rhC)+.sgf{min-height:0;margin-bottom:8px}
