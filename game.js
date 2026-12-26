@@ -410,7 +410,7 @@ async function tutIntro(){
   await sayW('나','막차를 놓쳤나 보다. 그런데 여기, 지하철역에 가스등이 있었던가?');
   add('ticket',G.items.ticket?0:1);G.items.ticket=1;log('손에 반쪽짜리 표가 쥐여 있다.');ding();
   await sayW('나','손에 표가 쥐여 있다. ‘별밤 특급 열차’. 반으로 찢겨서 오른쪽이 없다.');
-  if(G.tut===1)G.tut=2;S.busy=false;save();renderUI();toast('WASD나 바닥 클릭으로 걸어서 차장에게 가 보세요');
+  if(G.tut===1)G.tut=2;S.busy=false;save();renderUI();
 }
 function conductor(){
   if(G.tut===2){const f=someF(()=>F.room==='sub'&&live().tut>=1),aboard=someF(()=>F.room!=='sub');
@@ -421,7 +421,7 @@ function conductor(){
 async function matched(){
   if(G.tut!==2)return;G.tut=3;S.busy=true;myTicket=true;save();closeTalk();S.train=Date.now();chime();log('멀리서 기적 소리가 들린다.');
   await wait(4600);$('led').hidden=false;ding();await wait(3300);$('led').hidden=true;S.busy=false;
-  log('남색 특급 열차가 섰다. 금빛 손잡이가 달린 문이 열렸다.');toast('왼쪽 승강구로 열차에 올라 보세요');renderUI()}
+  log('남색 특급 열차가 섰다. 금빛 손잡이가 달린 문이 열렸다.');renderUI()}
 async function boardTrain(){
   G.tut=0;delete G.items.ticket;myTicket=false;go('cabin',500,140);save();await wait(500);
   await sayW('차장','“여기가 손님들의 침대칸입니다. 왼쪽 문은 온천칸과 도박칸, 오른쪽 문은 전망칸. 그 너머가 식당칸과 온실칸입니다.”');

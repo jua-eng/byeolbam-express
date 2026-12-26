@@ -389,3 +389,4 @@ html{-webkit-tap-highlight-color:transparent}#map{-webkit-user-select:none;user-
 
 /* 야광봉 색 */
 .lcw{margin-bottom:12px}.zog.lcw{grid-template-columns:minmax(0,1fr)}.lcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px;margin:8px 0}.lcg button{display:grid;justify-items:center;gap:3px;padding:7px 2px;font-size:12px;min-width:0}.lcg i{width:22px;height:22px;border-radius:50%;border:2px solid #fff8}.lcg small{font-size:11px;color:var(--dim)}
+#tutPin{animation:none!important;border:2px solid var(--gold)}
