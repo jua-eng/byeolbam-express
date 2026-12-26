@@ -101,8 +101,51 @@ const GDR={
   lounge:[{o:'sofa',n:1,t:'“전망칸입니다. 소파에 앉으면 창밖 풍경 이야기가 들리고, 풍경 엽서도 모입니다.”'},{o:'piano',t:'“피아노는 직접 칠 수 있습니다. 친구와 나란히 이중주도 되지요.”'},{o:'gram',t:'“축음기에서는 듣고 싶은 곡을 고릅니다.”'},{o:'star',t:'“망원경으로는 별을 이어 별자리를 찾습니다.”'},{o:'card',t:'“카드 탁자에서는 친구와 인디언 포커를 합니다.”'},{o:'easel',t:'“아래쪽 캔버스에는 그림을 그려서 걸어 둘 수 있습니다.”'}],
   dining:[{o:'chair',n:2,t:'“식당칸입니다. 의자에 앉으면 음식을 주문할 수 있고, 웨이터가 자리로 가져다줍니다.”'},{o:'cook',t:'“화덕에서는 가방 속 재료로 직접 요리합니다. 무엇을 섞느냐에 따라 요리가 달라집니다.”'},{o:'catshop',t:'“고양이 매점에서는 재료와 함께 머리 장식도 몇 가지 팝니다. 쓰다듬어 주면 좋아합니다.”'},{o:'samovar',t:'“사모바르의 차와 카트의 케이크는 서비스입니다. 지나가다 하나씩 드세요.”'}],
   green:[{o:'planter',n:3,t:'“온실칸입니다. 마을 가게에서 산 씨앗을 화분에 심으면 몇 분 만에 자랍니다. 거둔 것은 요리에 쓰거나 팝니다.”'},{o:'hive',t:'“벌통에는 꿀벌들이 삽니다. 꿀을 조금 나눠 받을 수 있습니다.”'},{o:'seat',n:1,t:'“벤치와 덩굴 그네는 둘이 함께 앉을 수 있습니다. 쉬어 가기 좋지요.”'}],
-  cab:[{o:'cabctl',t:'“제 일터, 기관실입니다. 달리는 동안에는 이 자리에서 레버를 잡고 앞만 봅니다. 기적은 손님이 울리셔도 됩니다.”'},{o:['cabsofa','cabtea'],t:'“역에 서 있을 때는 소파로 내려와 차를 마십니다. 옆자리에 앉으셔도 되고, 말을 거셔도 좋습니다.”'},{scene:1,t:'“이 안내를 다시 듣고 싶으시면 언제든 저에게 말씀하세요. 타이틀 화면의 ‘튜토리얼 다시 보기’로도 볼 수 있습니다.”'}],
-  st:[{o:'vshop',t:()=>`“${VIL[line().k].n}입니다! 마을마다 파는 씨앗과 간식이 다릅니다. 마시면 걸음이 빨라지는 에너지 음료도 있지요.”`},{o:'tailor',t:'“의상실에서는 이 마을에만 있는 옷을 팝니다.”'},{o:'folk',close:1,t:'“마을 주민에게 말을 걸면 낚싯대와 잠자리채를 팝니다. 씨앗 가게와 식당칸 고양이 매점에도 있습니다. 낚싯대를 들고 물가로 가면 낚시할 수 있습니다.”'},{o:'adopt',t:'“동물 분양소에서는 함께 여행할 동물을 데려올 수 있습니다. 나머지는 천천히 걸으면서 찾아보세요. 다 보시면 승강구로 돌아오시고요.”'}]};
+  cab:[{o:'cabctl',t:'“제 일터, 기관실입니다. 달리는 동안에는 이 자리에서 레버를 잡고 앞만 봅니다. 기적은 손님이 울리셔도 됩니다.”'},{o:['cabsofa','cabtea'],t:'“역에 서 있을 때는 소파로 내려와 차를 마십니다. 옆자리에 앉으셔도 되고, 말을 거셔도 좋습니다.”'},{scene:1,t:'“이 안내를 다시 듣고 싶으시면 언제든 저에게 말씀하세요. 타이틀 화면의 ‘튜토리얼 다시 보기’로도 볼 수 있습니다.”'}]};
+/* 마을 설명: 처음 내린 마을에서는 어느 마을에나 있는 것까지, 다음 마을부터는 그 마을에만 있는 것만 들려준다. 줍거나 다 만들어서 지금 없는 물건은 건너뛴다 */
+const gdSp=()=>ITEMS[SPEC[line().k]][0],gdHas=o=>objs().some(q=>[].concat(o).some(k=>q.t===k||q.act===k||q.n===k));
+const GDVI=[
+  {o:'vshop',t:()=>{const V=VIL[line().k];return`“${V.n}입니다! ${V.shop[0]}에서는 이 마을에만 있는 씨앗과 ${josa(ITEMS[V.snack][0],'을','를')} 팝니다. 씨앗은 온실칸 화분에 심으시면 됩니다.”`}},
+  {o:'tailor',all:1,t:'“의상실에서는 이 마을에만 있는 옷과 모자를 팝니다. 마을마다 옷이 다르니 꼭 한 번씩 들러 보세요.”'},
+  {o:'spec',t:()=>`“이 마을의 특산품은 ${gdSp()}입니다. 여기서 ‘${SPG[line().k].n}’ 놀이를 하면 얻을 수 있고, 잘할수록 많이 드립니다. 세 판이 지나면 다음에 들르실 때까지는 한 판에 하나씩만 나옵니다.”`},
+  {o:'pick',close:1,all:1,t:()=>`“바닥에서 반짝이는 것은 주우실 수 있습니다. 들르실 때마다 ${josa(gdSp(),'이','가')} 세 개씩 떨어져 있으니 잊지 말고 챙기세요.”`},
+  {o:'folk',close:1,all:1,t:'“마을 주민의 부탁을 들어주시면 은화와 특산품을 받습니다. 모은 특산품은 주민에게 가져가면 다른 데서는 못 구하는 옷으로 바꿔 줍니다.”'},
+  {o:'folk',close:1,all:1,t:'“낚싯대와 잠자리채도 주민이 팝니다. 낚싯대를 들고 물가에 서면 낚시를 하고, 잠자리채로는 곤충을 잡습니다. 마을마다 잡히는 것이 다릅니다.”'}],
+GDVE=[{o:'adopt',all:1,t:'“여기는 동물 분양소입니다. 함께 여행할 동물을 데려올 수 있고, 마을마다 만날 수 있는 동물이 다릅니다.”'},
+  {o:'stsign',all:1,t:'“마을 설명을 다시 듣고 싶으시면 이 역 간판을 눌러 주세요. 다른 마을에도 저마다 놀이기구가 있으니 하나씩 들러 보시지요.”'},
+  {o:'reboard',t:'“마을에 계시는 시간은 정해져 있지 않습니다. 실컷 놀다가 이 승강구로 돌아오세요. 즐거운 시간 되십시오!”'}],
+GDV=[
+  [{o:'slw',t:'“눈꽃 튜브 썰매입니다. 여섯 분까지 함께 탑니다. 화면에 뜨는 화살표대로 방향을 잡으면 점점 빨라지고, 점프대에서 높이 날아오릅니다. 내리실 때는 조금 어지럽습니다.”'},
+   {o:'arc',t:'“컬링장에서는 돌을 밀어 과녁 한가운데에 세우고 은화를 받습니다. 혼자서도, 친구와 겨루어도 좋습니다.”'},
+   {o:'igf',t:'“이글루 안에는 화로와 방석이 있어 몸을 녹이기 좋습니다. 코코아도 한 분에 한 잔씩 드립니다.”'},
+   {o:'snowpile',close:1,t:'“눈덩이 더미에서 눈을 뭉치면 던질 수 있습니다. 맞은 사람은 잠깐 꽁꽁 얼어 버리지요. 살살 부탁드립니다.”'},
+   {o:'event',close:1,t:'“눈덩이를 여러 번 굴리면 눈사람이 됩니다. 친구와 함께 굴리면 금방 만듭니다.”'}],
+  [{o:'nol',close:1,t:'“널뛰기입니다. 양쪽 끝에 한 분씩 올라서서, 판에 닿는 순간 E를 누르면 상대가 더 높이 뜹니다.”'},
+   {o:'fwbox',t:'“폭죽 상자입니다. 여기서 쏘는 폭죽은 공짜입니다. 둘이 동시에 쏘면 특별한 불꽃이 터지고, 사서 들고 가실 수도 있습니다.”'},
+   {o:'arc',t:'“축제 사격장에서는 코르크 총으로 움직이는 과녁을 맞히고 은화를 받습니다. 금빛 과녁이 점수가 높습니다.”'},
+   {o:'event',close:1,t:'“풍등에 온기를 여러 번 불어넣으면 하늘로 띄울 수 있습니다. 밤하늘로 올라가는 모습이 참 곱습니다.”'}],
+  [{o:'whs',t:'“이 안내판에서 고래 분수를 탑니다. 버튼을 꾹 눌러 숨을 참았다가 알맞은 때에 놓으면 물기둥이 점점 높이 솟습니다. 여섯 분까지 탑니다.”'},
+   {o:'dive',t:'“다리 끝 사다리에서는 바닷속으로 잠수할 수 있습니다. 맨몸으로는 45초쯤 버티고, 숨이 다하면 한동안 쉬셔야 합니다.”'},
+   {o:'divehut',t:'“잠수복이나 헬멧이 있으면 물속에 마음껏 머무릅니다. 이 잠수 가게에서 팝니다.”'},
+   {o:'arc',t:'“꽃게 콩콩에서는 고개를 내민 꽃게를 고무망치로 두드리고 은화를 받습니다. 자고 있는 조개는 건드리지 마세요.”'},
+   {o:'pit',n:4,t:'“모래구멍입니다. 친구를 업고 와서 던져 넣을 수 있습니다. 빠진 분은 E를 연타하면 나옵니다.”'},
+   {o:'event',close:1,t:'“모래를 여러 번 쌓으면 모래성이 됩니다. 다 지은 성은 신나게 부수셔도 됩니다.”'}],
+  [{o:'fwb',t:'“별빛 관람차입니다. 가운데 별이 내 칸과 같은 색으로 빛날 때 밀면 전구가 켜지며 빨라집니다. 여섯 분까지 탑니다.”'},
+   {o:'obsv',t:'“별빛 천문대는 안으로 들어가실 수 있습니다. 큰 망원경으로 하늘을 둘러보고, 별을 찾아 관측 일지에 적습니다.”'},
+   {o:'tramp',n:3,t:'“통통 버섯에 올라서면 높이 튀어 오릅니다. 공중에서 E를 누르면 재주를 넘습니다.”'},
+   {o:'singm',n:8,t:'“노래하는 버섯은 밟을 때마다 소리가 납니다. 여덟 개가 한 음계라 노래도 연주할 수 있습니다.”'},
+   {o:'fgrove',t:'“깜깜한 숲 어귀에서는 별빛을 채집합니다. 작은 불빛이 보이면 살며시 모아 보세요.”'},
+   {o:'arc',t:'“별 달리기에서는 꼬마 별이 되어 장애물을 뛰어넘고 은화를 받습니다. 부딪히지 않고 달리면 점수가 몇 배로 오릅니다.”'},
+   {o:'starmat',t:'“별 보는 담요에는 둘이 나란히 앉을 수 있습니다. 해먹과 흔들의자도 쉬어 가기 좋습니다.”'}],
+  [{o:'mgr',t:'“꽃바람 빙글이입니다. 여섯 분까지 타고, E를 연타하는 만큼 빨리 돕니다. 너무 빨리 돌면 내려서 비틀거리실 겁니다.”'},
+   {o:'vk',t:'“꽃잎 바이킹은 양쪽 끝까지 올라간 순간에 구르면 점점 높이 흔들립니다. 여럿이 동시에 구르면 하트가 터집니다.”'},
+   {o:'arc',t:'“꿀벌 비행장에서는 꿀벌이 되어 꽃에서 꿀을 모으고 은화를 받습니다. 나뭇가지에 부딪히지 않게 조심하세요.”'},
+   {o:'phsign',n:2,t:'“포토존에서는 구멍에 얼굴을 쏙 넣고 사진을 찍습니다. 둘이 함께 서면 더 귀엽습니다.”'},
+   {o:'kites',t:'“연 가게에서 연을 사서 들고 걸으면 바람을 타고 떠오릅니다. F를 누르면 재주를 넘고, 다른 마을에서도 날릴 수 있습니다.”'},
+   {o:'cotm',t:'“솜사탕 기계에서는 막대를 빙글빙글 돌려 솜사탕을 직접 만듭니다. 은화 3닢입니다.”'},
+   {o:'pit',close:1,t:'“꽃잎더미 속에는 몸을 숨길 수 있습니다. 숨으면 친구 화면에 이름도 뜨지 않으니 숨바꼭질을 해 보세요.”'}]];
+const gdVil=full=>[...GDVI,...GDV[line().k],...GDVE].filter(s=>(full||!s.all)&&gdHas(s.o)).map(s=>matchMedia('(pointer:coarse)').matches&&typeof s.t==='string'?{...s,t:s.t.replace(/E를 /g,'조사 버튼을 ').replace('F를 누르면 재주를 넘고, ','')}:s);
+const gdK=r=>r==='st'?'st'+line().k:r,GDALL=()=>[...ORDER,...GDV.map((_,i)=>'st'+i)];
 /* 시범들 */
 function gdEgg(){const f=P.x>300?-1:1;gdMan||gdStand(P.x+60,P.y);Object.assign(gdMan,{egg:1});gdWalk(P.x+f*24,P.y+1,900,()=>{gdMan.f=-f;gdLater(()=>{gdMan.egg=0;eggFx(P.x,P.y-44);clack(.4);emote('ouch')},450)})}
 /* 던지는 자리와 떨어지는 자리. 손님이 선 쪽의 탕 가장자리로 걸어가고, 뛰지 않고 늘 같은 걸음이다 */
@@ -116,20 +159,22 @@ function gdThrowEnd(){if(gdMan?.carry){gdMan.carry=0;P.x=GDTH[gdSide][0];P.y=228
 function gdSoak(){if(!P.sit?.bath)bathIn(GDTH[gdSide][2],GDTH[gdSide][3]);renderUI()}
 
 /* ---------- 시작과 이어 가기 ---------- */
-const gdSeen=r=>{if(!G.gd)G.gd={on:0,v:{}};G.gd.v[r]=1;if([...ORDER,'st'].every(k=>G.gd.v[k]))G.gd.on=0;save()};
+const gdSeen=r=>{if(!G.gd)G.gd={on:0,v:{}};G.gd.v[gdK(r)]=1;if(r==='st')G.gd.v.st=1;if(GDALL().every(k=>G.gd.v[k]))G.gd.on=0;save()};
 let gdHi=null,gdAt=-1; // 말풍선 {t, to, r}
-function gdRoom(r){gdSeen(r);gdHi=null;if(P.sit)standUp();gdRun(GDR[r].map(s=>({...s})),()=>{log(`차장이 ${rname(r)} 이야기를 들려주었다.`);if(gdMan)gdMan.f=P.x<gdMan.x?-1:1},rname(r))}
+function gdRoom(r,full){const L=r==='st'?gdVil(full||!G.gd?.v.st):GDR[r];gdSeen(r);gdHi=null;if(P.sit)standUp();gdRun(L.map(s=>({...s})),()=>{log(`차장이 ${rname(r)} 이야기를 들려주었다.`);if(gdMan)gdMan.f=P.x<gdMan.x?-1:1},r==='st'?VIL[line().k].n:rname(r))}
 /* 아직 설명을 듣지 않은 칸에 들어가면 문 옆에 선다. 처음 한 번만 말을 건넨다 */
 function gdWait(r){const w=roomW(r),left=P.x<w/2;if(r!=='cab'){const x=r==='st'?120:r==='cabin'?506:left?82:w-82,y=r==='st'?164:clamp(AIS[r]||150,132,170);gdStand(x,y,P.x<x?-1:1);gdMan.wait=1;if(Math.abs(P.x-x)<30&&Math.abs(P.y-y)<34)gdMan.x=x+(P.x<=x?36:-36)}
-  if(!G.gd.s?.[r]){(G.gd.s||={})[r]=1;gdHi={r,t:`이 ${r==='st'?'마을':'칸'}의 설명을 듣고 싶으시다면 제게 말씀 주세요.`,to:Date.now()+7000};bell(hz(14),0,.04,.3);log(`차장이 말했다. “${gdHi.t}”`);save()}}
+  if(!G.gd.s?.[gdK(r)]){(G.gd.s||={})[gdK(r)]=1;gdHi={r,t:`이 ${r==='st'?'마을':'칸'}의 설명을 듣고 싶으시다면 제게 말씀 주세요.`,to:Date.now()+7000};bell(hz(14),0,.04,.3);log(`차장이 말했다. “${gdHi.t}”`);save()}}
 const gdSays=()=>gdHi&&!gq&&gdHi.r===G.room&&Date.now()<gdHi.to?[G.room==='cab'?{t:gdHi.t,x:cabAt().x+76,y:cabAt().y}:gdMan&&{t:gdHi.t,x:gdMan.x,y:gdMan.y}].filter(Boolean):[];
 {const base=objs;objs=function(r=G.room){const a=base(r),m=gdMan;if(m?.wait&&!gq&&m.room===r)a.push({t:'gdman',n:'차장',d:'두 손을 모으고 얌전히 서 있다.',x:m.x-13,y:m.y-42,w:26,h:42,act:'gdman',soft:1,rch:16});return a}}
-ACT.gdman=()=>[[`${rname(G.room)} 설명을 듣는다`,()=>gdRoom(G.room)],...(G.gd?.v[G.room]?[]:[['설명은 괜찮다고 한다',()=>{gdSeen(G.room);gdHi={r:G.room,t:'알겠습니다. 편히 둘러보십시오.',to:Date.now()+3500};renderUI()}]])];
+ACT.gdman=()=>[[`${rname(G.room)} 설명을 듣는다`,()=>gdRoom(G.room)],...(G.gd?.v[gdK(G.room)]?[]:[['설명은 괜찮다고 한다',()=>{gdSeen(G.room);gdHi={r:G.room,t:'알겠습니다. 편히 둘러보십시오.',to:Date.now()+3500};renderUI()}]])];
+/* 역 간판에서는 언제든 그 마을 설명을 처음부터 다시 듣는다 */
+{const base=ACT.stsign;ACT.stsign=o=>[...base(o),['차장에게 마을 설명을 듣는다',()=>{closeTalk();gdRoom('st',1)}]]}
 {const base=ACT.cabman;ACT.cabman=o=>{const L=base(o);L.splice(L.length-1,0,['기관실 설명을 듣는다',()=>gdRoom('cab')]);return L}}
 function gdStart(){G.gd={on:1,v:{}};save();if(CARS[G.room]&&!P.sit)gdStand(clamp(P.x+34,24,roomW(G.room)-24),P.y,-1);gdRun(GDUI,gdAsk,'화면 설명')}
 function gdAgain(){gdHi=null;closeTalk();if(P.sit)standUp();gdStart()}
 STEPS.push(()=>{const s=gq?.s;if(s?.wait&&s.ok()){gdStep(1)}else if(s?.ui&&(s.ui==='set'?!setDlg.open:panel?.t!=='studio'))gdUI(s.ui);
-  if(gq||!G.gd?.on||G.tut||performance.now()<gdNo||P.carry||P.rid)return;const r=G.room;if(!GDR[r]||G.gd.v[r]||r==='st'&&line().sub||gdAt===roomN&&(r==='cab'||gdMan))return;gdAt=roomN;gdWait(r)});
+  if(gq||!G.gd?.on||G.tut||performance.now()<gdNo||P.carry||P.rid)return;const r=G.room;if(r!=='st'&&!GDR[r]||G.gd.v[gdK(r)]||r==='st'&&line().sub||gdAt===roomN&&(r==='cab'||gdMan))return;gdAt=roomN;gdWait(r)});
 /* 새 손님은 승강장에서 열차에 오르자마자 안내가 이어진다 */
 {const base=boardTrain;boardTrain=async function(){G.gdre=0;G.tut=0;delete G.items.ticket;myTicket=false;go('cabin',470,152);gdStand(510,142,-1);save();await wait(500);await sayW('차장','“어서 오십시오. 여기가 손님들의 침대칸입니다. 저도 같이 타겠습니다.”\n차장이 뒤따라 들어왔다.');log('열차에 올랐다. 차장이 따라 들어왔다.');gdStart()}}
 /* 방에 들어오면 다른 이야기보다 먼저 채팅창 자리만 알려 준다. 친구를 기다리는 동안에도 말을 나눌 수 있게 */
