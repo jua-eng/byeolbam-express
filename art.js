@@ -73,6 +73,10 @@ const hatC=new Map(),hatPx=(t,old='')=>{let s=hatC.get(t+'/'+old);if(!s){const c
 function offHat(d,was,skip){let best=null;for(let t=1;t<HATS.length;t++){if(t===skip)continue;const S=hatPx(t);if(S.length<14)continue;for(let oy=-4;oy<=4;oy++)for(let ox=-4;ox<=4;ox++){let hit=0,bad=0;const lim=S.length*.2;for(const [n,r,g,b] of S){const x=n%N+ox,y=(n/N|0)+oy,i=(y*N+x)*4;if(x>=0&&y>=0&&x<N&&y<N&&d[i+3]&&Math.abs(d[i]-r)+Math.abs(d[i+1]-g)+Math.abs(d[i+2]-b)<9)hit++;else if(++bad>lim)break}if(bad<=lim&&(!best||hit>best.hit))best={t,ox,oy,hit}}}
   if(!best)return;const L=new Set(hatPx(best.t).map(([n])=>n+best.ox+best.oy*N)),B=dataOf(paintLook({...was,t:0,n:0}));let same=0,all=0;for(let n=0;n<38*N;n++)if(!L.has(n)&&B[n*4+3]){all++;const i=n*4;if(d[i+3]&&Math.abs(d[i]-B[i])+Math.abs(d[i+1]-B[i+1])+Math.abs(d[i+2]-B[i+2])<9)same++}
   const src=new Uint8ClampedArray(d);for(const n of L){const i=n*4;if(!B[i+3]){d[i+3]=0;continue}let j=i;if(same<all*.5){let m=1e9;for(let y=-7;y<=7;y++)for(let x=-7;x<=7;x++){const q=n+x+y*N,X=n%N+x;if(X<0||X>=N||q<0||q>=N*N||L.has(q)||!src[q*4+3])continue;const e=x*x+y*y;if(e<m){m=e;j=q*4}}for(let k=0;k<4;k++)d[i+k]=src[j+k]}else for(let k=0;k<4;k++)d[i+k]=B[i+k]}}
+/* 모양을 고친 머리띠(was: 고치기 전 그리기)가 그림에 그대로 남아 있으면 새 모양으로 바꾼다 */
+const hatWas=t=>{const c=mkc(N,N),g=c.getContext('2d',{willReadFrequently:true}),s=[];HATS[t].was(g);const d=dataOf(c);for(let i=0;i<d.length;i+=4)if(d[i+3]>200)s.push([i/4,d[i],d[i+1],d[i+2]]);return s};
+function hatNew(d,was){const t=was.t;if(!HATS[t]?.was)return;const W=hatWas(t),S=hatPx(t),at=n=>{const x=n%N+was.x,y=(n/N|0)+was.y;return x<0||y<0||x>=N||y>=N?-1:(y*N+x)*4},eq=([n,r,g,b])=>{const i=at(n);return i>=0&&d[i+3]>200&&d[i]===r&&d[i+1]===g&&d[i+2]===b},a=W.filter(eq),b=S.filter(eq);
+  if(a.length<W.length*.6||a.length/W.length<=b.length/S.length)return;const B=dataOf(paintLook(was));for(const [n] of a){const i=at(n);for(let j=0;j<4;j++)d[i+j]=B[i+j]}for(const [n,r,g,b] of S){const i=at(n);if(i>=0)d.set([r,g,b,255],i)}}
 /* 옷을 뒤집거나 모자를 내리기 전에 그린 그림: 덧칠하지 않은 칸을 새 모양으로 바꾼다. 모자가 새 자리로 갈 때는 덧칠한 머리카락 위에도 온전히 씌운다 */
 function newWear(d,was){const o_=TURNED.has(OUTFITS[was.o].n),t=was.t;if(!o_&&!t)return;turnWas=1;const A=dataOf(paintLook(was)),W=t?hatPx(t,1):[];turnWas=0;const B=dataOf(paintLook(was)),S=t?hatPx(t):[];
   const at=n=>{const x=n%N+was.x,y=(n/N|0)+was.y;return x<0||y<0||x>=N||y>=N?-1:y*N+x},eq=(i,r,g,b)=>d[i+3]>200&&d[i]===r&&d[i+1]===g&&d[i+2]===b,hits=L=>L.filter(([n,...c])=>at(n)>=0&&eq(at(n)*4,...c)).length,a=hits(W),b=hits(S),hat=a>W.length*.6&&a/W.length>b/S.length;
@@ -82,7 +86,7 @@ function newWear(d,was){const o_=TURNED.has(OUTFITS[was.o].n),t=was.t;if(!o_&&!t
 function wearArt(src,code,now){
   const q=code.split('.'),was=codeLook(code),own=q[4]==='99',on=q[8]==='1',c=mkc(N,N),g=c.getContext('2d',{willReadFrequently:true}),out=new ImageData(new Uint8ClampedArray(src.data),N,N),d=out.data;
   if(now.t&&(own||now.t!==was.t))offHat(d,was,own?0:was.t);
-  if(!own)newWear(d,was);
+  if(!own){newWear(d,was);hatNew(d,was)}
   if(!own){const B0=on?now:{...now,o:was.o};
     if(was.b==='long'&&!was.m){const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),L=rgb(OUTFITS[was.o].leg),H=rgb(HAIRS[was.h][1]); // 예전에 그린 장발 그림: 머리카락에 번져 있던 옷 색을 머리색으로
       for(let y=44;y<N;y++)for(let x=16;x<34;x++){const i=(y*N+x)*4;if(!bodyAt(i)&&BASE_IMG.long.data[i+3]&&d[i]===L[0]&&d[i+1]===L[1]&&d[i+2]===L[2])[d[i],d[i+1],d[i+2]]=H}}

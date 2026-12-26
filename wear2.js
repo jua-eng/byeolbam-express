@@ -6,6 +6,8 @@ const pair_=(g,x,y,rows,C)=>{rowsAt(g,x,y,rows,C);rows.forEach((r,j)=>[...r].for
 const wing24=(g,x,y,rows,C)=>{rowsAt(g,x,y,rows,C);rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(C[c])px(g,48-x-i,y+j,1,1,C[c])}))};
 const disc_=(g,cx,cy,r,c)=>{for(let j=-r;j<=r;j++){const w=Math.round(Math.sqrt(Math.max(0,(r+.35)**2-j*j))-.15);px(g,cx-w,cy+j,w*2+1,1,c)}};
 const earPair=(g,cx,cy,r,c,inn,ir=r-3)=>{const o=mix(c,'#1a1020',.6);for(const x of [cx,49-cx]){disc_(g,x,cy,r,o);disc_(g,x,cy,r-1,c);disc_(g,x,cy+1,ir,mix(inn,'#8a3050',.25));disc_(g,x,cy+2,ir-1,inn);px(g,x-r+3,cy-r+2,3,1,mix(c,'#ffffff',.4))}};
+/* 둥근 귀 아래쪽을 머리띠까지 이어 붙인다. 바깥 선도 띠까지 그대로 내려온다 */
+const earJoin=(g,cx,cy,r,c,a,b)=>{const o=mix(c,'#1a1020',.6),d=mix(c,'#000000',.18);for(let x=a;x<=b;x++){const y0=cy+Math.floor(Math.sqrt(Math.max(0,(r+.35)**2-(x-cx)**2))),e=Math.round(13+((x-24.5)/13.5)**2*7);for(let y=y0;y<e+1;y++){const q=x===a?o:x>=b-1?d:c;px(g,x,y,1,1,q);px(g,49-x,y,1,1,q)}}};
 const feeler=(g,c,pts,tip)=>{for(const m of [0,1]){let [a,b]=pts[0];for(const [x,y] of pts.slice(1)){const n=Math.max(Math.abs(x-a),Math.abs(y-b));for(let i=0;i<=n;i++){const X=Math.round(a+(x-a)*i/n),Y=Math.round(b+(y-b)*i/n);px(g,m?48-X:X,Y,2,1,c)}a=x;b=y}tip(g,m?48-a:a,b)}};
 const fit=(rows,C,y=38)=>g=>rowsAt(g,15,y,rows,C);
 const SAK={o:'#b8486e',p:'#f7a8c0',P:'#ffd3e0',w:'#fff4f8',y:'#f6cf5e',r:'#e2607c',G:'#6fae72'};
@@ -54,7 +56,8 @@ HATS.push(
     pair_(g,4,15,['....oooooo','..oocccccc','.occcccccc','occccccccc','occcddcccc','occdddcco.','occddddo..','occddddo..','occdddco..','occdddco..','occccdco..','.occccco..','.occccoo..','..ooooo...'],{o:'#5a3420',c:'#c4864a',d:'#a4683a'});
     rowsAt(g,20,13,['..bbbbb..','.bkkkkkb.','bkkwwkkkb','bkkkkkkkb','.bkkkkkb.','..bbkbb..','....b....'],{k:'#1e1820',w:'#a89fb2',b:'#d99c5e'})}},
   {n:'너구리 귀 머리띠',at:1,cost:15,x:g=>{const C={o:'#2a2026',k:'#4a3c40',c:'#8b7460',l:'#b59a80',w:'#f4e6d2'};pair_(g,8,8,['...oooo....','..okkkko...','.okkkkkko..','okkwwwkkko.','okwwwwwkkco','okwwwwwwkco','okwwwwwwcco','.okwwwwlcco','.okcwwllcc.','..occllcc..','...occcc...'],C);band(g,'#8b7460');for(const x of [20,24,28])px(g,x,14,2,1,'#4a3c40')}},
-  {n:'곰돌이 머리띠',at:3,cost:15,x:g=>{earPair(g,13,9,6,'#9a6438','#f0cfa0',3);band(g,'#9a6438');bow(g,30,11,'#d8434c')}},
+  {n:'곰돌이 머리띠',at:3,cost:15,x:g=>{earPair(g,14,11,6,'#9a6438','#f0cfa0',3);earJoin(g,14,11,6,'#9a6438',11,18);band(g,'#9a6438');bow(g,30,12,'#d8434c')},
+    was:g=>{g.translate(0,3);earPair(g,13,9,6,'#9a6438','#f0cfa0',3);band(g,'#9a6438');bow(g,30,11,'#d8434c')}},
   {n:'양뿔 머리띠',at:0,cost:18,x:g=>{const C={o:'#5e4630',c:'#d9bd8c',l:'#f3e2bc',d:'#b08f5e'};pair_(g,4,7,['...ooooooo..','..olllcccdoo','.ollcccdccco','olccdoooocdc','olcdollcoocd','occoolcdcocd','odcoccdocodc','occdooooccdo','.ocddccccdo.','..occddcdo..','...ooooo....'],C);for(let x=12;x<38;x+=3){const y=Math.round(12+((x-24.5)/13.5)**2*6);disc_(g,x,y,2,'#b9b2c4');disc_(g,x,y,1,'#ffffff');px(g,x-1,y-1,2,1,'#ffffff')}}},
   {n:'꼬마 버섯 머리띠',at:3,cost:17,x:g=>{band(g,'#6b8f4e');const cap=(x,y,r,c)=>{const o=mix(c,'#1a1020',.6),st='#f6e8cc';px(g,x-1,y,3,r+3,o);px(g,x,y,r>3?2:1,r+2,st);for(let j=0;j<r;j++){const w=Math.round(Math.sqrt(1-((r-j-.5)/r)**2)*(r+1))+1;px(g,x-w,y-r+j,w*2+1,1,o);px(g,x-w+1,y-r+j,w*2-1,1,j?c:mix(c,'#ffffff',.25))}px(g,x-r-1,y,r*2+3,1,o);px(g,x-r+1,y-r+2,2,1,'#fff8ee');px(g,x+1,y-r+1+(r>3),r>3?2:1,1,'#fff8ee')};
     cap(14,11,4,'#d24b46');cap(20,7,3,'#e8954a');cap(26,8,5,'#d24b46');cap(33,9,3,'#8f74c8');cap(37,13,3,'#e8954a');for(const [x,y] of [[17,12],[23,11],[30,12]]){px(g,x,y,2,2,'#4a7a50');px(g,x+1,y-1,1,1,'#8fbf62')}}},
