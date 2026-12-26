@@ -130,6 +130,8 @@ STEPS.push(()=>{const s=gq?.s;if(s?.wait&&s.ok()){gdStep(1)}
   if(gq||!G.gd?.on||G.tut||performance.now()<gdNo||P.carry||P.rid)return;const r=G.room;if(!GDR[r]||G.gd.v[r]||r==='st'&&line().sub||gdAt===roomN&&(r==='cab'||gdMan))return;gdAt=roomN;gdWait(r)});
 /* 새 손님은 승강장에서 열차에 오르자마자 안내가 이어진다 */
 {const base=boardTrain;boardTrain=async function(){G.gdre=0;G.tut=0;delete G.items.ticket;myTicket=false;go('cabin',470,152);gdStand(510,142,-1);save();await wait(500);await sayW('차장','“어서 오십시오. 여기가 손님들의 침대칸입니다. 저도 같이 타겠습니다.”\n차장이 뒤따라 들어왔다.');log('열차에 올랐다. 차장이 따라 들어왔다.');gdStart()}}
+/* 방에 들어오면 다른 이야기보다 먼저 채팅창 자리만 알려 준다. 친구를 기다리는 동안에도 말을 나눌 수 있게 */
+{const base=tutIntro;tutIntro=function(){const tap=matchMedia('(pointer:coarse)').matches;gdRun([{sel:'#chatHint',blink:1,on:()=>gdLater(()=>{if($('chatHint').getBoundingClientRect().bottom>innerHeight-20)$('chatHint').scrollIntoView({block:'center'})},60),t:`“채팅창은 여기 있어요. ${tap?'이 글자를 누르면':'Enter 키를 누르거나 이 글자를 누르면'} 친구에게 말할 수 있어요.”`,ask:[['알겠어요',()=>gdEnd()]]}],base,'채팅')}}
 {const base=skipTut;skipTut=function(){G.gdre=0;G.gd=null;base();toast('안내는 타이틀 화면의 ‘튜토리얼 다시 보기’에서 언제든 볼 수 있어요')};$('skipBtn').onclick=skipTut}
 {const base=begin;begin=function(){gdStop();gdMan=null;if(gdGo){gdGo=0;G.tut=1;G.gdre=1;G.gd=null}else if(G.gdre){G.gdre=0;G.tut=0;delete G.items.ticket;G.room='cabin';G.x=300;G.y=150}base()}}
 $('leaveBtn').addEventListener('click',()=>{gdStop();gdMan=null});
