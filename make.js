@@ -45,7 +45,7 @@ const LPIC=['....aaa......|..a.aba.a....|.abaabaaba...|.abbacabba...|..aacccaa..
 const LCOL=[['#a53a3a','#e0685a','#5c7a3a'],['#2f5f94','#6f9fd0','#fff0b8'],['#4c7a3a','#8ab85a','#a53a3a'],['#7a4a94','#b48ad0','#fff0b8'],['#8a4d30','#fff0d0','#a53a3a'],['#b8446a','#f59ab4','#5c7a3a']],LBODY=[['#ffb45c','#f29a45','#e08a38'],['#ffbf6c','#f0a050','#dc8c3e'],['#ffa95a','#ee8e44','#d67c36'],['#ffc26a','#f4a648','#e0923a']];
 const lanLook=s=>{const q=rng(s);for(let i=0;i<4;i++)q();return{c:LCOL[Math.floor(q()*6)],b:LBODY[Math.floor(q()*4)],e:Math.floor(q()*5)}};
 function lanPic(g,x,y,k,c,p){const P_=LPIC[k],n=Math.ceil(p*12);for(let j=0;j<n;j++)for(let i=0;i<13;i++){const v=P_[j][i];if(v&&v!=='.')px(g,x+i,y+j,1,1,c[v==='a'?0:v==='b'?1:2])}}
-function lanternDraw(g,x,y,p,k,s){const {c,b,e}=lanLook(s);px(g,x,y,28,24,b[0]);px(g,x+2,y-3,24,3,b[1]);px(g,x+6,y+24,16,3,'#8a4d30');g.fillStyle=`rgba(255,240,180,${.2+p*.6})`;g.fillRect(x+5,y+3,18,18);
+function lanternDraw(g,x,y,p,k,s){const {c,b,e}=lanLook(s);px(g,x,y,28,24,b[0]);px(g,x+2,y-3,24,3,b[1]);px(g,x+6,y+24,16,3,'#8a4d30');g.fillStyle=`rgba(255,232,170,${.15+p*.35})`;g.fillRect(x+5,y+3,18,18);
   // 위아래 테두리 무늬
   for(const Y of [y,y+22]){px(g,x,Y,28,2,b[2]);if(p>.15)for(let i=0;i<28;i++){if(e===0&&i%4<2||e===1&&i%6===2||e===2)px(g,x+i,Y+(e===1?0:0),1,e===2?1:2,c[0]);if(e===3)px(g,x+i,Y+(i%4<2?0:1),1,1,c[0]);if(e===4&&i%7<3)px(g,x+i,Y+(i%7===1?0:1),1,1,'#fff3cf')}}
   lanPic(g,x+8,y+6,k,c,p)}

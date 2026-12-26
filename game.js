@@ -238,7 +238,7 @@ const pick2=(a,q)=>a[Math.min(a.length-1,q*a.length|0)];
 const GOAL=10,CYC=GOAL+1;
 const mineEv=v=>co.ev&&co.ev.v===v?co.ev.n:null,evTot=i=>(mineEv(line().v)?.[i]||0)+evOthers(i);
 const evAt=i=>Math.max(0,evTot(i))%CYC,evDoneN=i=>Math.floor((Math.max(0,evTot(i))+1)/CYC);
-let evBase={v:null,d:[],s:[]};
+let evBase={v:null,d:[],c:[]};
 const evFirst=()=>{evBase.v=null};
 function objs(r=G.room){
   const L=line();let a;
@@ -327,11 +327,14 @@ const seatHit=(x,y,all)=>someF(()=>here()&&live().st&&(all||role()===1)&&Math.ab
 function seatSync(){const q=P.sit;if(!q||q.tub||!seatHit(P.x,P.y))return;if(q.two&&seatHit(q.two[0]===P.x?q.two[1]:q.two[0],P.y,1))return standUp();if(q.bath){if(!q.mv)P.x+=P.x<300?48:-48;else return}else if(q.two){P.x=q.two[0]===P.x?q.two[1]:q.two[0];P.face=P.x===q.two[0]?1:-1}else return standUp();pushPresence(1)}
 /* 마을 만들기 */
 function evTap(o){const L=line(),i=o.i;if(!mineEv(L.v))co.ev={v:L.v,n:[]};for(let j=0;j<=i;j++)co.ev.n[j]=co.ev.n[j]||0;const q=evAt(i);co.ev.n[i]++;feel(.3,.4);bell(hz(SCALE[q%8]+7),0,.05,.6);if(q<GOAL)puff(P.x+P.face*8,P.y-8,['#ffffff','#ffcf87','#eccb98','#e2f08c','#ffc2d4'][L.k],3);evSync();pushPresence(1);renderUI()}
-function evSync(){if(G.room!=='st')return;const L=line(),n=EVPOS[L.k].length;if(evBase.v!==L.v){evBase={v:L.v,d:[],s:[]};for(let i=0;i<n;i++){evBase.d[i]=evDoneN(i);evBase.s[i]=evAt(i)}return}
+/* c = 지금까지 띄우거나 부순 횟수. 완성된 순간을 놓쳐도 이 수가 늘면 친구가 띄운 것으로 본다. 마을을 비운 사이의 것은 다시 보여 주지 않는다 */
+const evGone=i=>Math.floor(Math.max(0,evTot(i))/CYC);
+function evSync(){if(G.room!=='st'){evBase.away=1;return}const L=line(),n=EVPOS[L.k].length;if(evBase.v!==L.v){evBase={v:L.v,d:[],c:[]};for(let i=0;i<n;i++){evBase.d[i]=evDoneN(i);evBase.c[i]=evGone(i)}return}
+  const away=evBase.away;evBase.away=0;
   for(let i=0;i<n;i++){const d=evDoneN(i),q=evAt(i),[x,y]=EVPOS[L.k][i],both=namesF(()=>F.room==='st').join(', ');
-    if(d>evBase.d[i]&&q>=GOAL){G.alb.event[L.k]=Math.max(G.alb.event[L.k]||0,both?2:1);G.won+=1;feel(6,8);if(both)nearUp(2);log(`${josa(evName(i),'이','가')} 완성됐다.${both?` ${josa(both,'과','와')} 함께.`:''} 은화 한 닢을 주웠다.`);ding();save()}
-    if(evBase.s[i]>=GOAL&&q<GOAL&&evBase.s[i]!==q){log(EVENTS[L.k][3]);const c=[['#ffffff','#c5d0e6'],['#ffcf87'],['#eccb98','#c99d69'],['#e2f08c','#fff7b0'],['#ffc2d4','#ffffff','#f28aa8','#ffe58a']][L.k];if(L.k===1)floats.push({x:x+22,y:y+20,t:performance.now(),...evLook(i,1)});else if(L.k>2)for(let j=0;j<22;j++)parts.push({x:x+22,y:y+24,vx:(Math.random()-.5)*50,vy:-14-Math.random()*26,g:-4,l:3.5,c:pick(c)});else for(let j=0;j<40;j++)parts.push({x:x+6+Math.random()*34,y:y+10+Math.random()*30,vx:(Math.random()-.5)*90,vy:-30-Math.random()*50,g:190,l:.9,c:pick(c)});bell(hz(L.k===1||L.k===3?19:0),0,.1)}
-    evBase.d[i]=Math.max(evBase.d[i],d);evBase.s[i]=q}}
+    if(d>evBase.d[i]&&(q>=GOAL||!away)){G.alb.event[L.k]=Math.max(G.alb.event[L.k]||0,both?2:1);G.won+=1;feel(6,8);if(both)nearUp(2);log(`${josa(evName(i,q>=GOAL?0:1),'이','가')} 완성됐다.${both?` ${josa(both,'과','와')} 함께.`:''} 은화 한 닢을 주웠다.`);ding();save()}
+    if(!away&&evGone(i)>evBase.c[i]){log(EVENTS[L.k][3]);const c=[['#ffffff','#c5d0e6'],['#ffcf87'],['#eccb98','#c99d69'],['#e2f08c','#fff7b0'],['#ffc2d4','#ffffff','#f28aa8','#ffe58a']][L.k];if(L.k===1)floats.push({x:x+22,y:y+20,t:performance.now(),...evLook(i,1)});else if(L.k>2)for(let j=0;j<22;j++)parts.push({x:x+22,y:y+24,vx:(Math.random()-.5)*50,vy:-14-Math.random()*26,g:-4,l:3.5,c:pick(c)});else for(let j=0;j<40;j++)parts.push({x:x+6+Math.random()*34,y:y+10+Math.random()*30,vx:(Math.random()-.5)*90,vy:-30-Math.random()*50,g:190,l:.9,c:pick(c)});bell(hz(L.k===1||L.k===3?19:0),0,.1)}
+    evBase.d[i]=Math.max(evBase.d[i],d);evBase.c[i]=Math.max(evBase.c[i],evGone(i))}}
 let floats=[];
 /* 눈싸움: 맞았는지는 맞는 쪽이 정한다 */
 let balls=[],myBall=null,ballAt=0;
@@ -371,6 +374,8 @@ const isDrink=k=>['cocoa','lemon','milk','coffee','juice','milktea','soup','sikh
 let fHold=null;
 /* 나중에 붙인 놀이들이 끼어드는 자리: 내 상태 보내기, 친구 상태 받기, 매 순간, 선택지 */
 const PUBS=[],FRS=[],STEPS=[],MENUS=[],LAMPS={},KITE={},DOLL={},BALN={},COTN={},ENERGY={},enSold=at=>Object.keys(ENERGY).filter(k=>ENERGY[k].at===at),busyT=()=>!!(P.tr||P.mg);
+/* 친구가 보탠 손길은 소식이 온 때가 아니라 늘 살핀다. 그래야 마지막 한 번(띄우기)이 늦게 보이지 않는다 */
+STEPS.push(()=>evSync());
 /* 소지품에는 들거나 바로 쓸 수 있는 물건만 보인다. 씨앗과 재료처럼 다른 곳에서 쓰는 것은 가방에만 있다 */
 const usesNow=k=>k.startsWith('bug')||['orgel','bear','rose','mduck'].includes(k),canUse=k=>isEat(k)||TOOL(k)||!!FPOW[k]||k==='dtube'||!!BOMBS[k]||usesNow(k);
 const TOOL=k=>!!LAMPS[k]||!!KITE[k]||!!DOLL[k]||!!BALN[k]||k==='egg'||k==='jar'||k==='net'||k==='rod'||k==='dipper'||k==='fwork';
@@ -768,14 +773,14 @@ function render(t,dt){
   parts=parts.filter(p=>(p.l-=dt/1000)>0);for(const p of parts){p.vy+=p.g*dt/1000;p.x+=p.vx*dt/1000;p.y+=p.vy*dt/1000;if(p.h){px(g,p.x-2,p.y-2,2,2,p.c);px(g,p.x+1,p.y-2,2,2,p.c);px(g,p.x-2,p.y,5,1,p.c);px(g,p.x-1,p.y+1,3,1,p.c);px(g,p.x,p.y+2,1,1,p.c)}else px(g,p.x,p.y,2,2,p.c)}
   for(const b of balls){const q=clamp((Date.now()-b.t)/b.d,0,1),x=b.x0+(b.x1-b.x0)*q,y=b.y0+(b.y1-b.y0)*q-20-Math.sin(q*Math.PI)*22;px(g,x-3,y-2,6,5,'#ffffff');px(g,x-2,y-3,4,7,'#ffffff');px(g,x-2,y+2,5,1,'#b9c8e2')}
   waterDraw(g);festDraw(g,t,r);
-  floats=floats.filter(q=>t-q.t<26000);if(r==='st')for(const q of floats){const e=(t-q.t)/1000,x=q.x+Math.sin(e*.8+q.x)*10,y=q.y-e*15,z=e>18?Math.max(0,1-(e-18)/8):1;g.globalAlpha=z;lanFloat(g,x,y,q);g.globalAlpha=1;glow(g,x,y,30,'#ffb45c',.5*z)}
+  floats=floats.filter(q=>t-q.t<26000);if(r==='st')for(const q of floats){const e=(t-q.t)/1000,x=q.x+Math.sin(e*.8+q.x)*10,y=q.y-e*15,z=e>18?Math.max(0,1-(e-18)/8):1;glow(g,x,y,34,'#ffb45c',.26*z/Math.sqrt(floats.length));g.globalAlpha=z;lanFloat(g,x,y,q);g.globalAlpha=1}
   if(r==='onsen'){glow(g,210,170,110,'#ff9a50',.1);glow(g,350,170,110,'#ff9a50',.1)}
   if(r==='onsen')for(let i=0;i<14;i++){const q=(t/4200+i/14)%1;g.fillStyle=`rgba(255,255,255,${.22*(1-q)})`;g.beginPath();g.arc(156+i*19+Math.sin(t/900+i*2)*6,200-q*90,5+q*11,0,TAU);g.fill()}
   funDraw(g,t,r);
   // 빛
   g.globalAlpha=car?.35:r==='st'?.6:.7;g.fillStyle=r==='sea'?'rgba(20,70,130,.12)':r==='obs'?'rgba(24,18,70,.2)':r==='sub'||L.sub?'rgba(16,20,60,.22)':SCENES[L.k].amb;g.fillRect(0,0,RW,RH);g.globalAlpha=1;
   if(car){for(const [x,y] of lampsOf(r))glow(g,x,y,56,'#ffc873',.42+Math.sin(t/900+x)*.03)}
-  for(const o of OB){if(o.t==='lamp')glow(g,o.x+7,o.y+5,60,'#ffc873',.5);if(o.t==='stove')glow(g,o.x+16,o.y+34,36,'#ff9a4a',.4+Math.sin(t/160)*.06);if(o.t==='spark')glow(g,o.x+6,o.y+7,o.c?18:12,o.c||'#fff2b8',.4);if(o.t==='event'&&o.e===1)glow(g,o.x+22,o.y+20,34,'#ffb45c',.1+o.prog()*.42);if(o.t==='event'&&o.e===3&&o.prog()>0)glow(g,o.x+22,o.y+30,30,'#e2f08c',o.prog()*.5);if(o.t==='campfire')glow(g,o.x+14,o.y+6,L.k?56:30,'#ff9a4a',(L.k?.5:.22)+Math.sin(t/160)*.05);if(o.t==='house'&&r==='st'&&L.k%2)for(const q of [17,o.w-17])glow(g,o.x+q,o.y+o.h-22,24,'#ffc873',.4)}
+  for(const o of OB){if(o.t==='lamp')glow(g,o.x+7,o.y+5,60,'#ffc873',.5);if(o.t==='stove')glow(g,o.x+16,o.y+34,36,'#ff9a4a',.4+Math.sin(t/160)*.06);if(o.t==='spark')glow(g,o.x+6,o.y+7,o.c?18:12,o.c||'#fff2b8',.4);if(o.t==='event'&&o.e===1)glow(g,o.x+22,o.y+20,34,'#ffb45c',.05+o.prog()*.13);if(o.t==='event'&&o.e===3&&o.prog()>0)glow(g,o.x+22,o.y+30,30,'#e2f08c',o.prog()*.5);if(o.t==='campfire')glow(g,o.x+14,o.y+6,L.k?56:30,'#ff9a4a',(L.k?.5:.22)+Math.sin(t/160)*.05);if(o.t==='house'&&r==='st'&&L.k%2)for(const q of [17,o.w-17])glow(g,o.x+q,o.y+o.h-22,24,'#ffc873',.4)}
   const jarL=(h,p)=>{if(LAMPS[h?.k]&&p)lampGlow(g,p,h.k,t);if(h?.k==='jar'&&p)glow(g,p.x+p_f(p)*13,p.y-12,46+Math.sin(t/300)*3,'#e2f08c',.34)};jarL(P.hold,P);eachF(()=>jarL(fHold,Fpos));
   festSky(g,r);
   if((r==='sub'&&S.train&&Date.now()-S.train>4200)||r==='st')glow(g,86,90,46,'#ffc873',.45);
