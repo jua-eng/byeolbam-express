@@ -403,3 +403,7 @@ html{-webkit-tap-highlight-color:transparent}#map{-webkit-user-select:none;user-
 #dropBtn{right:162px;bottom:42px;padding:8px 11px;font-size:13px;background:#0c1228e0}
 @media(pointer:fine){#screen:has(#dropBtn:not([hidden])) #away{right:252px}}
 @media(pointer:coarse){#dropBtn{right:84px;bottom:106px;min-height:38px}#screen:has(#eatBtn:not([hidden])) #dropBtn{bottom:172px}#screen:has(#dropBtn:not([hidden])) #away{bottom:152px}#screen:has(#eatBtn:not([hidden])):has(#dropBtn:not([hidden])) #away{bottom:218px}#screen:has(#eatBtn:not([hidden])):has(#dropBtn:not([hidden])) #pinBtn{bottom:218px}}
+/* 꿀벌 침: 손에 든 것과 상관없이 찌르는 단추 */
+#stingBtn{right:162px;bottom:30px;width:60px;height:60px;border-radius:50%;padding:0;background:#ffd84f;color:#3a2410;border:2px solid #3a2410;font-weight:700;font-size:13px}
+@media(pointer:fine){#screen:has(#stingBtn:not([hidden])) #dropBtn{right:232px}#screen:has(#stingBtn:not([hidden])) #away{right:238px}#screen:has(#stingBtn:not([hidden])):has(#dropBtn:not([hidden])) #away{right:324px}}
+@media(pointer:coarse){#stingBtn{right:17px;bottom:102px}#screen:has(#stingBtn:not([hidden])) #away{bottom:174px}#screen:has(#stingBtn:not([hidden])):has(#dropBtn:not([hidden])):has(#eatBtn:not([hidden])) #away{bottom:240px}#screen:has(#camBtn:not([hidden])) #stingBtn{bottom:174px}#screen:has(#stingBtn:not([hidden])):has(#camBtn:not([hidden])) #pinBtn{bottom:240px}#screen:has(#stingBtn:not([hidden])):has(#camBtn:not([hidden])) #away{bottom:240px}}
