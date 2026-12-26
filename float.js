@@ -29,7 +29,7 @@ function bfDraw(g,sp,x,y,f,b){if(b.end){bigSplash(x,y,bbA()>.15?bbCol():'');if(M
    G.tube: 내가 물에 띄운 튜브 {r:방, v:역, x, y, f}. 가방에서 하나 빠지고, 회수하면 돌아온다.
    타는 사람은 P.sit.tub에 튜브 주인의 pid를 둔다. 누가 타고 있으면 튜브는 탄 사람을 따라간다 */
 ITEMS.dtube=['오리 튜브','온천이나 바다에 띄우고 탄다'];PRICE.dtube=10;MC.dtube='#ffd75e';
-ICON.dtube=['...yyy..','...ykyoo','...yyy..','.yyyyyy.','yyOkkOyy','yOkkkkOy','yyOOOOyy','.yyyyyy.'];
+ICON.dtube=['...yyy..','...ykyoo','...yyy..','.yyyyyy.','yyOOOOyy','yOnnnnOy','yyOOOOyy','.yyyyyy.'];
 const SEAR=[22,938,444,622],TBR=[184,376,168,186];
 const onSea=(x,y)=>line().k===2&&!line().moving&&y>432&&x>4&&x<VW-4&&!onPier(x,y);
 /* 튜브가 떠 있을 수 있는 자리 */
@@ -88,7 +88,10 @@ PUBS.push(()=>({tb:G.tube?[G.tube.r,G.tube.v,G.tube.x,G.tube.y,G.tube.f]:null,tu
 let tubeC=null;
 function tubeArt(){if(tubeC)return tubeC;const mk=front=>{const c=mkc(76,46),g=c.getContext('2d'),X=32,Y=30,Q='#8a5a18',y_='#ffd75e',L='#fff0a8',D='#e8b23a',d='#c98a24';
     const inn=(x,y,rx,ry,o)=>(x/rx)**2+((y-o)/ry)**2<=.99,ring=(x,y)=>{for(let k=0;k<=6;k++)if(inn(x,y,24,9,k))return!inn(x,y,13,4,-1);return false};
-    for(let y=-12;y<=18;y++)for(let x=-26;x<=26;x++){if(!ring(x,y)||front!==(y>0))continue;const edge=!ring(x-1,y)||!ring(x+1,y)||!ring(x,y-1)||!ring(x,y+1);px(g,X+x,Y+y,1,1,edge?Q:y>10?d:y>7?D:y<-5||y>1&&y<4&&Math.abs(x)<19?L:y_)}
+    const hole=(x,y)=>inn(x,y,13,4,-1);
+    // 가운데는 뚫려 있지 않고 폭신한 방석으로 막혀 있다. 사람 뒤에 놓이게 뒤쪽 그림에 함께 찍는다
+    if(!front)for(let y=-6;y<=4;y++)for(let x=-14;x<=14;x++)if(hole(x,y))px(g,X+x,Y+y,1,1,!hole(x,y-1)?d:!hole(x-1,y)||!hole(x+1,y)||!hole(x,y-2)?D:y>0&&Math.abs(x)<8?L:'#ffe58a');
+    for(let y=-12;y<=18;y++)for(let x=-26;x<=26;x++){if(!ring(x,y)||front!==(y>0))continue;const by=(a,b)=>!ring(a,b)&&hole(a,b),rim=by(x-1,y)||by(x+1,y)||by(x,y-1)||by(x,y+1);if(rim){px(g,X+x,Y+y,1,1,y>0?L:D);continue}const edge=!ring(x-1,y)||!ring(x+1,y)||!ring(x,y-1)||!ring(x,y+1);px(g,X+x,Y+y,1,1,edge?Q:y>10?d:y>7?D:y<-5||y>1&&y<4&&Math.abs(x)<19?L:y_)}
     if(front){// 날개와 꼬리, 머리
       rowsAt(g,X-10,Y+4,['.ooooooo..','oDDDDDDDoo','.oDDDDDDo.','..oooooo..'],{o:Q,D:'#ffe58a'});
       rowsAt(g,X-29,Y-7,['oo.......','oyoo.....','oyyyoo...','.oyyyyooo','.oyyyyyyy','..oyyyyyy','...oyyyyy','....yyyyy','....yyyyy'],{o:Q,y:y_});
