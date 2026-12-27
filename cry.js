@@ -2,7 +2,9 @@
 EMO.cry='으아아앙!';EMO.mad='뿌우! 뿌우!';
 const MOODMS=3200,moodE=pid=>pid===G.pid?myEmo:withF(byPid(pid),()=>fEmo),moodOf=pid=>{const e=pid&&moodE(pid),a=e?Date.now()-e.at:-1;return a>=0&&a<MOODMS&&(e.k==='cry'||e.k==='mad')?{k:e.k,a}:null},cryOn=pid=>moodOf(pid)?.k==='cry';
 let moodAt=0;
-function cryGo(k){if(P.lie||P.rid||P.pit||snwIn()||P.nol||fallen()||iced()||P.dk)return toast('지금은 할 수 없어요');if(Date.now()-moodAt<900)return;moodAt=Date.now();emote(k);log(k==='cry'?'엉엉 울었다. 눈물이 후두둑 떨어진다.':'얼굴이 빨개지도록 화를 냈다. 뿌뿌!')}
+/* 못 하는 까닭을 말해 준다. P.dk는 물에 빠진 '때'라서 빠져 있는 동안인지는 dunked()로 본다 */
+const moodNo=()=>P.lie?'누워 있을 때는 할 수 없어요. 먼저 일어나 주세요':P.rid?'업혀 있을 때는 할 수 없어요':P.pit?'구멍에 들어가 있을 때는 할 수 없어요':snwIn()?'눈 속에 묻혀 있을 때는 할 수 없어요':P.nol?'널뛰기를 하는 동안에는 할 수 없어요':fallen()?'넘어져 있어요. 일어나면 할 수 있어요':iced()?'꽁꽁 얼어 있어요. 녹으면 할 수 있어요':dunked()?'물에 빠져 있어요. 올라오면 할 수 있어요':'';
+function cryGo(k){const no=moodNo();if(no)return toast(no);if(Date.now()-moodAt<900)return;moodAt=Date.now();emote(k);log(k==='cry'?'엉엉 울었다. 눈물이 후두둑 떨어진다.':'얼굴이 빨개지도록 화를 냈다. 뿌뿌!')}
 function moodFx(k){if(k==='cry')for(let i=0;i<4;i++){const s=i*.72;[19,21,20,17,14].forEach((q,j)=>bell(hz(q-(i&1)),s+j*.09,.045,.2));bell(hz(26+i%2*3),s+.5,.02,.1)}
   else for(let i=0;i<4;i++){const s=i*.72;[2,5].forEach((q,j)=>bell(hz(q),s+j*.05,.08,.16));bell(hz(9),s+.1,.05,.12)}}
 /* x, y는 발끝, up은 물에 몸을 담갔을 때 발끝에서 수면까지. 눈은 y-22에서 y-17, 볼은 y-16 */
