@@ -1,7 +1,7 @@
 /* ===== 가방 =====
    겉 칸(BAGN개)은 화면 옆에 늘 보이고, 나머지는 가방 속에 들어 있다. 물건을 누르고 다른 칸을 누르거나 끌어다 놓으면 자리가 바뀐다.
    G.bagv=겉 칸 순서(빈칸은 null), G.bagi=가방 속 순서. 카메라, 회중시계, 띄워 둔 튜브는 '@'로 시작하는 이름을 쓴다 */
-const BAGN=16,BAGX={'@cam':()=>!!G.cam,'@warp':()=>!!G.warp,'@tube':()=>!!G.tube};
+const BAGN=20,BAGX={'@cam':()=>!!G.cam,'@warp':()=>!!G.warp,'@tube':()=>!!G.tube};
 let bagSel=null,bagDrag=null,bagK='',bagSkip=0;
 const bagHave=()=>[...Object.keys(BAGX).filter(k=>BAGX[k]()),...Object.keys(G.items).filter(k=>ITEMS[k])];
 /* 없어진 물건은 빼고, 새로 생긴 물건은 겉의 빈칸부터 채운다. 일부러 가방 속에 넣은 물건은 그대로 둔다 */
