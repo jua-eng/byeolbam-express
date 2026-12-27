@@ -11,6 +11,8 @@ const SMUF=SCARVES.length-1;
 const IGX=118,IGY=652,IGW=176,IGH=112; // 문 앞 가운데와 크기
 const igIn=(x,y)=>Math.abs(x-IGX)<IGW/2-10&&y>IGY-54&&y<IGY-5;
 let igA=1;
+/* 내가 밖에 있으면 안에 있는 사람과 동물은 그리지 않는다. 이름도 안 보이고, 채팅 말풍선만 벽 너머로 들린다 */
+const igHid=q=>!!q&&G.room==='st'&&line().k===0&&igA>.5&&igIn(q.x,q.y),igHidF=()=>igHid(rideF()||Fpos);
 /* 얼음벽돌 돔 한 장. 줄마다 벽돌을 반 칸씩 어긋나게 쌓는다 */
 let igC=null;function igArt(){if(igC)return igC;const W=IGW+8,H=IGH+8,c=mkc(W,H),g=c.getContext('2d'),cx=W/2,base=H-4,O='#7f96bd',r=rng(77),row=[];let y=base;const hs=[15,15,14,14,13,12,11,9,7];
   const half=v=>{const q=clamp(v/IGH,0,1);return IGW/2*Math.sqrt(Math.max(0,1-q**2.3))};
@@ -39,6 +41,7 @@ DRAW.igb=(g,o,t)=>{const A=igArt();g.save();g.translate(IGX-o.x,IGY-o.y);ovl(g,0
     for(let i=0;i<=16;i++){const x=-56+i*7,y=-80+Math.sin(i/16*Math.PI)*7;px(g,x,y,7,1,'#2c3c62');if(i%2){const c=['#ffcf6b','#ff8a8a','#8fd8ff','#b8f08c'][(i>>1)%4],k=Math.sin(t/500+i)>0;px(g,x,y+1,2,3,k?c:mix(c,'#26365c',.45))}}
     ovl(g,0,-24,30,9,'#8a6a56');ovl(g,0,-25,29,8,'#fff8ee');ovl(g,0,-25,22,5,'#f3e6d6');for(let i=0;i<12;i++)px(g,-24+i*4.2,-25+Math.sin(i*2.1)*5,2,1,'#e0cdb8')}
   g.restore()};
+/* 방석은 바닥에 깔린 것이라 사람보다 늘 먼저 그린다(game.js의 그리는 순서) */
 DRAW.igseat=(g,o,t)=>{if(igA>.98)return;ovl(g,o.w/2,o.h-6,o.w/2,5,'#5a3a3e');ovl(g,o.w/2,o.h-8,o.w/2-1,5,o.i?'#5f8fc8':'#d85c66');ovl(g,o.w/2,o.h-9,o.w/2-5,3,o.i?'#86b2e2':'#ee8a90');for(const x of [o.w*.28,o.w*.72])px(g,x-1,o.h-10,3,2,'#ffffff')};
 DRAW.igst=(g,o,t)=>{if(igA>.98)return;const f=Math.floor(t/140)%3;px(g,1,22,20,9,'#3a4058');px(g,0,20,22,3,'#59627e');px(g,3,24,16,5,'#1c2034');px(g,5,25-f%2,4,4+f%2,'#ff8a3c');px(g,10,24+f%2,5,5-f%2,'#ffb84a');px(g,7,26,6,2,'#fff0a8');px(g,3,12,16,8,'#c4574c');px(g,3,12,16,2,'#e88a78');px(g,1,11,20,2,'#8a3a38');px(g,9,8,4,3,'#e8c070');for(let i=0;i<3;i++){const q=(t/1500+i/3)%1;px(g,8+i*3+Math.sin(q*6+i)*2,6-q*16,2,2,`rgba(255,255,255,${(1-q)*.6})`)}};
 /* 앞벽: 안에 있을 때만 비친다. 속이 깊은 순서대로 그려지도록 맨 앞에서 그린다 */
@@ -61,7 +64,7 @@ ACT.igd=o=>igIn(P.x,P.y)?[['밖으로 나간다',()=>route([IGX,IGY+14])]]:[['�
   O_('igb','','',IGX-88,IGY-112,176,48,{soft:1,nohit:1});O_('igf','이글루',D,IGX-88,IGY-112,176,108,{soft:1,nohit:1});O_('igd','이글루',D,IGX-21,IGY-47,42,49,{act:'igd',soft:1});
   W(IGX-83,IGY-104,166,50,40);W(IGX-85,IGY-60,4,58,58);W(IGX+81,IGY-60,4,58,58);W(IGX-83,IGY-12,58,10,8);W(IGX+25,IGY-12,58,10,8);
   O_('igst','코코아 화로','작은 냄비에서 코코아가 보글보글 끓는다. 한 사람에 한 잔씩 떠 갈 수 있다.',IGX-11,IGY-68,22,31,{act:'igst',dep:8});
-  [-48,48].forEach((x,i)=>O_('igseat','포근한 방석','둘이 나란히 앉는 두툼한 방석.',IGX+x-30,IGY-40,60,17,{act:'seat',soft:1,i,sx:IGX+x-15,sy:IGY-17,ly:IGY-22,two:IGX+x+15}));
+  [-48,48].forEach((x,i)=>O_('igseat','포근한 방석','둘이 나란히 앉는 두툼한 방석.',IGX+x-30,IGY-40,60,17,{act:'seat',soft:1,i,sx:IGX+x-15,sy:IGY-25,ly:IGY-20,two:IGX+x+15}));
   O_('slw','눈꽃 튜브 썰매','여섯 명까지 타는 튜브 썰매장. 화살표대로 방향을 잡으면 점점 빨라지고, 점프대에서 높이 날아오른다.',SLX-155,SLY-50,310,108,{act:'rdsl',dep:112});O_('slg','','',SLX-8,SLY+44,16,30,{soft:1,nohit:1});
   for(const [x,y,alt] of [[14,470],[60,500,1],[236,480],[340,470,1],[400,560],[446,612,1],[880,470],[904,560,1],[896,628],[232,566,1],[262,622]])O_('tree','눈 덮인 전나무','가지가 천천히 흔들린다.',x,y,30,56,{alt,soft:0});
   for(const [x,y] of [[268,540],[222,668],[372,664],[640,664],[840,516],[26,560],[470,500]])O_('snowpile','눈덩이 더미','뭉쳐서 던지기 딱 좋은 눈이다.',x,y,30,18,{act:'snow',soft:1});return a}}

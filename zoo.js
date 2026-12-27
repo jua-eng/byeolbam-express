@@ -99,7 +99,7 @@ function zoDraw0(g,Z,t){const o=Z.o,k=Z.k,n=Date.now(),q=clamp((n-(Z.j||0))/460,
   const idle=n-Z.at,per=ZPER[k]||110,u=(t-(Z.t0||0))/per,f=Z.mv?zoStp(k,u):Math.floor(t/(k==='rabbit'?420:560))%4;let z=Z.hz||0;if(Z.mv&&ZHOP[k])z=Math.max(0,Math.sin((u%4-.5)/3*Math.PI))*ZHOP[k];if(k==='parrot'&&(Z.mv||idle<300))z=22+Math.sin(t/180)*2;
   Z.lz=z+hop;const pose=Z.mv||z?'walk':Z.sat||idle>3800?'sit':'stand';g.fillStyle='rgba(5,8,20,.28)';g.beginPath();g.ellipse(Math.round(x),Math.round(y),Math.max(5,(B.r-B.l)*.36-z*.2),ZK[k][2]>2?5:3,0,0,TAU);g.fill();zoImg(g,k,pose,f,e,x,y-z-hop,Z.f);
   if(!Z.mv&&idle>27e3)for(let i=0;i<2;i++){const v=(t/2200+i*.5)%1,X=Math.round(x+Z.f*(B.r*.5)+v*7),Y=Math.round(y+B.t-3-v*12);g.globalAlpha=1-v;px(g,X,Y,4,1,'#ffffff');px(g,X+2,Y+1,1,1,'#ffffff');px(g,X+1,Y+2,1,1,'#ffffff');px(g,X,Y+3,4,1,'#ffffff');g.globalAlpha=1}}
-{const base=waterFloor;waterFloor=function(list,g){base(list,g);const t=performance.now();for(const Z of ZO.values()){if(Z.room!==G.room||!Z.o)continue;const o=Z.o,b=Z.ride?(o.sit&&!o.bath?phAt(o.x,o.y)?o.y+(Z.ride===2?-.3:.3):o.y+22.2:o.y+.3):Z.y-.2;list.push({b,f:()=>zoDraw(g,Z,t)})}}}
+{const base=waterFloor;waterFloor=function(list,g){base(list,g);const t=performance.now();for(const Z of ZO.values()){if(Z.room!==G.room||!Z.o||igHid(Z.ride?Z.o:Z))continue;const o=Z.o,b=Z.ride?(o.sit&&!o.bath?phAt(o.x,o.y)?o.y+(Z.ride===2?-.3:.3):o.y+22.2:o.y+.3):Z.y-.2;list.push({b,f:()=>zoDraw(g,Z,t)})}}}
 
 /* ---------- 장난감 ---------- 공은 누구나 있고 나머지는 마을 분양소마다 하나씩 판다. 던진 자리만 친구에게 보내고 움직임은 화면마다 만든다
    [이름, 파는 마을, 값, 소개, 고르는 말, 짧은 이름, 날아가는 거리, 날아가는 시간]. 거리가 0이면 곁에서 노는 장난감 */
@@ -129,7 +129,7 @@ function toyDraw(g,Z,t){const q=Z.fx,o=Z.o,n=Date.now(),[,,,,,,D,T]=TOYS[q.k],u=
   if(q.k==='bubble'){for(let i=0;i<9;i++){const v=(n-q.at)/2100-i*.17;if(v<0||v>1)continue;const X=q.x0+(q.x1-q.x0)*(.5+v*1.7)+Math.sin(v*7+i)*5,Y=q.y0-17-v*30+(i%3)*5,r=2+i%3;if(v>.93){for(let a=0;a<6;a++)px(g,X+Math.cos(a)*6,Y+Math.sin(a)*6,1,1,'#ffffff');continue}for(let j=-r;j<=r;j++){const w=Math.round(Math.sqrt(r*r+.6-j*j));px(g,X-w,Y+j,w*2+1,1,'rgba(200,232,255,.5)');px(g,X-w,Y+j,1,1,'#ffffff');px(g,X+w,Y+j,1,1,'#c8a8f0')}px(g,X,Y,2,1,'#ff8ab4')}return}
   let x,y;if(q.got){const B=zooArt(Z.k,'stand').box;x=Z.x+Z.f*B.r*.86;y=Z.y+B.t*(ZK[Z.k][2]>2?.5:.42)-(Z.k==='parrot'?22:0)}else{x=L(q.x0,q.x1);const by=L(q.y0,q.y1),B=(a,b,h)=>u>=a&&u<b?Math.sin((u-a)/(b-a)*Math.PI)*h:0,z=q.k==='disc'?20+Math.sin(u*Math.PI)*9-(u>.85?(u-.85)*90:0):q.k==='beach'?(u<.4?14*(1-u/.4)+B(0,.4,26):B(.4,.7,22)+B(.7,.9,12)+B(.9,1,5)):(u<.55?14*(1-u/.55)+B(0,.55,24):B(.55,.82,12)+B(.82,1,4));px(g,x-4,by,8,2,'rgba(20,20,40,.25)');y=by-z-(q.k==='beach'?6:4)}
   if(q.k==='star')glow(g,x,y,20,'#d8b8ff',.35);toyArt(g,x,y,q.k,u<1||q.got&&0?t:0)}
-{const base=waterFloor;waterFloor=function(list,g){base(list,g);const t=performance.now();for(const Z of ZO.values())if(Z.fx&&Z.o&&Z.room===G.room)list.push({b:(Z.fx.got?Z.y:Z.fx.y1)+.4,f:()=>Z.fx&&toyDraw(g,Z,t)})}}
+{const base=waterFloor;waterFloor=function(list,g){base(list,g);const t=performance.now();for(const Z of ZO.values())if(Z.fx&&Z.o&&Z.room===G.room&&!igHid(Z))list.push({b:(Z.fx.got?Z.y:Z.fx.y1)+.4,f:()=>Z.fx&&toyDraw(g,Z,t)})}}
 
 /* 깃털은 줄 끝에 매달려 출렁인다. 평소에는 낚싯대를 든 사람 앞에서 흔들리고, 걸으면 따라오고, 누른 채 움직이면 손을 따라간다.
    q.s={x,y,vx,vy 깃털}, q.d={tx,ty 손이 있는 자리}(누르는 동안만), q.at=마지막으로 움직인 때. 친구에게는 ft=[x,y]로 손의 자리만 보낸다 */
@@ -284,7 +284,7 @@ function ftSnd(w){const p=(f,g,d,at)=>zoTone('sawtooth',f,g,d,at,.11,34);w===3?(
 STEPS.push(()=>{for(const [pid,Z] of ZO){if(Z.k!=='skunk'||Z.room!==G.room||!Z.o)continue;const q=ftNow(pid);if(!q){Z.ft=null;continue}if(Z.fti===q.i)continue;Z.fti=q.i;if(q.u>.3)continue;
   ftSnd(q.w);const r=zoRect(Z),X=r.x+r.w/2;Z.ft={x:Z.f>0?r.x:r.x+r.w,y:r.y+r.h*.72,f:Z.f||1,w:q.w,at:Date.now()};
   if(Math.hypot(P.x-X,P.y-Z.y)<80)setTimeout(()=>{if(on&&!panel)autoSay(FTR_[q.i%FTR_.length])},900)}});
-{const base=waterFloor;waterFloor=function(list,g){base(list,g);for(const Z of ZO.values()){const q=Z.ft;if(!q||Z.room!==G.room)continue;const u=(Date.now()-q.at)/FTD;if(u<1)list.push({b:Z.y+60,f:()=>ftDraw(g,q,u)})}}}
+{const base=waterFloor;waterFloor=function(list,g){base(list,g);for(const Z of ZO.values()){const q=Z.ft;if(!q||Z.room!==G.room||igHid(Z))continue;const u=(Date.now()-q.at)/FTD;if(u<1)list.push({b:Z.y+60,f:()=>ftDraw(g,q,u)})}}}
 /* 엉덩이 뒤로 뭉게뭉게 퍼지며 떠오르는 연둣빛 구름. 테두리, 바탕, 밝은 면을 차례로 겹쳐 한 덩이로 보이게 하고 작은 뭉치가 흩어진다 */
 function ftDraw(g,q,u){const sea=G.room==='sea',e=1-(1-u)**2.4,f=-q.f,cx=q.x+f*(5+e*20),cy=q.y+2-e*9,a=u<.6?1:1-(u-.6)/.4,k=.35+.65*Math.min(1,u*3.2);g.save();
   if(sea){g.globalAlpha=a;for(let i=0;i<7;i++){const x=q.x+f*(3+e*(6+i*4%19)),y=q.y-e*(8+i*7)+Math.sin(u*9+i)*2,r=1+i%3;px(g,x-r+1,y-r,r*2-1,1,'#eaffd8');px(g,x-r+1,y+r,r*2-1,1,'#a9d68a');px(g,x-r,y-r+1,1,r*2-1,'#eaffd8');px(g,x+r,y-r+1,1,r*2-1,'#a9d68a')}return g.restore()}

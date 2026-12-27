@@ -74,4 +74,4 @@ let shT=0;
 function funDraw(g,t,r){const dt=Math.min(.05,(t-shT)/1000);shT=t;
   bbShow=bbShow.filter(b=>t-b.at<350);if(r==='onsen')for(const b of bbShow){const q=(t-b.at)/350;icon(g,b.k,b.x0+(b.x-b.x0)*q-4,b.y0+(b.y-b.y0)*q-Math.sin(q*Math.PI)*22-4)}
   shells=shells.filter(s=>(s.l-=dt)>0);for(const s of shells){s.vy+=220*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;px(g,s.x,s.y,3,2,s.c)}
-  const lit=(look,p,f,on)=>{if(on&&OUTFITS[look.o]?.lit&&p)glow(g,Math.round(p.x)-f*10,p.y-8,30,'#e6f56a',.45+.3*Math.sin(t/420+p.x*.05))};lit(G.look,P,P.face,!P.lie&&!P.sit?.bath);eachF(()=>lit(F.look,Fpos,F.f,!F.p.lie&&F.p.st!==2));for(const q of ghosts())if(q.room===r)lit(q.o.look,q,q.f,q.st!=='lie'&&q.st!=='bath')}
+  const lit=(look,p,f,on)=>{if(on&&OUTFITS[look.o]?.lit&&p)glow(g,Math.round(p.x)-f*10,p.y-8,30,'#e6f56a',.45+.3*Math.sin(t/420+p.x*.05))};lit(G.look,P,P.face,!P.lie&&!P.sit?.bath);eachF(()=>!igHidF()&&lit(F.look,Fpos,F.f,!F.p.lie&&F.p.st!==2));for(const q of ghosts())if(q.room===r)lit(q.o.look,q,q.f,q.st!=='lie'&&q.st!=='bath')}
