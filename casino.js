@@ -18,14 +18,14 @@ Object.assign(PT,{slot:'과일 게임기',gun:'폭죽 룰렛',rhy:'리듬 게임
 /* ===== 과일 게임기 ===== */
 const FRUIT=[['cherry','체리',3,.085],['lemonf','레몬',4,.05],['grape','포도',6,.028],['straw','딸기',10,.014],['melon','수박',30,.003]];
 let slotBet=1,slotBusy=0,slotShow=[0,2,4];
-function slotUI(){const B=$('pB'),R_=el('div','reels'),msg=el('p','center','같은 과일 세 개가 나오면 이겨요.'),r=el('div','row center'),cs=[0,1,2].map(i=>{const d=el('div','reel');d.innerHTML=iconSvg(FRUIT[slotShow[i]][0]);R_.append(d);return d});
+function slotUI(){const B=$('pB'),R_=el('div','reels'),msg=el('p','center','같은 과일 세 개가 나오면 이겨요.'),r=el('div','row center'),cs=[0,1,2].map(i=>{const d=el('div','reel');d.innerHTML=frSvg(FRUIT[slotShow[i]][0]);R_.append(d);return d});
   const coin=el('p','sub center'),go_=btn('돌린다',spin,'go'),bets=[1,5,10,30].map(v=>{const b=btn(v+'닢',()=>{if(slotBusy)return;slotBet=v;draw_()});b.dataset.v=v;return b});
   function draw_(){coin.textContent=`가진 은화 ${G.won}닢`;bets.forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.v===slotBet);b.disabled=!!slotBusy||+b.dataset.v>G.won});go_.disabled=!!slotBusy||slotBet>G.won}
   function spin(){if(slotBusy||G.won<slotBet)return;const bet=slotBet;G.won-=bet;save();slotBusy=1;msg.textContent='두구두구…';R_.classList.remove('win');let q=Math.random(),w=-1;for(let i=0;i<5;i++){if(q<FRUIT[i][3]){w=i;break}q-=FRUIT[i][3]}
     let f=w>=0?[w,w,w]:[R(5),R(5),R(5)];if(w<0){if(Math.random()<.35)f[1]=f[0];if(f[0]===f[1]&&f[1]===f[2])f[2]=(f[2]+1+R(4))%5}
-    const t0=Date.now(),iv=setInterval(()=>{const u=Date.now()-t0;cs.forEach((c,i)=>{const stop=u>700+i*500+(i===2&&f[0]===f[1]?500:0),v=stop?f[i]:R(5);if(stop&&c.dataset.s!=='1'){c.dataset.s='1';c.classList.remove('spin');bell(hz(4+i*3),0,.1,.4)}else if(!stop){c.dataset.s='';c.classList.add('spin')}if(slotShow[i]!==v||stop){slotShow[i]=v;c.innerHTML=iconSvg(FRUIT[v][0])}});
+    const t0=Date.now(),iv=setInterval(()=>{const u=Date.now()-t0;cs.forEach((c,i)=>{const stop=u>700+i*500+(i===2&&f[0]===f[1]?500:0),v=stop?f[i]:R(5);if(stop&&c.dataset.s!=='1'){c.dataset.s='1';c.classList.remove('spin');bell(hz(4+i*3),0,.1,.4)}else if(!stop){c.dataset.s='';c.classList.add('spin')}if(slotShow[i]!==v||stop){slotShow[i]=v;c.innerHTML=frSvg(FRUIT[v][0])}});
       if(cs.every(c=>c.dataset.s==='1')){clearInterval(iv);slotBusy=0;if(w>=0){const p=bet*FRUIT[w][2];G.won+=p;G.luck=(G.luck||0)+1;msg.textContent=`${FRUIT[w][1]} 세 개! 은화 ${p}닢을 땄어요!`;R_.classList.add('win');ding();[0,4,7,12,16].forEach((n,i)=>bell(hz(n+12),i*.09,.1));log(`과일 게임기에서 ${josa(FRUIT[w][1],'을','를')} 맞춰 은화 ${p}닢을 땄다!`);feel(0,8)}else msg.textContent=f[0]===f[1]||f[1]===f[2]||f[0]===f[2]?'아깝다! 하나만 더 맞았으면…':'이번엔 꽝. 다음엔 나올 거예요.';save();draw_();renderUI()}},75);draw_();renderUI()}
-  const odds=el('div','odds');for(const [k,n,m] of FRUIT){const d=el('span');d.innerHTML=iconSvg(k);d.append(`${n} 3개 ×${m}`);odds.append(d)}
+  const odds=el('div','odds');for(const [k,n,m] of FRUIT){const d=el('span');d.innerHTML=frSvg(k);d.append(`${n} 3개 ×${m}`);odds.append(d)}
   r.append(...bets,go_);B.replaceChildren(R_,msg,r,coin,odds);draw_()}
 
 /* ===== 폭죽 룰렛 ===== */
@@ -105,15 +105,15 @@ function rhDuel(){const c=rhFoe();if(!rh?.end||rh.idle||rh.duel||!c||c.e!==rh.e)
 /* 판정을 옆 친구에게 알린다: [몇 번째, 최근 여섯 개의 판정, 연속] */
 const rhTell=k=>{if(co.rhy)co.rhy.j=[co.rhy.j[0]+1,(co.rhy.j[1]+k).slice(-6),rh.cb]};
 let rhPub=0;
-function rhDraw(t){if(panel?.t!=='rhy')return;requestAnimationFrame(rhDraw);const c=$('rhC');if(!c)return;const g=c.getContext('2d'),W=360,H=300,Y=252,LW=90;px(g,0,0,W,H,'#0c1228');for(let i=0;i<4;i++){px(g,i*LW,0,LW,H,i%2?'#111a3c':'#0f1734');const f=rh&&!rh.end?1-(t-rh.flash[i])/200:0;if(f>0){g.globalAlpha=f*.35;px(g,i*LW,0,LW,H,LC[i]);g.globalAlpha=1}px(g,i*LW+8,Y-3,LW-16,6,LC[i]);g.fillStyle='#f6efdf';g.font='16px Galmuri11,sans-serif';g.textAlign='center';g.fillText(LK[i],i*LW+LW/2,Y+30)}
+function rhDraw(t){if(panel?.t!=='rhy')return;requestAnimationFrame(rhDraw);const c=$('rhC');if(!c)return;const g=c.getContext('2d'),W=360,H=300,Y=252,LW=90;g.imageSmoothingEnabled=false;g.drawImage(rnBack(),0,0,W,H);for(let i=0;i<4;i++){const f=rh&&!rh.end?1-(t-rh.flash[i])/200:0;if(f>0){g.globalAlpha=f*.35;px(g,i*LW,0,LW,H,LC[i]);g.globalAlpha=1}g.drawImage(rnArt(i,1),i*LW+9,Y-14+(f>.4?2:0),72,28);g.fillStyle='#f6efdf';g.font='16px Galmuri11,sans-serif';g.textAlign='center';g.fillText(LK[i],i*LW+LW/2,Y+38)}
   if(!rh||rh.idle||rh.end&&(rhSel.s!==rh.s||rhSel.d!==rh.d)){g.font='16px Galmuri11,sans-serif';g.fillStyle='#ecd08e';g.fillText('곡과 난이도를 고르고 시작을 누르세요',W/2,110);g.fillStyle='#f6efdf';g.fillText(`${RSONG[rhSel.s].t} · ${RLV[rhSel.d].t}`,W/2,142);g.fillText(`만점이면 은화 ${rhMax(rhSel.s,rhSel.d)}닢`,W/2,166);return}
   const now=t-rh.t0;if(!rh.end){tunePlay(now);const b=Math.floor(now/rh.ms);if(now>=0&&b>=rh.beat){rh.beat=b+1;if(now<rh.len&&!rh.au)bell(hz(b%2?-5:-12),0,.05,.25)}
-    for(const n of rh.a){if(n.h)continue;const d=n.t-now;if(d<-RLV[rh.d].w[1]){n.h=2;rh.cb=0;rhTell(2);rh.msg={t:'놓쳤다',at:t,c:'#9aa3bd'};continue}const FALL=RLV[rh.d].f;if(d<FALL){const y=Y-d/FALL*Y,x=n.l*LW+LW/2;px(g,x-30,y-7,60,14,LC[n.l]);px(g,x-30,y-7,60,3,'#ffffff');px(g,x-3,y-3,6,6,'#fff8e0')}}
+    for(const n of rh.a){if(n.h)continue;const d=n.t-now;if(d<-RLV[rh.d].w[1]){n.h=2;rh.cb=0;rhTell(2);rh.msg={t:'놓쳤다',at:t,c:'#9aa3bd'};continue}const FALL=RLV[rh.d].f;if(d<FALL){const y=Y-d/FALL*Y,x=n.l*LW+LW/2;g.globalAlpha=.16;px(g,x-28,y-22,56,10,LC[n.l]);px(g,x-22,y-32,44,20,LC[n.l]);px(g,x-14,y-40,28,28,LC[n.l]);g.globalAlpha=1;g.drawImage(rnArt(n.l,0),Math.round(x-36),Math.round(y-14),72,28)}}
     if(now<0){g.font='44px Galmuri11,sans-serif';g.fillStyle='#ecd08e';g.fillText(Math.ceil(-now/740),W/2,150)}
     if(t-rhPub>800&&co.rhy){rhPub=t;if(co.rhy.sc!==rh.sc){co.rhy.sc=rh.sc;pushPresence(1)}}
     if(now>rh.len+500)rhEnd()}
   rh.pop=rh.pop.filter(p=>t-p.at<260);for(const p of rh.pop){const q=(t-p.at)/260;g.globalAlpha=1-q;g.strokeStyle=LC[p.l];g.lineWidth=4;g.strokeRect(p.l*LW+LW/2-30-q*12,Y-10-q*12,60+q*24,20+q*24);g.globalAlpha=1}
-  if(rh.msg&&t-rh.msg.at<500){g.font='20px Galmuri11,sans-serif';g.fillStyle=rh.msg.c;g.fillText(rh.msg.t,W/2,190)}
+  if(rh.msg&&t-rh.msg.at<500){g.font='20px Galmuri11,sans-serif';g.lineJoin='round';g.lineWidth=6;g.strokeStyle='#0c1228';g.strokeText(rh.msg.t,W/2,190);g.fillStyle=rh.msg.c;g.fillText(rh.msg.t,W/2,190)}
   g.font='16px Galmuri11,sans-serif';g.textAlign='left';g.fillStyle='#f6efdf';g.fillText(`${rh.sc}점`,8,22);g.fillStyle='#ecd08e';g.fillText(`은화 ${rhPay(rh.sc)}닢`,8,42);if(rh.cb>2){g.textAlign='center';g.fillStyle='#ffd36b';g.fillText(`${rh.cb}번 연속`,W/2,22)}
   const f=rhFoe();if(f&&f.e===rh.e){g.textAlign='right';g.fillStyle='#ef9fae';g.fillText(`${duN()} ${num(f.sc,0,1e6)|0}점`,W-8,22)}
   if(rh.end){g.textAlign='center';g.font='64px Galmuri11,sans-serif';g.fillStyle='#ffd36b';g.fillText(rh.rank,W/2,150)}}
