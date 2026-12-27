@@ -80,8 +80,8 @@ const rideMe=()=>{if(gdMan?.carry)return{...back({...gdMan,face:gdMan.f},0),look
 const rideAt=(r,p)=>r?{x:p.x+r.dx,y:p.y+r.dy}:p;
 /* 업힌 사람은 머리 위에 가로로 눕는다 */
 const c_b=c=>c.y+.2;
-function rideDraw(g,sp,c,t){const w=c.walk?-(Math.floor(t/130)%2):0,k=Date.now()-c.hit<160,X=c.x+(k?Math.round(Math.sin(t/16)*2):0),Y=c.y-51+w,f=c.f;
-  g.save();g.translate(Math.round(X+f*20),Math.round(Y));g.rotate(-f*Math.PI/2+(k?Math.sin(t/22)*.12:Math.sin(t/500)*.02));drawChar(g,sp,0,0,f,t,{noShadow:1,walk:k});g.restore();}
+function rideDraw(g,sp,c,t,pid){const w=c.walk?-(Math.floor(t/130)%2):0,k=Date.now()-c.hit<160,X=c.x+(k?Math.round(Math.sin(t/16)*2):0),Y=c.y-51+w,f=c.f;
+  g.save();g.translate(Math.round(X+f*20),Math.round(Y));g.rotate(-f*Math.PI/2+(k?Math.sin(t/22)*.12:Math.sin(t/500)*.02));drawChar(g,sp,0,0,f,t,{noShadow:1,walk:k,sleep:cryOn(pid)});moodRideFace(g,pid);g.restore();moodRide(g,pid,X+f*20,Y,f)}
 
 /* ===== 매 프레임 ===== */
 function playStep(dt){const c=P.carry,n=Date.now(),s=dt/1000;
