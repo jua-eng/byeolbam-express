@@ -167,7 +167,7 @@ function onFriend(first){
   playFriend(p,first);for(const f of FRS)f(p,first);coSync();
 }
 /* 캐릭터가 저절로 하는 말. 말풍선으로만 나오고 기록에는 남지 않는다. ‘자동 대사 끄기’를 누르면 말풍선도 나오지 않는다 */
-const AUTOT=['하아… 따숩다~','뜨끈뜨끈하다','노곤노곤…','여기서 살고 싶다'],emoText=(k,mute)=>mute&&k!=='wave'&&k!=='dance'&&k!=='cheer'&&k!=='cry'&&k!=='mad'?'':EMO[k]||'';
+const AUTOT=['하아… 따숩다~','뜨끈뜨끈하다','노곤노곤…','여기서 살고 싶다'],emoText=(k,mute)=>mute&&k!=='wave'&&k!=='dance'&&k!=='cheer'&&k!=='cry'&&k!=='mad'&&k!=='laugh'?'':EMO[k]||'';
 function autoSay(t){if(G.mute)return;mySay={t,at:Date.now(),a:1};pushPresence(1)}
 let fsay=null,fEmo=null;const outLost=new Map(); // 받을 친구가 사라진 때
 function refund(){const n=Date.now(),back=[];for(const g of G.out){if(!g.to&&crew.length)g.to=fOf(crew[0]).pid;if(byPid(g.to)){outLost.delete(g.id);continue}const t=outLost.get(g.id);if(!t)outLost.set(g.id,n);else if(n-t>15000)back.push(g)}
@@ -402,7 +402,7 @@ function emote(k,to){myEmo={k,at:Date.now(),...(to?{to}:{})};emoFx(k,true);pushP
 function emoFx(k,me){const a=me?P:Fpos;if(!a||!me&&F.room!==G.room)return;
   if(k==='cam'&&!me){puff(a.x,a.y-28,'#ffffff',10);bell(hz(26),0,.05,.15)}
   if(k==='petal')for(let i=0;i<26;i++)parts.push({x:a.x+(Math.random()-.5)*20,y:a.y-46,vx:(Math.random()-.5)*50,vy:-30-Math.random()*30,g:46,l:2.6,c:pick(['#f3bcc6','#ffe1e6','#ffd98a','#fff'])});
-  if(k==='kiss')kissFx(a,me);if(k==='flick')flickFx(me);if(k==='poke')pokeFx(me);if(k==='sting')stingFx(me);if(k==='cheer')cheerFx(a);if(k==='cry'||k==='mad')moodFx(k);
+  if(k==='kiss')kissFx(a,me);if(k==='flick')flickFx(me);if(k==='poke')pokeFx(me);if(k==='sting')stingFx(me);if(k==='cheer')cheerFx(a);if(k==='cry'||k==='mad'||k==='laugh')moodFx(k);
   if(k==='heart')for(let i=0;i<7;i++)parts.push({x:a.x+(Math.random()-.5)*16,y:a.y-46,vx:(Math.random()-.5)*12,vy:-22,g:0,l:1.6,c:'#ef8fa0',h:1});
   me?eachF(()=>pairFx(k)):pairFx(k)}
 /* 춤은 가까이 있는 사람마다 맞춰 본다 */
@@ -833,7 +833,7 @@ function renderUI(){
   set('c1',c1n+(menu?menu.map(q=>q[0]).join('|'):'-')+(o?o.gk??o.x:'')+playable()+!!P.lie,()=>$('c1').replaceChildren(...(menu?menu.map(q=>btn(q[0],()=>{P.go=null;q[1]();renderUI()})):[el('p','',{sub:'가스등이 켜진 낯선 승강장. 차장이 오른쪽에 서 있다.',casino:'폭죽 룰렛, 과일 게임기, 리듬 게임기, 두더지잡기, 인형뽑기가 있는 칸. 은화를 불릴 수 있다.',onsen:'왼쪽 문은 도박칸. 뜨거운 물과 큰 창이 있는 칸. 목욕 뒤에는 바나나우유.',cabin:'침대가 둘 있는 침대칸. 왼쪽 문은 온천칸, 오른쪽 문은 전망칸이다.',lounge:'창이 가장 큰 칸. 피아노와 망원경, 카드 탁자가 있다.',dining:'화덕과 매점이 있는 칸. 좋은 냄새가 난다.',green:'잎사귀 냄새가 나는 칸. 화분이 열두 개 있다.',st:'아래로 내려가면 마을이다. 가게와 의상실, 물가가 있다.',obs:'둥근 천장 아래의 별 방. 큰 망원경과 별 장난감이 있다. 왼쪽 문으로 나간다.',sea:'물고기 가까이 가서 E로 잡는다. 위로 올라가거나 밧줄을 잡으면 다리로 돌아간다.'}[G.room])])));
   const ks=Object.keys(G.items);set('c2',JSON.stringify(G.items)+(F?F.name+(crew.length>1):'')+P.hold?.k+P.bal+mediaKey()+G.cam+G.camIn+G.warp+!!G.tube,()=>{const L=ks.filter(isEat).concat(ks.filter(k=>!isEat(k)&&canUse(k))).slice(0,40),rest=ks.some(k=>k!=='ticket'&&!canUse(k));
     $('c2').replaceChildren(...(L.length?L.map(k=>{const d=el('div','it');d.innerHTML=iconSvg(k);d.append(el('span','',`${ITEMS[k][0]} ${G.items[k]}`));const eat=isEat(k)||TOOL(k);d.append(eat?btn(BALN[k]&&holding(k)?'넣기':holding(k)?'들고 있음':'들기',()=>hold(k),'',holding(k)&&!BALN[k]):FPOW[k]?btn('자랑하기',()=>showOff(k)):k==='dtube'?btn('띄우기',()=>{if(playable())tubePut()}):BOMBS[k]?btn('풀기',()=>{if(playable())bombDrop(k)}):usesNow(k)?btn(k.startsWith('bug')?'놓아주기':k==='orgel'?'틀기':k==='bear'?'안아 주기':k==='rose'?'향기 맡기':'쓰기',()=>{if(playable())use(k)}):el('span'));d.append(F?sureBtn(crew.length>1?`${F.name}에게`:'건네기',k,()=>give(k)):el('span'));return d}):G.pics.length||rest?[]:[el('p','','가방이 가볍다.')]),...picRows(),...(rest?[el('p','sub','씨앗과 재료는 가방에 있어요.')]:[]));if(G.cam){const d=el('div','it');d.innerHTML=iconSvg('camera');d.append(el('span','','카메라'),btn(camOn()?'넣기':'꺼내기',camFlip),camOn()?btn('찰칵',takePhoto):el('span'));$('c2').prepend(d);$('c2').querySelector(':scope>p')?.remove()}if(G.tube)$('c2').prepend(tubeRow());});bagInv();
-  if(!$('c3').children.length)$('c3').append(...[['손 흔들기','wave'],['춤추기','dance'],['꽃잎 뿌리기','petal'],['하트','heart']].map(([t,k])=>btn(t,()=>{emote(k);if(k==='wave'&&near?.gh){const q=near.gh;palTake(q);setTimeout(()=>gSay(q,'안녕!'),500)}})),btn('뽀뽀하기',()=>kiss()),btn('딱밤 때리기',()=>flick()),btn('볼콕콕',()=>poke()),btn('응원하기',()=>cheer()),btn('엉엉 울기',()=>cryGo('cry')),btn('화내기',()=>cryGo('mad')));
+  if(!$('c3').children.length)$('c3').append(...[['춤추기','dance'],['꽃잎 뿌리기','petal'],['하트','heart']].map(([t,k])=>btn(t,()=>{emote(k)})),btn('뽀뽀하기',()=>kiss()),btn('딱밤 때리기',()=>flick()),btn('볼콕콕',()=>poke()),btn('응원하기',()=>cheer()),btn('엉엉 울기',()=>cryGo('cry')),btn('화내기',()=>cryGo('mad')),btn('ㅋㅋㅋ 비웃기',()=>cryGo('laugh')));
   noteUI();routeUI();{const w=P.mg?.r==='sl'?'내리기':P.lie?bedMate(P.lie.i)?'밀치기':'':P.hold?.k==='net'?'휘두르기':P.hold?.k==='rod'?'낚기':P.hold?.k==='egg'?'깨기':P.hold?.k==='fwork'?'쏘기':P.hold?.k==='dipper'?P.hold.w||!dipIn()?'끼얹기':'물 뜨기':P.sit?.bath||P.sit?.tub?'물 뿌리기':G.room==='st'&&G.snow?'던지기':KITE[P.hold?.k]&&G.room==='st'?'재주':DOLL[P.hold?.k]?'안기':beeOn(G.look)&&!P.hold?'찌르기':'';$('snowBtn').hidden=!w;$('snowBtn').textContent=w||'던지기';
     // 눈을 던질 수 있을 때는 남은 개수를 단추에 달고, 버리는 단추를 옆에 둔다
     const n=w==='던지기'?G.snow:0;n?($('snowBtn').dataset.n=n+'개',$('snowBtn').setAttribute('aria-label',`눈덩이 던지기, ${n}개 남음`)):(delete $('snowBtn').dataset.n,$('snowBtn').removeAttribute('aria-label'));$('dropBtn').hidden=!n;
