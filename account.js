@@ -8,7 +8,7 @@
   const why=e=>e?.say||BAD[e?.code]||(/credential|password|user-not-found/i.test(e?.code||'')?'아이디나 비밀번호가 맞지 않아요.':'잘 안 됐어요. 잠시 뒤에 다시 해 주세요.'),oops=t=>Object.assign(Error(t),{say:t});
   const note=t=>{try{sessionStorage.setItem('byeolbam.note',t)}catch{}},denied=e=>/permission/i.test(`${e?.code} ${e?.message}`);
   /* ----- 첫 화면의 계정 줄과 창 ----- */
-  const bar=el('div');bar.id='acct';const txt=el('div'),b=el('b'),sm=el('small');sm.setAttribute('role','status');txt.append(b,sm);bar.append(txt);$('start').prepend(bar);const say=t=>sm.textContent=t;
+  const bar=el('div');bar.id='acct';const txt=el('div'),b=el('b'),sm=el('small');sm.setAttribute('role','status');txt.append(b,sm);bar.append(txt);if(!A)setParts.push(()=>setBox('계정',bar));const say=t=>sm.textContent=t;
   const d=el('dialog');d.id='acctDlg';d.setAttribute('aria-label','계정');document.body.append(d);let must=!A;d.addEventListener('cancel',e=>{if(must)e.preventDefault()});d.addEventListener('close',()=>{if(must)d.showModal()});
   if(!A){b.textContent='가입하면 탈 수 있어요';say('역무원에게 연결하고 있어요.');bar.append(btn('로그인 · 계정 만들기',()=>d.open||d.showModal(),'go'));d.replaceChildren(el('h2','','별밤 특급 열차'),el('p','','연결하고 있어요. 잠시만 기다려 주세요.'));await domReady;d.showModal()}
   const seats=async B=>{try{const s=await B.db.ref('seats').once('value');return Array.from({length:CAP},(_,i)=>String(i+1)).filter(n=>!s.hasChild(n)).slice(0,Math.max(0,CAP-s.numChildren()))}catch(e){if(denied(e))return null;throw e}}; // 빈 자리. 정원이 40명일 때 받은 31~40번 자리도 가입한 사람으로 센다. 규칙이 아직 없으면 null
@@ -107,13 +107,13 @@
   $('leaveBtn').addEventListener('click',()=>flush().catch(()=>{}));
   async function out(wipe){const B=await BBACC.boot();window.SAVE_STOP=1;if(wipe)BBACC.clear(A.uid);BBACC.remember(null);await B?.auth.signOut();location.reload()}
   let sure=0;const lo=btn('로그아웃',async()=>{lo.disabled=true;say('저장하고 로그아웃하는 중이에요.');const ok=sure||await Promise.race([flush().catch(()=>false),wait(12000)]);if(!ok){sure=1;lo.disabled=false;return say('아직 저장하지 못한 내용이 있어요. 한 번 더 누르면 저장하지 않고 로그아웃해요.')}note('로그아웃했어요. 캐릭터는 계정에 안전하게 있어요.');await out(true)});
-  bar.append(lo,btn('설정',()=>$('setBtn').click()));
+  bar.append(lo);
   /* ----- 설정 창: 계정과 문의 ----- */
   const cur=()=>B.auth.currentUser,again=async pw=>{try{await cur().reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(cur().email,pw))}catch(e){throw/credential|password/i.test(e?.code||'')?oops('비밀번호가 맞지 않아요.'):e}},done=t=>{d.close();toast(t)},cancel=f=>f.append(btn('취소',()=>d.close()));
   const mailForm=r=>{const [l,i]=field('이메일','email','email');if(r)i.value=r.e;const {f}=form(r?'이메일 바꾸기':'이메일 적기',[el('p','','아이디나 비밀번호를 잊었을 때 찾는 데에만 써요.'),l],'저장하기',async()=>{const m=i.value.trim();if(m!==r?.e)await setMail(A.uid,m);done('이메일을 저장했어요')});if(r)f.append(btn('이메일 지우기',async()=>{await dropMail(A.uid,r).catch(()=>{});done('이메일을 지웠어요')}));cancel(f);i.focus()};
   const pwForm=()=>{const [l1,a]=PW('지금 비밀번호','current-password'),[l2,n]=PW('새 비밀번호 (6자 이상)','new-password');const {f}=form('비밀번호 바꾸기',[l1,l2],'바꾸기',async()=>{await again(a.value);await cur().updatePassword(n.value);done('비밀번호를 바꿨어요')});cancel(f);a.focus()};
   const delForm=()=>{const [l,i]=PW('비밀번호','current-password');const {f}=form('계정 지우기',[el('p','',`‘${A.id}’ 계정과 그 안의 캐릭터, 은화, 가방, 사진이 모두 지워져요. 되돌릴 수 없어요.`),l],'영구히 지우기',async()=>{const o=A.uid,u=cur();await again(i.value);window.SAVE_STOP=1;const [m,r]=await Promise.all([Promise.all(['n','k'].map(q=>get(`member/${o}/${q}`))),rpOf(o)]);await dropMail(o,r).catch(()=>{});await B.db.ref('users/'+o).remove();await put({...(m[0]?{['seats/'+m[0]]:null}:{}),['member/'+o]:null,['ids/'+m[1]]:null,['acc/'+u.uid]:null});await u.delete();note('계정을 지웠어요.');await out(true)});cancel(f);i.focus()};
-  setParts.push(()=>{const go_=fn=>()=>{setDlg.close();fn()},p=el('p','',`가입한 사람을 세고 있어요.`),m=el('p','sub',''),r=el('div','row');const s=setBox('계정',el('p','',`아이디 ${A.id||'(아직 없음)'}`),m,r,p);if(!B){p.textContent='지금은 계정에 연결하지 못했어요.';return s}
+  setParts.push(()=>{const go_=fn=>()=>{setDlg.close();fn()},p=el('p','',`가입한 사람을 세고 있어요.`),m=el('p','sub',''),r=el('div','row');const s=setBox('계정',bar,m,r,p);if(!B){p.textContent='지금은 계정에 연결하지 못했어요.';return s}
     if(A.id)get('codes').then(()=>r.append(btn('계정 · 초대코드 관리',()=>open('admin.html','_blank')))).catch(()=>{});
     seats(B).then(L=>{free=L;p.textContent=joined()}).catch(()=>p.textContent='');if(!A.id){m.textContent=A.email;r.append(btn('아이디 정하기',go_(pickId)));return s}
     r.append(btn('비밀번호 바꾸기',go_(pwForm)));rpOf(A.uid).then(q=>{m.textContent=q?`찾기용 이메일 ${q.e}`:'찾기용 이메일이 없어요. 비밀번호를 잊으면 찾을 수 없으니 적어 두면 좋아요.';r.append(btn(q?'이메일 바꾸기':'이메일 적기',go_(()=>mailForm(q))),btn('계정 지우기',go_(delForm),'link'))});return s});
@@ -130,8 +130,7 @@
      어디까지 읽었는지는 users/<회원>/ph/askseen/last에 남겨서 다른 기기에서도 이어진다 */
   const logKey=k=>k.toLowerCase().replace(/[^a-z0-9]/g,'').slice(-16),SEEN=`users/${A.uid}/ph/askseen/last`,line=t=>t.replace(/\s+/g,' ');
   let ans=[],seenAt=null,told=0;const fresh=()=>seenAt===null?[]:ans.filter(r=>r.at>seenAt);
-  const ansB=btn('',()=>$('setBtn').click(),'go');ansB.hidden=true;lo.before(ansB);
-  const ansUI=()=>{const n=fresh().length;ansB.hidden=!n;ansB.textContent=`운영자 답장 ${n}개 보기`;$('setBtn').classList.toggle('ans',n>0);$('setBtn').setAttribute('aria-label',n?`설정, 새 답장 ${n}개`:'설정')};
+  const ansUI=()=>{const n=fresh().length;$('setBtn').classList.toggle('ans',n>0);$('setBtn').setAttribute('aria-label',n?`설정, 새 답장 ${n}개`:'설정')};
   const ansRead=()=>{const v=Math.max(0,...ans.map(r=>r.at));if(seenAt===null||v<=seenAt)return;seenAt=v;ansUI();B.db.ref(SEEN).set(String(v)).catch(()=>{})};
   if(B&&A.id)(async()=>{seenAt=+await get(SEEN).catch(()=>0)||0;const hear=()=>B.db.ref('reply/'+A.uid).on('value',v=>{ans=Object.values(v.val()||{});ansUI();if(setDlg.open){const b=setDlg.querySelector('.asks');if(b)askLog(b)}},()=>setTimeout(hear,6e4));hear()})(); // 규칙을 아직 안 넣었으면 1분 뒤에 다시
   setInterval(()=>{const v=Math.max(0,...fresh().map(r=>r.at));if(on&&v>told&&!setDlg.open){told=v;toast('운영자에게서 답장이 왔어요. 설정에서 볼 수 있어요')}},3000);

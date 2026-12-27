@@ -4,7 +4,7 @@ if(window.ACCOUNTS)(()=>{
   const why=e=>BAD[e?.code]||(/credential|password|user-not-found/i.test(e?.code||'')?'이메일이나 비밀번호가 맞지 않아요.':'잘 안 됐어요. 잠시 뒤에 다시 해 주세요.');
   const note=t=>{try{sessionStorage.setItem('byeolbam.note',t)}catch{}};
   /* ----- 첫 화면의 계정 줄 ----- */
-  const bar=el('div');bar.id='acct';const txt=el('div'),b=el('b'),sm=el('small');sm.setAttribute('role','status');txt.append(b,sm);bar.append(txt);$('start').prepend(bar);
+  const bar=el('div');bar.id='acct';const txt=el('div'),b=el('b'),sm=el('small');sm.setAttribute('role','status');txt.append(b,sm);bar.append(txt);setParts.push(()=>setBox('계정',bar));
   const said=sessionStorage.getItem('byeolbam.note');if(said){sessionStorage.removeItem('byeolbam.note');setTimeout(()=>toast(said),600)}
   const say=t=>sm.textContent=t;
   /* ----- 이 브라우저에만 있던 캐릭터를 계정으로 옮긴다 ----- */

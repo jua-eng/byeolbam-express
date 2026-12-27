@@ -57,7 +57,7 @@ function mapDraw(){const r=mapR,L=line(),W=roomW(r),H=roomH(r),top=CARS[r]?0:36,
   const who=[];if(G.room===r)who.push(G.name);who.push(...namesF(()=>F.room===r));for(const q of ghosts())if(q.room===r)who.push(q.o.name);$('mapT').textContent=rname(r);const far=r==='st'&&L.moving,n=who.length?`${who.join(', ')} 여기 있음`:'아무도 없음';$('mapN').textContent=`${n} · ${far?'달리는 중이라 아직 내릴 수 없다':G.room===r?'바닥을 누르면 그곳으로 걸어간다':G.warp?'순간이동 회중시계를 쓸 수 있다':'도박칸 딜러가 순간이동 회중시계를 판다'}`;$('mapGo').hidden=!G.warp||G.room===r||far||!!G.tut}
 function roomPic(g,r,L,t,W,H){const car=CARS[r];
   if(car){g.save();g.beginPath();g.rect(0,0,W,140);g.clip();g.translate(0,-CARY);L.sub?drawTunnel(g,W,L.dist,t):drawScene(g,L.k,W,L.dist,t,CARY);g.restore();g.drawImage(carBg(r),0,0);for(const [x,y] of lampsOf(r))wallLamp(g,x,y)}
-  else{if(r==='st')drawScene(g,L.k,W,0,t);g.drawImage(platBg(r==='sub'?'sub':L.k),0,0);if(r==='st'){g.drawImage(villageBg(L.k),0,0);villageWater(g,L.k,t)}g.drawImage(trainSide(),-150,36);px(g,81,56,10,52,'#ffdf9b')}
+  else{if(r==='st')drawScene(g,L.k,W,0,t);g.drawImage(platBg(r==='sub'?'sub':L.k),0,0);if(r==='st'){g.drawImage(villageBg(L.k),0,0);villageWater(g,L.k,t)}if(r!=='st'||pubTX()===0){g.drawImage(trainSide(),-150,36);px(g,81,56,10,52,'#ffdf9b')}}
   const a=[];for(const o of objs(r)){if(['friend','ghost'].includes(o.act)||o.t==='water'||o.t==='door'&&!o.hatch)continue;a.push([o.wall?0:['bath','cushion','pit','nol','mat','mgr','starmat'].includes(o.t)?1:o.y+o.h,()=>{if(o.t==='npc')return drawChar(g,sprite(COND),o.x+15,o.y+50,1,t);if(o.t==='folk')return drawChar(g,sprite(VLOOK[o.k][o.i]),o.x+15,o.y+50,1,t);if(o.hatch){px(g,o.x,o.y,24,78,GOLD);px(g,o.x+1,o.y+1,22,77,'#24366b');px(g,o.x+5,o.y+8,14,28,'#ffdf9b');return}g.save();g.translate(o.x,o.y);DRAW[o.t]?.(g,o,t);g.restore()}])}
   if(r==='onsen'){const q=FIX.onsen.find(q=>q.t==='bath');a.push([q.y+q.h-6,()=>bathSpout(g,q,t)])}
   const man=(look,art,p,lie,mine,col)=>{const bed=lie&&FIX.cabin.find(q=>q.act==='bed'&&q.i===lie),x=bed?bed.x+38:p.x,y=bed?bed.y+44:p.y;a.push([bed?bed.y+bed.h+1:y,()=>{const sp=sprite(look,art);if(bed)drawSleeper(g,[sp],bed,t);else drawChar(g,sp,x,y,p.f||p.face||1,t)}]);a.push([9e3,()=>{const Y=y-(bed?62:56)+Math.sin(t/260)*2,c=mine?'#ffcf6b':col||'#ff9ab0';for(let i=0;i<6;i++)px(g,x-6+i,Y+i,12-i*2,1,c)}])};
@@ -75,7 +75,7 @@ function warpSlot(){const b=btn('',()=>{if(playable())open_('map')});b.innerHTML
    마지막으로 본 모습으로 열차와 마을을 돌아다닌다. 내 화면에서만 움직이고, 친구가 들어오면 사라진다.
    직접 만든 친구 캐릭터(pals, npc.js)는 친구가 있어도 함께 다닌다. */
 const GH=new Map(),AIS={casino:144,onsen:228,cabin:153,lounge:143,dining:153,green:153};
-function ghosts(){if(!code||G.tut)return[];const A=crew.length?pals:[...offs,...pals];return A.map(o=>{let q=GH.get(o.pid);if(!q){const r=pick(['cabin','lounge','dining','onsen']);GH.set(o.pid,q={room:r,x:60+R(400),y:AIS[r],f:1,path:[],st:'',until:0,goal:'',label:'둘러보는 중',dt:R(3000),hold:null,own:true,ver:0})}q.o=o;return q})}
+function ghosts(){if(!code||G.tut)return[];const A=isPub()?offs.filter(o=>!byPid(o.pid)):crew.length?pals:[...offs,...pals];return A.map(o=>{let q=GH.get(o.pid);if(!q){const r=pick(['cabin','lounge','dining','onsen']);GH.set(o.pid,q={room:r,x:60+R(400),y:AIS[r],f:1,path:[],st:'',until:0,goal:'',label:'둘러보는 중',dt:R(3000),hold:null,own:true,ver:0})}q.o=o;return q})}
 const ghostDoing=(i=0)=>{const q=ghosts()[i];return q?`${rname(q.room)}에서 ${q.label}`:''};
 const gSay=(q,t,d=2600)=>q.say={t,to:Date.now()+d};
 /* 온천탕 둘레: 탕 위쪽 좁은 길에서 바로 내려오면 물 위를 걷게 되므로 가까운 옆으로 돌아간다 */

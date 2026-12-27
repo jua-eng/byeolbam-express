@@ -81,7 +81,7 @@ function palMake(name,info){if(!code||G.tut||pals.length>=PALMAX)return null;con
   window.palOpen=()=>{const used=pals.map(o=>o.name);palLook=palRnd();nm.value=pick(PALNAMES.filter(n=>!used.includes(n)));inf.value=pick(PALINFO);msg.textContent='';draw_();keys.clear();d.showModal();nm.select()}}
 
 /* ===== 오른쪽 프로필에 붙는 것 ===== */
-const palBar=()=>{if(!code||G.tut)return[];const b=btn(`+ 친구 만들기 (${pals.length}/${PALMAX})`,()=>palOpen(),'palnew');b.disabled=pals.length>=PALMAX;return[b]};
+const palBar=()=>{if(!code||G.tut||isPub())return[];const b=btn(`+ 친구 만들기 (${pals.length}/${PALMAX})`,()=>palOpen(),'palnew');b.disabled=pals.length>=PALMAX;return[b]};
 const palAsking=pid=>palAsk.id===pid&&Date.now()-palAsk.at<5000;
 function palCard(o){const q=palState(o.pid),p=el('div','prof'),f=el('div','photo'),c=el('canvas'),im=el('img'),x=el('div','fields');im.alt='';f.append(c,im);face(f,c,im,o.look,'','');x.append(el('b','',o.name),el('q','',o.info||'한마디가 없다'));p.append(f,x);const u=el('ul','effects');u.append(el('li','',q?`${rname(q.room)}에서 ${q.label}`:'쉬는 중'),el('li','','만든 친구 캐릭터'));
   const r=el('div','row');if(palAsking(o.pid)){r.append(btn('정말 지우기',()=>{const z=palDrop(o.pid);if(z){log(`${josa(z.name,'이','가')} 여행을 마치고 돌아갔다.`);toast(`${josa(z.name,'을','를')} 지웠어요`)}renderUI()},'danger'),btn('그만두기',()=>{palAsk.id='';renderUI()}))}else r.append(btn('지우기',()=>{palAsk={id:o.pid,at:Date.now()};renderUI()}),dzBtn('npc',o.pid));return[p,u,r]}

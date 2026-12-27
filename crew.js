@@ -2,8 +2,9 @@
    게임의 다른 부분은 친구 한 사람을 F(정보), Fpos(화면 속 자리), fEmo(몸짓) 같은 이름으로 다룬다.
    여기서는 사람마다 그 값들을 한 벌씩 두고(crew), withF로 한 벌을 꺼내 쓴 뒤 제자리에 넣는다.
    아무도 꺼내지 않은 때의 F는 foc, 곧 오른쪽 프로필 카드에 보이는 친구다. */
-const CREWMAX=6,CCOL=['#ef9fae','#8fd0f0','#b4dc8c','#d3a9f0','#f5b87a'];
+const CREWMAX=6,CCOL=['#ef9fae','#8fd0f0','#b4dc8c','#d3a9f0','#f5b87a','#7fe0d0','#f2e27a','#a8b4ff','#ff9a7a','#c8e8a0','#f0a0e8','#9ad0b0','#e0c0a0','#80b0e8','#e87a9a','#b8f0f0','#d8d8e8','#c89af0','#98e080'];
 let crew=[],cur=null,foc=null,deep=0;
+const roomMax=(c=code)=>c===PUB?20:CREWMAX;
 const mkCtx=()=>({F:null,Fpos:null,frArt:'',frPhoto:'',fsay:null,fEmo:null,fHold:null,skew:1e15,seenF:{say:0,ball:'',ice:0,emo:0,act:'',note:0,room:''},fUp:0,seenDig:0,fTaps:0,fHit:0,fFly:null,seenJ:0,seenJe:0,seenBk:0,seenSw:0,fSw:0,fFall:0,wasFl:0,seenFw:0,fCast:null,fYank:null,seenHk:0,seenPs:0,seenSh:0,seenNc:0,fShow:null,seenSp:0,fDip:0,seenSd:0,fSnHit:0,fSnT:0,fSnFull:0,cs:{a:[],last:null},kf:0,kfb:0,col:CCOL[0]});
 const stash=c=>Object.assign(c,{F,Fpos,frArt,frPhoto,fsay,fEmo,fHold,skew,seenF,fUp,seenDig,fTaps,fHit,fFly,seenJ,seenJe,seenBk,seenSw,fSw,fFall,wasFl,seenFw,fCast,fYank,seenHk,seenPs,seenSh,seenNc,fShow,seenSp,fDip,seenSd,fSnHit,fSnT,fSnFull,cs:CS.f,kf:kAt.f,kfb:kAt.fb});
 const load_=c=>{({F,Fpos,frArt,frPhoto,fsay,fEmo,fHold,skew,seenF,fUp,seenDig,fTaps,fHit,fFly,seenJ,seenJe,seenBk,seenSw,fSw,fFall,wasFl,seenFw,fCast,fYank,seenHk,seenPs,seenSh,seenNc,fShow,seenSp,fDip,seenSd,fSnHit,fSnT,fSnFull}=c);CS.f=c.cs;kAt.f=c.kf;kAt.fb=c.kfb};

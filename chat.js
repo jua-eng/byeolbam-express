@@ -15,7 +15,7 @@ function chatDocs(L){let k=0;for(const d of L)if(d?.k==='c')k+=chatJoin(d.l);if(
 const chatId=p=>'chat'+String(p).replace(/[^a-z0-9]/gi,'').slice(0,12);
 async function chatPull(){const c=code;if(!on||!c||!srvDb)return;const P=[...new Set([...crew.map(q=>fOf(q)?.pid),...offs.map(o=>o.pid),...ME.ch])].filter(p=>p&&p!==G.pid).slice(0,20);
   const L=await Promise.all(P.map(p=>srvDb.doc(`rooms/${c}/p/${chatId(p)}`).get().then(s=>s.exists?s.data():null).catch(()=>null)));if(on&&code===c)chatDocs(L)}
-function chatSend(){clearTimeout(chatW);const c=code,pid=G.pid;if(!c)return;chatW=setTimeout(async()=>{if(!on||code!==c||G.pid!==pid||!srvDb||window.SAVE_STOP)return;const l=chatL.filter(q=>window.ACCOUNTS?q.p===pid:1).slice(-CHOUT);if(l.length)try{await srvDb.doc(`rooms/${c}/p/${chatId(pid)}`).set({k:'c',l})}catch{}},window.ACCOUNTS?400:1200)}
+function chatSend(){clearTimeout(chatW);const c=code,pid=G.pid;if(!c||G.guest)return;chatW=setTimeout(async()=>{if(!on||code!==c||G.pid!==pid||!srvDb||window.SAVE_STOP)return;const l=chatL.filter(q=>window.ACCOUNTS?q.p===pid:1).slice(-CHOUT);if(l.length)try{await srvDb.doc(`rooms/${c}/p/${chatId(pid)}`).set({k:'c',l})}catch{}},window.ACCOUNTS?400:1200)}
 logC=function(c,n,t,a=Date.now(),p=c==='m'?G.pid:F?.pid){if(chatL.some(q=>q.p===p&&q.a===a))return;chats.push([c,n,t,F&&c==='y'?cur?.col||'':'',p+a,0]);chatLog();if(code&&chatJoin([{a,p,n,t}])){chatKeep();if(c==='m'||!window.ACCOUNTS)chatSend()}};
 /* 들어온 직후에 오간 말과, 화면을 오래 내려 두었다가 돌아온 사이의 말 */
 let chatHid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)chatHid=Date.now();else if(chatHid&&Date.now()-chatHid>2e4)setTimeout(chatPull,800)});

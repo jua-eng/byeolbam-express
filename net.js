@@ -15,6 +15,7 @@
     if(window.FIREBASE_EMU){auth.useEmulator('http://127.0.0.1:9099',{disableWarnings:true});db.useEmulator('127.0.0.1',9000)}
     auth.languageCode='ko';let u=await new Promise(r=>{const f=auth.onAuthStateChanged(v=>{f();r(v)})});
     if(window.ACCOUNTS){const real=u&&!u.isAnonymous?u:null;if((real?.uid||'')!==(acct?.a||acct?.uid||'')){remember(await whose(db,auth,real));location.reload();return new Promise(()=>{})}}
+    db.ref('.info/serverTimeOffset').on('value',s=>{window.SRV_OFF=+s.val()||0}); // 공개 서버의 열차 시각표를 모두 같은 시계로 본다
     u||=(await auth.signInAnonymously()).user;return{db,auth,uid:u.uid}})().catch(e=>{console.warn('firebase',e?.code||e);ready=null;return null});
   // 걷는 동안에는 자리만 따로 담은 작은 쪽지(내 이름표+'~')를 보내고, 다른 것이 바뀔 때만 전부 다시 보낸다. 주고받는 양이 크게 줄어든다
   const LITE=['x','y','f','w','c'],LT='~';
@@ -50,6 +51,8 @@
     const kick=async()=>{if(out)return;out=true;me.off();con.off();await me.onDisconnect().cancel().catch(()=>{});at.onDisconnect().cancel().catch(()=>{});window.onKicked?.()},con=B.db.ref('.info/connected');
     me.on('value',s=>{if(s.val()&&s.val()!==SID)kick();else if(!s.val())setTimeout(async()=>{if(out||window.SAVE_STOP)return;try{if(!(await me.once('value')).val())await me.set(SID)}catch{}},3000)}); // 다른 탭이 닫히며 지운 표는 남은 탭이 다시 적는다
     con.on('value',async s=>{if(!s.val()||out)return;const v=(await me.once('value')).val();if(v&&v!==SID)return kick();if(!out){me.onDisconnect().remove();at.onDisconnect().set(now).catch(()=>{});at.set(now).catch(()=>{});if(!v)me.set(SID).catch(()=>{})}})})();
+  /* 공개 서버에 지금 몇 명이 탔는지: 첫 화면에서만 가끔 센다 */
+  window.PUB_COUNT=async()=>{const B=acct&&await boot();if(!B)return null;try{let n=0;(await B.db.ref('live/bb-open').once('value')).forEach(s=>{if(!s.key.endsWith(LT))n++});return n}catch{return null}};
   window.BBACC={boot,sub,remember,clear:uid=>{const k=`byeolbam.u.${uid}.`;for(const q of Object.keys(localStorage))if(q.startsWith(k))localStorage.removeItem(q)}};
   window.claude={use:async n=>{if(n==='downloads')return{save:async o=>save_(o)};if(n==='user'){const B=acct&&await boot();return B?{id:async()=>{await claim(B);return acct.uid},isOwner:()=>isBoss(B)}:null}if(n!=='room'&&n!=='db')return null;const B=await boot();return B&&(n==='room'?{join:c=>joinRoom(B,c)}:mkDb(B))}};
 })();

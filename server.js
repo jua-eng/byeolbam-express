@@ -3,11 +3,11 @@
 let srvDb=null,srvFail=0,offP=null,offs=[];const srvSeen={}; // offs: 만난 적 있는 친구들, 최근 접속순. offP는 그중 첫 번째
 const srvReady=(async()=>{try{srvDb=await window.claude?.use?.('db')||null}catch{}})();
 const offRead=d=>{if(!d||typeof d!=='object')return null;const pid=str(d.pid,16),name=str(d.name,12);return pid&&name&&pid!==G.pid&&!ME.ch.includes(pid)&&!ME.del[pid]?{pid,name,info:str(d.info,24),look:normLook(d.look),art:okArt(d.art),photo:okArt(d.photo),at:num(d.at,0,9e15)}:null};
-const offAdd=o=>{offs=[o,...offs.filter(q=>q.pid!==o.pid&&q.name!==o.name)].sort((a,b)=>b.at-a.at).slice(0,CREWMAX-1);offP=offs[0]};
+const offAdd=o=>{offs=[o,...offs.filter(q=>q.pid!==o.pid&&q.name!==o.name)].sort((a,b)=>b.at-a.at).slice(0,roomMax()-1);offP=offs[0]};
 const agoOf=t=>{const m=Math.max(0,(Date.now()-t)/6e4);return m<2?'방금 전':m<60?`${m|0}분 전`:m<1440?`${m/60|0}시간 전`:`${m/1440|0}일 전`};
 let srvOk=''; // 저장소에서 읽어 온 방 코드. 읽기 전에는 쓰지 않아서, 남아 있던 열차 위치를 옛것으로 덮지 않는다
 async function srvLoad(){const c=code;srvFail=0;await Promise.race([srvReady,wait(4000)]);if(!srvDb||!c||code!==c)return;try{const [w,q]=await Promise.race([Promise.all([srvDb.doc('rooms/'+c).get(),srvDb.collection(`rooms/${c}/p`).get()]),wait(6000).then(()=>[])]);if(!q||code!==c||q.metadata?.fromCache||w.metadata?.fromCache)return;
-  const d=w.exists?w.data():null;if(d&&Number.isInteger(d.v)&&d.v>G.trn.v&&d.v<1e7){G.trn={v:d.v,dep:Math.min(Date.now(),num(d.dep,0,9e15))};save()}
+  const d=w.exists?w.data():null;if(d&&c!==PUB&&Number.isInteger(d.v)&&d.v>G.trn.v&&d.v<1e7){G.trn={v:d.v,dep:Math.min(Date.now(),num(d.dep,0,9e15))};save()}
   if(d)roomNamed(c,d.n,d.nt);
   const gone=recRead((q.docs||[]).map(s=>s.data()).find(d=>d?.k==='g'));chatDocs((q.docs||[]).map(s=>s.data()));for(const s of q.docs||[]){dzHome(s.data());const n=palRead(s.data());if(n){palAdd(n);srvSeen[`rooms/${c}/p/${n.pid}`]={k:JSON.stringify(palSnap(n)),at:Date.now()};continue}const o=offRead(s.data());if(o&&o.name!==G.name&&!recOld(o,gone)&&!offs.some(q=>(q.pid===o.pid||q.name===o.name)&&q.at>=o.at))offAdd(o)}
   for(const o of [...offs].reverse())roomMet(o.pid,o.name);srvOk=c;last.you='';renderUI();return{fresh:!d&&!offs.length}}catch{}}
@@ -20,6 +20,7 @@ const srvDead=new Set();
 async function srvSave(){if(!on||!code||!srvDb||srvFail>2)return;if(srvOk!==code)return srvLoad();const c=code,snap=(pid,name,info,look,art,photo)=>({k:'p',pid,name,info,look,art:art.length<4000?art:'',photo:photo.length<4000?photo:''}),L=[['rooms/'+c,{v:G.trn.v,dep:G.trn.dep,n:roomName(c),nt:roomOf(c)?.nt||0}],[`rooms/${c}/p/${G.pid}`,snap(G.pid,G.name,G.info,normLook(G.look),G.art,G.photo)]];
   eachF(()=>L.push([`rooms/${c}/p/${F.pid.replace(/[^a-z0-9]/gi,'')}`,snap(F.pid,F.name,F.info,F.look,frArt,frPhoto)]));
   for(const o of pals)L.push([`rooms/${c}/p/${o.pid}`,palSnap(o)]);
+  if(c===PUB){const own=L[1];L.length=0;if(G.pubKeep&&!G.guest)L.push(own)} // 공개 서버에는 남기기로 한 내 캐릭터만 적는다
   for(const [id,d] of L){if(srvDead.has(id)||d.npc&&(code!==c||!pals.some(o=>o.pid===d.pid)))continue;const k=JSON.stringify(d),s=srvSeen[id];if(s&&s.k===k&&Date.now()-s.at<(id==='rooms/'+c||d.npc?9e15:240e3))continue;try{await srvDb.doc(id).set({...d,at:Date.now()});srvSeen[id]={k,at:Date.now()};srvFail=0}catch{srvFail++}}}
 setInterval(srvSave,15000);setTimeout(srvSave,3000);
-const offMark=()=>{if(F?.pid&&!ME.ch.includes(F.pid))offAdd({pid:F.pid,name:F.name,info:F.info,look:F.look,art:frArt,photo:frPhoto,at:Date.now()})};
+const offMark=()=>{if(F?.pid&&(!isPub()||F.p.kp)&&!ME.ch.includes(F.pid))offAdd({pid:F.pid,name:F.name,info:F.info,look:F.look,art:frArt,photo:frPhoto,at:Date.now()})};

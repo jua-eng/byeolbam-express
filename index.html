@@ -15,14 +15,14 @@
   window.loadAgain=again;window.RETRY=n;window.loadOk=function(){if(!busy)put(0)};
   if(n&&/[?&]u=\d+/.test(location.search))try{var c=new URL(location.href);c.searchParams.delete('u');history.replaceState(null,'',c.href)}catch(e){}})();
 </script>
-<meta name="game-ver" content="57bc688ff1c4">
+<meta name="game-ver" content="d1b891162ace">
 <title>별밤 특급 열차</title>
 <meta name="description" content="친구들과 19세기 특급 열차를 타고 여행하는 도트 힐링 게임. 한 방에 여섯 명까지">
 <meta property="og:title" content="별밤 특급 열차">
 <meta property="og:description" content="혼자서도, 친구 여럿과도 타는 밤 열차. 한 방에 여섯 명까지">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
-<link rel="stylesheet" href="style.css?v=4e4da0ece88f" integrity="sha256-Tk2g7OiPo9Wu6E8dBD+bfMXWyizEKjNQczsrCEpKEKs=">
+<link rel="stylesheet" href="style.css?v=e8fbb438e20f" integrity="sha256-6Pu0OOIPFO0YDVgJWkuUrrEU61g8zYXXVAHogRYol7s=">
 <link rel="stylesheet" href="site.css?v=bdda525d145d" integrity="sha256-vdpSXRRdIU819noN/5KLb/t+nAzIzEpb+IgSngcDA6U=">
 </head>
 <body>
@@ -54,24 +54,33 @@ try{const s=JSON.parse(sessionStorage.getItem('byeolbam.session')),n=performance
     <h2>별밤 특급 열차</h2>
     <p>막차가 끊긴 지하철 승강장에, 백 년 전의 특급 열차가 들어온다. 혼자서도, 친구 여럿과도 탈 수 있다.</p>
     <form id="start">
-      <div id="chars" role="group" aria-label="캐릭터 고르기"></div>
-      <div class="who">
-        <div class="pv"><canvas id="pv" width="50" height="50" aria-label="내 캐릭터 미리보기"></canvas></div>
-        <div class="f">
-          <label for="inName">이름</label><input type="text" id="inName" maxlength="12" autocomplete="off" placeholder="승객 이름">
-          <button type="button" id="dress">캐릭터 꾸미기</button>
-          <button type="button" id="rnd">캐릭터 랜덤으로 바꾸기</button>
-          <button type="button" id="delChar" hidden>이 캐릭터 지우기</button>
-        </div>
-      </div>
-      <div class="ways">
+      <div id="t1" class="ways">
         <section><h3>서버 고르기</h3>
+          <div class="rm pub"><div><b>공개 서버</b><small id="pubT"></small><div class="rens"><button type="button" class="ren" id="pubRec">내 캐릭터 기록</button></div></div><button type="button" class="go" id="pubBtn">들어가기</button></div>
           <div id="rooms" hidden></div>
           <button type="button" id="mkRoom">새 방 만들기</button>
           <div class="join"><input type="text" id="inCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="친구 방 코드 4자" aria-label="방 코드"><button type="submit">들어가기</button></div>
-          <small>만든 방은 계속 남아 있어요. 내가 없을 때도 친구가 코드로 들어올 수 있고, 방마다 다른 캐릭터로 타도 돼요.</small></section>
-        <section><h3>혼자 타기</h3><button type="button" id="solo">먼저 둘러보기</button><small>친구와 연결하지 않고 둘러봐요. 은화와 가방은 고른 캐릭터의 것을 그대로 써요.</small>
-          <button type="button" id="tutBtn">튜토리얼 다시 보기</button><small>차장이 승강장부터 화면, 칸 이야기까지 처음부터 다시 안내해 줘요.</small></section>
+          <small>공개 서버는 누구나 함께 타요. 새 방은 코드를 아는 친구만 들어올 수 있고, 계속 남아 있어요. 어느 캐릭터로 탈지는 서버를 고른 다음에 정해요.</small></section>
+        <div class="side">
+          <button type="button" id="newChar"><i aria-hidden="true">+</i><b>새 캐릭터 추가</b><small id="newN"></small></button>
+          <section><h3>혼자 타기</h3><button type="button" id="solo">혼자 둘러보기</button><small>친구와 연결하지 않고 둘러봐요. 은화와 가방은 고른 캐릭터의 것을 그대로 써요.</small>
+            <button type="button" id="tutBtn">튜토리얼 다시 보기</button><small>차장이 승강장부터 화면, 칸 이야기까지 처음부터 다시 안내해 줘요.</small></section></div>
+      </div>
+      <div id="t2" hidden>
+        <h3 id="t2T"></h3><p id="t2S"></p>
+        <div id="chars" role="group" aria-label="캐릭터 고르기"></div>
+        <button type="button" id="t2Ed" aria-expanded="false">꾸미기 · 이름 바꾸기</button>
+        <div class="who" id="who">
+          <div class="pv"><canvas id="pv" width="50" height="50" aria-label="내 캐릭터 미리보기"></canvas></div>
+          <div class="f">
+            <label for="inName">이름</label><input type="text" id="inName" maxlength="12" autocomplete="off" placeholder="승객 이름">
+            <button type="button" id="dress">캐릭터 꾸미기</button>
+            <button type="button" id="rnd">캐릭터 랜덤으로 바꾸기</button>
+            <button type="button" id="delChar" hidden>이 캐릭터 지우기</button>
+          </div>
+        </div>
+        <div class="t2b"><button type="button" id="t2No">뒤로</button><button type="submit" class="go" id="t2Go"></button></div>
+        <div id="look" hidden><button type="button" id="lookBtn">캐릭터 없이 먼저 둘러보기</button><small>구경하는 손님 모습으로 잠깐 타 봐요. 얻은 은화와 물건은 내리면 사라져요.</small></div>
       </div>
       <div class="err" id="err" role="alert"></div>
     </form>
@@ -136,7 +145,7 @@ try{const s=JSON.parse(sessionStorage.getItem('byeolbam.session')),n=performance
   <h4>움직이기</h4>
   <ul><li>WASD나 방향키로 걷고, Shift를 누르면 뜁니다. 바닥을 눌러도 걸어갑니다.</li><li>물건 가까이에서 E를 누르거나, 클릭하거나, 화면 아래 선택지를 누르세요.</li><li>객차 양 끝으로 걸어가면 옆 칸으로 넘어갑니다. 도박칸, 온천칸, 침대칸, 전망칸, 식당칸, 온실칸, 기관실이 있습니다.</li><li>Enter를 누르면 대화창이, M을 누르면 큰 지도가, B를 누르면 가방이 열립니다. 가방에서는 화면에 보이는 겉 칸과 가방 속의 물건을 서로 바꿔 넣을 수 있습니다. 지도에서 다른 칸과 마을도 볼 수 있습니다.</li></ul>
   <h4>여행</h4>
-  <ul><li>역에서는 시간 제한 없이 머무릅니다. 칸마다 벽에 붙은 빨간 출발 버튼을 누르면 행선지를 고릅니다. 다음 역으로 가도 되고, 중간 역을 지나쳐 가고 싶은 역으로 바로 가도 됩니다. 친구가 접속 중이면 모두 타야 출발하고, 친구가 없을 때는 혼자서도 출발할 수 있습니다. 마을에서 접속을 끊은 사이 열차가 떠났다면, 다음에 접속할 때 침대칸 침대에서 눈을 뜹니다.</li><li>마을마다 은화를 조금씩 버는 놀이 기구가 하나씩 있습니다. 눈꽃마을 컬링, 벚꽃마을 꿀벌 비행, 등불마을 축제 사격, 바다마을 꽃게 콩콩, 별숲마을 별 달리기이고, 돈을 걸지 않고 몇 번이든 할 수 있습니다.</li><li>역 아래쪽은 마을입니다. 마을마다 파는 씨앗, 옷, 물고기가 다릅니다.</li><li>마을마다 특산품을 얻는 놀이가 하나씩 있습니다. 눈꽃마을은 얼음 작업대에서 얼음꽃 캐기, 등불마을은 강가에서 꼬마 등불 건지기, 바다마을은 조개 탁자에서 진주 찾기, 별숲마을은 별 바구니로 별 조각 받기, 벚꽃마을은 구슬 나무가 울린 차례를 따라 치기입니다. 모은 특산품은 마을 사람에게 특별한 옷과 바꿀 수 있습니다.</li><li>음식은 소지품에서 ‘들기’를 누르면 손에 들고, Q를 세 번 누르면 다 먹거나 마십니다. 에너지 음료는 한 번이면 됩니다.</li><li>도박칸에서는 폭죽 룰렛, 과일 게임기, 리듬 게임, 행운의 돌림판으로 은화를 불릴 수 있습니다.</li><li>전망칸 캔버스에서 그린 그림은 가져가거나 친구에게 선물할 수 있습니다. 침대칸 창가 탁자의 카메라를 가져가면 C로 화면을 찍어 앨범에 모읍니다. 카메라는 소지품에 넣었다가 다시 꺼낼 수 있습니다.</li><li>마을 가게와 고양이 매점에서는 가진 물건도 팔 수 있습니다. 다른 마을 물건은 더 비싸게 팔립니다.</li><li>낚싯대와 잠자리채는 마을 가게, 마을 주민, 식당칸 고양이 매점에서 삽니다. 가방에 남아서 어디서든 꺼내 들 수 있습니다. 낚싯대를 들고 연못이나 강, 바다 가까이 가면 E로 낚시합니다. 바다마을에서는 나무다리와 잠수대 위에서도 바다로 줄을 던질 수 있습니다.</li><li>낚시는 찌가 쑥 들어가고 느낌표가 뜰 때 E나 클릭으로 낚아챈 다음, 연타해서 끌어올립니다. 별이 많은 물고기일수록 더 많이, 더 오래 당겨야 합니다.</li><li>마을마다 분홍빛으로 반짝이는 특산품이 있습니다. 모아서 그 마을 주민에게 가져가면 특별한 옷, 머리 장식, 목도리, 꼬리와 날개로 바꿔 줍니다.</li><li>먹거나 마시면 기운이 오르고, 침대에 누워 있으면 훨씬 빨리 찹니다. 움직이면 일어납니다.</li><li>식당칸 자리에 앉으면 웨이터에게 음식을 주문할 수 있습니다. 화덕에서는 물고기 한 마리만 넣어도 구이가 됩니다. 꿀을 함께 넣으면 꿀 바른 요리가 됩니다. 온실칸 화분은 각자 따로 쓰고, 친구가 심은 것은 보이지 않습니다.</li><li>도박칸 딜러의 진열장에서 순간이동 회중시계를 팝니다.</li><li>친구가 접속하지 않았을 때는 친구의 캐릭터가 열차와 마을을 돌아다닙니다. 말을 걸면 함께 다닐 수도 있습니다.</li><li>의상실에서 산 옷은 ‘꾸미기’나 친구 선택지에서 선물할 수 있습니다.</li><li>창가에 앉아 있으면 풍경 엽서가 생깁니다. 둘이 앉으면 도장이 하나 더 찍힙니다.</li><li>다치거나 지는 일은 없습니다. 온기와 여유가 낮아지면 차를 마시거나 쉬면 됩니다.</li></ul>
+  <ul><li>공개 서버에는 누구나 들어옵니다. 열차 한 대가 다섯 마을을 계속 돌고, 마을마다 10분씩 섭니다. 열차가 떠나도 마을에 남을 수 있고, 승강장의 차장에게 말하면 달리는 열차에도 바로 탑니다.</li><li>아래는 친구 방과 혼자 타기의 이야기입니다.</li><li>역에서는 시간 제한 없이 머무릅니다. 칸마다 벽에 붙은 빨간 출발 버튼을 누르면 행선지를 고릅니다. 다음 역으로 가도 되고, 중간 역을 지나쳐 가고 싶은 역으로 바로 가도 됩니다. 친구가 접속 중이면 모두 타야 출발하고, 친구가 없을 때는 혼자서도 출발할 수 있습니다. 마을에서 접속을 끊은 사이 열차가 떠났다면, 다음에 접속할 때 침대칸 침대에서 눈을 뜹니다.</li><li>마을마다 은화를 조금씩 버는 놀이 기구가 하나씩 있습니다. 눈꽃마을 컬링, 벚꽃마을 꿀벌 비행, 등불마을 축제 사격, 바다마을 꽃게 콩콩, 별숲마을 별 달리기이고, 돈을 걸지 않고 몇 번이든 할 수 있습니다.</li><li>역 아래쪽은 마을입니다. 마을마다 파는 씨앗, 옷, 물고기가 다릅니다.</li><li>마을마다 특산품을 얻는 놀이가 하나씩 있습니다. 눈꽃마을은 얼음 작업대에서 얼음꽃 캐기, 등불마을은 강가에서 꼬마 등불 건지기, 바다마을은 조개 탁자에서 진주 찾기, 별숲마을은 별 바구니로 별 조각 받기, 벚꽃마을은 구슬 나무가 울린 차례를 따라 치기입니다. 모은 특산품은 마을 사람에게 특별한 옷과 바꿀 수 있습니다.</li><li>음식은 소지품에서 ‘들기’를 누르면 손에 들고, Q를 세 번 누르면 다 먹거나 마십니다. 에너지 음료는 한 번이면 됩니다.</li><li>도박칸에서는 폭죽 룰렛, 과일 게임기, 리듬 게임, 행운의 돌림판으로 은화를 불릴 수 있습니다.</li><li>전망칸 캔버스에서 그린 그림은 가져가거나 친구에게 선물할 수 있습니다. 침대칸 창가 탁자의 카메라를 가져가면 C로 화면을 찍어 앨범에 모읍니다. 카메라는 소지품에 넣었다가 다시 꺼낼 수 있습니다.</li><li>마을 가게와 고양이 매점에서는 가진 물건도 팔 수 있습니다. 다른 마을 물건은 더 비싸게 팔립니다.</li><li>낚싯대와 잠자리채는 마을 가게, 마을 주민, 식당칸 고양이 매점에서 삽니다. 가방에 남아서 어디서든 꺼내 들 수 있습니다. 낚싯대를 들고 연못이나 강, 바다 가까이 가면 E로 낚시합니다. 바다마을에서는 나무다리와 잠수대 위에서도 바다로 줄을 던질 수 있습니다.</li><li>낚시는 찌가 쑥 들어가고 느낌표가 뜰 때 E나 클릭으로 낚아챈 다음, 연타해서 끌어올립니다. 별이 많은 물고기일수록 더 많이, 더 오래 당겨야 합니다.</li><li>마을마다 분홍빛으로 반짝이는 특산품이 있습니다. 모아서 그 마을 주민에게 가져가면 특별한 옷, 머리 장식, 목도리, 꼬리와 날개로 바꿔 줍니다.</li><li>먹거나 마시면 기운이 오르고, 침대에 누워 있으면 훨씬 빨리 찹니다. 움직이면 일어납니다.</li><li>식당칸 자리에 앉으면 웨이터에게 음식을 주문할 수 있습니다. 화덕에서는 물고기 한 마리만 넣어도 구이가 됩니다. 꿀을 함께 넣으면 꿀 바른 요리가 됩니다. 온실칸 화분은 각자 따로 쓰고, 친구가 심은 것은 보이지 않습니다.</li><li>도박칸 딜러의 진열장에서 순간이동 회중시계를 팝니다.</li><li>친구가 접속하지 않았을 때는 친구의 캐릭터가 열차와 마을을 돌아다닙니다. 말을 걸면 함께 다닐 수도 있습니다.</li><li>의상실에서 산 옷은 ‘꾸미기’나 친구 선택지에서 선물할 수 있습니다.</li><li>창가에 앉아 있으면 풍경 엽서가 생깁니다. 둘이 앉으면 도장이 하나 더 찍힙니다.</li><li>다치거나 지는 일은 없습니다. 온기와 여유가 낮아지면 차를 마시거나 쉬면 됩니다.</li></ul>
   <h4>서버와 캐릭터</h4>
   <ul><li>새 방을 만들면 그 방이 계속 남습니다. 방 이름은 만들 때 정하고, 첫 화면의 ‘이름 바꾸기’나 게임 안의 ‘설정’으로 언제든 고칠 수 있습니다. 친구에게 코드 4자를 알려 주면 내가 없을 때도 들어올 수 있고, 한 번 들어간 방은 첫 화면 목록에 남습니다.</li><li>열차 위치는 방마다 따로 이어집니다. 은화, 가방, 옷, 앨범, 우정은 캐릭터마다 따로 저장되어 어느 방에 가도 따라옵니다.</li><li>캐릭터는 네 명까지 만들 수 있습니다. ‘내리기’를 누르면 첫 화면에서 캐릭터와 방을 바꿀 수 있습니다.</li><li>방에서 나눈 채팅은 하루 동안 남아서, 새로고침하거나 잠깐 나갔다 와도 Enter를 누르면 다시 볼 수 있습니다.</li></ul>
   <h4>친구와 하는 일</h4>
@@ -147,14 +156,14 @@ try{const s=JSON.parse(sessionStorage.getItem('byeolbam.session')),n=performance
 <script src="vendor/firebase-auth-compat.js"></script>
 <script src="vendor/firebase-database-compat.js"></script>
 <script src="firebase-config.js?v=1e6aa1c6eef4" integrity="sha256-Hmqhxu70GB6WY4XPFyqjUTB9yviwbhmvfdVNfWfNdFw="></script>
-<script src="net.js?v=d885a41de45a" integrity="sha256-2IWkHeRam1BXZk3Hxr8Rzr8NfnnbAQV1nLLBeHbntsw="></script>
+<script src="net.js?v=efac700d24c5" integrity="sha256-76xwDSTFKYc6lgJ8oR8XH47ejVYLgXkjoieH/tlHXMs="></script>
 <script src="art.js?v=99519cf00774" integrity="sha256-mVGc8Ad0k1UpSNJDWvjM6D1aWasmwzxvijyzhtLoxl8="></script>
 <script src="hair.js?v=4d903b980ddd" integrity="sha256-TZA7mA3dF3eJEHikmyowheAqnZaQufH/3lwgv1pV4xc="></script><script src="blink.js?v=0d2ec6522fb9" integrity="sha256-DS7GUi+57qDpz166cS2hUKG0lcROuSKLMAEuvCKB9n8="></script>
 <script src="world.js?v=946e043e0845" integrity="sha256-lG4EPghF1ocJqLUgbVBQFhNLi10fd5UW9RPfbOi5abE="></script>
 <script src="wear.js?v=fcd824be7a43" integrity="sha256-/NgkvnpDIsRC6JwuoMq+fSPvvHpMeEGhDEPfg5ghDkE="></script><script src="wear2.js?v=0ff967c7c8b7" integrity="sha256-D/lnx8i3CfW5k1J40jkhRZnUdGpqm2as+8NzAo3r5T8="></script>
-<script src="game.js?v=768d85340fe3" integrity="sha256-do2FNA/jCgzL0wg7QckYbDlJ/Z3AcfXAXZpEZWolFvI="></script>
+<script src="game.js?v=eb037ea224e4" integrity="sha256-6wN+oiTkzguFjgETwcUj/sbxGNR8FXk55gjGWOqRlJk="></script>
 <script src="casino.js?v=1330ff01df9a" integrity="sha256-EzD/Ad+anGHBNSV2DDCK3kJGWJuuQvMsuVt4i9GD6qQ="></script><script src="tune.js?v=59fff644f425" integrity="sha256-Wf/2RPQlODTDS3FYuQKKZIplT5FcGl/WQ0kLN4wRv9o="></script>
-<script src="life.js?v=c7e160c8f5ce" integrity="sha256-x+FgyPXOYJfPqyssqq1zLl+XWpXLIKKHoEMi4zuTDLo="></script>
+<script src="life.js?v=b35048741f0f" integrity="sha256-s1BIdB8PqinaBAdh9l6rK15jbwppuDO6C6wMl5MxIL8="></script>
 <script src="play.js?v=c016018281f1" integrity="sha256-wBYBgoHxhuke3wtxep5TltD6h5+D5jG64E+QGm+oadM="></script><script src="fest.js?v=880e1deffc8e" integrity="sha256-iA4d7/yOGAKKgZ9ys+J+0ZdueImubkJ4vkJs16JX4J4="></script>
 <script src="atelier.js?v=b1705e9b68bd" integrity="sha256-sXBem2i9EnMsd3oUuuOpBIEuV8sa6+56q2OZ6HEQQsg="></script>
 <script src="dot.js?v=ec80b3cfbe6b" integrity="sha256-7ICzz75rsPHRJMgL1zB/FZtNUkNEQ3aH5PqAY2+UeIU="></script>
@@ -162,22 +171,22 @@ try{const s=JSON.parse(sessionStorage.getItem('byeolbam.session')),n=performance
 <script src="angler.js?v=a00a54e58db4" integrity="sha256-oApU5Y20tjiS7LwMve/2mNOryaKgFqJWn+l8yX3WYls="></script>
 <script src="prank.js?v=80a4882165e3" integrity="sha256-gKSIIWXjNg5N2WyUL5Excq1zMreU+rFEYEZ0LEdxRow="></script>
 <script src="water.js?v=0100dcb40d39" integrity="sha256-AQDctA05df3kSinP2VSyu1BYpSXDGElmK0FMmnno/nw="></script>
-<script src="crew.js?v=7a865a94e91b" integrity="sha256-eoZalOkb6k1AJZH77VOuplWybh1x/vFsefGW+U5c5Ls="></script>
+<script src="crew.js?v=080d3c8d52a3" integrity="sha256-CA08jVKjQr9Rr/d71hszZiwxZXX/OfoNuZ28tWL9ORA="></script>
 <script src="snow.js?v=508ba7a68170" integrity="sha256-UIunpoFwf9lmARh/teC7ZVzL8XoaTRFjfkl6Uweu4ro="></script>
-<script src="server.js?v=7884ff560fa3" integrity="sha256-eIT/Vg+jxWUstAxiYp5MIAt+U8zX8qzV284tPIO4RmM="></script>
-<script src="npc.js?v=06bed577b4ff" integrity="sha256-Br7Vd7T/7Wf1IBidUkm3it3GeIU0mjiLymGMBY514R4="></script>
+<script src="server.js?v=7fb98be474b7" integrity="sha256-f7mL5HS3d2rqEfTKzZj6mcYmzqn0kKtnuIZ+WpmLiZc="></script>
+<script src="npc.js?v=f12f620b6238" integrity="sha256-8S9iC2I48IfX81b5veD5luwidxjMxpjH3siRZptKx0U="></script>
 <script src="make.js?v=54f9fa6dd7e8" integrity="sha256-VPn6bdfocKOl0ib/Auw8QdVCe+XWZE5WcYW8c88Od28="></script>
 <script src="move.js?v=c80f57505f92" integrity="sha256-yA9XUF+SWgw5d56O6yy+wHfoMM8/lW0HDTP15Wj7Mw4="></script>
 <script src="fun.js?v=092e7617a17b" integrity="sha256-CS52F6F7zt0Zv0vfl2V+mvRqxQ122S7iPLsH8420JFE="></script><script src="spa.js?v=44e27f256ce4" integrity="sha256-ROJ/JWzkzl5ZLUjTiTkL0dXqB4xLiQEeV8WvXPE4MEQ="></script><script src="sea.js?v=bce64a6d0e5f" integrity="sha256-vOZKbQ5fdKYj/Dm4VXz26um64GIv/LL7CbaIBUJYlN0="></script><script src="ride.js?v=e8d2e20dd48b" integrity="sha256-6NLiDdSLoSAl/RV2iZaPkxYAkBJ8d38Nf93PgQ/3R0U="></script><script src="pile.js?v=c4225f11bd05" integrity="sha256-xCJfEb0Fsvj6ITAPMvoLiIZyDmiT+CvbmhfkhCOOWu8="></script><script src="tipsy.js?v=68c767e931a1" integrity="sha256-aMdn6TGhOsTFDx4NgfgKBKE4J2xV9FNssxH9iCmPI/c="></script><script src="energy.js?v=79ab1d097d58" integrity="sha256-easdCX1YTSKKmDrzv38XEVyVkR5Cok+qgXf2/bm2VjI="></script><script src="float.js?v=061050e365c6" integrity="sha256-BhBQ42XGitWBYOcBQLCvQ7k2de1zLjZFw1BMZCXEXCE="></script><script src="whale.js?v=450413f5ac8a" integrity="sha256-RQQT9ayKQV/bnUj1dTkqNVeGhss/+2/MbWMuO2AKUfQ="></script><script src="board.js?v=05b3b859de00" integrity="sha256-BbO4Wd4A6QFm/1o4quGAEvsTOKf5xBF2cHeEM6pc20s="></script><script src="zooart.js?v=4f712b4c1ec5" integrity="sha256-T3ErTB7Fi9HJri0WvErcsj71SjBldYL2XLULZJ0Va4A="></script><script src="zoo.js?v=5bcdb474edba" integrity="sha256-W820dO263thKdTg8tyiX/y0qPdWkojCP0qmLRmDTdBc="></script><script src="zoo2.js?v=d21dbff4ba4d" integrity="sha256-0h2/9LpN0nEskhbSHk/vsh+koKLN5TO/nZAj3qbqRLo="></script><script src="zoo3.js?v=36602473ec55" integrity="sha256-NmAkc+xVYpPPcw89cMku+zxq9dGbNVTbB9Kyjm66oto="></script><script src="coin.js?v=5742b4b14efe" integrity="sha256-V0K0sU7+4MckH6lGriLPFSjqfX25BZiqMMAYSDY4ERw="></script><script src="dress.js?v=c3f59b217357" integrity="sha256-w/WbIXNXfKDfX3xkuTwCEIPGO1eps+arRUoiPAZJ4fs="></script><script src="dive.js?v=6dd2f16d77c1" integrity="sha256-bdLxbXfBZCw8qJK3OZrTQuwsTk25/pJEQfCdGIDBd/Q="></script><script src="bug.js?v=b32d02ec35d5" integrity="sha256-sy0C7DXVxFCDbOi0NIHGNM4rTNjmgKb3UJwryQW99eQ="></script><script src="book.js?v=3d2ffb9fa6c4" integrity="sha256-PS/7n6bEQwhtFl2KhWilmGJH/xLs1bXwl1iP1RuiTHs="></script><script src="dex.js?v=a52b7012fd58" integrity="sha256-pStwEv1YXDFlh6yjh0VvhXhreD0TYGyDZAzkDJhLRTE="></script><script src="bloom.js?v=dd70b60d5046" integrity="sha256-3XC2DVBGQvOyo6LP8KKH02AB9zgXQvC6W2SthI+ynjE="></script><script src="winter.js?v=bc4c2536d2ec" integrity="sha256-vEwlNtLsU9tVL/jvjReGhY8rEan9uz7wMujUWXt2PgY="></script><script src="stick.js?v=45bf3396838a" integrity="sha256-Rb8zloOKcAOcBUD8KvYeNS6Te1DjR2FG6c+4efCkgZU="></script><script src="shroom.js?v=0e70e79393c0" integrity="sha256-DnDnk5PAtDASAYXlmx3crqRaJpg9mjZIazsgee825Xg="></script><script src="rock.js?v=ace4379c1ab3" integrity="sha256-rOQ3nBqzdrO5OrvKncKuKkmnXpJ5hDf8Qxa2070CFPo="></script>
 <script src="sakura.js?v=6d0633da43f7" integrity="sha256-bQYz2kP3GpVW31r+eHgG226NQXXS+ADIOzKF0NwZvzg="></script><script src="kite.js?v=49e4136493d0" integrity="sha256-SeQTZJPQ0tyVxSK870B2J8eto5ldfC6qrtKb/pUf4wk="></script><script src="snowh.js?v=a1b18fd2ce89" integrity="sha256-obGP0s6JTynrls8dIwZ72jleIezk6k+ql1fuyN//jXc="></script>
-<script src="hanok.js?v=9b8b6c287ae1" integrity="sha256-m4tsKHrhN/gDv6gd50uj6yQwmIDF8DyzpAYPGgVCQvA="></script><script src="seah.js?v=6b5c5531df25" integrity="sha256-a1xVMd8l5i6MCelV34JGXa8kRaucX7a5L+YI8AeQHTk="></script><script src="forest.js?v=7cb83f2dcc23" integrity="sha256-fLg/LcwjiiCj5KecPW9vnhIL6w1UbJVcyrhMpsP1zKA="></script><script src="marten.js?v=8020147a6d3f" integrity="sha256-gCAUem0/m4azpb/3sB5Z1ov1koPtM00rEEUAReLTbeA="></script><script src="cab.js?v=79231b49b609" integrity="sha256-eSMbSbYJDmCqUN79J0uVLi4rTxKJL+JR4z+PWrgo8lE="></script><script src="guide.js?v=1862ac0c2994" integrity="sha256-GGKsDCmUnjZUd8WR3Yrp8PKwPsm7bHp1u/n4ApUALA4="></script><script src="toss.js?v=d1fee5f4bb6c" integrity="sha256-0f7l9Lts/ipso5VsOdgulzwc6RhqCiJkOD/GT/G7jv8="></script><script src="swim.js?v=aa807a024c11" integrity="sha256-qoB6AkwRJFX1zpVG7yapD8ySmTuMdf2EqIhSJZ9/R+A="></script><script src="bag.js?v=cd427d7f6cc9" integrity="sha256-zUJ9f2zJxbA2m/IiHdq/daM8qvPRMrgdvQHpWDlPR9s="></script><script src="tabs.js?v=67e1883cffdd" integrity="sha256-Z+GIPP/dIoVeIStOmjHUro8aWwNQjm4UxNFT3aoHqcU="></script><script src="chat.js?v=026a26153d1a" integrity="sha256-AmomFT0a4ab1hAo+drCfJr8A89w+lXBeXJWtGf2PaFA="></script><script src="ver.js?v=e05cd05b627c" integrity="sha256-4FzQW2J8dM+8iOJ2yFTGXbHf23o+ic2FCe4L/0aqPd8="></script><script src="notice.js?v=f6d0c83b72e8" integrity="sha256-9tDIO3LoVpz/1tnVAjyq3SFRdEaN4fXYOC/9gqtjuC8="></script><script src="updlog.js?v=ef59868d73b7" integrity="sha256-71mGjXO3usYHH6tFC3Ua2BAQM7eoGgGr2nU4S5w46Tc="></script>
+<script src="hanok.js?v=9b8b6c287ae1" integrity="sha256-m4tsKHrhN/gDv6gd50uj6yQwmIDF8DyzpAYPGgVCQvA="></script><script src="seah.js?v=6b5c5531df25" integrity="sha256-a1xVMd8l5i6MCelV34JGXa8kRaucX7a5L+YI8AeQHTk="></script><script src="forest.js?v=7cb83f2dcc23" integrity="sha256-fLg/LcwjiiCj5KecPW9vnhIL6w1UbJVcyrhMpsP1zKA="></script><script src="marten.js?v=8020147a6d3f" integrity="sha256-gCAUem0/m4azpb/3sB5Z1ov1koPtM00rEEUAReLTbeA="></script><script src="cab.js?v=79231b49b609" integrity="sha256-eSMbSbYJDmCqUN79J0uVLi4rTxKJL+JR4z+PWrgo8lE="></script><script src="guide.js?v=366268560471" integrity="sha256-NmJoVgRx1qzpqTWGGV7Ud2ItmyNkYFgoPE+o+QSlbCk="></script><script src="toss.js?v=d1fee5f4bb6c" integrity="sha256-0f7l9Lts/ipso5VsOdgulzwc6RhqCiJkOD/GT/G7jv8="></script><script src="swim.js?v=aa807a024c11" integrity="sha256-qoB6AkwRJFX1zpVG7yapD8ySmTuMdf2EqIhSJZ9/R+A="></script><script src="bag.js?v=cd427d7f6cc9" integrity="sha256-zUJ9f2zJxbA2m/IiHdq/daM8qvPRMrgdvQHpWDlPR9s="></script><script src="tabs.js?v=67e1883cffdd" integrity="sha256-Z+GIPP/dIoVeIStOmjHUro8aWwNQjm4UxNFT3aoHqcU="></script><script src="chat.js?v=1250ea289a0f" integrity="sha256-ElDqKJoPdfG/jIh1nhToUihxiIsmbmBH8xpOKCtFtWw="></script><script src="ver.js?v=e05cd05b627c" integrity="sha256-4FzQW2J8dM+8iOJ2yFTGXbHf23o+ic2FCe4L/0aqPd8="></script><script src="notice.js?v=f6d0c83b72e8" integrity="sha256-9tDIO3LoVpz/1tnVAjyq3SFRdEaN4fXYOC/9gqtjuC8="></script><script src="updlog.js?v=ef59868d73b7" integrity="sha256-71mGjXO3usYHH6tFC3Ua2BAQM7eoGgGr2nU4S5w46Tc="></script>
 <script src="lap.js?v=6a28da121cb0" integrity="sha256-aijaEhywjNARlVeABHzM33Gw2XJjzOHTdEt0zNwLtt8="></script><script src="ring.js?v=6fa43c960633" integrity="sha256-b6Q8lgYzu2Gx94aigrChxNNxlDhLuvQCuo8L4x3ctzs="></script><script src="duck.js?v=5ad26655c830" integrity="sha256-WtJmVcgwlmq+Y9B2y/9qAxUuu40YMikCpCutMrZ1xFU="></script>
 <script src="bfish.js?v=c00fbf11186a" integrity="sha256-wA+/ERhqxlCn02vIDHA4t97dIMxAa9XWVN3RfaCGZIc="></script><script src="cry.js?v=88866b205880" integrity="sha256-iIZrIFiA2WY/on+3/+c28R/nZu6YoKKKpAoRUK3+S40="></script>
 <script src="thrill.js?v=063c41c85535" integrity="sha256-BjxByFU1CdSKMlettfTD3960bUtXgsSfoOEwDMyYP14="></script><script src="arcade.js?v=8b9d47ff9570" integrity="sha256-i51H/5VwJFgCcLfjyHJZ5zlYYQrxiT5aR2N7P0o+YNQ="></script><script src="turtle.js?v=03bbbb0505c0" integrity="sha256-A7u7BQXABlySv45UuSTFjL9BZRGuRP7BrN5ZRVsKGpI="></script><script src="curl.js?v=29a70225af4e" integrity="sha256-KacCJa9OuVeieXEIRyAzzu1A/+31bHfZTV05wbtCwck="></script>
 <script src="mole.js?v=3b903bfa02a3" integrity="sha256-O5A7+gKj6NhDEWhO8PaF+Tg6WRNzYF+gqOhN3mpiuGo="></script>
 <script src="stoke.js?v=926ac3bf1ab3" integrity="sha256-kmrDvxqzqegf7Vuhsz/U1cG7SmCNL1AAU+xiR1LoCS4="></script><script src="claw.js?v=3d66fea1101d" integrity="sha256-PWb+oRAdEUN926f7BI4gj3dBaFECv9VR3js3iE7gw1o="></script><script src="pause.js?v=b2046a7d8b23" integrity="sha256-sgRqfYsj350q7r3U834ZQIFibJZjLIwdgBhHQnT0wtM="></script><script src="observ.js?v=67d8f1c6cebd" integrity="sha256-Z9jxxs69XokhajPLEWB0KT0H+abpI8a8oAQRvrUn1qE="></script>
-<script src="pin.js?v=0ccb9076f9d6" integrity="sha256-DMuQdvnWX322i7zu/Jghrsz1MJhXxXiyaNHjuAhiSnE="></script><script src="rec.js?v=036eb08fc3d0" integrity="sha256-A26wj8PQc/k+Ne8hRIzMVsrAW9NQtdjTAv7ag/+HS5A="></script><script src="set.js?v=1cdf9e4ee837" integrity="sha256-HN+eTug3G2o5MN+HMm/Icct2YzutBz3ghtlu02vn+e8="></script><script src="back.js?v=87408d397e38" integrity="sha256-h0CNOX44ewX505/fDH5M3MVxElHq8yzFjkpjyCtheeU="></script>
-<script src="site.js?v=9bedb66cf028" integrity="sha256-m+22bPAoR5lhBFoR38zpy+5WeXXA6DZlq7LyyI1i1q8="></script>
-<script src="account.js?v=d9df34559a11" integrity="sha256-2d80VZoR8VRnpFXLf4n6GepkEgea9x213lk58pqwjcc="></script>
+<script src="pin.js?v=0ccb9076f9d6" integrity="sha256-DMuQdvnWX322i7zu/Jghrsz1MJhXxXiyaNHjuAhiSnE="></script><script src="rec.js?v=036eb08fc3d0" integrity="sha256-A26wj8PQc/k+Ne8hRIzMVsrAW9NQtdjTAv7ag/+HS5A="></script><script src="pub.js?v=5d996cd3656b" integrity="sha256-XZls02Vrmz2VVcU8NIiidbNjtwjWJJKk1q61As9IcCQ="></script><script src="set.js?v=83b90167520b" integrity="sha256-g7kBZ1ILrQFaVeltY9VnHteTQM5PCeVSZ/e2C0nh/do="></script><script src="title.js?v=d046580c2965" integrity="sha256-0EZYDCll4JxJjdORARhpiazd9YvE/NMHjECkLwonaPg="></script><script src="back.js?v=87408d397e38" integrity="sha256-h0CNOX44ewX505/fDH5M3MVxElHq8yzFjkpjyCtheeU="></script>
+<script src="site.js?v=83387ff5982d" integrity="sha256-gzh/9Zgth3qf7V3u8PjPwp1rbDHPCNyL3UQhaCnSlSk="></script>
+<script src="account.js?v=2afb3a0453d1" integrity="sha256-Kvs6BFPRaM6LJCniqSyAz1lEMuG+z0CborolzuWopJ0="></script>
 </body>
 </html>

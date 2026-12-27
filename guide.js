@@ -65,7 +65,7 @@ const GDUI=[
   {sel:'.choices>.card:nth-child(2)',t:'“가운데는 소지품 칸입니다. 가방에 든 것 중에 지금 쓰거나 먹거나 들 수 있는 물건만 보입니다.”'},
   {sel:'.choices>.card:nth-child(3)',t:'“오른쪽은 친구와 함께하는 칸입니다. 손 흔들기, 춤추기, 하트처럼 친구와 주고받는 몸짓이 모여 있습니다.”'},
   {scene:1,on:gdDance,off:()=>{if(gdMan)gdMan.dance=0;myEmo=null},t:'“예를 들어 춤추기를 누르면, 자, 이렇게! 둘이 함께 추면 마음이 더 편안해집니다. 저도 왕년에는 꽤 췄지요.”'},
-  {sel:'#you .palnew',t:'“이쪽은 친구 칸입니다. 함께 탈 친구가 없으시면 여기 친구 만들기를 눌러 보세요. 이름과 모습을 정해서 친구 캐릭터를 다섯 명까지 만들 수 있습니다.”'},
+  {sel:'#you .palnew',if:()=>!isPub(),t:'“이쪽은 친구 칸입니다. 함께 탈 친구가 없으시면 여기 친구 만들기를 눌러 보세요. 이름과 모습을 정해서 친구 캐릭터를 다섯 명까지 만들 수 있습니다.”'},
   {sel:'#you',t:'“만든 친구도, 잠시 접속을 종료한 진짜 친구도 캐릭터가 알아서 열차와 마을을 돌아다닙니다. 앉아서 쉬기도 하고 온천에 몸을 담그기도 하지요. 다가가면 업어 주거나, 같이 다니자고 하거나, 함께 춤출 수도 있습니다.”'},
   {sel:'#mini',t:'“오른쪽에는 미니맵이 있습니다. M 키를 누르거나 지도를 누르면 크게 펼쳐지고, 다른 칸과 마을도 볼 수 있습니다.”'},
   {sel:'#note',t:'“그 밑에는 할 일과 앨범이 있고, 레시피북, 낚시 도감, 곤충 도감도 여기서 펼칩니다. 새로 찾은 것은 저절로 채워집니다.”'},
@@ -178,7 +178,7 @@ ACT.gdman=()=>[[`${rname(G.room)} 설명을 듣는다`,()=>gdRoom(G.room)],...(G
 function gdStart(){G.gd={on:1,v:{}};save();if(CARS[G.room]&&!P.sit)gdStand(clamp(P.x+34,24,roomW(G.room)-24),P.y,-1);gdRun(GDUI,gdAsk,'화면 설명')}
 function gdAgain(){gdHi=null;closeTalk();if(P.sit)standUp();gdStart()}
 STEPS.push(()=>{const s=gq?.s;if(s?.wait&&s.ok()){gdStep(1)}else if(s?.ui&&(s.ui==='set'?!setDlg.open:panel?.t!=='studio'))gdUI(s.ui);
-  if(gq||!G.gd?.on||G.tut||performance.now()<gdNo||P.carry||P.rid)return;const r=G.room;if(r!=='st'&&!GDR[r]||G.gd.v[gdK(r)]||r==='st'&&line().sub||gdAt===roomN&&(r==='cab'||gdMan))return;gdAt=roomN;gdWait(r)});
+  if(gq||!G.gd?.on||G.tut||isPub()&&G.room==='st'||performance.now()<gdNo||P.carry||P.rid)return;const r=G.room;if(r!=='st'&&!GDR[r]||G.gd.v[gdK(r)]||r==='st'&&line().sub||gdAt===roomN&&(r==='cab'||gdMan))return;gdAt=roomN;gdWait(r)});
 /* 새 손님은 승강장에서 열차에 오르자마자 안내가 이어진다 */
 {const base=boardTrain;boardTrain=async function(){G.gdre=0;G.tut=0;delete G.items.ticket;myTicket=false;go('cabin',470,152);gdStand(510,142,-1);save();await wait(500);await sayW('차장','“어서 오십시오. 여기가 손님들의 침대칸입니다. 저도 같이 타겠습니다.”\n차장이 뒤따라 들어왔다.');log('열차에 올랐다. 차장이 따라 들어왔다.');gdStart()}}
 /* 방에 들어오면 다른 이야기보다 먼저 채팅창 자리만 알려 준다. 친구를 기다리는 동안에도 말을 나눌 수 있게 */
@@ -192,6 +192,6 @@ $('leaveBtn').addEventListener('click',()=>tutPin.remove());
 {const base=skipTut;skipTut=function(){G.gdre=0;G.gd=null;base();toast('안내는 타이틀 화면의 ‘튜토리얼 다시 보기’에서 언제든 볼 수 있어요')};$('skipBtn').onclick=skipTut}
 {const base=begin;begin=function(){gdStop();gdMan=null;if(gdGo){gdGo=0;G.tut=1;G.gdre=1;G.gd=null}else if(G.gdre){G.gdre=0;G.tut=0;delete G.items.ticket;G.room='cabin';G.x=300;G.y=150}base()}}
 $('leaveBtn').addEventListener('click',()=>{gdStop();gdMan=null});
-$('tutBtn').onclick=()=>{if(!ready())return;gdGo=1;Promise.resolve(start('')).finally(()=>{gdGo=0})};
+$('tutBtn').onclick=()=>pickFor({c:'',tut:1});
 /* 차장이 말풍선으로 말하는 동안에는 왼쪽 위 안내 글이 비켜 준다. 좁은 화면에서 말풍선을 가리지 않게 */
 STEPS.push(()=>{const v=gdSays().length&&innerWidth<760?'hidden':'';if($('hint').style.visibility!==v)$('hint').style.visibility=v});
