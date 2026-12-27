@@ -428,3 +428,5 @@ html{-webkit-tap-highlight-color:transparent}#map{-webkit-user-select:none;user-
 .reels::before{content:"";position:absolute;left:16px;right:16px;top:9px;height:8px;background:radial-gradient(circle at 8px 4px,#fff6c8 0 3px,#c97a34 3px 4px,transparent 4px) 0 0/16px 8px repeat-x}
 .reel{width:92px;height:92px;border:4px solid #f2c75c;border-radius:8px;background:linear-gradient(#d9c4b4,#fffaf0 22%,#ffffff 50%,#fffaf0 78%,#d9c4b4);box-shadow:0 0 0 3px #4a1024}.reel .fr{width:72px;height:72px;image-rendering:pixelated}.reel.spin .fr{filter:blur(1px);transform:scaleY(1.15)}.reels.win .reel{border-color:#fff0b0;background:linear-gradient(#ffd884,#fff6c8 30%,#fff6c8 70%,#ffd884)}.reels.win::before{animation:bulb .3s steps(2) infinite}@keyframes bulb{to{background-position:16px 0}}.odds .fr{width:24px;height:24px;image-rendering:pixelated;vertical-align:middle}
 @media(max-width:620px){.reels{padding:24px 12px 12px}.reel{width:76px;height:76px}.reel .fr{width:54px;height:54px}}
+/* 소지품 목록은 옆의 상호작용 칸이 길어지면 같이 길어진다 */
+@media(min-width:621px){.choices>.card:has(#c2){display:flex;flex-direction:column}#c2{flex:1 1 0;min-height:176px;max-height:none;align-content:start}}
