@@ -21,7 +21,8 @@ function palEnc(q){const st=q.st||'',end=q.path.at(-1),ex=st==='lie'?q.bed:st===
   if(q.encK===key&&!still)return q.enc;q.encK=key;return q.enc=[q.o.pid,q.ver,q.room,...(st==='carried'?[0,0]:palXY(q)),q.f<0?-1:1,q.path.slice(0,6).flat().map(Math.round),q.room===G.room?0:1,...rest]}
 const palBytes=v=>new TextEncoder().encode(JSON.stringify(v)).length;
 /* 이름과 모습: 내 그림과 사진 가운데 자리가 남는 쪽에 함께 싣는다 */
-function palDefs(){const v=pals.length||palDead.length?{l:pals.map(o=>[o.pid,o.name,o.info,o.look,o.made,...(o.lv?[o.lv]:[])]),d:palDead.slice(-12)}:null,z=palBytes(v),r=!v?null:z+(G.art?.length<3900?G.art.length:0)<3900?artR:z+(G.photo?.length<3900?G.photo.length:0)<3900?photoR:null,key=JSON.stringify(v)+(r===artR?'a':r===photoR?'p':'')+!!artR+!!photoR;if(key===palDefKey)return;palDefKey=key;
+let palUse=[null,0],toUse=[null,0]; // 곁방마다 캐릭터 목록과 살아난 그림(toon.js)이 차지한 크기
+function palDefs(){const v=pals.length||palDead.length?{l:pals.map(o=>[o.pid,o.name,o.info,o.look,o.made,...(o.lv?[o.lv]:[])]),d:palDead.slice(-12)}:null,z=palBytes(v),tz=q=>q&&q===toUse[0]?toUse[1]:0,r=!v?null:z+tz(artR)+(G.art?.length<3900?G.art.length:0)<3900?artR:z+tz(photoR)+(G.photo?.length<3900?G.photo.length:0)<3900?photoR:null,key=JSON.stringify(v)+(r===artR?'a':r===photoR?'p':'')+!!artR+!!photoR;if(key===palDefKey)return;palDefKey=key;palUse=[r,z];
   for(const q of [artR,photoR])if(q)q.presence({n:q===r?v:null}).catch(()=>{palDefKey=''})}
 const pushArt1=pushArt;pushArt=function(){palDefs();pushArt1()};
 function palPush(){const L=crew.length?ghosts().filter(q=>q.o.npc&&q.own).map(palEnc):[],k=JSON.stringify(L);if(k===palStKey&&palRm)return;

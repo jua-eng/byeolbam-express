@@ -41,7 +41,7 @@ const dayOf=t=>{const d=new Date(t);return`${d.getMonth()+1}월 ${d.getDate()}�
 function viewUI(){const B=$('pB'),L=viewList(),i=L.findIndex(([k,s])=>k===viewAt[0]&&s.id===viewAt[1]);if(i<0)return close_();const [k,s]=L[i],f=el('figure','frame'),r=el('div','row center'),mv=d=>{const n=L[(i+d+L.length)%L.length];viewAt=[n[0],n[1].id];viewUI()};
   if(k==='pic'){const c=el('canvas');c.width=CW;c.height=CH;c.getContext('2d').drawImage(picCanvas(s.d),0,0);f.append(c,el('figcaption','',`‘${s.t}’ · ${s.by||'이름 모를 화가'} 그림`))}else{const m=el('img');m.src=s.src;m.alt=s.cap;f.append(m,el('figcaption','',`${dayOf(s.at)} · ${s.cap}`))}
   if(L.length>1)r.append(btn('이전',()=>mv(-1)),btn('다음',()=>mv(1)));
-  if(k==='pic')r.append(btn(F?`${F.name}에게 선물한다`:'친구에게 선물한다',()=>{givePic(s.id);close_()},'go',!F));
+  if(k==='pic')r.append(btn(F?`${F.name}에게 선물한다`:'친구에게 선물한다',()=>{givePic(s.id);close_()},'go',!F),...toBtns(s));
   let sure=0;const del=btn('버린다',()=>{if(!sure){sure=1;del.textContent='정말 버릴까요?';return}if(k==='pic')G.pics=G.pics.filter(q=>q!==s);else{shots=shots.filter(q=>q!==s);shotSave()}save();const n=viewList();if(n.length){const q=n[Math.min(i,n.length-1)];viewAt=[q[0],q[1].id];viewUI()}else close_();noteUI(1);renderUI()});r.append(del);
   B.replaceChildren(f,r)}
 const openView=(k,id)=>{if(!playable()&&panel?.t!=='view')return;viewAt=[k,id];panel?viewUI():open_('view')};
