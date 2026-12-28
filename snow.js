@@ -1,9 +1,10 @@
 /* ===== 눈꽃마을에서 친구를 눈으로 덮어 눈사람 만들기 =====
    덮는 쪽은 sd=[횟수, 덮을 사람, 털어 주기면 1]을 보내고, 덮인 정도 sn=[양, 버둥댄 횟수]은 덮인 사람의 화면이 정한다.
-   SNIN만큼 덮이면 꼼짝 못 하고, SNFULL이면 눈사람이 된다 */
+   SNIN만큼 덮이면 꼼짝 못 하고, SNFULL이면 눈사람이 된다.
+   한번 파묻히면 스스로 버둥거리거나 누가 털어 줄 때까지 그대로다. 잠수 중인 사람만 SNMELT 뒤에 저절로 나온다 */
 const SNFULL=10,SNIN=4,SNMELT=60e3;
 let mySd=[0,'',0],coverAt=0,seenSd=0,fSnHit=0,fSnT=0,fSnFull=0;
-const snowLand=()=>G.room==='st'&&line().k===0&&!line().moving;
+const snowTown=()=>line().k===0&&!line().moving,snowLand=()=>G.room==='st'&&snowTown();
 const snwIn=()=>P.snw?.in?P.snw:null;
 const snwPub=()=>({sn:P.snw?[Math.round(P.snw.n*10)/10,P.snw.taps]:0,sd:mySd});
 const snwF=()=>{const q=live()?.sn;return F?.room==='st'&&Array.isArray(q)&&q[0]>0?{n:num(q[0],0,SNFULL),hit:fSnHit}:null};
@@ -12,7 +13,7 @@ const snwG=q=>q.sn>0?{n:q.sn,hit:q.hit||0}:null,snwMe=()=>P.snw,snwTop=s=>s?.n>=
 const snwOf=o=>{if(!snowLand())return-1;if(o?.gh){const q=o.gh;return(hitG(q)||q.st==='snow')&&!npcHeld(o)?q.sn||0:-1}if(!o?.c)return-1;return withF(o.c,()=>here()&&canHit()&&!live().st&&!live().tut?snwF()?.n||0:-1)};
 const snowPuff=(p,n)=>{puff(p.x+(Math.random()-.5)*20,p.y-12,'#ffffff',n);puff(p.x,p.y-6,'#cfdcf2',n>>1)};
 function snwCover(o){const n=Date.now(),k=snwOf(o);if(k<0||k>=SNFULL||n-coverAt<60||P.carry)return;coverAt=n;const x=o.x+13;P.face=x>=P.x?1:-1;P.go=null;clack(.12);bell(hz(-9+k),0,.04,.12);snowPuff({x,y:o.y+42},5);
-  if(o.gh){const q=o.gh;palTake(q);if(!q.sn){gLeave(q);q.path=[];q.then=q.next=null;q.hold=null;q.follow=0;q.goal='';gSay(q,pick(['앗, 차가워!','눈이다!','어어?']),1300)}q.st='snow';q.sn=Math.min(SNFULL,(q.sn||0)+1);q.snT=n+2600;q.label='눈에 파묻히는 중';if(q.sn>=SNFULL){q.snT=n+20e3;q.label='눈사람이 된 중';gSay(q,pick(['나는 눈사람이다…','코가 당근이야!','못 움직이겠어…']),4000);snwFull(q.o.name,q)}}
+  if(o.gh){const q=o.gh;palTake(q);if(!q.sn){gLeave(q);q.path=[];q.then=q.next=null;q.hold=null;q.follow=0;q.goal='';gSay(q,pick(['앗, 차가워!','눈이다!','어어?']),1300)}q.st='snow';q.sn=Math.min(SNFULL,(q.sn||0)+1);q.snT=n+2600;q.label=q.sn>=SNIN?'눈에 파묻힌 중':'눈에 파묻히는 중';if(q.sn>=SNFULL){q.label='눈사람이 된 중';gSay(q,pick(['나는 눈사람이다…','코가 당근이야!','못 움직이겠어…']),4000);snwFull(q.o.name,q)}}
   else{setFocus(o.c);mySd=[mySd[0]+1,fOf(o.c).pid,0]}pushPresence();renderUI()}
 /* 다 덮이면 잠깐 다른 누르기를 막아서, 연타하던 손이 엉뚱한 일을 하지 않게 한다 */
 function snwFull(nm,at){mashT=Date.now()+1100;log(`${josa(nm,'을','를')} 눈사람으로 만들었다!`);toast(`${nm} 눈사람 완성!`);ding();[0,4,7,12].forEach((q,i)=>bell(hz(q+12),.1+i*.08,.08,.5));feel(0,6);if(at)puff(at.x,at.y-30,'#ffffff',22)}
@@ -26,11 +27,11 @@ function snwTap(s){snowPuff(P,4);clack(.12);s.last=Date.now();s.n-=.6;if(s.n<=0)
 function snwOut(msg='푸하! 눈을 털고 나왔다.'){if(!P.snw)return;const was=P.snw.in;P.snw=null;P.snwOff=Date.now()+1500;if(was){mashT=Date.now()+700;puff(P.x,P.y-20,'#ffffff',26);puff(P.x,P.y-10,'#cfdcf2',14);bell(hz(12),0,.1,.4);log(msg)}save();pushPresence(1);renderUI()}
 function snwStep(dt){const s=P.snw,n=Date.now();if(s){if(!snowLand()){P.snw=null;return}
     if(!s.in){s.n-=dt/1000*(P.walk?3:.7);if(s.n<=0){P.snw=null;pushPresence(1)}}
-    else if(n-s.last>SNMELT)snwOut('햇볕에 눈이 녹아서 나왔다.')}}
-/* 친구 캐릭터가 덮였을 때. 가만두면 버둥거려서 나온다 */
+    else if(!afOn)s.awake=n;else if(n-Math.max(s.last,s.awake||0)>SNMELT)snwOut('햇볕에 눈이 녹아서 나왔다.')}}
+/* 친구 캐릭터가 덮였을 때. 살짝 덮인 눈은 털어 내지만, 파묻히면 누가 털어 주거나 열차가 떠날 때까지 그대로 있다 */
 function ghostSnowOut(q){q.sn=0;q.st='';q.until=Date.now()+2200;q.label='눈을 터는 중';gSay(q,pick(['푸하!','에취!','두고 봐!']));if(G.room==='st'){puff(q.x,q.y-20,'#ffffff',22);bell(hz(12),0,.06,.3)}}
-function ghostSnow(q,now){if(q.st!=='snow'){q.sn=0;return false}q.walk=false;if(!snowLand()){q.sn=0;q.st='';return false}
-  if(now>q.snT&&now-(q.hit||0)>230){q.hit=now;q.sn-=.7;puff_(q,q.x,q.y-10,'#ffffff');if(q.sn<=0)ghostSnowOut(q)}return true}
+function ghostSnow(q,now){if(q.st!=='snow'){q.sn=0;return false}q.walk=false;if(q.room!=='st'||!snowTown()){q.sn=0;q.st='';return false}
+  if(q.sn<SNIN&&now>q.snT&&now-(q.hit||0)>230){q.hit=now;q.sn-=.7;puff_(q,q.x,q.y-10,'#ffffff');if(q.sn<=0)ghostSnowOut(q)}return true}
 /* 친구가 알려 온 것 */
 EMO.snowman='나는 눈사람이다…';
 function snwFriend(p,first){const sd=Array.isArray(p.sd)?p.sd:[0],c=num(sd[0],0,1e9),q=Array.isArray(p.sn)?p.sn:[0,0],t=num(q[1],0,1e6),n=num(q[0],0,SNFULL);
