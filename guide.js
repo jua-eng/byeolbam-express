@@ -13,7 +13,7 @@ function gdClean(){gdTm.forEach(clearTimeout);gdTm=[];const s=gq?.L[gq.i];if(s?.
 function gdStop(){if(!gq)return;gdClean();gq=null;gdCam=null;gdEl.hidden=true;document.body.append(gdEl);S.busy=false}
 function gdEnd(){const e=gq?.end;gdStop();closeDlg();renderUI();e&&e()}
 /* ui: 그 창 안을 설명하는 단계. '이전'으로 돌아오거나 창이 닫혀도 설명하는 동안은 늘 열려 있게 맞춘다 */
-const gdUI=u=>{if(u==='studio'){if(setDlg.open)setDlg.close();if(panel?.t!=='studio')open_('studio')}else if(u==='set'){if(panel)close_();if(!setDlg.open)$('setBtn').click()}else closeDlg()};
+const gdUI=u=>{if(u==='studio'||u==='bag'){if(setDlg.open)setDlg.close();if(panel?.t!==u)open_(u)}else if(u==='set'){if(panel)close_();if(!setDlg.open)$('setBtn').click()}else closeDlg()};
 function gdStep(d){if(!gq)return;gdClean();const was=gq.s?.ui;gq.i+=d;if(gq.i>=gq.L.length)return gdEnd();const s=gq.s=gq.L[gq.i];gq.at=performance.now();gq.view=s.room||null;if(s.ui||was)gdUI(s.ui);if(!s.room&&!s.o)gdCam=null;if(s.o&&!gdCam)gdCam=[P.x,P.y];
   gdT.textContent=typeof s.t==='function'?s.t():s.t;gdC.textContent=gq.name+(gq.L.length>1?` ${gq.i+1}/${gq.L.length}`:'');gdEl.classList.toggle('free',!!s.wait);S.busy=!s.wait;
   const last=gq.i===gq.L.length-1,nx=btn(s.wait?(s.skip||'대신 눌러 주세요'):last?'알겠어요':'다음',()=>{if(s.wait)return $(s.wait).click();gdStep(1)},s.wait?'':'go');
@@ -62,7 +62,11 @@ const GDUI=[
   {sel:'#cars',t:'“열차 안에 계실 때는 누가 어느 칸에 있는지 여기에 점으로 뜹니다. 금색 점이 손님, 다른 색 점이 친구분입니다.”'},
   {sel:'.route .next',t:()=>`“지금 어느 역에 서 있는지가 여기 뜹니다. 출발하면 다음 역까지 ${RIDE/6e4|0}분 ${RIDE/1e3%60}초쯤 걸리고, 얼마나 남았는지도 이 자리에서 볼 수 있습니다.”`},
   {sel:'.choices>.card:nth-child(1)',t:'“물건이나 사람 가까이에 가면 할 수 있는 일이 왼쪽 아래 이 칸에 뜹니다. 눌러도 되고, E 키를 누르셔도 됩니다.”'},
-  {sel:'.choices>.card:nth-child(2)',t:'“가운데는 소지품 칸입니다. 가방에 든 것 중에 지금 쓰거나 먹거나 들 수 있는 물건만 보입니다.”'},
+  {sel:'#bag',t:()=>`“여기는 가방입니다. 줍거나 사신 물건이 들어오고, 자주 쓰는 물건은 이 ${BAGN}칸에 늘 보입니다.”`},
+  {sel:'#bagBtn',wait:'bagBtn',ok:()=>panel?.t==='bag',t:()=>`“가방은 활짝 열어 볼 수도 있습니다. ${matchMedia('(pointer:coarse)').matches?'':'B 키를 눌러도 열리지요. '}가방 열기를 한번 눌러 보시겠어요?”`},
+  {ui:'bag',sel:['.bagout','.bagin'],t:'“금색 칸이 화면에 늘 보이는 겉 칸, 점선 칸이 가방 속입니다. 물건을 누르고 옮길 칸을 누르면 자리가 바뀝니다.”'},
+  {ui:'bag',sel:'#panel .baginfo',on:()=>gdPick(1),off:()=>gdPick(0),t:'“물건을 고르면 쓰거나 들 수 있고, 함께 탄 친구가 있으면 ‘건네기’로 선물할 수도 있습니다. 친구 프로필에 있는 ‘선물하기’를 누르셔도 됩니다.”'},
+  {sel:'.choices>.card:nth-child(2)',t:'“아래쪽 가운데는 소지품 칸입니다. 가방에 든 것 중에 지금 쓰거나 먹거나 들 수 있는 물건만 보입니다.”'},
   {sel:'.choices>.card:nth-child(3)',t:'“오른쪽은 친구와 함께하는 칸입니다. 춤추기, 하트, 비웃기처럼 친구와 주고받는 몸짓이 모여 있습니다.”'},
   {scene:1,on:gdDance,off:()=>{if(gdMan)gdMan.dance=0;myEmo=null},t:'“예를 들어 춤추기를 누르면, 자, 이렇게! 둘이 함께 추면 마음이 더 편안해집니다. 저도 왕년에는 꽤 췄지요.”'},
   {sel:'#you .palnew',if:()=>!isPub(),t:'“이쪽은 친구 칸입니다. 함께 탈 친구가 없으시면 여기 친구 만들기를 눌러 보세요. 이름과 모습을 정해서 친구 캐릭터를 다섯 명까지 만들 수 있습니다.”'},
@@ -80,6 +84,8 @@ const GDUI=[
   {sel:'#setBtn',wait:'setBtn',ok:()=>setDlg.open,t:'“마지막입니다. 설정을 눌러 주시겠어요?”'},
   {ui:'set',sel:'#setDlg section:first-of-type',t:'“배경 음악과 효과음의 크기는 여기서 따로따로 조절합니다. 끝까지 내리면 꺼집니다.”'},
   {ui:'set',sel:'#setDlg section:has(textarea)',if:()=>gdHasAsk(),t:'“문의하기입니다. 갖고 싶은 의상이나 꾸미기, 바라는 설정, 이상한 점이 있으면 편하게 적어 보내 주세요.”'}];
+/* 가방 설명: 물건 하나를 골라 둔 모습을 보여 준다 */
+const gdPick=v=>{const i=G.bagv.findIndex(k=>k&&k[0]!=='@');bagSel=v&&i>=0?{s:'o',i}:null;bagUI()};
 const gdHasAsk=()=>setParts.length>0&&!!window.ACCT;
 
 /* ---------- 칸 둘러보기 ---------- */
@@ -177,7 +183,7 @@ ACT.gdman=()=>[[`${rname(G.room)} 설명을 듣는다`,()=>gdRoom(G.room)],...(G
 {const base=ACT.cabman;ACT.cabman=o=>{const L=base(o);L.splice(L.length-1,0,['기관실 설명을 듣는다',()=>gdRoom('cab')]);return L}}
 function gdStart(){G.gd={on:1,v:{}};save();if(CARS[G.room]&&!P.sit)gdStand(clamp(P.x+34,24,roomW(G.room)-24),P.y,-1);gdRun(GDUI,gdAsk,'화면 설명')}
 function gdAgain(){gdHi=null;closeTalk();if(P.sit)standUp();gdStart()}
-STEPS.push(()=>{const s=gq?.s;if(s?.wait&&s.ok()){gdStep(1)}else if(s?.ui&&(s.ui==='set'?!setDlg.open:panel?.t!=='studio'))gdUI(s.ui);
+STEPS.push(()=>{const s=gq?.s;if(s?.wait&&s.ok()){gdStep(1)}else if(s?.ui&&(s.ui==='set'?!setDlg.open:panel?.t!==s.ui))gdUI(s.ui);
   if(gq||!G.gd?.on||G.tut||isPub()&&G.room==='st'||performance.now()<gdNo||P.carry||P.rid)return;const r=G.room;if(r!=='st'&&!GDR[r]||G.gd.v[gdK(r)]||r==='st'&&line().sub||gdAt===roomN&&(r==='cab'||gdMan))return;gdAt=roomN;gdWait(r)});
 /* 새 손님은 승강장에서 열차에 오르자마자 안내가 이어진다 */
 {const base=boardTrain;boardTrain=async function(){G.gdre=0;G.tut=0;delete G.items.ticket;myTicket=false;go('cabin',470,152);gdStand(510,142,-1);save();await wait(500);await sayW('차장','“어서 오십시오. 여기가 손님들의 침대칸입니다. 저도 같이 타겠습니다.”\n차장이 뒤따라 들어왔다.');log('열차에 올랐다. 차장이 따라 들어왔다.');gdStart()}}
