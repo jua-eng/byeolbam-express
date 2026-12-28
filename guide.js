@@ -57,6 +57,7 @@ STEPS.push(()=>{if(gdMan&&!gq&&gdMan.room!==G.room)gdMan=null});
 const gdDance=()=>{if(!gdMan||gdMan.room!==G.room)gdStand(P.x+34,P.y+2,-1);const f=P.x>roomW(G.room)-70?-1:1;Object.assign(gdMan,{x:P.x+f*36,y:P.y+2,f:-f,dance:1});P.face=f;const go_=()=>{emote('dance');[0,.25,.5,.75,1,1.25,1.5].forEach((q,i)=>bell(hz([12,16,19,16,21,19,16][i]),q,.05,.25));gdLater(go_,3300)};go_()};
 const GDUI=[
   {t:'“다 타셨군요! 처음 오신 손님께는 제가 직접 안내해 드립니다. 먼저 화면 보는 법부터 하나씩 짚어 드리지요.”'},
+  {sel:'#gbox',on:()=>szDemo(1),off:()=>szDemo(0),t:()=>szWide.matches?'“이 게임 화면은 크기를 바꿀 수 있습니다. 왼쪽, 오른쪽, 아래쪽 테두리나 아래 모서리를 잡고 끌어 보세요. 두 번 누르면 처음 크기로 돌아갑니다.”':'“이 게임 화면은 높이를 바꿀 수 있습니다. 아래쪽 테두리의 금색 손잡이를 잡고 위아래로 끌어 보세요. 두 번 누르면 처음 크기로 돌아갑니다.”'},
   {sel:'#myInfo',t:'“여기에 한마디를 적어 두시면 친구 화면에 있는 손님 프로필에 그대로 뜹니다. 지금 기분이나 약속을 적어 보세요.”'},
   {sel:'#muteBtn',t:'“물건을 쓰거나 장난을 치면 캐릭터가 알아서 한마디씩 합니다. 그 대사가 필요 없으시면 이 버튼으로 끌 수 있습니다.”'},
   {sel:'#cars',t:'“열차 안에 계실 때는 누가 어느 칸에 있는지 여기에 점으로 뜹니다. 금색 점이 손님, 다른 색 점이 친구분입니다.”'},
