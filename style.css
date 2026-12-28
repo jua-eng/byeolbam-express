@@ -432,3 +432,5 @@ html{-webkit-tap-highlight-color:transparent}#map{-webkit-user-select:none;user-
 @media(min-width:621px){.choices>.card:has(#c2){display:flex;flex-direction:column}#c2{flex:1 1 0;min-height:176px;max-height:none;align-content:start}}
 /* 겉 칸 다섯 줄이 가방 창에서 한눈에 들어오게 */
 @media(min-width:621px){.bagw{grid-template-columns:minmax(0,5fr) minmax(0,10fr)}.bagw section{padding:9px 10px}.bagw h4{margin-bottom:7px}.bagout .inv{gap:5px}#pB:has(.bagw) .baginfo{min-height:66px;padding:6px 12px}}
+/* 휴대폰: 채팅 가리기와 튜토리얼 건너뛰기가 겹치지 않게 */
+@media(pointer:coarse){#screen:has(#chatHide:not([hidden])) #skipBtn{bottom:152px}}
