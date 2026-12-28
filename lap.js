@@ -7,7 +7,9 @@ function lapDown(o){const c=P.carry,s=lapSpot(o);if(!c||c.th||!s)return;if(c.id&
   if(c.id){P.dn=[c.id,c.to,G.room,x,s.y,f];P.ds=[c.id,o.n,s.back]}P.carry=null;
   if(c.g){const q=c.g;q.room=G.room;q.x=x;q.y=s.y;q.back=s.back;q.f=f;q.path=[];q.then=q.next=null;gStay(q,18e4,`${o.n}에 앉아 쉬는 중`,'sit',pick(['편하다~','고마워!','여기 좋다']))}
   dropFix();clack(.15);bell(hz(9),0,.06,.25);log(`${josa(nm,'을','를')} ${o.n}에 앉혔다.`);pushPresence(1);renderUI()}
-for(const k of ['seat','cardseat','bdgame']){const base=ACT[k];ACT[k]=o=>P.carry&&!P.carry.th&&lapSpot(o)?[[`${josa(carryN(),'을','를')} 앉힌다 (E)`,()=>lapDown(o)],...base(o)]:base(o)}
+/* 의자 앞에서는 업은 채로 앉을지, 업은 친구만 앉힐지 고른다 */
+{const base=ACT.seat;ACT.seat=o=>{const m=base(o),i=m.findIndex(q=>q[0]==='앉는다');if(!P.carry||P.carry.th||i<0)return m;const [s]=m.splice(i,1);return[['업은 채로 앉는다',s[1]],[`${josa(carryN(),'을','를')} 앉힌다`,()=>lapDown(o)],...m]}}
+for(const k of ['cardseat','bdgame']){const base=ACT[k];ACT[k]=o=>P.carry&&!P.carry.th&&lapSpot(o)?[[`${josa(carryN(),'을','를')} 앉힌다 (E)`,()=>lapDown(o)],...base(o)]:base(o)}
 PUBS.push(()=>({ds:P.ds&&P.dn?.[0]===P.ds[0]?P.ds:0}));
 /* 업혀 있던 쪽 */
 function lapSit(dn,ds){if(!Array.isArray(ds)||!dropOk(dn)||ds[0]!==dn[0]||P.rid||G.room!==dn[2])return;if(ds[3])return layIn(ds[3]);const x=num(dn[3],0,roomW(G.room)),y=num(dn[4],60,900),o=objs().find(o=>{const s=lapSpot(o);return s&&Math.abs(s.y-y)<2&&s.L.some(q=>Math.abs(q[0]-x)<2)});if(!o)return;const s=lapSpot(o);

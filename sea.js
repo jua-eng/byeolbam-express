@@ -59,7 +59,7 @@ function seaOut(why){go('st',412,574);P.wet=Date.now()+WETT;puff(400,612,'#e6f6f
 /* 상어와 거북이는 때맞춰 지나가기만 한다 */
 const seaPass=(per,dur,off,v)=>{const T=seaT()+off,n=Math.floor(T/per),q=(T-n*per)/dur;if(q>1)return null;const f=(n+v)%2?1:-1;return{n,f,x:f>0?-90+q*(SUBW+180):SUBW+90-q*(SUBW+180),y:150+((n*67+v*31)%180)+Math.sin(T*.7)*14}},shark=()=>seaPass(48,17,30,line().v),turtle=()=>seaPass(63,30,8,line().v+1);
 let sharkN=-1,turtN=-1,upT=0;
-STEPS.push(dt=>{if(G.room!=='sea')return;if(line().k!==2)return seaOut();if(P.hold&&!P.hold.n)P.hold=null;
+STEPS.push(dt=>{if(G.room!=='sea')return;if(G.guest)return;if(line().k!==2)return seaOut();if(P.hold&&!P.hold.n)P.hold=null;
   if(seaGear(G.look))P.air=1;else{P.air=(P.air??1)-dt/AIRT;if(P.air<=0){G.seaRest=Date.now()+SEARST;seaOut('숨이 차서 푸하! 하고 물 위로 올라왔다. 30분은 쉬어야 다시 잠수할 수 있다.');toast('산소가 다 떨어졌어요! 30분 동안은 잠수할 수 없어요');return save()}}
   upT=P.y<=66&&keys.has('up')?upT+dt:0;if(upT>350){upT=0;return seaOut()}
   const s=shark();if(s&&s.n!==sharkN&&Math.hypot(s.x-P.x,s.y-P.y+20)<110){sharkN=s.n;emote('shark');log('바로 옆으로 상어가 스윽 지나갔다. 다행히 배가 부른 모양이다.');[0,.35,.6,.8].forEach(q=>bell(hz(-20),q,.11,.3));G.alb.shark=1;feel(0,4)}

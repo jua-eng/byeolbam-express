@@ -11,8 +11,8 @@ function pickUI(){if(!pickT)return;const m=pickT.make,n=pickNew(),c=pickT.c;$('t
 function pickBack(){pickT=null;if(G.guest||G.draft)useChar(ME.ch.filter(k=>!chBusy.has(k)).map(charOf).find(q=>q?.pid===ME.cur)||ME.ch.map(charOf).find(Boolean)||blank());$('t2').hidden=true;$('t1').hidden=false;homeUI()}
 async function pickGo(){if(!pickT||joining)return;const q=pickT;if(q.make){if(!ready())return;ME.cur=G.pid;const nm=G.name;pickBack();$('err').textContent=`${josa(nm,'을','를')} 만들었어요. 서버를 고르면 탈 수 있어요.`;return}
   if(q.name!==undefined)newName=q.name;if(q.tut)gdGo=1;try{await start(q.c,q.typed)}finally{gdGo=0;if(!on)newName=''}}
-/* 공개 서버 둘러보기: 저장하지 않는 손님(G.guest)으로 탄다 */
-async function pickLook(){if(joining)return;const f=fresh();Object.assign(f,{guest:1,tut:0,name:`${10+R(90)}번 손님`,room:'cabin',x:300,y:150,bgm:G.bgm,look:{...DEFLOOK,h:R(3),o:1+R(5)}});useChar(f);await start(PUB);if(!on){const t=$('err').textContent;useChar(ME.ch.map(charOf).find(q=>q?.pid===ME.cur)||ME.ch.map(charOf).find(Boolean)||blank());pickUI();$('err').textContent=t}}
+/* 공개 서버 구경: 캐릭터도 저장도 없이 화면만 본다(look.js) */
+async function pickLook(){if(joining)return;const f=fresh();Object.assign(f,{guest:1,tut:0,name:'구경',room:'cabin',x:300,y:150,bgm:G.bgm,gd:{...f.gd,on:0}});useChar(f);await start(PUB);if(!on){const t=$('err').textContent;useChar(ME.ch.map(charOf).find(q=>q?.pid===ME.cur)||ME.ch.map(charOf).find(Boolean)||blank());pickUI();$('err').textContent=t}}
 /* 서버 고르는 화면 */
 function homeUI(){const n=ME.ch.length,full=n>=CMAX;$('newChar').disabled=full;$('newN').textContent=full?`${CMAX}명을 다 만들었어요. 서버를 고른 뒤에 지울 수 있어요`:n?`지금 ${n}명 · ${CMAX}명까지`:'첫 캐릭터를 만들어 보세요';$('pubRec').hidden=!n}
 {const base=charsUI;charsUI=function(){base();pickUI();homeUI()}}

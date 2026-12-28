@@ -25,7 +25,7 @@ STEPS.push(pubSync);
 {const base=begin;begin=function(){if(isPub()){if(G.tut)G.trn={v:-1,dep:0};else if(G.room==='st'&&G.stAt?.[0]===PUB){G.trn=pubVisit(mod5(G.stAt[1]));G.stAt=[PUB,G.trn.v]}else{G.trn=pubTrain();if(!CARS[G.room]){G.room='cabin';G.x=300;G.y=150}}pubSay={}}base()}}
 /* 열차가 오고 가는 소식. 달리는 열차 안의 소식은 game.js가 알린다 */
 let pubSay={};
-setInterval(()=>{if(!on||!isPub()||G.tut)return;const T=pubTrain(),out=pubOut(),there=!pubGo()&&T.v===G.trn.v;
+setInterval(()=>{if(!on||!isPub()||G.tut||G.guest)return;const T=pubTrain(),out=pubOut(),there=!pubGo()&&T.v===G.trn.v;
   if(there&&pubLeft()<6e4&&pubSay.w!==T.v){pubSay.w=T.v;chime();const t=out?'열차가 1분 뒤에 떠나요. 더 있고 싶으면 마을에 남아도 돼요':'열차가 1분 뒤에 떠나요';toast(t);log(out?'차장이 외쳤다. “1분 뒤에 출발합니다!”':'1분 뒤에 열차가 떠난다.')}
   if(out){if(pubSay.o===true&&!there){toast('열차가 떠났어요. 차장에게 말하면 언제든 바로 탈 수 있어요');log('열차가 떠났다. 나는 마을에 남았다.');chime()}else if(pubSay.o===false&&there){toast('열차가 들어왔어요. 10분 동안 서 있어요');log('열차가 마을에 들어왔다.');chime()}}
   pubSay.o=out?there:undefined},500);

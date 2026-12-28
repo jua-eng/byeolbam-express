@@ -121,12 +121,12 @@ async function enterRoom(c,typed){
   const h=await Promise.race([getHub(),wait(15000)]);
   if(!h)throw Error('지금은 친구와 연결할 수 없는 화면이에요. '+(window.FIREBASE_CONFIG===undefined?'Claude에 로그인한 상태로 이 페이지를 열어 주세요.':'인터넷 연결을 확인하고 새로고침해 주세요.')+' 혼자 타기는 할 수 있어요.');
   const n='bb-'+c.toLowerCase();let r;
-  try{r=await h.join(n)}catch{throw Error('방에 들어가지 못했어요. 잠시 뒤에 다시 눌러 주세요.')}
+  try{r=lkMute(await h.join(n))}catch{throw Error('방에 들어가지 못했어요. 잠시 뒤에 다시 눌러 주세요.')}
   joinedAt=Date.now();await r.presence({on:1,t:joinedAt,pid:G.pid});await wait(1300);
   const others=r.peers().filter(q=>!q.sameTab&&q.kind==='viewer'&&q.presence?.on&&q.presence.pid!==G.pid);
-  if(new Set(others.map(q=>q.presence.pid)).size>=roomMax(c)){r.leave();throw Error(`이 방은 ${roomMax(c)}명이 모두 찼어요. 다른 탭에 열어 둔 게임이 있으면 닫고 다시 눌러 주세요.`)}
+  if(!G.guest&&new Set(others.map(q=>q.presence.pid)).size>=roomMax(c)){r.leave();throw Error(`이 방은 ${roomMax(c)}명이 모두 찼어요. 다른 탭에 열어 둔 게임이 있으면 닫고 다시 눌러 주세요.`)}
   room=r;code=c;lastPres='';offP=null;offs=[];GH.clear();palClear();worldTo(c);if(c!==PUB)roomNote(c,{who:G.pid});srvDead.delete(`rooms/${c}/p/${G.pid}`);if(newName)roomNamed(c,newName,Date.now());newName='';chatEnter();const s=await Promise.race([srvLoad(),wait(2500)]);save();setTimeout(()=>{if(typed&&s?.fresh&&code===c&&!F)toast('처음 열린 방이에요. 친구가 알려 준 코드가 맞는지 확인해 주세요')},1500);
-  h.join(n+'.a').then(q=>{artR=q;pushArt()}).catch(()=>{});h.join(n+'.p').then(q=>{photoR=q;pushArt()}).catch(()=>{});h.join(n+'.g').then(q=>{picR=q;pushPic()}).catch(()=>{});
+  h.join(n+'.a').then(q=>{artR=lkMute(q);pushArt()}).catch(()=>{});h.join(n+'.p').then(q=>{photoR=lkMute(q);pushArt()}).catch(()=>{});h.join(n+'.g').then(q=>{picR=lkMute(q);pushPic()}).catch(()=>{});
 }
 function pushArt(){artR?.presence({a:G.art&&G.art.length<3900?G.art:null}).catch(()=>{});photoR?.presence({p:G.photo&&G.photo.length<3900?G.photo:null}).catch(()=>{})}
 function leaveRoom(){for(const r of [room,artR,photoR,picR])r?.leave?.().catch?.(()=>{});room=artR=photoR=picR=null;crewClear();palClear();code=''}
@@ -312,7 +312,7 @@ const ACT={
   board:o=>!G.tut?[['열차에 오른다',()=>go('cabin',520,136)]]:[['열차에 오른다',boardTrain],['들여다본다',tell(o.n,'안쪽에서 따뜻한 불빛과 왈츠 소리가 새어 나온다.')]],
 };
 function menuFor(o){return snwMenu(o,npcMenu(o,ACT[o.act]?.(o)||[['살펴본다',tell(o.n,o.d)]]))}
-function interact(o){if(!playable())return;P.go=null;const m=menuFor(o);if(P.carry&&!P.carry.th&&(lapSpot(o)||o.act==='bed')||o.act==='pit'&&(P.carry||!pitWho(o.i)?.hide&&pitWho(o.i)?.n<PITG)||snwOf(o)>0&&snwOf(o)<SNFULL&&!P.carry||o.act==='bath'||o.act==='sfish'||o.act==='kelp'||o.act==='urchin'||o.act==='shore'||o.act==='toss'||o.act==='seain'||o.act==='pick'||o.act==='snow'||o.act==='event'&&evAt(o.i)<GOAL)return m[0][1]();if(o.act==='depart'&&!line().moving)return askDepart();say(o.n,o.d||'무엇을 할까?',m)}
+function interact(o){if(!playable())return;P.go=null;const m=menuFor(o);if(P.carry&&!P.carry.th&&(o.act!=='seat'&&lapSpot(o)||o.act==='bed')||o.act==='pit'&&(P.carry||!pitWho(o.i)?.hide&&pitWho(o.i)?.n<PITG)||snwOf(o)>0&&snwOf(o)<SNFULL&&!P.carry||o.act==='bath'||o.act==='sfish'||o.act==='kelp'||o.act==='urchin'||o.act==='shore'||o.act==='toss'||o.act==='seain'||o.act==='pick'||o.act==='snow'||o.act==='event'&&evAt(o.i)<GOAL)return m[0][1]();if(o.act==='depart'&&!line().moving)return askDepart();say(o.n,o.d||'무엇을 할까?',m)}
 function cool(k,sec,fn,no,who){if(Date.now()-(G.cd[k]||0)<sec*1000)return say(who,no);G.cd[k]=Date.now();fn();save()}
 /* 출발: 접속한 사람이 모두 열차에 타야 한다 */
 const offCrew=()=>crew.filter(c=>!CARS[fOf(c).room]);
@@ -597,7 +597,7 @@ $('pX').onclick=close_;
 
 /* ===== 조작 ===== */
 const keys=new Set(),KEYM={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'};
-const playable=()=>on&&!S.busy&&!panel&&!P.lie&&!P.rid&&!P.pit&&!P.kt&&!snwIn()&&!P.nol&&!P.yank&&!busyT()&&!fallen()&&!dunked()&&!iced()&&$('talk').hidden&&!document.querySelector('dialog[open]');
+const playable=()=>on&&!G.guest&&!S.busy&&!panel&&!P.lie&&!P.rid&&!P.pit&&!P.kt&&!snwIn()&&!P.nol&&!P.yank&&!busyT()&&!fallen()&&!dunked()&&!iced()&&$('talk').hidden&&!document.querySelector('dialog[open]');
 let byPtr=false;addEventListener('pointerdown',()=>byPtr=true,true);addEventListener('keydown',e=>{if(e.key==='Tab')byPtr=false},true); // 마우스로 누른 단추에 초점이 남아 있어도 Enter로 대화창을 연다
 const typing=e=>/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
 addEventListener('keydown',e=>{
@@ -820,7 +820,7 @@ const meters=m=>[['온기','--warm'],['여유','--sky'],['기운','--mint']].map
 function mood(){const a=[];if(coldMe())a.push('추워서 덜덜 떨린다. 걸음이 느리다');else if(G.warm<35)a.push('손이 시리다. 차나 화덕이 필요하다');else if(warmed())a.push('온천 덕에 몸이 따끈따끈하다');else if(G.warm>75)a.push('포근하다');if(G.calm<35)a.push('마음이 바쁘다. 창가에 앉아 보자');else if(G.calm>75)a.push('마음이 잔잔하다');if(G.pep<25)a.push('숨이 차다');if(iced())a.push('꽁꽁 얼었다!');if(P.sit)a.push(P.sit.bath?'뜨끈한 온천에 몸을 담그는 중':P.sit.tub?'오리 튜브를 타는 중':'앉아서 쉬는 중');if(P.fish)a.push('낚시하는 중');a.push(...enMood(),...tpMood());if(wetNow(P))a.push('홀딱 젖었다. 온천칸 수건으로 닦을 수 있다');if(P.rid)a.push('업혀서 편하게 가는 중');if(P.pit)a.push(P.pit.hide?'꽃잎 속에 꼭꼭 숨는 중':line().k===4?'꽃잎에 파묻힌 중':'모래찜질 중');if(P.carry)a.push('등이 묵직하다');{const w=namesF(here);if(w.length)a.push(w.length>2?`${w.length}명과 같은 칸`:`${josa(w.join(', '),'과','와')} 같은 칸`)}return a.length?a:['별일 없이 편안하다']}
 function face(box,cv,img,look,art,photo){drawFace(cv,sprite(look,art));img.hidden=!photo;if(photo&&img.getAttribute('src')!==photo)img.src=photo}
 function renderUI(){
-  if(!on)return;$('wallet').textContent=`은화 ${G.won}닢`;ccUI();$('codeChip').hidden=!code;$('codeChip').textContent=code===PUB?`공개 서버 · ${crew.length+1}명`:code?roomName(code)?`${roomName(code)} · ${code}`:`방 ${code}`:'';$('skipBtn').hidden=!G.tut;
+  if(!on)return;$('wallet').textContent=`은화 ${G.won}닢`;ccUI();$('codeChip').hidden=!code;$('codeChip').textContent=code===PUB?`공개 서버 · ${crew.length+(G.guest?0:1)}명`:code?roomName(code)?`${roomName(code)} · ${code}`:`방 ${code}`:'';$('skipBtn').hidden=!G.tut;
   set('me',JSON.stringify([G.name,G.look,G.art.slice(-40),G.art.length,G.photo.length]),()=>{$('myName').textContent=G.name;face($('myPhoto'),$('myFace'),$('myImg'),G.look,G.art,G.photo)});
   const m=[G.warm,G.calm,G.pep];set('mm',m.map(Math.round).join(),()=>$('myMeters').innerHTML=meters(m));const md=mood();set('mf',md.join(),()=>$('myFx').replaceChildren(...md.map(t=>el('li','',t))));
   youUI();
@@ -833,7 +833,7 @@ function renderUI(){
   set('c1',c1n+(menu?menu.map(q=>q[0]).join('|'):'-')+(o?o.gk??o.x:'')+playable()+!!P.lie,()=>$('c1').replaceChildren(...(menu?menu.map(q=>btn(q[0],()=>{P.go=null;q[1]();renderUI()})):[el('p','',{sub:'가스등이 켜진 낯선 승강장. 차장이 오른쪽에 서 있다.',casino:'폭죽 룰렛, 과일 게임기, 리듬 게임기, 두더지잡기, 인형뽑기가 있는 칸. 은화를 불릴 수 있다.',onsen:'왼쪽 문은 도박칸. 뜨거운 물과 큰 창이 있는 칸. 목욕 뒤에는 바나나우유.',cabin:'침대가 둘 있는 침대칸. 왼쪽 문은 온천칸, 오른쪽 문은 전망칸이다.',lounge:'창이 가장 큰 칸. 피아노와 망원경, 카드 탁자가 있다.',dining:'화덕과 매점이 있는 칸. 좋은 냄새가 난다.',green:'잎사귀 냄새가 나는 칸. 화분이 열두 개 있다.',st:'아래로 내려가면 마을이다. 가게와 의상실, 물가가 있다.',obs:'둥근 천장 아래의 별 방. 큰 망원경과 별 장난감이 있다. 왼쪽 문으로 나간다.',sea:'물고기 가까이 가서 E로 잡는다. 위로 올라가거나 밧줄을 잡으면 다리로 돌아간다.'}[G.room])])));
   const ks=Object.keys(G.items);set('c2',JSON.stringify(G.items)+(F?F.name+(crew.length>1):'')+P.hold?.k+P.bal+mediaKey()+G.cam+G.camIn+G.warp+!!G.tube,()=>{const L=ks.filter(isEat).concat(ks.filter(k=>!isEat(k)&&canUse(k))).slice(0,40),rest=ks.some(k=>k!=='ticket'&&!canUse(k));
     $('c2').replaceChildren(...(L.length?L.map(k=>{const d=el('div','it');d.innerHTML=iconSvg(k);d.append(el('span','',`${ITEMS[k][0]} ${G.items[k]}`));const eat=isEat(k)||TOOL(k);d.append(eat?btn(BALN[k]&&holding(k)?'넣기':holding(k)?'들고 있음':'들기',()=>hold(k),'',holding(k)&&!BALN[k]):FPOW[k]?btn('자랑하기',()=>showOff(k)):k==='dtube'?btn('띄우기',()=>{if(playable())tubePut()}):BOMBS[k]?btn('풀기',()=>{if(playable())bombDrop(k)}):usesNow(k)?btn(k.startsWith('bug')?'놓아주기':k==='orgel'?'틀기':k==='bear'?'안아 주기':k==='rose'?'향기 맡기':'쓰기',()=>{if(playable())use(k)}):el('span'));d.append(F?sureBtn(crew.length>1?`${F.name}에게`:'건네기',k,()=>give(k)):el('span'));return d}):G.pics.length||rest?[]:[el('p','','가방이 가볍다.')]),...picRows(),...(rest?[el('p','sub','씨앗과 재료는 가방에 있어요.')]:[]));if(G.cam){const d=el('div','it');d.innerHTML=iconSvg('camera');d.append(el('span','','카메라'),btn(camOn()?'넣기':'꺼내기',camFlip),camOn()?btn('찰칵',takePhoto):el('span'));$('c2').prepend(d);$('c2').querySelector(':scope>p')?.remove()}if(G.tube)$('c2').prepend(tubeRow());});bagInv();
-  if(!$('c3').children.length)$('c3').append(...[['춤추기','dance'],['꽃잎 뿌리기','petal'],['하트','heart']].map(([t,k])=>btn(t,()=>{emote(k)})),btn('뽀뽀하기',()=>kiss()),btn('딱밤 때리기',()=>flick()),btn('볼콕콕',()=>poke()),btn('응원하기',()=>cheer()),btn('엉엉 울기',()=>cryGo('cry')),btn('화내기',()=>cryGo('mad')),btn('ㅋㅋㅋ 비웃기',()=>cryGo('laugh')));
+  if(!$('c3').children.length)$('c3').append(...[['춤추기','dance'],['꽃잎 뿌리기','petal'],['하트','heart']].map(([t,k])=>btn(t,()=>{emote(k)})),btn('뽀뽀하기',()=>kiss()),btn('딱밤 때리기',()=>flick()),btn('볼콕콕',()=>poke()),btn('화내기',()=>cryGo('mad')),btn('엉엉 울기',()=>cryGo('cry')),btn('응원하기',()=>cheer()),btn('ㅋㅋㅋ 비웃기',()=>cryGo('laugh')));
   noteUI();routeUI();{const w=P.mg?.r==='sl'?'내리기':P.lie?bedMate(P.lie.i)?'밀치기':'':P.hold?.k==='net'?'휘두르기':P.hold?.k==='rod'?'낚기':P.hold?.k==='egg'?'깨기':P.hold?.k==='fwork'?'쏘기':P.hold?.k==='dipper'?P.hold.w||!dipIn()?'끼얹기':'물 뜨기':P.sit?.bath||P.sit?.tub?'물 뿌리기':G.room==='st'&&G.snow?'던지기':KITE[P.hold?.k]&&G.room==='st'?'재주':DOLL[P.hold?.k]?'안기':beeOn(G.look)&&!P.hold?'찌르기':'';$('snowBtn').hidden=!w;$('snowBtn').textContent=w||'던지기';
     // 눈을 던질 수 있을 때는 남은 개수를 단추에 달고, 버리는 단추를 옆에 둔다
     const n=w==='던지기'?G.snow:0;n?($('snowBtn').dataset.n=n+'개',$('snowBtn').setAttribute('aria-label',`눈덩이 던지기, ${n}개 남음`)):(delete $('snowBtn').dataset.n,$('snowBtn').removeAttribute('aria-label'));$('dropBtn').hidden=!n;
@@ -869,7 +869,7 @@ function miniDraw(){const c=$('miniC'),w=c.clientWidth,d=Math.min(2,devicePixelR
   drawRoomMap(g,G.room,0,0,w_,h_-30);
   // 열차 전체에서 모두의 위치
   const n=ORDER.length+1,cw=w_/n;[...ORDER,'st'].forEach((r,i)=>{const me=r===G.room||r==='st'&&(G.room==='sub'||G.room==='sea'||G.room==='obs'),y=h_-24;px(g,i*cw+1,y,cw-3,20,me?'#33427a':'#1e2a57');px(g,i*cw+1,y+18,cw-3,2,me?GOLD:'#33427a');g.fillStyle='#f6efdf';g.font='13px "IBM Plex Sans KR",sans-serif';g.textAlign='center';g.fillText(['도박','온천','침대','전망','식당','온실','기관','밖'][i],i*cw+cw/2-1,y+13);
-    const D=[...crew.filter(c=>r===fOf(c).room||r==='st'&&['sub','sea','obs'].includes(fOf(c).room)).map(c=>c.col),...(ghosts().some(q=>q.room===r)?['#b98792']:[])];D.forEach((c,k)=>{g.fillStyle=c;g.beginPath();g.arc(i*cw+cw-6-k*(D.length>3?5:8),y+3,D.length>3?3:4,0,TAU);g.fill()});if(me){g.fillStyle='#ecc983';g.beginPath();g.arc(i*cw+5,y+3,4,0,TAU);g.fill()}});
+    const D=[...crew.filter(c=>r===fOf(c).room||r==='st'&&['sub','sea','obs'].includes(fOf(c).room)).map(c=>c.col),...(ghosts().some(q=>q.room===r)?['#b98792']:[])];D.forEach((c,k)=>{g.fillStyle=c;g.beginPath();g.arc(i*cw+cw-6-k*(D.length>3?5:8),y+3,D.length>3?3:4,0,TAU);g.fill()});if(me&&!G.guest){g.fillStyle='#ecc983';g.beginPath();g.arc(i*cw+5,y+3,4,0,TAU);g.fill()}});
   const near_=namesF(here),t=crew.length>1&&near_.length?`${josa(near_.join(', '),'과','와')} 같은 곳에 있어요`:F?F.room===G.room?`${josa(F.name,'과','와')} 같은 곳에 있어요`:`${josa(F.name,'은','는')} ${rname(F.room)}에 있어요`:ghosts()[0]?`${josa(ghosts()[0].o.name,'은','는')} ${ghostDoing()}`:'친구가 타면 분홍 점으로 보여요';if($('miniT').textContent!==t)$('miniT').textContent=t}
 $('miniC').onclick=()=>{if(playable())open_('map')};
 setInterval(()=>{if(on){miniDraw();if(panel?.t==='map')mapDraw()}},200);
@@ -895,7 +895,7 @@ setInterval(()=>{if(!on)return;const L=line();
     if(s>9000&&!L.sub){const v=tg?2:1;if((G.alb.post[L.k]||0)<v){G.alb.post[L.k]=v;log(`‘${SCENES[L.k].n}’ 엽서를 ${v>1?'함께 본 풍경으로':'앨범에'} 붙였다.`);toast(v>1?`‘${SCENES[L.k].n}’ 엽서에 함께 도장이 찍혔어요`:`‘${SCENES[L.k].n}’ 엽서를 받았어요`);ding();save()}}
     if(tg&&++sitT%15===0)eachF(()=>{if(here()&&live().st)friendUp(1)})}
   readFriend();refund();renderUI()},1000);let sitT=0;
-let wasMoving=null;setInterval(()=>{if(!on)return;const m=line().moving;if(wasMoving!==null&&m!==wasMoving&&!G.tut){const L=line();chime();log(m?`열차가 ${josa(SCENES[L.k].st,'을','를')} 향해 떠난다.`:`${stName(L)}에 섰다. 침대칸 승강구로 내릴 수 있다.`);toast(m?'출발합니다!':`${stName(L)}에 섰어요. 침대칸 승강구로 내려 보세요`);renderUI()}wasMoving=m},500);
+let wasMoving=null;setInterval(()=>{if(!on)return;const m=line().moving;if(wasMoving!==null&&m!==wasMoving&&!G.tut){const L=line();chime();log(m?`열차가 ${josa(SCENES[L.k].st,'을','를')} 향해 떠난다.`:`${stName(L)}에 섰다. 침대칸 승강구로 내릴 수 있다.`);toast(m?'출발합니다!':G.guest?`${stName(L)}에 섰어요`:`${stName(L)}에 섰어요. 침대칸 승강구로 내려 보세요`);renderUI()}wasMoving=m},500);
 setInterval(()=>{if(on){save()}},8000);
 document.addEventListener('visibilitychange',()=>{if(on&&document.hidden){save();srvSave()}});
 
@@ -935,7 +935,7 @@ $('roomNo').onclick=()=>$('roomDlg').close('');$('mkRoom').onclick=()=>askName('
 $('start').onsubmit=e=>{e.preventDefault();if(!$('t2').hidden)return pickGo();const c=$('inCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==4){$('err').textContent='친구가 알려 준 코드 4자를 넣어 주세요.';return}pickFor({c,typed:c!==PUB&&!ME.rooms.some(r=>r.c===c)})};
 function begin(){on=true;document.body.classList.add('on');$('title').hidden=true;$('app').hidden=false;$('myInfo').value=G.info;muteUI();for(const k in last)delete last[k];wasMoving=null;
   if(G.tut){G.tut=1;G.room='sub';P.x=150;P.y=164;S.train=0;S.tw=false}else{beganAt=Date.now();if(G.room==='sub'||G.room==='st'&&!behind()&&(line().moving||line().sub)||!CARS[G.room]&&G.room!=='st'){G.room='cabin';P.x=300;P.y=150}else{if(G.room==='st'&&!G.stAt)G.stAt=[code,G.trn.v];P.x=G.x;P.y=G.y}}
-  setTimeout(srvSave,800);P.sit=P.lie=P.fish=P.hold=P.carry=P.rid=P.pit=P.snw=P.nol=P.yank=null;P.bal=[];P.ice=P.fall=P.dk=0;myTicket=false;chatShow(false);co.ev=null;evO={v:null,m:{}};OB=objs();if(G.room!=='onsen'||!inPool(P))for(let i=0;i<80&&solid(P.x,P.y);i++)P.y=P.y<roomH(G.room)-12?P.y+1:G.y;renderUI();if(code===PUB)log('공개 서버의 열차에 탔다. 마을마다 10분씩 쉬고 다음 마을로 떠난다.');else if(code)log(`${roomName(code)?`‘${roomName(code)}’ 방`:`방 ${code}`}에 들어왔다. 이 방은 계속 남아 있어서 언제든 혼자서도, 여럿이서도 탈 수 있다.`);if(G.tut)tutIntro();else if(behind())wakeBed();else log('다시 열차에 올랐다.');window.scrollTo(0,0)}
+  setTimeout(srvSave,800);P.sit=P.lie=P.fish=P.hold=P.carry=P.rid=P.pit=P.snw=P.nol=P.yank=null;P.bal=[];P.ice=P.fall=P.dk=0;myTicket=false;chatShow(false);co.ev=null;evO={v:null,m:{}};OB=objs();if(G.room!=='onsen'||!inPool(P))for(let i=0;i<80&&solid(P.x,P.y);i++)P.y=P.y<roomH(G.room)-12?P.y+1:G.y;renderUI();if(G.guest)log('공개 서버를 구경하는 중이다. 다른 사람에게는 보이지 않는다.');else if(code===PUB)log('공개 서버의 열차에 탔다. 마을마다 10분씩 쉬고 다음 마을로 떠난다.');else if(code)log(`${roomName(code)?`‘${roomName(code)}’ 방`:`방 ${code}`}에 들어왔다. 이 방은 계속 남아 있어서 언제든 혼자서도, 여럿이서도 탈 수 있다.`);if(G.tut)tutIntro();else if(behind())wakeBed();else if(!G.guest)log('다시 열차에 올랐다.');window.scrollTo(0,0)}
 $('myInfo').oninput=e=>{G.info=str(e.target.value,24);save()};
 $('leaveBtn').onclick=()=>{save();srvSave();close_();$('talk').hidden=$('codeChip').hidden=true;talkDone=null;S.busy=false;on=false;leaveRoom();try{sessionStorage.removeItem(SESS)}catch{}document.body.classList.remove('on');$('app').hidden=true;$('title').hidden=false;$('inName').value=G.name;$('inCode').value='';pv();charsUI();roomsUI();srvNames()};
 $('studioBtn').onclick=()=>{if(!S.busy)open_('studio')};$('helpBtn').onclick=()=>$('help').showModal();
