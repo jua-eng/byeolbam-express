@@ -1,8 +1,8 @@
 /* 전망칸의 캔버스와 침대칸의 카메라. 그림은 64x48칸, 색 24가지라서 글자 한 줄로 저장하고 친구에게 보낸다 */
-const CW=64,CH=48,CN=CW*CH,INK=['#ffffff','#1c1b26','#6f6480','#c9c3d6','#8b2f3a','#d8434c','#ff7a8a','#f2b8c4','#e8853c','#f6b45c','#ffd36b','#fff0b0','#2f6a4a','#5f9a5c','#a8d08a','#d6efc4','#17224a','#2f4f8f','#4f8fd0','#a9dcee','#5a3f8c','#a98ad8','#5b3a26','#c99a63'];
+const CW=64,CH=48,CN=CW*CH,INK=['#ffffff','#1c1b26','#6f6480','#c9c3d6','#8b2f3a','#d8434c','#ff7a8a','#f2b8c4','#e8853c','#f6b45c','#ffd36b','#fff0b0','#2f6a4a','#5f9a5c','#a8d08a','#d6efc4','#17224a','#2f4f8f','#4f8fd0','#a9dcee','#5a3f8c','#a98ad8','#5b3a26','#c99a63'],INKW=24;INK.push('#ffffff'); // 0은 칠하지 않은 종이, INKW는 흰 물감. 보기에는 같지만 그림을 살려 낼 때(toon.js) 종이만 지운다
 const inkRgb=INK.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
 const picPack=a=>{let o='';for(let i=0;i<CN;){let j=i;while(j<CN&&a[j]===a[i])j++;o+=String.fromCharCode(97+a[i])+(j-i>1?j-i:'');i=j}return o};
-const picRead=s=>{const a=new Uint8Array(CN);if(typeof s!=='string'||s.length>6200||!/^([a-x]\d{0,4})+$/.test(s))return null;let n=0;for(const [,c,k] of s.matchAll(/([a-x])(\d*)/g)){const m=+k||1;if(n+m>CN)return null;a.fill(c.charCodeAt(0)-97,n,n+m);n+=m}return n===CN?a:null};
+const picRead=s=>{const a=new Uint8Array(CN);if(typeof s!=='string'||s.length>6200||!/^([a-y]\d{0,4})+$/.test(s))return null;let n=0;for(const [,c,k] of s.matchAll(/([a-y])(\d*)/g)){const m=+k||1;if(n+m>CN)return null;a.fill(c.charCodeAt(0)-97,n,n+m);n+=m}return n===CN?a:null};
 const picC=new Map();
 function picCanvas(s){let c=picC.get(s);if(c)return c;const a=picRead(s)||new Uint8Array(CN);c=mkc(CW,CH);const g=c.getContext('2d'),d=new ImageData(CW,CH);for(let i=0;i<CN;i++)d.data.set([...inkRgb[a[i]],255],i*4);g.putImageData(d,0,0);if(picC.size>90)picC.clear();picC.set(s,c);return c}
 G.pics||=[];G.easel||=['','',''];G.picOut||=[];G.picGot||=[];
@@ -26,7 +26,7 @@ function paintUI(){const B=$('pB'),a=picRead(G.easel[paintAt])||new Uint8Array(C
   c.onpointermove=e=>{if(!last_)return;const [x,y]=at(e),n=Math.max(Math.abs(x-last_[0]),Math.abs(y-last_[1]));for(let i=1;i<=n;i++)dot(Math.round(last_[0]+(x-last_[0])*i/n),Math.round(last_[1]+(y-last_[1])*i/n));last_=[x,y];if(n)show()};
   c.onpointerup=c.onpointercancel=()=>{if(last_){last_=null;keep()}};
   const side=el('div'),pal=el('div','pal'),tl=el('div','row'),sz=el('div','row'),tools=[['pen','붓'],['fill','채우기'],['erase','지우개']].map(([m,t])=>{const b=btn(t,()=>{pen.m=m;sync()});b.dataset.m=m;return b}),sizes=[[1,'가늘게'],[2,'보통'],[4,'굵게']].map(([v,t])=>{const b=btn(t,()=>{pen.w=v;sync()});b.dataset.w=v;return b});
-  INK.forEach((h,i)=>{const b=btn('',()=>{pen.c=i;if(pen.m==='erase')pen.m='pen';sync()});b.style.background=h;b.setAttribute('aria-label',`물감 ${i+1}`);b.dataset.c=i;pal.append(b)});
+  INK.slice(0,INKW).forEach((h,n)=>{const i=n||INKW,b=btn('',()=>{pen.c=i;if(pen.m==='erase')pen.m='pen';sync()});b.style.background=h;b.setAttribute('aria-label',`물감 ${n+1}`);b.dataset.c=i;pal.append(b)});
   const undo=btn('되돌리기',()=>{const u=paintUndo.pop();if(u){a.set(u);show();keep()}}),clr=btn('다 지우기',()=>{snap();a.fill(0);show();keep()});
   const name=el('input');name.type='text';name.maxLength=14;name.placeholder='그림 제목';name.setAttribute('aria-label','그림 제목');const done=btn('완성해서 가져간다',()=>{if(!a.some(Boolean))return;if(G.pics.length>=24)return toast('그림이 24장이나 있어요. 앨범에서 선물하거나 정리해 주세요');const p={id:uid(),d:picPack(a),t:str(name.value,14).trim()||'제목 없는 그림',by:G.name,at:Date.now()};G.pics.push(p);G.easel[paintAt]='';feel(0,15);save();ding();log(`그림 ‘${p.t}’을 완성해서 가방에 넣었다.`);viewAt=['pic',p.id];open_('view');renderUI()},'go');
   function sync(){for(const b of tools)b.setAttribute('aria-pressed',b.dataset.m===pen.m);for(const b of sizes)b.setAttribute('aria-pressed',+b.dataset.w===pen.w);for(const b of pal.children)b.setAttribute('aria-pressed',+b.dataset.c===pen.c&&pen.m!=='erase');done.disabled=!a.some(Boolean)}
