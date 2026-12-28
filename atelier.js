@@ -11,14 +11,15 @@ DRAW.easel=(g,o)=>{px(g,5,0,2,40,'#8a5c3c');px(g,27,0,2,40,'#8a5c3c');px(g,16,28
 const camOn=()=>!!G.cam&&!G.camIn;
 function camFlip(){if(!G.cam)return;G.camIn=G.camIn?0:1;log(G.camIn?'카메라를 소지품에 넣었다.':'카메라를 꺼내 목에 걸었다. C를 누르면 찍는다.');bell(hz(G.camIn?5:9),0,.06,.2);save();pushPresence(1);renderUI()}
 Object.assign(ACT,{
-  easel:o=>[[G.easel[o.i]?'이어서 그린다':'그림을 그린다',()=>{paintAt=o.i;open_('paint')}],['살펴본다',tell(o.n,G.easel[o.i]?'그리다 만 그림이 걸려 있다.':'새하얀 캔버스와 물감 스물네 가지.')]],
+  easel:o=>[[G.easel[o.i]?'이어서 그린다':'그림을 그린다',()=>{paintAt=o.i;paintEd='';open_('paint')}],['살펴본다',tell(o.n,G.easel[o.i]?'그리다 만 그림이 걸려 있다.':'새하얀 캔버스와 물감 스물네 가지.')]],
   cam:o=>[G.cam?['카메라를 돌려놓는다',()=>{G.cam=0;save();pushPresence(1);say(o.n,'카메라를 제자리에 두었다.')}]:['카메라를 한 대 가져간다',()=>{G.cam=1;G.camIn=0;save();ding();pushPresence(1);say(o.n,'카메라를 목에 걸었다. C를 누르거나 ‘찰칵’ 버튼을 누르면 지금 보이는 화면이 사진으로 남는다. 소지품에 넣었다가 언제든 다시 꺼낼 수 있다.')}],['살펴본다',tell(o.n,G.cam?'카메라가 한 대 놓여 있다. 한 사람에 한 대씩이라 더 가져갈 수는 없다.':'카메라가 한 대 놓여 있다. 한 사람에 한 대씩, 누구나 가져가도 된다고 적혀 있다.')]]});
 Object.assign(PT,{paint:'캔버스',view:'앨범'});
 
 /* ===== 그리기 ===== */
-let paintAt=0,pen={c:1,w:1,m:'pen'},paintUndo=[];
-function paintUI(){const B=$('pB'),a=picRead(G.easel[paintAt])||new Uint8Array(CN),w=el('div','paint'),c=el('canvas'),g=c.getContext('2d');c.width=CW;c.height=CH;c.id='paintC';c.setAttribute('aria-label','그림 그리는 캔버스');paintUndo=[];
-  const show=()=>{const d=new ImageData(CW,CH);for(let i=0;i<CN;i++)d.data.set([...inkRgb[a[i]],255],i*4);g.putImageData(d,0,0)},keep=()=>{G.easel[paintAt]=a.some(Boolean)?picPack(a):'';save();sync()},snap=()=>{paintUndo.push(a.slice());if(paintUndo.length>30)paintUndo.shift()};
+/* paintEd가 있으면 이젤이 아니라 앨범의 그 그림을 이어 그린다. 그리는 대로 바로 저장하고, 고치기 전으로 되돌릴 수 있다 */
+let paintEd='',paintAt=0,pen={c:1,w:1,m:'pen'},paintUndo=[];
+function paintUI(){const ed=()=>paintEd&&G.pics.find(p=>p.id===paintEd),e0=ed(),d0=e0?.d;if(paintEd&&!e0)return close_();const B=$('pB'),a=picRead(e0?d0:G.easel[paintAt])||new Uint8Array(CN),w=el('div','paint'),c=el('canvas'),g=c.getContext('2d');c.width=CW;c.height=CH;c.id='paintC';c.setAttribute('aria-label','그림 그리는 캔버스');paintUndo=[];
+  const show=()=>{const d=new ImageData(CW,CH);for(let i=0;i<CN;i++)d.data.set([...inkRgb[a[i]],255],i*4);g.putImageData(d,0,0)},keep=()=>{if(paintEd){const p=ed(),d=picPack(a);if(p&&a.some(Boolean)&&p.d!==d){p.d=d;p.v=(p.v||0)+1;save()}}else{G.easel[paintAt]=a.some(Boolean)?picPack(a):'';save()}sync()},snap=()=>{paintUndo.push(a.slice());if(paintUndo.length>30)paintUndo.shift()};
   const dot=(x,y)=>{const o=pen.w>>1,q=pen.m==='erase'?0:pen.c;for(let j=0;j<pen.w;j++)for(let i=0;i<pen.w;i++){const X=x+i-o,Y=y+j-o;if(X>=0&&Y>=0&&X<CW&&Y<CH)a[Y*CW+X]=q}};
   const fill=(x,y)=>{const f=a[y*CW+x],q=pen.c;if(f===q)return;const st=[[x,y]];while(st.length){const [i,j]=st.pop();if(i<0||j<0||i>=CW||j>=CH||a[j*CW+i]!==f)continue;a[j*CW+i]=q;st.push([i+1,j],[i-1,j],[i,j+1],[i,j-1])}};
   let last_=null;const at=e=>{const q=c.getBoundingClientRect();return[clamp((e.clientX-q.left)/q.width*CW|0,0,CW-1),clamp((e.clientY-q.top)/q.height*CH|0,0,CH-1)]};
@@ -28,11 +29,12 @@ function paintUI(){const B=$('pB'),a=picRead(G.easel[paintAt])||new Uint8Array(C
   const side=el('div'),pal=el('div','pal'),tl=el('div','row'),sz=el('div','row'),tools=[['pen','붓'],['fill','채우기'],['erase','지우개']].map(([m,t])=>{const b=btn(t,()=>{pen.m=m;sync()});b.dataset.m=m;return b}),sizes=[[1,'가늘게'],[2,'보통'],[4,'굵게']].map(([v,t])=>{const b=btn(t,()=>{pen.w=v;sync()});b.dataset.w=v;return b});
   INK.slice(0,INKW).forEach((h,n)=>{const i=n||INKW,b=btn('',()=>{pen.c=i;if(pen.m==='erase')pen.m='pen';sync()});b.style.background=h;b.setAttribute('aria-label',`물감 ${n+1}`);b.dataset.c=i;pal.append(b)});
   const undo=btn('되돌리기',()=>{const u=paintUndo.pop();if(u){a.set(u);show();keep()}}),clr=btn('다 지우기',()=>{snap();a.fill(0);show();keep()});
-  const name=el('input');name.type='text';name.maxLength=14;name.placeholder='그림 제목';name.setAttribute('aria-label','그림 제목');const done=btn('완성해서 가져간다',()=>{if(!a.some(Boolean))return;if(G.pics.length>=24)return toast('그림이 24장이나 있어요. 앨범에서 선물하거나 정리해 주세요');const p={id:uid(),d:picPack(a),t:str(name.value,14).trim()||'제목 없는 그림',by:G.name,at:Date.now()};G.pics.push(p);G.easel[paintAt]='';feel(0,15);save();ding();log(`그림 ‘${p.t}’을 완성해서 가방에 넣었다.`);viewAt=['pic',p.id];open_('view');renderUI()},'go');
+  const org=btn('고치기 전으로',()=>{snap();a.set(picRead(d0));show();keep()});const name=el('input');name.type='text';name.maxLength=14;name.placeholder='그림 제목';name.setAttribute('aria-label','그림 제목');if(e0)name.value=e0.t;const done=btn(e0?'다 고쳤어요':'완성해서 가져간다',()=>{if(!a.some(Boolean))return;if(paintEd){const p=ed();if(!p)return close_();keep();picName(p,name.value);save();ding();log(`그림 ${toJ(p.t,'을','를')} 고쳐서 앨범에 넣었다.`);viewAt=['pic',p.id];open_('view');noteUI(1);return renderUI()}if(G.pics.length>=24)return toast('그림이 24장이나 있어요. 앨범에서 선물하거나 정리해 주세요');const p={id:uid(),d:picPack(a),t:str(name.value,14).trim()||'제목 없는 그림',by:G.name,at:Date.now()};G.pics.push(p);G.easel[paintAt]='';feel(0,15);save();ding();log(`그림 ‘${p.t}’을 완성해서 가방에 넣었다.`);viewAt=['pic',p.id];open_('view');renderUI()},'go');
   function sync(){for(const b of tools)b.setAttribute('aria-pressed',b.dataset.m===pen.m);for(const b of sizes)b.setAttribute('aria-pressed',+b.dataset.w===pen.w);for(const b of pal.children)b.setAttribute('aria-pressed',+b.dataset.c===pen.c&&pen.m!=='erase');done.disabled=!a.some(Boolean)}
-  tl.append(...tools,undo,clr);sz.append(...sizes);const fin=el('div','row');fin.append(name,done);side.append(pal,tl,sz,fin,el('p','sub','그리다 나가도 캔버스에 그대로 남아요.'));w.append(c,side);B.replaceChildren(w);show();sync()}
+  tl.append(...tools,undo,clr,...(e0?[org]:[]));sz.append(...sizes);const fin=el('div','row');fin.append(name,done);side.append(pal,tl,sz,fin,el('p','sub',e0?'그리는 대로 앨범의 그림에 저장돼요.':'그리다 나가도 캔버스에 그대로 남아요.'));w.append(c,side);B.replaceChildren(w);show();sync()}
 
 /* ===== 앨범에서 크게 보기 ===== */
+const picName=(p,t)=>{t=str(t,14).trim()||'제목 없는 그림';if(t===p.t)return;p.t=t;p.v=(p.v||0)+1};
 let viewAt=['pic',''],shots;const SHOTK=NSK+'photos.';
 const shotLoad=()=>{const q=lsGet(SHOTK+G.pid);return Array.isArray(q)?q.filter(s=>typeof s?.src==='string'&&s.src.startsWith('data:image/')):[]};shots=shotLoad();
 const shotSave=()=>{try{localStorage.setItem(SHOTK+G.pid,JSON.stringify(shots));return true}catch{return false}};
@@ -41,11 +43,13 @@ const dayOf=t=>{const d=new Date(t);return`${d.getMonth()+1}월 ${d.getDate()}�
 function viewUI(){const B=$('pB'),L=viewList(),i=L.findIndex(([k,s])=>k===viewAt[0]&&s.id===viewAt[1]);if(i<0)return close_();const [k,s]=L[i],f=el('figure','frame'),r=el('div','row center'),mv=d=>{const n=L[(i+d+L.length)%L.length];viewAt=[n[0],n[1].id];viewUI()};
   if(k==='pic'){const c=el('canvas');c.width=CW;c.height=CH;c.getContext('2d').drawImage(picCanvas(s.d),0,0);f.append(c,el('figcaption','',`‘${s.t}’ · ${s.by||'이름 모를 화가'} 그림`))}else{const m=el('img');m.src=s.src;m.alt=s.cap;f.append(m,el('figcaption','',`${dayOf(s.at)} · ${s.cap}`))}
   if(L.length>1)r.append(btn('이전',()=>mv(-1)),btn('다음',()=>mv(1)));
-  if(k==='pic')r.append(btn(F?`${F.name}에게 선물한다`:'친구에게 선물한다',()=>{givePic(s.id);close_()},'go',!F),...toBtns(s));
+  if(k==='pic')r.append(btn(F?`${F.name}에게 선물한다`:'친구에게 선물한다',()=>{givePic(s.id);close_()},'go',!F),...toBtns(s),btn('이어 그린다',()=>{paintEd=s.id;open_('paint')}),btn('제목 수정하기',()=>viewName(f.querySelector('figcaption'),s)));
   let sure=0;const del=btn('버린다',()=>{if(!sure){sure=1;del.textContent='정말 버릴까요?';return}if(k==='pic')G.pics=G.pics.filter(q=>q!==s);else{shots=shots.filter(q=>q!==s);shotSave()}save();const n=viewList();if(n.length){const q=n[Math.min(i,n.length-1)];viewAt=[q[0],q[1].id];viewUI()}else close_();noteUI(1);renderUI()});r.append(del);
   B.replaceChildren(f,r)}
+/* 액자의 제목 자리에서 바로 고친다 */
+function viewName(c,s){const q=el('form','row center'),i=el('input');i.type='text';i.maxLength=14;i.value=s.t;i.placeholder='그림 제목';i.setAttribute('aria-label','그림 제목');const ok=btn('저장','',"go");ok.type='submit';ok.onclick=null;q.append(i,ok,btn('취소',()=>viewUI()));q.onsubmit=e=>{e.preventDefault();picName(s,i.value);save();ding();viewUI();noteUI(1);renderUI()};c.replaceChildren(q);i.focus({preventScroll:true});i.select()}
 const openView=(k,id)=>{if(!playable()&&panel?.t!=='view')return;viewAt=[k,id];panel?viewUI():open_('view')};
-const mediaKey=()=>shots.map(s=>s.id).join()+'|'+G.pics.map(s=>s.id).join();
+const mediaKey=()=>shots.map(s=>s.id).join()+'|'+G.pics.map(s=>s.id+(s.v||'')).join();
 function mediaAlbum(){const out=[];for(const [k,t,L,no] of [['shot','사진',shots,'침대칸 탁자의 카메라로 찍으면 여기에 모여요.'],['pic','그림',G.pics,'전망칸 캔버스에서 그리면 여기에 모여요.']]){out.push(el('h4','',`${t} ${L.length}장`));if(!L.length){out.push(el('p','sub',no));continue}const g=el('div','shots');for(const s of [...L].reverse()){const b=btn('',()=>openView(k,s.id));b.setAttribute('aria-label',k==='pic'?`그림 ${s.t}`:`사진 ${s.cap}`);if(k==='pic'){const c=el('canvas');c.width=CW;c.height=CH;c.getContext('2d').drawImage(picCanvas(s.d),0,0);b.append(c)}else{const m=el('img');m.src=s.src;m.alt='';b.append(m)}g.append(b)}out.push(g)}return out}
 function picRows(){return[...G.pics].reverse().map(s=>{const d=el('div','it'),c=el('canvas');c.width=CW;c.height=CH;c.getContext('2d').drawImage(picCanvas(s.d),0,0);d.append(c,el('span','',`그림 ‘${s.t}’`),btn('보기',()=>openView('pic',s.id)),F?sureBtn('건네기','p'+s.id,()=>givePic(s.id)):el('span'));return d})}
 

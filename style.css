@@ -443,3 +443,4 @@ html{-webkit-tap-highlight-color:transparent}#map{-webkit-user-select:none;user-
 @media(max-width:1180px){.lkon .app{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "mini"}}
 @media(max-width:620px){.lkh{align-items:flex-start;flex-direction:column}.lkh .go{width:100%}}
 .lkon #mini h3{font-size:0}.lkon #mini h3::after{content:'미니맵';font-size:14px}.lkon #miniC{cursor:default}
+.frame figcaption form{flex-wrap:nowrap;margin:2px 0}.frame figcaption input{flex:1;min-width:0;width:auto}.frame figcaption button{flex:none}.frame figcaption button:not(.go){color:#f6efdf}
