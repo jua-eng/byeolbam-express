@@ -427,9 +427,9 @@ function conductor(){
     return[['표를 보여 준다',()=>say('차장',room?'“나머지 반쪽은 친구분이 가지고 계시군요. 기다리셔도 되고, 먼저 타셔도 됩니다. 자리는 비워 두지요.”':'“반쪽이군요. 나머지는 제가 맡아 두겠습니다. 친구분은 언제 오셔도 됩니다.”',[['먼저 탄다',matched],['조금 기다린다',null]])],['어디로 가는 열차냐고 묻는다',tell('차장','“'+STOPS.map(k=>SCENES[k].st).join(', ')+'. 그리고 다시 '+SCENES[STOPS[0]].st+'입니다. 급한 손님은 태우지 않습니다.”')]]}
   return[['인사한다',tell('차장','“좋은 밤입니다. 열차가 왔으니 천천히 오르시지요.”')]]}
 async function matched(){
-  if(G.tut!==2)return;G.tut=3;S.busy=true;myTicket=true;save();closeTalk();
+  if(G.tut!==2)return;G.tut=3;S.busy=S.tw=true;S.train=0;myTicket=true;save();closeTalk(); // S.tw: 차장의 말이 끝날 때까지는 열차를 그리지 않는다
   const V=STOPS.map(k=>VIL[k].n);await sayW('차장',`“열차가 오는 동안 안내해 드리겠습니다. 저희 열차는 현재 ${['한','두','세','네','다섯','여섯','일곱'][V.length-1]} 개의 마을을 번갈아 정차합니다.”`);
-  await sayW('차장',`“${josa(V.join(', '),'을','를')} 순서대로 정차하고, ${V.at(-1)} 다음에는 다시 ${josa(V[0],'으로','로')} 돌아옵니다.”`);if(G.tut!==3||G.room!=='sub')return S.busy=false;
+  await sayW('차장',`“${josa(V.join(', '),'을','를')} 순서대로 정차하고, ${V.at(-1)} 다음에는 다시 ${josa(V[0],'으로','로')} 돌아옵니다.”`);S.tw=false;if(G.tut!==3||G.room!=='sub')return S.busy=false;
   S.train=Date.now();chime();log('멀리서 기적 소리가 들린다.');
   await wait(4600);$('led').hidden=false;ding();await wait(3300);$('led').hidden=true;S.busy=false;
   log('남색 특급 열차가 섰다. 금빛 손잡이가 달린 문이 열렸다.');renderUI()}
@@ -437,7 +437,7 @@ async function boardTrain(){
   G.tut=0;delete G.items.ticket;myTicket=false;go('cabin',500,140);save();await wait(500);
   await sayW('차장','“여기가 손님들의 침대칸입니다. 왼쪽 문은 온천칸과 도박칸, 오른쪽 문은 전망칸. 그 너머가 식당칸과 온실칸입니다.”');
   await sayW('차장','“칸마다 벽에 빨간 출발 버튼이 있습니다. 일행이 모두 타신 뒤에 누르시면 출발하지요. 역에서는 얼마든지 머무르셔도 됩니다.”');log('열차에 올랐다. 벽의 빨간 버튼을 누르면 출발한다.')}
-function skipTut(){G.tut=0;delete G.items.ticket;S.busy=false;$('lids').hidden=true;$('led').hidden=true;$('talk').hidden=true;talkDone=null;go('cabin',300,150);log('열차에 올랐다.');save()}
+function skipTut(){G.tut=0;delete G.items.ticket;S.busy=S.tw=false;$('lids').hidden=true;$('led').hidden=true;$('talk').hidden=true;talkDone=null;go('cabin',300,150);log('열차에 올랐다.');save()}
 $('skipBtn').onclick=skipTut;
 /* 마을에 있던 채로 접속을 끊은 사이 열차가 떠났으면, 다음에 접속할 때 침대칸 침대에서 눈을 뜬다. G.stAt = 내린 [방, 구간] */
 let beganAt=0;
@@ -734,7 +734,7 @@ function render(t,dt){
     // 창에서 드는 빛
     g.fillStyle=SCENES[L.k].light;g.globalAlpha=L.sub?0:L.k%2?.05:.11;for(const [x,y,w] of car.win){g.beginPath();g.moveTo(x-6,122);g.lineTo(x+w-6,122);g.lineTo(x+w-34,190);g.lineTo(x-34,190);g.fill()}g.globalAlpha=1;
     for(const [x,y] of lampsOf(r))wallLamp(g,x,y);
-  }else if(r==='sub'){g.drawImage(platBg('sub'),0,0);if(S.train||G.tut===3||!G.tut){if(!S.train)S.train=Date.now()-9000;const q=Math.min(1,(Date.now()-S.train)/4200),e=1-(1-q)**3;g.drawImage(trainSide(),-1000+850*e|0,36);if(q>=1)px(g,81,56,10,52,'#ffdf9b')}}
+  }else if(r==='sub'){g.drawImage(platBg('sub'),0,0);if(!S.tw&&(S.train||G.tut===3||!G.tut)){if(!S.train)S.train=Date.now()-9000;const q=Math.min(1,(Date.now()-S.train)/4200),e=1-(1-q)**3;g.drawImage(trainSide(),-1000+850*e|0,36);if(q>=1)px(g,81,56,10,52,'#ffdf9b')}}
   else if(r==='sea')seaBack(g,t);
   else if(r==='obs')oxBack(g,t);
   else{drawScene(g,L.k,RW,0,t);g.drawImage(platBg(L.k),0,0);g.drawImage(villageBg(L.k),0,0);villageWater(g,L.k,t);const tx=pubTX();if(tx!==null)g.drawImage(trainSide(),-150+tx,36);if(!tx&&tx!==null)px(g,81,56,10,52,'#ffdf9b')}
@@ -934,7 +934,7 @@ async function start(c,typed){if(joining)return;joining=true;const mine=await ch
 $('roomNo').onclick=()=>$('roomDlg').close('');$('mkRoom').onclick=()=>askName('새 방의 이름을 정해 주세요','','만들기',n=>pickFor({c:newCode(),name:n}));$('solo').onclick=()=>pickFor({c:''});
 $('start').onsubmit=e=>{e.preventDefault();if(!$('t2').hidden)return pickGo();const c=$('inCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==4){$('err').textContent='친구가 알려 준 코드 4자를 넣어 주세요.';return}pickFor({c,typed:c!==PUB&&!ME.rooms.some(r=>r.c===c)})};
 function begin(){on=true;document.body.classList.add('on');$('title').hidden=true;$('app').hidden=false;$('myInfo').value=G.info;muteUI();for(const k in last)delete last[k];wasMoving=null;
-  if(G.tut){G.tut=1;G.room='sub';P.x=150;P.y=164;S.train=0}else{beganAt=Date.now();if(G.room==='sub'||G.room==='st'&&!behind()&&(line().moving||line().sub)||!CARS[G.room]&&G.room!=='st'){G.room='cabin';P.x=300;P.y=150}else{if(G.room==='st'&&!G.stAt)G.stAt=[code,G.trn.v];P.x=G.x;P.y=G.y}}
+  if(G.tut){G.tut=1;G.room='sub';P.x=150;P.y=164;S.train=0;S.tw=false}else{beganAt=Date.now();if(G.room==='sub'||G.room==='st'&&!behind()&&(line().moving||line().sub)||!CARS[G.room]&&G.room!=='st'){G.room='cabin';P.x=300;P.y=150}else{if(G.room==='st'&&!G.stAt)G.stAt=[code,G.trn.v];P.x=G.x;P.y=G.y}}
   setTimeout(srvSave,800);P.sit=P.lie=P.fish=P.hold=P.carry=P.rid=P.pit=P.snw=P.nol=P.yank=null;P.bal=[];P.ice=P.fall=P.dk=0;myTicket=false;chatShow(false);co.ev=null;evO={v:null,m:{}};OB=objs();if(G.room!=='onsen'||!inPool(P))for(let i=0;i<80&&solid(P.x,P.y);i++)P.y=P.y<roomH(G.room)-12?P.y+1:G.y;renderUI();if(code===PUB)log('공개 서버의 열차에 탔다. 마을마다 10분씩 쉬고 다음 마을로 떠난다.');else if(code)log(`${roomName(code)?`‘${roomName(code)}’ 방`:`방 ${code}`}에 들어왔다. 이 방은 계속 남아 있어서 언제든 혼자서도, 여럿이서도 탈 수 있다.`);if(G.tut)tutIntro();else if(behind())wakeBed();else log('다시 열차에 올랐다.');window.scrollTo(0,0)}
 $('myInfo').oninput=e=>{G.info=str(e.target.value,24);save()};
 $('leaveBtn').onclick=()=>{save();srvSave();close_();$('talk').hidden=$('codeChip').hidden=true;talkDone=null;S.busy=false;on=false;leaveRoom();try{sessionStorage.removeItem(SESS)}catch{}document.body.classList.remove('on');$('app').hidden=true;$('title').hidden=false;$('inName').value=G.name;$('inCode').value='';pv();charsUI();roomsUI();srvNames()};
