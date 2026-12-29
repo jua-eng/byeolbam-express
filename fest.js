@@ -142,13 +142,13 @@ const CHEERC=['#ff7ab0','#7ad8ff','#ffe066','#a8f07a','#c79aff','#ffa566'];let c
 
 function cheer(){if(P.lie||P.rid||P.pit||snwIn()||P.nol||fallen()||iced())return toast('지금은 야광봉을 흔들 수 없어요');if(Date.now()-cheerAt<900)return;cheerAt=Date.now();emote('cheer');feel(3,4);log('야광봉을 힘차게 흔들었다. 화이팅!')}
 function cheerFx(a){[0,.4,.8,1.2,1.6,2].forEach((q,i)=>{bell(hz([12,16,19,16,19,24][i]),q,.05,.25)});for(let i=0;i<10;i++)parts.push({x:a.x+(Math.random()-.5)*46,y:a.y-40,vx:(Math.random()-.5)*26,vy:-20-Math.random()*22,g:14,l:1.8,c:pick(CHEERC)})}
-/* 팔은 그리지 않고 동그란 손과 봉만: 두 손을 같은 쪽으로 천천히 넘긴다 */
-function cheerDraw(g,x,y,pid,skin,t){const K=lcTry<0?lcOf(pid):lcTry,rb=K===LCRB,c=rb?lcRb(t/1400):GLCOL[K][1],lt=mix(c,'#ffffff',.6),dk=mix(c,'#2a2040',.45),q=Math.sin(t/190),w=q*(1.25-.25*q*q);x=Math.round(x);y=Math.round(y);
+/* 검정은 빛이 없으면 밤에 안 보여서 연보라 빛을 두른다. 팔은 그리지 않고 동그란 손과 봉만: 두 손을 같은 쪽으로 천천히 넘긴다 */
+function cheerDraw(g,x,y,pid,skin,t){const K=lcTry<0?lcOf(pid):lcTry,rb=K===LCRB,bk=K===LCBK,c=rb?lcRb(t/1400):GLCOL[K][1],lt=mix(c,'#ffffff',bk?.38:.6),dk=bk?'#a593ec':mix(c,'#2a2040',.45),q=Math.sin(t/190),w=q*(1.25-.25*q*q);x=Math.round(x);y=Math.round(y);
   for(const s of [-1,1]){const A=s*.16+w*.42,hx=x+s*17+Math.round(w*3),hy=y-13-Math.round(2*(1-w*w)),ux=Math.sin(A),uy=-Math.cos(A),at=(i,j)=>[Math.round(hx+ux*i-uy*j),Math.round(hy+uy*i+ux*j)];
-    glow(g,hx+ux*13,hy+uy*13,13,c,.5);const dot=(i,j,k)=>{const [X,Y]=at(i,j);px(g,X,Y,1,1,k)},H=i=>i>17?.7:i>5?1.4:.8;
+    glow(g,hx+ux*13,hy+uy*13,bk?15:13,bk?'#9a80ff':c,bk?.62:.5);const dot=(i,j,k)=>{const [X,Y]=at(i,j);px(g,X,Y,1,1,k)},H=i=>i>17?.7:i>5?1.4:.8;
     for(let i=-3;i<=19.5;i+=.5)for(let j=-H(i)-1;j<=H(i)+1;j+=.5)dot(i,j,i>5?dk:'#3a3350');
     for(let i=-2;i<=18.5;i+=.5)for(let j=-H(i);j<=H(i);j+=.5){const k=rb?lcRb(i/22-t/1400):c;dot(i,j,i<=5?'#f6efe0':j<-.4?rb?mix(k,'#ffffff',.5):lt:j>.9?mix(k,'#2a2040',.15):k)}
-    for(let i=8;i<=15;i+=.5)dot(i,-.6,'#ffffff');
+    for(let i=8;i<=15;i+=.5)dot(i,-.6,bk?'#d9cfff':'#ffffff');
     rowsAt(g,hx-3,hy-2,['.oooo.','osssso','osssso','osssso','.oooo.'],{o:'#5b3f3a',s:skin})}}
 
 /* ===== 낚싯대로 친구 낚기 ===== */
