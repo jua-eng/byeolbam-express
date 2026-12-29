@@ -225,6 +225,5 @@ function villageObjs(k){const V=VIL[k],a=[],O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,
   if(k===1)O_('bench','강가 벤치','강에 등불이 비친다.',500,398,54,30,{act:'seat',sx:514,sy:434,ly:417,win:1,two:542});
   if(k===2)O_('parasol','파라솔 벤치','파도 소리가 가까이 들린다.',392,380,54,38,{act:'seat',sx:406,sy:422,ly:411,win:1,two:434});
   if(k===1){NXS.forEach((x,i)=>O_('nol','널뛰기','긴 널빤지 하나. 양쪽 끝에 한 사람씩 올라서서 번갈아 구른다.',x-52,402,104,20,{act:'nol',soft:1,i}));O_('fwbox','폭죽 상자','불을 붙이면 하늘에서 꽃이 핀다. 둘이 동시에 쏘면 특별한 불꽃이 터진다.',620,400,34,26,{act:'fwbox'})}
-  if(k===2)PITP[2].forEach(([x,PITY],i)=>O_('pit',`모래구멍 ${i+1}`,'허리까지 들어가는 깊은 모래구멍. 누군가를 묻기에 딱 좋다.',x-28,PITY-16,56,28,{act:'pit',soft:1,i}));
   if(k===3)O_('hammock','나무 사이 해먹','둘이 누워 흔들리면 별이 천천히 돈다.',478,378,100,48,{act:'seat',dep:10,sx:512,sy:436,ly:417,win:1,two:544});
   return a}

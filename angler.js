@@ -2,10 +2,10 @@
    낚싯대는 가게와 주민에게서 산다. 가방에 남아서 어디서든 꺼내 든다.
    낚싯대를 들고 연못, 강, 바다 가까이 가면 그 자리에서 낚시할 수 있다. 찌를 던지는 쪽과 높이는 서 있는 자리로 정하므로 친구 화면에서도 똑같이 보인다 */
 ITEMS.rod[1]='손에 들고 물가에 가면 낚시하고, F를 누르면 친구를 낚아 당긴다';
-/* 낚싯대와 잠자리채는 마을 가게, 마을 주민, 고양이 매점에서 사고, 가게에 되팔 수 있다 */
-const TOOLP={rod:10,net:8},TOOLT={rod:'들고 물가나 바닷속에서 E로 낚시한다',net:'들고 F로 휘둘러 나비와 곤충을 잡는다'};
+/* 낚싯대와 잠자리채는 마을 가게, 마을 주민, 고양이 매점에서 사고, 가게에 되팔 수 있다. 삽은 바다마을에서만 판다 */
+const TOOLP={rod:10,net:8,shovel:12},TOOLT={shovel:'들고 친구 옆에서 E를 누르면 모래에 파묻는다',rod:'들고 물가나 바닷속에서 E로 낚시한다',net:'들고 F로 휘둘러 나비와 곤충을 잡는다'};
 function toolBuy(k){if(G.won<TOOLP[k])return toast('은화가 모자라요');G.won-=TOOLP[k];add(k);save();ding();toast(`${josa(ITEMS[k][0],'을','를')} 샀어요! 가방에 넣어 두면 어디서든 꺼내 들어요`);log(`은화 ${TOOLP[k]}닢에 ${josa(ITEMS[k][0],'을','를')} 샀다.`);renderUI()}
-const toolAsk=n=>say(n,`“낚싯대는 ${TOOLP.rod}닢, 잠자리채는 ${TOOLP.net}닢이에요. 한번 사 두면 계속 쓸 수 있답니다.” (가진 은화 ${G.won}닢)`,['rod','net'].map(k=>[`${josa(ITEMS[k][0],'을','를')} 산다 · ${TOOLP[k]}닢`,()=>toolBuy(k)]));
+const toolAsk=n=>say(n,`“낚싯대는 ${TOOLP.rod}닢, 잠자리채는 ${TOOLP.net}닢${line().k===2?`, 삽은 ${TOOLP.shovel}닢`:''}이에요. 한번 사 두면 계속 쓸 수 있답니다.” (가진 은화 ${G.won}닢)`,['rod','net',...(line().k===2?['shovel']:[])].map(k=>[`${josa(ITEMS[k][0],'을','를')} 산다 · ${TOOLP[k]}닢`,()=>toolBuy(k)]));
 
 const REACH=36,SHOFF=(()=>{const a=[];for(let x=-REACH;x<=REACH;x+=4)for(let y=-REACH;y<=REACH;y+=4){const d=Math.hypot(x,y);if(d<=REACH)a.push([x,y,d])}return a.sort((p,q)=>p[2]-q[2])})();
 /* 물 위인가: 눈꽃마을과 별숲마을은 둥근 연못, 나머지는 강과 바다 */
