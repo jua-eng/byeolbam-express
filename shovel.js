@@ -7,17 +7,22 @@ let mySv=[0,''],seenSv=new Map(),shvMx=0,shvAt={};
 PUBS.push(()=>({sv:mySv}));
 const shvOn=()=>P.hold?.k==='shovel',shvTown=()=>G.room==='st'&&pitSea()&&!line().moving;
 /* 팔 수 있는 땅: 승강장 아래쪽부터 바다 앞까지 */
-const shvLand=(x,y)=>y>204&&!solid(x,y)&&!onSea(x,y)&&!onPier(x,y);
+const shvLand=(x,y,sit)=>y>204&&(sit||!solid(x,y))&&!onSea(x,y)&&!onPier(x,y),
+  /* 앉아 있던 사람은 자리 바로 앞 땅으로 끌려 내려온다 */
+  shvSpot=(x,y)=>around(x,y,(X,Y)=>Y>=y&&shvLand(X,Y),64);
 /* 지금 이 사람을 파묻을 수 있나 */
-const shvOf=o=>{if(!(o?.gh||o?.c)||!shvOn()||!shvTown()||P.carry||!shvLand(o.x+13,o.y+42))return false;
-  if(o.gh)return hitG(o.gh)&&!['sit','swim'].includes(o.gh.st)&&!npcHeld(o);return withF(o.c,()=>here()&&canHit()&&!live().st&&!live().tut)};
+const shvOf=o=>{if(!(o?.gh||o?.c)||!shvOn()||!shvTown()||P.carry)return false;const x=o.x+13,y=o.y+42;
+  if(o.gh)return hitG(o.gh)&&o.gh.st!=='swim'&&!npcHeld(o)&&shvLand(x,y,o.gh.st==='sit');return withF(o.c,()=>{const p=live(),s=p.st===1&&!tubeOf(p)&&!phAt(x,y);return here()&&canHit()&&(!p.st||s)&&!p.tut&&!rdSlot(p)&&shvLand(x,y,s)})};
 const shvMenu=(o,m)=>shvOf(o)?[['삽으로 파묻는다 (E 연타)',()=>shvDig(o)],...m]:m;
-function shvDig(o){const n=Date.now();if(!shvOf(o)||n-digAt<60)return;digAt=shvAt[G.pid]=n;const x=o.x+13,y=o.y+42;P.face=x>=P.x?1:-1;P.go=null;clack(.35);bell(hz(-6),0,.06,.15);puff(x,y-4,PITC[2].c,14);
+/* 이 기능이 생기기 전에 열어 둔 화면은 파묻으라는 신호를 모른다. 잠수 중인 사람에게 흔하다 */
+let shvOa=0;
+function shvOld(o){if(Date.now()-shvOa<2500)return;shvOa=Date.now();toast(`${o.n}의 화면이 업데이트 전이라 아직 못 파묻어요. 그 화면을 새로고침하면 돼요`)}
+function shvDig(o){const n=Date.now();if(!shvOf(o)||n-digAt<60)return;digAt=n;if(o.c&&!withF(o.c,()=>Array.isArray(live().sv)))return shvOld(o);shvAt[G.pid]=n;let x=o.x+13,y=o.y+42;[x,y]=shvSpot(x,y)||[x,y];P.face=x>=P.x?1:-1;P.go=null;clack(.35);bell(hz(-6),0,.06,.15);puff(x,y-4,PITC[2].c,14);
   if(o.gh){const q=o.gh;palTake(q);gLeave(q);Object.assign(q,{st:'pit',room:'st',fill:0,x:Math.round(x),y:Math.round(y),path:[],then:null,next:null,hold:null,follow:0,goal:'',walk:false,taps:0,hit:0,fly:{at:n,x0:x,y0:y-8},pitT:n+16e3,label:'모래 구덩이에 빠진 중'});gSay(q,pick(['으아악!','발밑이 꺼졌어!','어어어?']),1500)}
   else{setFocus(o.c);mySv=[mySv[0]+1,fOf(o.c).pid]}log(`발밑의 모래를 파서 ${josa(o.n,'을','를')} 구덩이에 빠뜨렸다!`);pushPresence(1);renderUI()}
 {const base=dig;dig=function(i){if(pitSea()){if(!shvOn())return;if(pitWho(i)?.n>=PITG){const n=Date.now();if(n-shvMx>2500&&n>mashT)toast('이미 목까지 묻혔어요');shvMx=n;return}}const w=digAt;base(i);if(pitSea()&&digAt!==w)shvAt[G.pid]=digAt}}
 /* 친구가 내 발밑을 팠다 */
-function shvHit(){if(!shvTown()||P.pit||P.rid||P.lie||P.nol||P.yank||P.sit||P.mg||P.tr||P.kt||!shvLand(P.x,P.y))return;if(P.carry)putDown();if(panel)close_();closeTalk();P.fall=0;pitIn(P.x,P.y-8,pitEnc(P.x,P.y));
+function shvHit(){if(!shvTown()||P.pit||P.rid||P.lie||P.nol||P.yank||P.sit&&(P.sit.bath||P.sit.tub||P.sit.ph)||P.mg||P.tr||P.kt)return;const q=shvSpot(P.x,P.y);if(!q)return;if(P.carry)putDown();const x0=P.x,y0=P.y;P.sit=null;if(panel)close_();closeTalk();P.fall=0;pitIn(x0,y0-8,pitEnc(...q));
   log(`${josa(F.name,'이','가')} 발밑을 파서 구덩이에 빠졌다! E를 연타해서 나가자.`);toast('구덩이에 빠졌어요! E 연타로 탈출')}
 {const base=playFriend;playFriend=function(p,first){base(p,first);const v=Array.isArray(p.sv)?p.sv:[0],c=num(v[0],0,1e9),d=num(p.dg,0,1e9),s=seenSv.get(F.pid);seenSv.set(F.pid,[c,d]);if(first||!s||F.room!==G.room)return;if(c>s[0]||d>s[1]&&p.hd?.[0]==='shovel')shvAt[F.pid]=Date.now();if(c>s[0]&&v[1]===G.pid)shvHit()}}
 /* 사람이 든 구덩이 */
