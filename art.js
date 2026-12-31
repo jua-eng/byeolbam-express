@@ -56,7 +56,7 @@ function paintLook(l,shut){
     out.data.set([...q,255],i);
   }
   if(eyeOwn){const s=C.skin,d=out.data;eyePaint(l,shut,(n,k)=>{const i=n*4;if(d[i]===s[0]&&d[i+1]===s[1]&&d[i+2]===s[2]&&d[i+3])put(n,k)})}if(l.m)hairHead(l,'front',put);
-  g.putImageData(out,0,0);O.x?.(g,l);SCARVES[l.n].x?.(g);paintHat(g,l);return c;
+  g.putImageData(out,0,0);O.x?.(g,l);const V=SCARVES[l.n];if(!V.face)V.x?.(g);paintHat(g,l);if(V.face)V.x(g);return c;
 }
 /* 직접 그리거나 넣은 그림: "그림주소#그릴 때의 모습.덧입기". 옷 번호 99는 밖에서 가져온 그림, 덧입기 1은 고른 옷을 그림 위에 입힌 상태 */
 const lookCode=l=>{l=normLook(l);return[l.b[0]+(l.m||l.v?l.m+'_'+l.v:''),l.h,l.e,l.s,l.o,l.t,l.x,l.y].join('.')};
@@ -87,7 +87,7 @@ function wearArt(src,code,now){
   const q=code.split('.'),was=codeLook(code),own=q[4]==='99',on=q[8]==='1',c=mkc(N,N),g=c.getContext('2d',{willReadFrequently:true}),out=new ImageData(new Uint8ClampedArray(src.data),N,N),d=out.data;
   if(now.t&&(own||now.t!==was.t))offHat(d,was,own?0:was.t);
   if(!own){newWear(d,was);hatNew(d,was)}
-  if(!own){const B0=on?now:{...now,o:was.o};
+  if(!own){const B0={...now,...(on?{}:{o:was.o}),...(SCARVES[now.n].face?{n:0}:{})};
     if(was.b==='long'&&!was.m){const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),L=rgb(OUTFITS[was.o].leg),H=rgb(HAIRS[was.h][1]); // 예전에 그린 장발 그림: 머리카락에 번져 있던 옷 색을 머리색으로
       for(let y=44;y<N;y++)for(let x=16;x<34;x++){const i=(y*N+x)*4;if(!bodyAt(i)&&BASE_IMG.long.data[i+3]&&d[i]===L[0]&&d[i+1]===L[1]&&d[i+2]===L[2])[d[i],d[i+1],d[i+2]]=H}}
     if(lookKey(was)!==lookKey(B0)){const A=dataOf(paintLook(was)),B=dataOf(paintLook(B0));
@@ -101,8 +101,8 @@ function wearArt(src,code,now){
     while(st.length){const n=st.pop(),x=n%N,y=n/N|0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const a=x+i,b=y+j,m=b*N+a;if(a<0||b<0||a>=N||b>=N||keep[m]||!ok(m))continue;keep[m]=1;st.push(m)}}
     for(let n=38*N;n<N*N;n++)if(!keep[n])d[n*4+3]=0}
   g.putImageData(out,0,0);if(on)g.drawImage(garment(now,skin),0,0);
-  if(now.n&&(own||on||now.n!==was.n))SCARVES[now.n].x(g);
-  if(now.t&&(own||now.n!==was.n||now.t!==was.t||now.x!==was.x||now.y!==was.y))paintHat(g,now);return c;
+  const V=SCARVES[now.n];if(now.n&&!V.face&&(own||on||now.n!==was.n))V.x(g);
+  if(now.t&&(own||now.n!==was.n||now.t!==was.t||now.x!==was.x||now.y!==was.y))paintHat(g,now);if(V.face)V.x(g);return c;
 }
 const sprC=new Map();
 function framesOf(src,shut){ // 서기, 왼발, 오른발, 눈 감기

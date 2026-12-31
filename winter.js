@@ -128,17 +128,22 @@ OUTFITS.push({n:'눈사람 옷',still:1,top:'#f4f8ff',leg:'#f4f8ff',at:0,cost:30
   for(const y of [41,44]){px(g,24,y,2,2,'#2f3550');px(g,24,y,1,1,'#6c7596')}px(g,24,47,2,1,'#2f3550')},
   rear:(g,w)=>{const k='#6b4630',l='#946544',u=w?-1:0;for(const m of [0,1]){const X=x=>m?48-x:x;for(let i=0;i<8;i++){px(g,X(11-i),43-Math.round(i*.7)+u,2,2,i<2?k:l);px(g,X(11-i),44-Math.round(i*.7)+u,2,1,k)}px(g,X(6),36+u,1,4,k);px(g,X(3),39+u,2,1,k)}}});
 
-/* ---------- 칭칭 감은 목도리 ---------- 머리 한쪽부터 코와 입까지 큼직하게 둘러서 한쪽 눈만 빼꼼 나온다. face: 얼굴을 가린다(직접 그린 캐릭터의 눈을 찾을 때는 벗기고 본다) */
-const muffC=mkc(50,50);{const g=muffC.getContext('2d'),O='#3f0f1a',D='#7a222b',R='#a3353a',L='#bf5149',T='#e9b09a';
-  const at=(P,y)=>{for(let i=1;i<P.length;i++)if(y<=P[i][0]){const [a,b]=P[i-1],[c,d]=P[i];return b+(d-b)*(y-a)/(c-a)}return P.at(-1)[1]};
-  const LF=[[9,17],[10,14],[12,11],[15,8.6],[19,7],[23,6.4],[25,7.6],[27,6.4],[31,6.4],[32,7.8],[34,6.6],[38,7.4],[40,9],[42,12],[43,15]],RT=[[9,18],[10,20],[12,22],[15,24],[19,25.4],[24,26],[31,26],[32,27],[33,29.5],[34,33],[35,37],[36,40],[39,41],[41,39],[43,35]];
-  const in_=(x,y)=>y>=9&&y<=43&&x>=Math.round(at(LF,y))&&x<=Math.round(at(RT,y));
-  // 휘감은 겹의 경계: 왼쪽 위에서 오른쪽 아래로 늘어지며 돈다 [왼쪽 y, 처진 만큼]
-  const F=[[16,17],[24,13],[32,9]].map(([a,h])=>x=>a+h*Math.sin(clamp((x-6)/34,0,1)*Math.PI/2)**1.35);
-  for(let y=9;y<=43;y++)for(let x=5;x<45;x++){if(!in_(x,y))continue;const edge=!in_(x-1,y)||!in_(x+1,y)||!in_(x,y-1)||!in_(x,y+1),f=F.map(q=>y-q(x)),k=f.filter(v=>v>=0).length,v=k?f[k-1]:9,n=k<3?-f[k]:9;
-    // 겹마다 위쪽 가장자리는 밝은 테, 그 밑은 도톰하게 밝고, 다음 겹 밑으로 들어가는 곳은 그늘
-    let c=k&&v<1?T:n<=1.2?D:k&&v<3.4?L:k===0&&x>at(RT,y)-6&&y<27?L:x<at(LF,y)+2.5||y>40?D:R;if(k<3&&n>2&&n<=3&&x>12&&x<24)c=D;if(y<33&&x===Math.round(at(RT,y))-1&&k<2)c=T;
-    px(g,x,y,1,1,edge?O:c)}
-  // 등 뒤에서 넘어온 한쪽 끝과 술
-  px(g,29,42,8,5,O);px(g,30,42,6,4,R);px(g,30,42,1,4,L);px(g,35,42,1,4,D);px(g,30,44,6,1,T);for(const x of [30,32,34]){px(g,x,46,2,3,O);px(g,x,46,1,2,T)}px(g,29,46,1,2,O);px(g,36,46,1,2,O)}
-SCARVES.push({n:'칭칭 감은 목도리',at:0,cost:18,face:1,x:g=>g.drawImage(muffC,0,0)});
+/* ---------- 칭칭 감은 목도리 ---------- 이마를 두른 띠와 얼굴을 비스듬히 가로지르는 띠가 엇갈려서 한쪽 눈만 빼꼼 나온다. 정수리는 보인다.
+   지금까지 그린 모습(머리 모양과 모자)의 너비를 재서 그 위로 감는다. face: 모자보다 나중에 그리고, 직접 그린 캐릭터의 눈을 찾을 때는 벗기고 본다 */
+const muffle=g=>{const O='#3f0f1a',D='#7a222b',R='#a3353a',L='#bf5149',T='#e9b09a',d=dataOf(g.canvas),
+  at=(P,x)=>{if(x<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(x<=P[i][0]){const [a,b]=P[i-1],[c,e]=P[i];return b+(e-b)*(x-a)/(c-a)}return P.at(-1)[1]};
+  // 줄마다 왼쪽과 오른쪽 끝. 삐친 머리카락 한두 올에는 흔들리지 않게 가운뎃값을 쓴다
+  const ex=[],md=(k,y)=>[-2,-1,0,1,2].map(q=>ex[clamp(y+q,8,38)][k]).sort((a,b)=>a-b)[2];for(let y=8;y<39;y++){let a=9,b=40;for(let x=4;x<46;x++)if(d[(y*N+x)*4+3]>127){a=Math.min(a,x);b=Math.max(b,x)}ex[y]=[a,b]}
+  // 동그란 머리를 따라 감는다. 뿔이나 귀처럼 옆으로 튀어나온 것은 두 칸까지만 따라간다
+  const half=y=>16.4*Math.pow(Math.max(0,1-Math.abs((y-25.5)/16)**2.2),1/2.2),LX=y=>{const e=Math.round(24.5-half(y));return clamp(md(0,y),e-(y>23&&y<35?2:1),e-(y>25&&y<35?1:0))},RX=y=>{const e=Math.round(24.5+half(y));return clamp(md(1,y),e,e+1)},C=new Array(N*N);
+  const lay=(top,bot,x0=0,x1=N)=>{for(let x=Math.max(4,x0);x<Math.min(46,x1);x++){const a=Math.round(at(top,x)),b=Math.round(at(bot,x));for(let y=a;y<=b;y++){if(y<8||y>38||x<LX(y)||x>RX(y))continue;const q=y-a,e=b-y;C[y*N+x]=x===LX(y)||x===RX(y)||!q||!e?O:q===1?T:q<4?L:e===1?D:R}}};
+  lay([[4,23],[26,23]],[[4,38],[26,38]],0,27);                                       // 뺨과 입을 덮은 안쪽 겹
+  lay([[8,35.6],[13,33],[17,30]],[[8,42],[19,38]],0,21);                               // 왼쪽 아래에서 엇갈려 올라오는 겹
+  lay([[16,20],[21,17.4],[27,15.8],[33,15.2],[37,15.8],[45,18.6]],[[22,28],[27,25.8],[32,24.4],[37,23.4],[45,21.6]],17); // 이마를 두른 띠
+  lay([[4,17],[11,16.6],[13,17.4],[14,18],[20,23.4],[24,28.4],[27,32.6],[32,35],[45,38]],[[4,20],[9,25],[14,30],[19,34.6],[24,38],[30,41]]); // 얼굴을 가로지르는 띠
+  C.forEach((c,n)=>px(g,n%N,n/N|0,1,1,c));
+  // 목에 두른 도톰한 겹(양 끝이 물결친다)과 길게 늘어진 한쪽 끝
+  px(g,28,42,8,8,O);px(g,29,42,6,7,R);px(g,29,42,1,6,L);px(g,34,42,1,6,D);px(g,29,45,6,1,T);px(g,29,46,6,1,D);for(const x of [29,31,33]){px(g,x,48,1,2,T);px(g,x+1,48,1,2,D)}
+  const nk=x=>{const u=(x-24.5)/17,v=u*u;return[36+Math.round(1.8*(1-v)),43-Math.round(v>.72?(v-.72)*9:0)]};
+  for(let x=8;x<42;x++){const [a,b]=nk(x),w=x<9||x>40;for(let y=a;y<=b;y++){const q=y-a,e=b-y;px(g,x,y,1,1,w||!q||!e?O:q===1?T:q===2?L:e===1||(x+(y>>1))%5===0&&q>3?D:R)}}};
+SCARVES.push({n:'칭칭 감은 목도리',at:0,cost:18,face:1,x:muffle});
