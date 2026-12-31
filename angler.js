@@ -23,4 +23,4 @@ function shoreCast(){const s=shoreNow();if(!s||!playable())return;const go_=()=>
 /* 물가에서는 가까운 물건의 선택지 앞에 낚시하기를 끼워 넣는다 */
 let shoreObj=o=>{const s=shoreNow();return s?{t:'shore',n:onPier(P.x,P.y)?'바다낚시':'물가 낚시',d:'낚싯줄을 드리우기 좋은 자리.',act:'shore',x:o?.x||0,y:o?.y||0,w:0,h:0,sub:o&&o.act!=='fish'?o:null}:o};
 ACT.shore=o=>[['낚시를 한다 (E)',shoreCast],...(o.sub?menuFor(o.sub):[])];
-const fishPick=(f,tg)=>{const V=VIL[f.k],q=Math.random();return q<.08?'boot':V.fish[2]&&q>.7?V.fish[2]:q<(tg?.5:.35)?V.fish[1]:V.fish[0]};
+const fishPick=(f,tg)=>{if(Math.random()<.08)return'boot';const L=VIL[f.k].fish.map(k=>[k,FXW[FPOW[k][0]]*(tg&&FPOW[k][0]>3?1.8:1)]);let q=Math.random()*L.reduce((a,b)=>a+b[1],0);for(const [k,w] of L)if((q-=w)<0)return k;return L[0][0]};
