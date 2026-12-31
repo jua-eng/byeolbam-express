@@ -1,6 +1,6 @@
 /* ===== 차장의 안내 =====
    열차에 오르면 차장이 따라 들어와 화면 설명을 하고, 칸 설명이 필요한지 물어본 뒤 칸을 하나씩 소개한다. 칸 설명은 그 칸에 처음 들어갔을 때만 나온다.
-   G.gd={on:안내 중, v:{칸:본 적}}. 한 단계는 {t:말, sel:화면의 자리, o:칸 안의 물건, room/pan:화면이 훑는 칸, on/off:시범, wait:눌러야 할 버튼} */
+   G.gd={on:1 안내 중, 2 건너뛰었거나 거절함(칸과 마을마다 처음 한 번만 묻는다), v:{칸:설명을 들음}, s:{칸:물어봄}, q:2로 이어 갈 수 있는 저장}. 한 단계는 {t:말, sel:화면의 자리, o:칸 안의 물건, room/pan:화면이 훑는 칸, on/off:시범, wait:눌러야 할 버튼} */
 let gq=null,gdGo=0,gdTm=[],gdNo=0; // gdGo: 타이틀에서 '튜토리얼 다시 보기'로 들어왔다
 const gdLater=(f,ms)=>gdTm.push(setTimeout(()=>{if(gq)f()},ms));
 const gdEl=el('div'),gdH=el('i'),gdB=el('div','gdb'),gdF=el('canvas'),gdN=el('b','','차장'),gdT=el('p'),gdC=el('small'),gdR=el('div','row');
@@ -93,7 +93,7 @@ const gdHasAsk=()=>setParts.length>0&&!!window.ACCT;
 const GDCAR=[['casino','맨 왼쪽은 도박칸입니다. 과일 게임기와 폭죽 룰렛이 있고, 리듬 게임으로 은화를 벌 수 있습니다.'],['onsen','그 옆이 온천칸입니다. 노천탕에 몸을 담그고, 자판기에서 간식을 뽑습니다.'],['cabin','여기는 침대칸입니다. 자고, 편지를 쓰고, 옷을 갈아입습니다. 역에 내리는 문도 이 칸에 있습니다.'],['lounge','전망칸에는 큰 창과 피아노, 망원경, 카드 탁자가 있습니다. 풍경 보기에 가장 좋습니다.'],['dining','식당칸에서는 음식을 주문하거나 직접 요리합니다. 고양이 매점도 있답니다.'],['green','온실칸에서는 화분에 씨앗을 심어 기릅니다. 꿀벌도 함께 삽니다.'],['cab','맨 오른쪽은 제가 일하는 기관실입니다. 달릴 때는 운전하고, 서 있을 때는 차를 마시며 쉽니다. 놀러 오세요.']];
 /* 화면 설명이 끝나면 먼저 어떤 칸들이 있는지만 알려 주고, 원할 때만 한 칸씩 훑는다 */
 function gdAsk(){gdMark();const done=()=>{gdNo=performance.now()+900;gdMan=null};
-  gdRun([{sel:'#cars',t:`“이다음부터는 열차에 대한 설명입니다. 왼쪽 첫 칸부터 ${ORDER.map(rname).join(', ')}이 있습니다. 각각의 칸에 대한 설명이 필요하실까요?”`,ask:[['아니요',()=>{gdStop();closeDlg();done();if(G.gd)G.gd.on=0;save();log('차장이 말했다. “알겠습니다. 궁금하시면 기관실로 오세요.”');renderUI()}],['네',()=>{gdStop();gdRun(GDTOUR,done,'열차 설명')}]]}],done,'열차 설명')}
+  gdRun([{sel:'#cars',t:`“이다음부터는 열차에 대한 설명입니다. 왼쪽 첫 칸부터 ${ORDER.map(rname).join(', ')}이 있습니다. 각각의 칸에 대한 설명이 필요하실까요?”`,ask:[['아니요',()=>{gdStop();closeDlg();done();if(G.gd)G.gd.on=2;gdMute=roomN;save();log('차장이 말했다. “알겠습니다. 다른 칸에 처음 가시면 그때 한 번만 여쭙겠습니다.”');renderUI()}],['네',()=>{gdStop();gdRun(GDTOUR,done,'열차 설명')}]]}],done,'열차 설명')}
 const GDTOUR=GDCAR.map(([room,t])=>({room,t:`“${t}”`}));
 
 /* ---------- 칸마다의 설명: 차장은 문 옆에 얌전히 서 있다가, 손님이 말을 걸면 그때 설명한다 ---------- */
@@ -169,12 +169,14 @@ function gdSoak(){if(!P.sit?.bath)bathIn(GDTH[gdSide][2],GDTH[gdSide][3]);render
 
 /* ---------- 시작과 이어 가기 ---------- */
 const gdSeen=r=>{if(!G.gd)G.gd={on:0,v:{}};G.gd.v[gdK(r)]=1;if(r==='st')G.gd.v.st=1;if(GDALL().every(k=>G.gd.v[k]))G.gd.on=0;save()};
-let gdHi=null,gdAt=-1; // 말풍선 {t, to, r, nx: 이어서 띄울 말}
+let gdHi=null,gdAt=-1,gdMute=-1; // 말풍선 {t, to, r, nx: 이어서 띄울 말}. gdMute: 방금 거절한 자리에서는 바로 다시 묻지 않는다
 function gdRoom(r,full){const L=r==='st'?gdVil(full||!G.gd?.v.st):GDR[r];gdSeen(r);gdHi=null;if(P.sit)standUp();gdRun(L.map(s=>({...s})),()=>{log(`차장이 ${rname(r)} 이야기를 들려주었다.`);if(gdMan)gdMan.f=P.x<gdMan.x?-1:1},r==='st'?VIL[line().k].n:rname(r))}
 /* 아직 설명을 듣지 않은 칸에 들어가면 문 옆에 선다. 처음 한 번만 말을 건넨다 */
 function gdWait(r){const w=roomW(r),left=P.x<w/2;if(r!=='cab'){const x=r==='st'?120:r==='cabin'?506:left?82:w-82,y=r==='st'?164:clamp(AIS[r]||150,132,170);gdStand(x,y,P.x<x?-1:1);gdMan.wait=1;if(Math.abs(P.x-x)<30&&Math.abs(P.y-y)<34)gdMan.x=x+(P.x<=x?36:-36)}
-  if(!G.gd.s?.[gdK(r)]){(G.gd.s||={})[gdK(r)]=1;const t=`이 ${r==='st'?'마을':'칸'}의 설명을 듣고 싶으시다면 제게 말씀 주세요.`;gdHi=null;gdHiSay(r,...(r==='st'?[gdNth(),t]:[t]));save()}}
+  if(!G.gd.s?.[gdK(r)]){(G.gd.s||={})[gdK(r)]=1;const t=`이 ${r==='st'?'마을':'칸'}의 설명을 들으시겠습니까? 제게 말을 걸어 주세요.`;gdHi=null;gdHiSay(r,...(r==='st'?[gdNth(),t]:[t]));save()}}
 function gdHiSay(r,t,nx){gdHi={r,t,nx,to:Date.now()+(nx?8000:7000)};bell(hz(14),0,.04,.3);log(`차장이 말했다. “${t}”`)}
+/* 칸을 떠나면 하던 말도 끝난다 */
+STEPS.push(()=>{if(gdHi&&gdHi.r!==G.room)gdHi=null});
 STEPS.push(()=>{if(gdHi?.nx&&!gq&&gdHi.r===G.room&&Date.now()>=gdHi.to)gdHiSay(gdHi.r,gdHi.nx)});
 const gdSays=()=>gdHi&&!gq&&gdHi.r===G.room&&Date.now()<gdHi.to?[G.room==='cab'?{t:gdHi.t,x:cabAt().x+76,y:cabAt().y}:gdMan&&{t:gdHi.t,x:gdMan.x,y:gdMan.y}].filter(Boolean):[];
 {const base=objs;objs=function(r=G.room){const a=base(r),m=gdMan;if(m?.wait&&!gq&&m.room===r)a.push({t:'gdman',n:'차장',d:'두 손을 모으고 얌전히 서 있다.',x:m.x-13,y:m.y-42,w:26,h:42,act:'gdman',soft:1,rch:16});return a}}
@@ -185,10 +187,10 @@ ACT.gdman=()=>[[`${rname(G.room)} 설명을 듣는다`,()=>gdRoom(G.room)],...(G
 /* 튜토리얼은 한 사람이 한 번만 본다. 본 뒤에는 새 캐릭터를 만들어도, 다른 방에 타도 차장이 나오지 않는다. '다시 보기'로 들어오면 그때만 다시 나온다.
    이미 열차에 탄 적이 있는 캐릭터가 있으면 본 것으로 친다(다른 기기에서 같은 계정으로 들어온 때) */
 const GDSK=NSK+'gdseen',gdMark=()=>lsSet(GDSK,1),gdDone=()=>!!lsGet(GDSK)||ME.ch.some(p=>{const c=p!==G.pid&&charOf(p);return c&&!c.tut});
-function gdStart(){G.gd={on:1,v:{}};save();if(CARS[G.room]&&!P.sit)gdStand(clamp(P.x+34,24,roomW(G.room)-24),P.y,-1);gdRun(GDUI,gdAsk,'화면 설명')}
+function gdStart(){G.gd={on:1,v:{},q:1};save();if(CARS[G.room]&&!P.sit)gdStand(clamp(P.x+34,24,roomW(G.room)-24),P.y,-1);gdRun(GDUI,gdAsk,'화면 설명')}
 function gdAgain(){gdHi=null;closeTalk();if(P.sit)standUp();gdStart()}
 STEPS.push(()=>{const s=gq?.s;if(s?.wait&&s.ok()){gdStep(1)}else if(s?.ui&&(s.ui==='set'?!setDlg.open:panel?.t!==s.ui))gdUI(s.ui);
-  if(gq||!G.gd?.on||G.tut||isPub()&&G.room==='st'||performance.now()<gdNo||P.carry||P.rid)return;const r=G.room;if(r!=='st'&&!GDR[r]||G.gd.v[gdK(r)]||r==='st'&&line().sub||gdAt===roomN&&(r==='cab'||gdMan))return;gdAt=roomN;gdWait(r)});
+  if(gq||!G.gd?.on||G.tut||isPub()&&G.room==='st'||performance.now()<gdNo||P.carry||P.rid)return;const r=G.room;if(r!=='st'&&!GDR[r]||G.gd.v[gdK(r)]||gdMute===roomN||G.gd.on===2&&G.gd.s?.[gdK(r)]||r==='st'&&line().sub||gdAt===roomN&&(r==='cab'||gdMan))return;gdAt=roomN;gdWait(r)});
 /* 새 손님은 승강장에서 열차에 오르자마자 안내가 이어진다 */
 {const base=boardTrain;boardTrain=async function(){G.gdre=0;G.tut=0;delete G.items.ticket;myTicket=false;go('cabin',470,152);gdStand(510,142,-1);save();await wait(500);await sayW('차장','“어서 오십시오. 여기가 손님들의 침대칸입니다. 저도 같이 타겠습니다.”\n차장이 뒤따라 들어왔다.');log('열차에 올랐다. 차장이 따라 들어왔다.');gdStart()}}
 /* 눈을 뜨고 손에 쥔 표를 본 다음, 차장에게 걸어가기 전에 채팅창과 채팅 가리기를 알려 준다. 가리기 버튼은 오간 말이 있어야 나오므로 설명하는 동안만 보여 준다(chDemo) */
@@ -202,9 +204,9 @@ const tutPinT=()=>{if(!on||G.room!=='sub'||gq||S.busy||!$('talk').hidden)return'
 STEPS.push(()=>{const t=tutPinT();if(!t)return tutPin.remove();if(tutPin.textContent!==t)tutPin.textContent=t;if(!tutPin.isConnected)$('toasts').prepend(tutPin)});
 {const base=toast;toast=function(t){tutPin.remove();base(t)}}
 $('leaveBtn').addEventListener('click',()=>tutPin.remove());
-{const base=skipTut;skipTut=function(){G.gdre=0;G.gd=null;gdMark();base();toast('안내는 타이틀 화면의 ‘튜토리얼 다시 보기’에서 언제든 볼 수 있어요')};$('skipBtn').onclick=skipTut}
+{const base=skipTut;skipTut=function(){G.gdre=0;G.gd={on:2,v:{},q:1};gdMark();base();toast('안내는 타이틀 화면의 ‘튜토리얼 다시 보기’에서 언제든 볼 수 있어요')};$('skipBtn').onclick=skipTut}
 {const base=begin;begin=function(){gdStop();gdMan=null;if(gdGo){gdGo=0;G.tut=1;G.gdre=1;G.gd=null}else if(!G.guest){const skip=!G.gdre&&G.tut&&gdDone();if(G.gdre||skip){G.gdre=0;G.tut=0;delete G.items.ticket;G.room='cabin';G.x=300;G.y=150}
-  if(!G.tut){gdMark();if(G.gd)G.gd.on=0}if(skip)setTimeout(()=>on&&toast('튜토리얼은 이미 보셔서 바로 탔어요. 타이틀 화면의 ‘튜토리얼 다시 보기’에서 또 볼 수 있어요'),900)}base()}}
+  if(!G.tut){gdMark();if(G.gd)G.gd.on=G.gd.on&&G.gd.q?2:0}if(skip)setTimeout(()=>on&&toast('튜토리얼은 이미 보셔서 바로 탔어요. 타이틀 화면의 ‘튜토리얼 다시 보기’에서 또 볼 수 있어요'),900)}base()}}
 $('leaveBtn').addEventListener('click',()=>{gdStop();gdMan=null});
 $('tutBtn').onclick=()=>pickFor({c:'',tut:1});
 /* 차장이 말풍선으로 말하는 동안에는 왼쪽 위 안내 글이 비켜 준다. 좁은 화면에서 말풍선을 가리지 않게 */
