@@ -135,7 +135,7 @@ const muffle=g=>{const O='#3f0f1a',D='#7a222b',R='#a3353a',L='#bf5149',T='#e9b09
   // 줄마다 왼쪽과 오른쪽 끝. 삐친 머리카락 한두 올에는 흔들리지 않게 가운뎃값을 쓴다
   const ex=[],md=(k,y)=>[-2,-1,0,1,2].map(q=>ex[clamp(y+q,8,38)][k]).sort((a,b)=>a-b)[2];for(let y=8;y<39;y++){let a=9,b=40;for(let x=4;x<46;x++)if(d[(y*N+x)*4+3]>127){a=Math.min(a,x);b=Math.max(b,x)}ex[y]=[a,b]}
   // 동그란 머리를 따라 감는다. 뿔이나 귀처럼 옆으로 튀어나온 것은 두 칸까지만 따라간다
-  const half=y=>16.4*Math.pow(Math.max(0,1-Math.abs((y-25.5)/16)**2.2),1/2.2),LX=y=>{const e=Math.round(24.5-half(y));return clamp(md(0,y),e-(y>23&&y<35?2:1),e-(y>25&&y<35?1:0))},RX=y=>{const e=Math.round(24.5+half(y));return clamp(md(1,y),e,e+1)},C=new Array(N*N);
+  const half=y=>16.4*Math.pow(Math.max(0,1-Math.abs((y-25.5)/16)**2.2),1/2.2),big=[18,22,26,30].every(y=>ex[y][0]<7&&ex[y][1]>42),LX=y=>{const e=Math.round(24.5-half(y));return big?ex[y][0]:clamp(md(0,y),e-(y>23&&y<35?2:1),e-(y>25&&y<35?1:0))},RX=y=>{const e=Math.round(24.5+half(y));return big?ex[y][1]:clamp(md(1,y),e,e+1)},C=new Array(N*N);
   const lay=(top,bot,x0=0,x1=N)=>{for(let x=Math.max(4,x0);x<Math.min(46,x1);x++){const a=Math.round(at(top,x)),b=Math.round(at(bot,x));for(let y=a;y<=b;y++){if(y<8||y>38||x<LX(y)||x>RX(y))continue;const q=y-a,e=b-y;C[y*N+x]=x===LX(y)||x===RX(y)||!q||!e?O:q===1?T:q<4?L:e===1?D:R}}};
   lay([[4,23],[26,23]],[[4,38],[26,38]],0,27);                                       // 뺨과 입을 덮은 안쪽 겹
   lay([[8,35.6],[13,33],[17,30]],[[8,42],[19,38]],0,21);                               // 왼쪽 아래에서 엇갈려 올라오는 겹
@@ -147,3 +147,17 @@ const muffle=g=>{const O='#3f0f1a',D='#7a222b',R='#a3353a',L='#bf5149',T='#e9b09
   const nk=x=>{const u=(x-24.5)/17,v=u*u;return[36+Math.round(1.8*(1-v)),43-Math.round(v>.72?(v-.72)*9:0)]};
   for(let x=8;x<42;x++){const [a,b]=nk(x),w=x<9||x>40;for(let y=a;y<=b;y++){const q=y-a,e=b-y;px(g,x,y,1,1,w||!q||!e?O:q===1?T:q===2?L:e===1||(x+(y>>1))%5===0&&q>3?D:R)}}};
 SCARVES.push({n:'칭칭 감은 목도리',at:0,cost:18,face:1,x:muffle});
+
+/* ---------- 눈사람 모자 ---------- 커다란 눈사람 머리에 사람이 파묻혀서 얼굴만 쏙 나온다. 위에는 눈사람 얼굴과 양동이 */
+HATS.push({n:'눈사람 모자',at:0,cost:25,x:g=>{const O='#8199c6',W='#ffffff',S='#e3ebf8',M='#c6d5ee',
+    half=y=>Math.round(20*Math.pow(Math.max(0,1-Math.abs((y-23)/18)**2.3),1/2.3)),hole=(x,y,k=0)=>((x-24.5)/(12.6+k))**2+((y-29.5)/(9.4+k))**2<1;
+  // 눈덩이 밖으로 삐져나온 머리카락은 파묻혀서 안 보인다
+  for(let y=0;y<37;y++){const h=y<5?0:half(y);g.clearRect(0,y,25-h,1);g.clearRect(25+h,y,25-h,1)}
+  for(let y=5;y<41;y++){const h=half(y);for(let x=25-h;x<25+h;x++){if(hole(x,y))continue;const e=x===25-h||x===24+h||y===5||y===40||Math.abs(x-24.5)>half(y+(y>23?1:-1)),u=(x-24.5)/20,v=(y-23)/18,s=u*.75+v*.65;px(g,x,y,1,1,e||hole(x,y,1)?O:hole(x,y,2.1)?M:s>.72?M:s>.42?S:W)}}
+  px(g,10,17,3,5,W);px(g,9,31,2,2,S);
+  // 숯 눈, 당근 코, 볼, 웃는 입
+  for(const x of [15,31]){px(g,x,11,3,4,'#2f3550');px(g,x,11,1,2,'#8b95b8')}
+  px(g,23,13,4,4,'#a8511c');px(g,23,13,3,3,'#f08a3a');px(g,26,14,5,2,'#a8511c');px(g,26,14,4,1,'#f08a3a');px(g,24,13,2,1,'#ffb56e');
+  px(g,11,15,3,2,'#f7b6c6');px(g,35,15,3,2,'#f7b6c6');
+  // 비스듬히 얹은 양동이
+  rowsAt(g,15,0,['..oooooooooooooo..','..olbbbbbbbbbdo...','..olbbbbbbbbbdo...','.orrrrrrrrrrrrro..','.olbbbbbbbbbbbdo..','.olbbbbbbbbbbbdo..','olllbbbbbbbbbbbdo.','ooooooooooooooooo.'].map((r,i)=>i?r:'...ooooooooooo....'),{o:'#2c3d66',b:'#5f82bd',l:'#8fb0e0',d:'#456299',r:'#d8434c'})}});
