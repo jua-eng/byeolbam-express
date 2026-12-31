@@ -200,7 +200,8 @@ function zoSwap(){if(panel?.t!=='zosw')return;const B=$('pB'),k=zoMine(),L=Objec
   B.replaceChildren(el('p','sub',`가족이 된 동물 ${L.length}마리. 함께 갈 친구를 눌러 주세요.`),d);if(k){const r=el('div','row center');r.append(btn(`${G.zoo.o[k].n} 쉬게 하기`,()=>{zoTake('');close_()}));B.append(r)}}
 
 /* ---------- 분양소 ---------- */
-const zoTown=k=>Object.keys(ZK).filter(i=>ZK[i][1]===k);
+/* ZK의 두 번째 값이 사는 마을. 여러 마을에서 데려올 수 있으면 배열로 적는다 */
+const zoLive=(i,k)=>[].concat(ZK[i][1]).includes(k),zoTown=k=>Object.keys(ZK).filter(i=>zoLive(i,k));
 Object.assign(PT,{adopt:'동물 분양소'});let zoAsk='';
 ACT.adopt=o=>[['동물 친구를 만나 본다',()=>open_('adopt')],['살펴본다',tell('동물 분양소',`${josa(zoTown(line().k).map(i=>ZK[i][0]).join(', '),'이','가')} 새 가족을 기다리고 있다. 마을마다 사는 동물이 다르다.`)]];
 XUI.adopt=()=>{zoAsk='';zoShop()};
@@ -212,7 +213,7 @@ function zoShop(){if(panel?.t!=='adopt')return;const B=$('pB'),g=el('div','zog')
     t.append(r);d.append(c,t);g.append(d)}
   const tk=Object.keys(TOYS).find(i=>TOYS[i][1]===line().k);if(tk){const [n,,cost,txt]=TOYS[tk],own=toyMine().includes(tk),d=el('article','zoc'),c=el('canvas'),t=el('div'),r=el('div','row');c.width=40;c.height=30;const q=c.getContext('2d');px(q,0,0,40,30,'#cfe6c0');px(q,0,22,40,8,'#a9cf8d');toyArt(q,20,15,tk,0);t.append(el('b','',n),el('p','sub',txt));r.append(own?el('span','sub','가지고 있어요'):btn(`은화 ${cost}닢`,()=>{if(G.won<cost)return;G.won-=cost;(G.zoo||={o:{},c:'',m:0}).t={...G.zoo.t,[tk]:1};ding();log(`${josa(n,'을','를')} 샀다. 반려동물 칸에서 누르면 함께 논다.`);toast(`${josa(n,'을','를')} 샀어요. 반려동물 칸에서 눌러 보세요`);save();renderUI();zoCard(1);zoShop()},'go',G.won<cost));t.append(r);d.append(c,t);B.append(el('h3','zoh3',`${VIL[line().k].n} 장난감`),d,el('p','sub','공은 처음부터 가지고 있어요. 마을마다 파는 장난감이 달라요.'))}
   const loop=t=>{if(!g.isConnected)return;requestAnimationFrame(loop);for(const c of g.querySelectorAll('canvas')){const k=c.dataset.k,q=c.getContext('2d'),w=Math.floor(t/2600)%3===1,big=ZK[k][2]>2,s=ZK[k][2]>1?1:ZK[k][2]?1.5:2,im=zooArt(k,w?'walk':Math.floor(t/2600)%3?'sit':'stand',Math.floor(t/(w?ZPER[k]||120:560))%4,t%3300<130?1:0);q.imageSmoothingEnabled=false;px(q,0,0,112,84,'#cfe6c0');px(q,0,62,112,22,'#a9cf8d');px(q,0,62,112,1,'#8fbb74');q.drawImage(im,56-ZX*s,(big?80:76)-ZY*s-(k==='parrot'&&w?14:0),ZW*s,ZH*s)}};requestAnimationFrame(loop)}
-function zoAdopt(k,name){const [n,,,cost]=ZK[k];if(G.zoo?.o?.[k]||G.won<cost||line().k!==ZK[k][1])return;const v=str(name,10).trim()||n;G.won-=cost;const Z=G.zoo||={o:{},c:'',m:0};Z.o[k]={n:v,l:0,at:Date.now()};zoAsk='';ding();[0,4,7,12].forEach((q,i)=>bell(hz(q+7),i*.12,.07,.6));toast(`${josa(v,'이','가')} 새 가족이 되었어요!`);log(`${n} ${josa(v,'을','를')} 가족으로 맞았다. 이제 어디든 함께 간다.`);zoTake(k);zoShop()}
+function zoAdopt(k,name){const [n,,,cost]=ZK[k];if(G.zoo?.o?.[k]||G.won<cost||!zoLive(k,line().k))return;const v=str(name,10).trim()||n;G.won-=cost;const Z=G.zoo||={o:{},c:'',m:0};Z.o[k]={n:v,l:0,at:Date.now()};zoAsk='';ding();[0,4,7,12].forEach((q,i)=>bell(hz(q+7),i*.12,.07,.6));toast(`${josa(v,'이','가')} 새 가족이 되었어요!`);log(`${n} ${josa(v,'을','를')} 가족으로 맞았다. 이제 어디든 함께 간다.`);zoTake(k);zoShop()}
 /* 분양소 건물: 발바닥 간판을 단 오두막과, 돌아가며 나와 인사하는 동물 */
 const ZOR=['#5f8fc0','#c8563c','#3f8fa8','#6a5a9c','#d87a9a'];
 const ZHO={},ZHW=74,ZHH=64;

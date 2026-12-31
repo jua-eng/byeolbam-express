@@ -39,4 +39,4 @@ ZF.marten=(z0,p,f,eye)=>{const z=mtS(z0),G=ZY,O={on:1,flat:1},F={flat:1},w=zWag(
     z.c(ZX-4,y+4.6,1,ZX+3,y+4.6-bend,.9,S,O);leg(-9,.5,W,MT.p);leg(6,0,W,MT.p);z.c(hx-5.8,hy+7,.9,ZX+3,y-3.6-bend,.8,MT.s,O);z.c(ZX-9,y-5.6,1,ZX-4,y-6,.9,MT.p,O)},MTL);
   if(zGear&2)zMuff(z0,mX(hx-1),mY(hy+7.8),10,1.7,6);mtFace(z0,hx,hy,eye)};
 ZQH.marten=[.16,-1.02,.86];Object.assign(ZHD,{marten:[4]});Object.assign(ZPER,{marten:80});Object.assign(ZHOP,{marten:2});
-Object.assign(ZK,{marten:['흰담비',3,0,130,'눈처럼 하얀 털에 꼬리 끝만 분홍빛인 숲의 멋쟁이. 간식 냄새만 나면 두 손을 모으고 기다린다.','squeak']});
+Object.assign(ZK,{marten:['흰담비',[0,3],0,130,'눈처럼 하얀 털에 꼬리 끝만 분홍빛인 멋쟁이. 간식 냄새만 나면 두 손을 모으고 기다린다.','squeak']});
