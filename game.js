@@ -506,14 +506,20 @@ function potSync(){const c=co.pot;if(!c.rdy)return potUI();const f=duo('pot')?du
   if(f&&(f.rdy===c.rdy||f.done===c.rdy)||!duo('pot')&&c.rdy===potKey())return potDone(!!f);
   if(potKey()!==c.rdy){c.rdy='';pushPresence(1)}potUI()}
 function potDone(d){const k=co.pot.rdy,i=recipeAt(k);for(const q of co.pot.it)add(q,-1);const id=i<0?'dishx':'dish'+i;add(id);if(i>=0)G.alb.dish[i]=Math.max(G.alb.dish[i]||0,d?2:1);if(d)duUp(3);co.pot={it:[],rdy:'',done:k};potLock=Date.now()+4000;setTimeout(()=>{co.pot.done='';potUI()},4000);feel(8,5);ding();log(`${josa(ITEMS[id][0],'이','가')} 완성됐다.${d?' 둘이 한 그릇씩.':''}`);toast(`${josa(ITEMS[id][0],'이','가')} 완성됐어요`);save();pushPresence(1);potUI()}
+/* 친구가 움직일 때마다 소식이 오는데, 그때마다 창을 새로 그리면 누르고 있던 버튼이 사라져서 눌리지 않는다.
+   보이는 내용이 바뀌었을 때만, 그것도 버튼을 누르고 있지 않을 때만 다시 그린다. k: 창 이름, s: 보이는 내용 */
+let pbK='',pbTop=null,pbDown=0,pbLate=null;
+const pbSkip=(k,s,again)=>{const B=$('pB');s=k+JSON.stringify(s);if(s===pbK&&pbTop&&B.firstChild===pbTop)return true;if(pbDown&&pbTop&&B.firstChild===pbTop){pbLate=again;return true}pbK=s;return false},pbSet=()=>{pbTop=$('pB').firstChild};
+$('pB').addEventListener('pointerdown',()=>{pbDown=1});for(const e of ['pointerup','pointercancel'])addEventListener(e,()=>{if(pbDown)setTimeout(()=>{pbDown=0;const f=pbLate;pbLate=null;f&&f()},e==='pointerup'?40:0)},true);
 function potUI(){if(panel?.t!=='pot')return;const B=$('pB'),d=duo('pot'),f=potF(),max=d?2:3,c=co.pot;c.it=c.it.filter((k,i)=>c.it.slice(0,i+1).filter(q=>q===k).length<=(G.items[k]||0)).slice(0,max);
+  if(pbSkip('pot',[d,d&&duN(),f,c,d&&duP().pot?.rdy,Date.now()<potLock,FOOD.map(k=>G.items[k]|0),G.alb.dish],potUI))return;
   const pot=el('div','pot');for(let i=0;i<max;i++){const k=c.it[i],b=k?btn('',()=>{c.it.splice(i,1);c.rdy='';potUI();pushPresence(1)}):el('i');if(k){b.innerHTML=iconSvg(k);b.title=ITEMS[k][0]+' 빼기';b.setAttribute('aria-label',ITEMS[k][0]+' 빼기')}pot.append(b)}
   if(d)for(let i=0;i<2;i++){const b=el('i','t');if(f[i]){b.innerHTML=iconSvg(f[i]);b.title=ITEMS[f[i]][0]}pot.append(b)}
   const key=potKey(),r=key?recipeAt(key):-1,known=r>=0&&G.alb.dish[r],p=el('p','center',!key?'가진 재료를 냄비에 넣어 주세요.':r<0?'무엇이 될지 모르겠다. 그래도 따뜻할 것 같다.':known?RECIPES[r][0]:'좋은 냄새가 난다. 처음 만드는 요리다!');
   const ing=el('div','ing');for(const k of FOOD.filter(k=>G.items[k])){const n=G.items[k]-c.it.filter(q=>q===k).length,b=btn(`${ITEMS[k][0]} ${n}`,()=>{if(c.it.length>=max)return;c.it.push(k);c.rdy='';potUI();pushPresence(1)},'',n<1||c.it.length>=max);b.insertAdjacentHTML('afterbegin',iconSvg(k));ing.append(b)}
   if(!ing.children.length)ing.append(el('p','sub','쓸 재료가 없다. 온실칸에서 키우거나, 역에 섰을 때 주울 수 있다.'));
   const rf=d&&duP().pot?.rdy===key,go_=btn(c.rdy?`${josa(duN(),'을','를')} 기다리는 중`:rf?'끓인다 (친구는 준비됐어요)':'끓인다',()=>{c.rdy=potKey();pushPresence(1);potSync()},'go',!key||!!c.rdy||Date.now()<potLock||!c.it.length&&!d);const row=el('div','row center');row.append(go_,btn('레시피북 보기',()=>bookOpen()));
-  B.replaceChildren(el('p','sub center',d?`금색 칸은 내 재료, 분홍 칸은 ${duN()}의 재료예요. 둘 다 누르면 한 그릇씩 나와요.`:'친구가 화덕 앞에 오면 재료를 나눠 넣고 한 그릇씩 받을 수 있어요.'),pot,p,row,ing)}
+  B.replaceChildren(el('p','sub center',d?`금색 칸은 내 재료, 분홍 칸은 ${duN()}의 재료예요. 둘 다 누르면 한 그릇씩 나와요.`:'친구가 화덕 앞에 오면 재료를 나눠 넣고 한 그릇씩 받을 수 있어요.'),pot,p,row,ing);pbSet()}
 
 /* 인디언 포커 */
 let cardR=null,sugar=0;
@@ -528,11 +534,12 @@ function cardEnd(m,y,a,b,d){let v=0,t;if(a==='fold'&&b==='fold'){t='둘 다 접�
   sugar+=v;cardR={m,y,t,v,d};co.card.s=sugar;feel(0,4);if(d)duUp(1);if(v>0){add('sugar',v);ding()}save()}
 function cardPick(b){if(co.card.b)return;co.card.b=b;if(!duo('card')){const [m,y]=cardCards(null);setTimeout(()=>{if(panel?.t!=='card'||cardR)return;cardEnd(m,y,b,m>=7&&Math.random()<.7||m>=4&&Math.random()<.3?'fold':'go',false);cardUI()},900)}pushPresence(1);cardSync()}
 function cardUI(){const B=$('pB'),d=duo('card'),f=cardFoe(),who=d?duN():'차장',wait_=d&&!f,[m,y]=wait_?[0,0]:cardR?[cardR.m,cardR.y]:cardCards(f);
+  if(pbSkip('card',[d,who,m,y,wait_,cardR,co.card.r,co.card.b,sugar,d&&duP().card?.s],()=>panel?.t==='card'&&co.card&&cardUI()))return;
   const fig=(n,open,cap)=>{const q=el('figure'),k=el('div','pc'+(open?'':' back'),open?n:'?');q.append(k,el('figcaption','',cap));return q};
   const T=el('div','tablec');T.append(fig(m,!!cardR,`${G.name} (내 이마)`),fig(y,!wait_,who));
   const p=el('p','center',wait_?`${josa(who,'이','가')} 다음 판을 준비하고 있어요.`:cardR?`${cardR.t} ${cardR.v>0?`각설탕 ${cardR.v}개를 얻었다.`:cardR.v<0?'괜찮다. 각설탕은 줄지 않는다.':''}`:co.card.b?`${josa(who,'이','가')} 고민하고 있어요.`:'내 카드만 안 보여요. 상대 카드를 보고 정하세요. 숫자가 높은 쪽이 이깁니다.');
   const r=el('div','row center');if(cardR)r.append(btn('다음 판',()=>{cardNew(co.card.r+1);cardSync()},'go'));else if(!wait_)r.append(btn('맞선다',()=>cardPick('go'),'go',!!co.card.b),btn('접는다',()=>cardPick('fold'),'',!!co.card.b));
-  B.replaceChildren(T,p,r,el('p','sub center',`오늘 점수 ${sugar>0?'+':''}${sugar}${d?` · ${duN()} ${num(duP().card?.s,-999,999)}`:' · 친구가 앉으면 친구와 겨룹니다'}`))}
+  B.replaceChildren(T,p,r,el('p','sub center',`오늘 점수 ${sugar>0?'+':''}${sugar}${d?` · ${duN()} ${num(duP().card?.s,-999,999)}`:' · 친구가 앉으면 친구와 겨룹니다'}`));pbSet()}
 
 /* 매점 */
 let shopTab='buy';

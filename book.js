@@ -43,7 +43,10 @@ function bkRow(i){const [n,k,v]=RECIPES[i],did=G.alb.dish[i]||0,L=k.split(','),d
   for(const q of L){const have=(G.items[q]||0)>0,li=el('li',have?'ok':'');li.innerHTML=iconSvg(q);li.append(ITEMS[q][0]);if(have)li.append(el('i','',`${G.items[q]}개 있음`));ing.append(li)}
   ['온기','여유','기운'].forEach((m,j)=>{if(v[j])ef.append(el('span','e'+j,`${m} ${v[j]>0?'+':''}${v[j]}`))});
   t.append(h,ing);if(BKN[n])t.append(el('small','rnote',BKN[n]));t.append(ef);d.append(pic,t);
-  if(panel?.t==='pot'&&co.pot&&bkCan(i)&&L.length<=(duo('pot')?2:3)){const b=btn('냄비에 넣기',()=>{co.pot.it=[...L];co.pot.rdy='';$('bookDlg').close();potUI();pushPresence(1)},'rput');t.append(b)}
+  // 친구와 함께일 때는 친구가 넣은 재료를 뺀 나머지만 내가 넣는다. 한 사람이 두 가지까지 넣는다
+  const du=panel?.t==='pot'&&duo('pot'),fr=du?potF():[],my=L.filter(k=>!fr.includes(k)),own=my.length>0&&my.every(k=>(G.items[k]||0)>0)&&fr.every(k=>L.includes(k));
+  if(du&&own&&my.length>2)t.append(el('small','rnote',`${josa(duN(),'이','가')} 재료를 하나 넣으면 나머지를 넣을 수 있어요`));
+  if(panel?.t==='pot'&&co.pot&&own&&my.length<=(du?2:3)){const b=btn('냄비에 넣기',()=>{co.pot.it=[...my];co.pot.rdy='';$('bookDlg').close();potUI();pushPresence(1)},'rput');t.append(b)}
   return d}
 function bkDraw(){const d=$('bookDlg'),w=bkSpan(),L=bkList(),n=bkPages();bk.p=Math.min(bk.p,n-1);bk.p-=bk.p%w;
   const had=d.querySelector('.bk'),b=had||el('div','bk'),B=bkB(),foc=had&&b.contains(document.activeElement)?document.activeElement.dataset.k:'';

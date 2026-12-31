@@ -117,7 +117,7 @@ function bdTap(i,touch){const v=bdView;if(i<0||!v?.my||bdPrE)return;const q=v.q;
 /* ---------- 화면 ---------- */
 let bdKey='';function bdOpen(k){bdKey='';bdCur=-1;bdHov=bdSel=-1;bdSit();bdUI();bdNpc()}
 function bdUI(){if(panel?.t!=='board')return;const B=$('pB'),mine=bdMy(),w=bdW&&bdGames().find(g=>g.id===bdW)||bdW&&bdSeenG(bdW),g=w||mine,offs_=bdOffs();if(bdW&&!w)bdW='';
-  const k=JSON.stringify([g,bdW,bdOf,offs_.map(o=>[o[1],o[2]]),bdGames().map(q=>q.id),crew.map(c=>fOf(c).name),!!mine&&!!byPid(bdFoe(mine)),bdSel,bdPrE,bdHov>=0&&bdTch?bdHov:-1]);if(k===bdKey&&B.querySelector('.bdr'))return bdDraw();bdKey=k;
+  const k=JSON.stringify([g,bdW,bdOf,offs_.map(o=>[o[1],o[2]]),bdGames().map(q=>q.id),crew.map(c=>fOf(c).name),!!mine&&!!byPid(bdFoe(mine)),bdSel,bdPrE,bdHov>=0&&bdTch?bdHov:-1]);if(k===bdKey&&B.querySelector('.bdr'))return bdDraw();if(!g&&k===bdKey&&B.querySelector('.bdl'))return;bdKey=k;
   if(!g){bdView=null;return bdLobby(B,offs_,mine)}
   const q=bdQ(g.k,g.m),i=w?-1:bdSide(g),o=bdOver(g),my=!w&&!o&&q.t===i;bdView={id:g.id,f:g.f,k:g.k,q:o&&!q.over?{...q,over:o}:q,my,mv:g.k==='c'&&my?chMoves(q):[],fl:g.k==='c'&&i===1};
   let W_=B.querySelector('.bdr');if(!W_){W_=el('div','bdr');const c=el('canvas');c.id='bdC';c.width=c.height=BDW*3;c.tabIndex=0;c.setAttribute('aria-label','놀이판. 방향키로 자리를 고르고 Enter로 둡니다');
