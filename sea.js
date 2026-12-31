@@ -13,7 +13,7 @@ function pierBg(g,top){const [x,y,w,h]=PIER,[a,b,c,d]=DECK,r=rng(12),D='#7d5236'
 function pierFoam(g,t){const [a,b,c,d]=DECK;for(let i=0;i<9;i++){const q=(t/1500+i*.31)%1;px(g,a+4+i*17,b+d+6+q*5,8-q*4,1,`rgba(255,255,255,${.7*(1-q)})`)}for(let i=0;i<5;i++)for(const X of [PIER[0]-10,PIER[0]+PIER[2]+5])px(g,X+Math.sin(t/500+i)*1,446+i*26,5,1,'rgba(255,255,255,.55)')}
 {const base=villageObjs;villageObjs=k=>{const a=base(k),O_=(t,n,d,x,y,w,h,e)=>a.push({t,n,d,x,y,w,h,k,...e});if(k===2){
   O_('divehut','잠수 가게','다리 끝의 작은 오두막. 잠수복과 헬멧을 판다.',280,508,66,66,{act:'divehut',dep:20});
-  O_('ladder','바다로 내려가는 사다리','물속이 훤히 비친다. 뛰어들기 좋은 자리.',404,584,24,34,{act:'dive',dep:14})}return a}}
+  O_('ladder','바다로 내려가는 사다리','물속이 훤히 비친다. 뛰어들기 좋은 자리.',404,584,24,34,{act:'dive',dep:14,rch:20})}return a}}
 Object.assign(MC,{divehut:'#5cbcc0',ladder:'#ffe58a'});
 DRAW.divehut=(g,o,t)=>{px(g,4,20,58,46,'#d8c8a8');for(let y=24;y<66;y+=6)px(g,4,y,58,1,'#b8a482');px(g,4,20,2,46,'#efe2c4');px(g,60,20,2,46,'#a08c6c');
   for(let i=0;i<22;i++){const w=30+i*1.7;px(g,33-w/2,i,w,1,i%5===4?'#2c6a80':'#3f8fa8');if(i%5===0)px(g,33-w/2,i,w,1,'#6fbccc')}px(g,0,21,66,3,'#23566a');for(let x=2;x<64;x+=4)px(g,x,23,2,2+x%3,'#d9b56d');
@@ -22,7 +22,7 @@ DRAW.divehut=(g,o,t)=>{px(g,4,20,58,46,'#d8c8a8');for(let y=24;y<66;y+=6)px(g,4,
   px(g,24,8,18,9,'#f4ead2');rowsAt(g,28,9,['..o...o','.oooooo','okooooo','.oooooo','..o...o'],{o:'#e8853c',k:'#2a2020'});px(g,60,28,3,30,'#7a5136');const f=Math.sin(t/300);for(let i=0;i<9;i++)px(g,63+i,28+Math.sin(t/200+i*.6)*1,1,7,i<3||i>5?'#e8505f':'#ffffff');px(g,0,58,5,8,'#e8505f');px(g,0,60,5,2,'#ffffff')};
 DRAW.ladder=(g,o,t)=>{for(const x of [3,18]){px(g,x,-8,3,40,'#e8eef6');px(g,x+2,-8,1,40,'#9aa8bd');px(g,x-1,-10,5,3,'#ffffff')}for(let y=0;y<32;y+=7)px(g,4,y,16,2,y>22?'#8fb8cc':'#cfd8e6');for(let i=0;i<3;i++){const q=(t/1300+i/3)%1;g.strokeStyle=`rgba(255,255,255,${.6*(1-q)})`;g.lineWidth=1;g.beginPath();g.ellipse(12,34,6+q*12,2+q*3,0,0,TAU);g.stroke()}};
 ACT.divehut=o=>[['잠수 용품을 본다',()=>{tailorAt=20;open_('tailor')}],['말을 건다',()=>say('잠수 가게 주인',pick(['“맨몸으로도 들어갈 수는 있어. 사십오 초쯤 버티면 용하지. 숨이 다해서 떠오르면 삼십 분은 쉬어야 하니까, 그 전에 올라와. 잠수복이나 헬멧이 있으면 마음껏 있어도 되고.”','“상어? 여기 상어는 구경만 하고 가. 이쪽이 구경거리인지도 모르지.”','“바닥에 큰 조개가 있을 거야. 역마다 한 번은 뭔가를 물고 있더라고.”']))]];
-ACT.dive=o=>[[seaRest()?`아직 잠수할 수 없다 (${seaMin()}분 남음)`:'바다로 뛰어든다',seaIn],['물속을 들여다본다',tell(o.n,'물고기 떼가 햇빛 사이로 지나간다. 커다란 그림자도 하나 있었던 것 같다.',3)]];
+ACT.dive=o=>[[seaRest()?`아직 잠수할 수 없다 (${seaMin()}분 남음)`:'바닷속으로 잠수한다 (E)',seaIn],['물속을 들여다본다',tell(o.n,'물고기 떼가 햇빛 사이로 지나간다. 커다란 그림자도 하나 있었던 것 같다.',3)]];
 
 /* ---------- 바닷속 ---------- */
 const SEAF={clownf:[.8,'#f08030'],tang:[.7],puffer:[.6],seahorse:[.55],mackerel:[.5]},SEAK=['clownf','clownf','tang','mackerel','tang','puffer','seahorse','clownf','mackerel','puffer','tang','seahorse'],AIRT=45e3;
