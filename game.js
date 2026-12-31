@@ -134,7 +134,7 @@ const live=()=>F?.p; // 친구의 현재 상태
 function readFriend(){
   const L=new Map();
   if(room)for(const z of room.peers()){const p=z.presence;if(z.sameTab||z.kind!=='viewer'||!p?.on||!p.pid||!p.name||p.pid===G.pid)continue;const o=L.get(p.pid);if(!o||num(p.t,0,9e15)>num(o.presence.t,0,9e15))L.set(p.pid,z)}
-  for(const c of [...crew])if(!L.has(fOf(c).pid)){withF(c,()=>{log(isPub()?`${josa(F.name,'이','가')} 내렸다.`:`${josa(F.name,'이','가')} 잠시 자리를 비웠다. 자리는 그대로 남아 있다.`);toast(`${josa(F.name,'이','가')} ${isPub()?'내렸어요':'자리를 비웠어요'}`);offMark()});crewDrop(c)}
+  for(const c of [...crew])if(!L.has(fOf(c).pid)){withF(c,()=>{log(isPub()?`${josa(F.name,'이','가')} 내렸다.`:`${josa(F.name,'이','가')} 잠시 자리를 비웠다. 캐릭터는 열차에 남아 있다.`);toast(`${josa(F.name,'이','가')} ${isPub()?'내렸어요':'자리를 비웠어요'}`);offMark();offStay()});crewDrop(c)}
   if(L.size>crew.length||[...L.values()].some(z=>!byPid(z.presence.pid)))L.forEach((z,p)=>{if(!byPid(p)&&crew.length<roomMax()-1)withF(crewAdd(),()=>meet(z))});
   for(const c of [...crew]){const z=L.get(fOf(c).pid);if(z&&fOf(c).raw!==z.presence)withF(c,()=>meet(z))}
 }
@@ -850,8 +850,8 @@ function renderUI(){
 }
 function youUI(){const B=$('you');
   const pal=deckAt();if(pal?.npc){const q=palState(pal.pid);return set('you',['pal',code,deckKey(),pal.pid,pal.lv||0,q?.room,q?.label,palAsking(pal.pid)].join(),()=>B.replaceChildren(...deck(palCard(pal),PALCOL),...palBar()))}
-  if(!F){const offP=pal;return set('you','none'+code+deckKey()+(offP?offP.pid+offP.name+JSON.stringify(offP.look)+agoOf(offP.at)+ghostDoing(deckI()):'')+!!G.tut,()=>{
-    if(code&&offP){const p=el('div','prof'),f=el('div','photo'),c=el('canvas'),im=el('img'),x=el('div','fields');im.alt='';f.append(c,im);f.style.opacity=.75;face(f,c,im,offP.look,offP.art,offP.photo);x.append(el('b','',offP.name),el('q','',offP.info||'한마디가 없다'));p.append(f,x);const u=el('ul','effects');u.append(el('li','',ghostDoing(deckI())||'쉬는 중'),el('li','',`마지막 접속 ${agoOf(offP.at)}`));const dr=el('div','row');dr.append(dzBtn('off',offP.pid));return B.replaceChildren(...deck([p,u,dr],'#6a7086'),el('p','sub',`친구가 방 ${code}에 들어오면 바로 만나요.`),...palBar())}
+  if(!F||pal){const offP=pal,was=offP?ghostDoing(offP.pid):'';return set('you','none'+code+deckKey()+(offP?offP.pid+offP.name+JSON.stringify(offP.look)+agoOf(offP.at)+was:'')+!!G.tut,()=>{
+    if(code&&offP){const p=el('div','prof'),f=el('div','photo'),c=el('canvas'),im=el('img'),x=el('div','fields');im.alt='';f.append(c,im);f.style.opacity=.75;face(f,c,im,offP.look,offP.art,offP.photo);x.append(el('b','',offP.name),el('q','',offP.info||'한마디가 없다'));p.append(f,x);const u=el('ul','effects');u.append(el('li','',was||'쉬는 중'),el('li','',`마지막 접속 ${agoOf(offP.at)}`));const dr=el('div','row');dr.append(dzBtn('off',offP.pid));return B.replaceChildren(...deck([p,u,dr],'#6a7086'),el('p','sub',`친구가 방 ${code}에 들어오면 바로 만나요.`),...palBar())}
     const p=el('div','prof'),f=el('div','photo empty','?'),x=el('div','fields');x.append(el('b','','빈 좌석'),el('q','',code?'친구를 기다리는 중':'혼자 여행하는 중'));p.append(f,x);const v=el('div','invite');v.style.marginTop='12px';
     if(code){const c=btn(code,copyCode,'code');c.title='눌러서 복사';v.append(c,el('p','','친구가 같은 페이지에서 이 코드를 넣으면 만나요. 이 방은 계속 남아 있어서, 내가 없을 때도 친구가 들어올 수 있어요.'))}else v.append(btn('서버 고르러 가기',()=>$('leaveBtn').click(),'go'),el('p','','지금까지 모은 것은 이 캐릭터가 그대로 가지고 있어요.'));
     B.replaceChildren(p,v,...palBar())})}
@@ -877,7 +877,7 @@ function miniDraw(){const c=$('miniC'),w=c.clientWidth,d=Math.min(2,devicePixelR
   // 열차 전체에서 모두의 위치
   const n=ORDER.length+1,cw=w_/n;[...ORDER,'st'].forEach((r,i)=>{const me=r===G.room||r==='st'&&(G.room==='sub'||G.room==='sea'||G.room==='obs'),y=h_-24;px(g,i*cw+1,y,cw-3,20,me?'#33427a':'#1e2a57');px(g,i*cw+1,y+18,cw-3,2,me?GOLD:'#33427a');g.fillStyle='#f6efdf';g.font='13px "IBM Plex Sans KR",sans-serif';g.textAlign='center';g.fillText(['도박','온천','침대','전망','식당','온실','기관','밖'][i],i*cw+cw/2-1,y+13);
     const D=[...crew.filter(c=>r===fOf(c).room||r==='st'&&['sub','sea','obs'].includes(fOf(c).room)).map(c=>c.col),...(ghosts().some(q=>q.room===r)?['#b98792']:[])];D.forEach((c,k)=>{g.fillStyle=c;g.beginPath();g.arc(i*cw+cw-6-k*(D.length>3?5:8),y+3,D.length>3?3:4,0,TAU);g.fill()});if(me&&!G.guest){g.fillStyle='#ecc983';g.beginPath();g.arc(i*cw+5,y+3,4,0,TAU);g.fill()}});
-  const near_=namesF(here),t=crew.length>1&&near_.length?`${josa(near_.join(', '),'과','와')} 같은 곳에 있어요`:F?F.room===G.room?`${josa(F.name,'과','와')} 같은 곳에 있어요`:`${josa(F.name,'은','는')} ${rname(F.room)}에 있어요`:ghosts()[0]?`${josa(ghosts()[0].o.name,'은','는')} ${ghostDoing()}`:'친구가 타면 분홍 점으로 보여요';if($('miniT').textContent!==t)$('miniT').textContent=t}
+  const near_=namesF(here),t=crew.length>1&&near_.length?`${josa(near_.join(', '),'과','와')} 같은 곳에 있어요`:F?F.room===G.room?`${josa(F.name,'과','와')} 같은 곳에 있어요`:`${josa(F.name,'은','는')} ${rname(F.room)}에 있어요`:ghosts()[0]?`${josa(ghosts()[0].o.name,'은','는')} ${ghostDoing(ghosts()[0].o.pid)}`:'친구가 타면 분홍 점으로 보여요';if($('miniT').textContent!==t)$('miniT').textContent=t}
 $('miniC').onclick=()=>{if(playable())open_('map')};
 setInterval(()=>{if(on){miniDraw();if(panel?.t==='map')mapDraw()}},200);
 

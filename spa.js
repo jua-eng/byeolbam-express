@@ -20,7 +20,7 @@ const rgba_=(h,a)=>`rgba(${[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join()},$
 /* 탕 안에 서 있는 일은 없다: 온천에 몸을 담근 채 나갔다 다시 들어와도 탕 속에 그대로 있는다 */
 const inPool=p=>p.x>160&&p.x<400&&p.y>158&&p.y<200;
 STEPS.push(()=>{if(G.room!=='onsen')return;if(inPool(P)&&!P.sit&&!P.rid&&!P.yank&&!P.lie&&!P.carry&&!fallen()&&!iced()){P.go=P.fish=null;P.sit={o:'노천 온천탕',at:Date.now(),win:1,bath:1,room:G.room,back:224};P.x=clamp(P.x,167,393);P.y=clamp(P.y,166,196);save();pushPresence(1);renderUI()}
-  for(const q of ghosts())if(q.room==='onsen'&&!q.st&&!q.walk&&(!q.o.npc||q.own)&&inPool(q)){q.path=[];q.then=null;q.back=226;gStay(q,16e3,'온천에 몸을 담그는 중','bath','따끈따끈~')}});
+  for(const q of ghosts())if(q.room==='onsen'&&!q.st&&!q.walk&&q.own&&inPool(q)){q.path=[];q.then=null;q.back=226;gStay(q,16e3,'온천에 몸을 담그는 중','bath','따끈따끈~')}});
 /* 지금 탕에서 뜨거나 뿌리는 물에 밴 배쓰밤 종류와 그 색 */
 const bbNow=()=>bbA()>.15?BB.k:'',bbHex=k=>k==='bbg'?hueOf(performance.now()):BOMBS[k]?.[0]||'';
 function bathTint(){const a=bbA();return a?rgba_(mix('#96ded6',mix(bbCol(),'#ffffff',.2),a),.42+a*.12):'rgba(150,222,214,.4)'}

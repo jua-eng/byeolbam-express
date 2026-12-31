@@ -12,20 +12,22 @@ function palDrop(pid){if(!PALID.test(pid)||palDead.includes(pid))return null;pal
 function palClear(){pals=[];palDead=[];palSel='';palDefKey=palStKey=palLite='';palRm=null;palJoin=Date.now()}
 
 /* ===== 누가 움직이나 ===== */
-function palTake(q){if(!q?.o?.npc||q.own)return;const n=Date.now();q.own=true;q.ver=(q.ver||0)+1;q.raw='';q.follow=0;q.then=q.next=null;q.goal='';q.fast=0;q.until=n+(['sit','bath','lie'].includes(q.st)?9000:900);if(q.st==='carried'){q.st='';q.y=clamp(q.y,128,roomH(q.room)-11)}if(q.st==='pit'){q.pitT=n+8000;q.fly||={at:0,x0:q.x,y0:q.y}}if(q.st==='snow')q.snT=n+5000}
+/* 함께 맞출 캐릭터: 만든 친구, 그리고 (공개 서버가 아니면) 접속하지 않은 친구 */
+const palSame=q=>!!q.o.npc||!isPub();
+function palTake(q){if(!q?.o||q.own)return;const n=Date.now();q.own=true;q.ver=(q.ver||0)+1;q.raw='';q.follow=0;q.then=q.next=null;q.goal='';q.fast=0;q.until=n+(['sit','bath','lie'].includes(q.st)?9000:900);if(q.st==='carried'){q.st='';q.y=clamp(q.y,128,roomH(q.room)-11)}if(q.st==='pit'){q.pitT=n+8000;q.fly||={at:0,x0:q.x,y0:q.y}}if(q.st==='snow')q.snT=n+5000}
 const palXY=q=>[Math.round(q.x),Math.round(q.y)];
 /* 보낼 모습. 걷는 동안에는 처음 보낸 것을 그대로 두어서 다시 보내지 않는다 */
 function palEnc(q){const st=q.st||'',end=q.path.at(-1),ex=st==='lie'?q.bed:st==='pit'?Math.round(q.fill*10)/10:st==='snow'?Math.round((q.sn||0)*10)/10:st==='nol'?q.side:st==='fall'?[q.fallAt%1e6,q.roll?1:0]:0,
     rest=[st,q.label,q.say&&q.say.to>Date.now()?[q.say.t,q.say.to%1e6]:0,q.hold?[q.hold.k,q.hold.n]:0,ex,q.back||0,q.yank?[Math.round(q.yank.x1),Math.round(q.yank.y1),q.yank.at%1e6]:0],still=!end&&!q.yank&&st!=='carried',
-    key=JSON.stringify([q.ver,q.room,rest,end?end.map(Math.round):0,crew.length]);
-  if(q.encK===key&&!still)return q.enc;q.encK=key;return q.enc=[q.o.pid,q.ver,q.room,...(st==='carried'?[0,0]:palXY(q)),q.f<0?-1:1,q.path.slice(0,6).flat().map(Math.round),q.room===G.room?0:1,...rest]}
+    key=JSON.stringify([q.ver,q.room,rest,end?end.map(Math.round):0,crew.length,q.o.dzl?.[0]]);
+  if(q.encK===key&&!still)return q.enc;q.encK=key;return q.enc=[q.o.pid,q.ver,q.room,...(st==='carried'?[0,0]:palXY(q)),q.f<0?-1:1,q.path.slice(0,6).flat().map(Math.round),q.room===G.room?0:1,...rest,...(q.o.dzl?[q.o.dzl]:[])]}
 const palBytes=v=>new TextEncoder().encode(JSON.stringify(v)).length;
 /* 이름과 모습: 내 그림과 사진 가운데 자리가 남는 쪽에 함께 싣는다 */
 let palUse=[null,0],toUse=[null,0]; // 곁방마다 캐릭터 목록과 살아난 그림(toon.js)이 차지한 크기
 function palDefs(){const v=pals.length||palDead.length?{l:pals.map(o=>[o.pid,o.name,o.info,o.look,o.made,...(o.lv?[o.lv]:[])]),d:palDead.slice(-12)}:null,z=palBytes(v),tz=q=>q&&q===toUse[0]?toUse[1]:0,r=!v?null:z+tz(artR)+(G.art?.length<3900?G.art.length:0)<3900?artR:z+tz(photoR)+(G.photo?.length<3900?G.photo.length:0)<3900?photoR:null,key=JSON.stringify(v)+(r===artR?'a':r===photoR?'p':'')+!!artR+!!photoR;if(key===palDefKey)return;palDefKey=key;palUse=[r,z];
   for(const q of [artR,photoR])if(q)q.presence({n:q===r?v:null}).catch(()=>{palDefKey=''})}
 const pushArt1=pushArt;pushArt=function(){palDefs();pushArt1()};
-function palPush(){const L=crew.length?ghosts().filter(q=>q.o.npc&&q.own).map(palEnc):[],k=JSON.stringify(L);if(k===palStKey&&palRm)return;
+function palPush(){const L=crew.length?ghosts().filter(q=>palSame(q)&&q.own).map(palEnc):[],k=JSON.stringify(L);if(k===palStKey&&palRm)return;
   // 따라다닐 때처럼 자리만 조금씩 바뀌면 더 뜸하게 보낸다
   const lite=JSON.stringify(L.map(e=>[e[0],e[1],e[2],...e.slice(6)])),n=Date.now();if(lite===palLite&&n-palAt<240)return;
   const pic=G.picOut.length>0,r=picR&&!pic?picR:room;if(!r||!L.length&&!palRm){palStKey=k;return}
@@ -34,6 +36,8 @@ function palPush(){const L=crew.length?ghosts().filter(q=>q.o.npc&&q.own).map(pa
 /* ===== 받아서 따라 하기 ===== */
 function palApply(q,e){const raw=JSON.stringify(e);if(raw===q.raw)return;const first=!q.raw,n=Date.now(),rm=CARS[e[2]]||e[2]==='st'||e[2]==='sub'?e[2]:'cabin',W=roomW(rm),H=roomH(rm),x=num(e[3],0,W,60),y=num(e[4],60,H,150),pts=(Array.isArray(e[6])?e[6]:[]).slice(0,12),st=['sit','lie','bath','dance','fish','carried','pit','snow','nol','fall','swim'].includes(e[8])?e[8]:'',ex=e[12],was=q.st,here_=rm===G.room;q.raw=raw;
   q.f=e[5]<0?-1:1;q.ff=q.f;q.far=e[7]?1:0;q.label=str(e[9],40);q.back=num(e[13],0,H);q.then=q.next=null;q.goal='';q.follow=0;q.fast=0;
+  /* 접속하지 않은 친구에게 누가 옷을 입혀 주었으면 여기서도 갈아입는다 */
+  const dz=!q.o.npc&&Array.isArray(e[15])?e[15]:null,dn=dz?num(dz[0],0,9e15):0;if(dn>(q.o.dzl?.[0]||0)&&dzOk(dz[1])){const o=q.o;if(o.art&&dz[1][0]!==dzPick(o.look)[0])o.art=dressed(o.art);o.look=dzOn(o.look,dz[1]);o.dzl=[dn,dz[1]];last.you=''}
   if(first||q.room!==rm){q.room=rm;q.x=x;q.y=y}q.st=st;q.path=[];
   const sy=Array.isArray(e[10])?e[10]:null;if(sy&&sy[1]!==q.sayK){q.sayK=sy[1];gSay(q,str(sy[0],40))}
   const h=Array.isArray(e[11])&&ITEMS[e[11][0]]?e[11]:null,hn=h?num(h[1],0,3)|0:0;q.hold=h?q.hold?.k===h[0]&&q.hold.n===hn?q.hold:{k:h[0],n:hn,at:hn?n:0}:null;
@@ -55,9 +59,9 @@ function palSync(){const n=Date.now();if(!on||!room){return}if(n-palT<150)return
   for(const c of crew){const f=fOf(c);if(!f)continue;for(const v of [pr(artR,f)?.n,pr(photoR,f)?.n]){if(!v||typeof v!=='object')continue;
       for(const p of Array.isArray(v.d)?v.d.slice(0,20):[]){const o=palDrop(str(p,16));if(o){log(`${josa(o.name,'이','가')} 여행을 마치고 돌아갔다.`);renderUI()}}
       for(const a of Array.isArray(v.l)?v.l.slice(0,PALMAX+3):[])if(Array.isArray(a)){const z=pals.find(o=>o.pid===a[0]);if(z){const v=num(a[5],0,9e15);if(v>(z.lv||0)){z.lv=v;z.look=normLook(a[3]);last.you='';log(`${josa(z.name,'이','가')} 옷을 갈아입었다.`);renderUI()}continue}const o=palRead({pid:a[0],name:a[1],info:a[2],look:a[3],made:a[4],lv:a[5]});if(palAdd(o)){log(`${josa(o.name,'이','가')} 함께 타기로 했다.`);renderUI()}}}
-    for(const l of [pr(picR,f)?.ns,f.p.ns])for(const e of Array.isArray(l)?l.slice(0,PALMAX+3):[]){if(!Array.isArray(e))continue;const v=num(e[1],0,1e9),b=best.get(e[0]);if(!b||v>b.v||v===b.v&&f.pid<b.pid)best.set(e[0],{v,pid:f.pid,e})}}
+    for(const l of [pr(picR,f)?.ns,f.p.ns])for(const e of Array.isArray(l)?l.slice(0,PALMAX+8):[]){if(!Array.isArray(e))continue;const v=num(e[1],0,1e9),b=best.get(e[0]);if(!b||v>b.v||v===b.v&&f.pid<b.pid)best.set(e[0],{v,pid:f.pid,e})}}
   const turn=[G.pid,...crew.map(c=>fOf(c).pid)].sort().indexOf(G.pid);
-  for(const q of ghosts()){if(!q.o.npc)continue;const b=best.get(q.o.pid);
+  for(const q of ghosts()){if(!palSame(q))continue;const b=best.get(q.o.pid);
     if(!crew.length){if(!q.own)palTake(q);if(n-palJoin>4000)q.ver=Math.max(q.ver||0,1);continue}
     if(b&&(!q.own||b.v>q.ver||b.v===q.ver&&b.pid<G.pid)){if(q.own){q.own=false;q.raw=q.encK='';if(P.carry?.g===q)P.carry=null}q.ver=b.v;q.ctl=b.pid;q.lost=0;palApply(q,b.e)}
     else if(!b&&!q.own){q.lost||=n;if(n-q.lost>1500+turn*500){q.lost=0;palTake(q)}}}

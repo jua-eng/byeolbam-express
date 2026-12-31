@@ -5,6 +5,8 @@ const srvReady=(async()=>{try{srvDb=await window.claude?.use?.('db')||null}catch
 const offRead=d=>{if(!d||typeof d!=='object')return null;const pid=str(d.pid,16),name=str(d.name,12);return pid&&name&&pid!==G.pid&&!ME.ch.includes(pid)&&!ME.del[pid]?{pid,name,info:str(d.info,24),look:normLook(d.look),art:okArt(d.art),photo:okArt(d.photo),at:num(d.at,0,9e15)}:null};
 const offAdd=o=>{offs=[o,...offs.filter(q=>q.pid!==o.pid&&q.name!==o.name)].sort((a,b)=>b.at-a.at).slice(0,roomMax()-1);offP=offs[0]};
 const agoOf=t=>{const m=Math.max(0,(Date.now()-t)/6e4);return m<2?'방금 전':m<60?`${m|0}분 전`:m<1440?`${m/60|0}시간 전`:`${m/1440|0}일 전`};
+/* 카드와 열차에 나올, 접속하지 않은 친구. 방에서는 다른 친구가 있어도 빈자리만큼 남아 있고, 공개 서버에서는 카드가 혼자일 때만 나온다 */
+function offL(){if(!crew.length)return offs;if(isPub())return[];return offs.filter(o=>!crew.some(c=>{const f=fOf(c);return f&&(f.pid===o.pid||f.name===o.name)})).slice(0,Math.max(0,roomMax()-1-crew.length))}
 let srvOk=''; // 저장소에서 읽어 온 방 코드. 읽기 전에는 쓰지 않아서, 남아 있던 열차 위치를 옛것으로 덮지 않는다
 async function srvLoad(){const c=code;srvFail=0;await Promise.race([srvReady,wait(4000)]);if(!srvDb||!c||code!==c)return;try{const [w,q]=await Promise.race([Promise.all([srvDb.doc('rooms/'+c).get(),srvDb.collection(`rooms/${c}/p`).get()]),wait(6000).then(()=>[])]);if(!q||code!==c||q.metadata?.fromCache||w.metadata?.fromCache)return;
   const d=w.exists?w.data():null;if(d&&c!==PUB&&Number.isInteger(d.v)&&d.v>G.trn.v&&d.v<1e7){G.trn={v:d.v,dep:Math.min(Date.now(),num(d.dep,0,9e15))};save()}
@@ -24,3 +26,6 @@ async function srvSave(){if(!on||!code||!srvDb||srvFail>2)return;if(srvOk!==code
   for(const [id,d] of L){if(srvDead.has(id)||d.npc&&(code!==c||!pals.some(o=>o.pid===d.pid)))continue;const k=JSON.stringify(d),s=srvSeen[id];if(s&&s.k===k&&Date.now()-s.at<(id==='rooms/'+c||d.npc?9e15:240e3))continue;try{await srvDb.doc(id).set({...d,at:Date.now()});srvSeen[id]={k,at:Date.now()};srvFail=0}catch{srvFail++}}}
 setInterval(srvSave,15000);setTimeout(srvSave,3000);
 const offMark=()=>{if(F?.pid&&(!isPub()||F.p.kp)&&!ME.ch.includes(F.pid))offAdd({pid:F.pid,name:F.name,info:F.info,look:F.look,art:frArt,photo:frPhoto,at:Date.now()})};
+/* 방금 나간 친구는 서 있던 자리에서 그대로 캐릭터로 남는다. F가 그 친구일 때 부른다 */
+function offStay(){if(isPub()||!offs.some(o=>o.pid===F.pid))return;const r=CARS[F.room]?F.room:'st',at=r===F.room,st=F.p.st||F.p.lie||F.p.rd||F.p.nl||F.p.pt||F.p.fz,A=AIS[r]||322;
+  GH.set(F.pid,{room:r,x:at?clamp(num(F.x,0,roomW(r),88),20,roomW(r)-20):88,y:at&&!st?clamp(num(F.y,0,roomH(r),A),128,roomH(r)-11):at?A:142,f:F.f<0?-1:1,path:[],st:'',until:Date.now()+2500,goal:'',label:'둘러보는 중',dt:R(3000),hold:null,own:true,ver:1})}

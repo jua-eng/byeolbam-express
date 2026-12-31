@@ -24,7 +24,7 @@ function dzHome(d){const z=d?.dz;if(!z||typeof z!=='object'||d.pid!==G.pid)retur
 
 /* ---------- 입혀 주는 쪽 ---------- */
 PT.dress='옷 갈아입히기';
-const dzFind=()=>{if(!dzT)return null;if(dzT.k==='af'){const c=byPid(dzT.pid);return c&&fOf(c).p.af?{name:fOf(c).name,look:fOf(c).look,art:withF(c,()=>frArt)}:null}const o=(dzT.k==='npc'?pals:offs).find(q=>q.pid===dzT.pid);return o&&(dzT.k==='npc'||!crew.length)?o:null};
+const dzFind=()=>{if(!dzT)return null;if(dzT.k==='af'){const c=byPid(dzT.pid);return c&&fOf(c).p.af?{name:fOf(c).name,look:fOf(c).look,art:withF(c,()=>frArt)}:null}const o=(dzT.k==='npc'?pals:offL()).find(q=>q.pid===dzT.pid);return o||null};
 function dzOpen(k,pid){dzT={k,pid};const o=dzFind();if(!o)return toast('지금은 갈아입힐 수 없어요');dzL=dzPick(o.look);if(playable()||P.sit)open_('dress')}
 XUI.dress=()=>dzUI();
 function dzUI(){if(panel?.t!=='dress')return;const B=$('pB'),o=dzFind();if(!o)return B.replaceChildren(el('p','center','지금은 갈아입힐 수 없어요. 친구가 돌아왔거나 자리를 떠났어요.'));
@@ -35,7 +35,7 @@ function dzDone(){const o=dzFind();if(!o||!dzOk(dzL))return dzUI();const was=dzP
   if(dzT.k==='af')dzQ=[n,dzT.pid,[...dzL]];
   else{if(o.art&&dzL[0]!==was[0])o.art=dressed(o.art);o.look=nl;
     if(dzT.k==='npc'){o.lv=Math.max(n,(o.lv||0)+1);palDefs();srvSave()}
-    else{const c=code;if(srvDb&&srvOk===c)srvDb.doc(`rooms/${c}/p/${o.pid.replace(/[^a-z0-9]/gi,'')}`).set({k:'p',pid:o.pid,name:o.name,info:o.info,look:nl,art:(o.art||'').length<4000?o.art:'',photo:(o.photo||'').length<4000?o.photo:'',at:o.at,dz:{by:G.name,at:n}}).catch(()=>toast('연결이 잠깐 끊겨서 친구에게는 전해지지 않았어요'))}}
+    else{o.dzl=[n,[...dzL]];palTake(palState(o.pid));const c=code;if(srvDb&&srvOk===c)srvDb.doc(`rooms/${c}/p/${o.pid.replace(/[^a-z0-9]/gi,'')}`).set({k:'p',pid:o.pid,name:o.name,info:o.info,look:nl,art:(o.art||'').length<4000?o.art:'',photo:(o.photo||'').length<4000?o.photo:'',at:o.at,dz:{by:G.name,at:n}}).catch(()=>toast('연결이 잠깐 끊겨서 친구에게는 전해지지 않았어요'))}}
   const q=ghosts().find(q=>q.o===o);if(q&&q.room===G.room){puff(q.x,q.y-22,'#ffe58a',18);gSay(q,pick(['오, 마음에 들어!','짜잔!','어때, 어울려?']),2600)}[7,12,16].forEach((k,i)=>bell(hz(k),i*.08,.07,.4));log(`${o.name}의 옷을 갈아입혀 주었다.`);toast(`${o.name}의 옷을 갈아입혔어요`);last.you='';pushPresence(1);save();close_();renderUI()}
 const dzBtn=(k,pid)=>btn('옷 갈아입히기',()=>dzOpen(k,pid));
 {const m=ACT.ghost;ACT.ghost=o=>[...m(o),['옷을 갈아입힌다',()=>dzOpen(o.gh.o.npc?'npc':'off',o.gh.o.pid)]]}

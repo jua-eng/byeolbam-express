@@ -40,8 +40,8 @@ const evPub=()=>{const v=line().v,m={};if(evO.v!==v)return 0;for(const [p,n] of 
 const evOthers=i=>{evGather();return evO.v===line().v?Object.values(evO.m).reduce((s,n)=>s+(n[i]||0),0):0};
 
 /* ===== 오른쪽 프로필: 가운데 카드 양옆으로 옆 친구의 카드가 살짝 보이고, 넘기면 차례로 바뀐다 ===== */
-/* 카드에 나올 사람: 함께 탄 친구(없으면 접속하지 않은 친구) 다음에 만든 친구 캐릭터 */
-const deckL=()=>code?[...(crew.length?crew.map(c=>({c})):offs.map(o=>({o}))),...pals.map(o=>({o}))]:[];
+/* 카드에 나올 사람: 함께 탄 친구, 접속하지 않은 친구 다음에 만든 친구 캐릭터 */
+const deckL=()=>code?[...crew.map(c=>({c})),...offL().map(o=>({o})),...pals.map(o=>({o}))]:[];
 const deckN=()=>deckL().length,deckI=()=>{const L=deckL(),i=palSel?L.findIndex(q=>q.o?.pid===palSel):-1;return i>=0?i:crew.length?Math.max(0,crew.indexOf(foc)):0},deckAt=()=>deckL()[deckI()]?.o||null;
 function deckGo(d){const L=deckL(),n=L.length;if(n<2)return;const q=L[(deckI()+d+n)%n];if(q.c){palSel='';setFocus(q.c)}else palSel=q.o.pid;last.you='';bell(hz(d>0?12:9),0,.035,.12);renderUI();const k=$('you').querySelector('.deck .mid');if(k){k.classList.remove('l','r');void k.offsetWidth;k.classList.add(d>0?'r':'l')}}
 const deckOf=i=>{const L=deckL(),n=L.length,{c,o}=L[(i+n)%n],f=fOf(c);return f?{look:f.look,art:artOf(c),photo:c===cur?frPhoto:c.frPhoto,name:f.name,col:c.col}:{look:o.look,art:o.art,photo:o.photo,name:o.name,col:o.npc?PALCOL:'#6a7086'}};
