@@ -118,14 +118,14 @@ function belled(s,B){return s.belled||={...s,tails:null,f:s.f.map((im,i)=>{const
 function swayed(s,[x,w,y,c]){return s.swayed||={...s,tails:null,f:s.f.map((im,i)=>{if(i!==2)return im;const o=mkc(N,N),g=o.getContext('2d');g.drawImage(im,0,0);g.clearRect(x,y,w,1);for(let X=x;X<x+w;X++)if(bodyAt((y*N+X)*4))px(g,X,y,1,1,c);g.drawImage(im,x,y,w,1,x,y-1,w,1);return o})}}
 /* 토끼 꼬리: 잠깐 가만히 있다가 짧게 두 번 쫑긋. 걸을 때는 더 자주 */
 const twitch=(t,walk)=>{const q=t%(walk?520:1500);return q<130||q>250&&q<380};
-function sprite(look,art){const r=normLook(look).r,B=SCARVES[normLook(look).n].bell;let s=bodySprite(look,art);if(s&&B)s=belled(s,B);const o=normLook(look).o,q=(art||'').split('#')[1]?.split('.')||[];if(s&&OUTFITS[o].sway&&(q[4]!=='99'||q[8]==='1'))s=swayed(s,OUTFITS[o].sway);const B0=OUTFITS[o].flip&&r&&!/날개$|^토끼 꼬리$/.test(TAILS[r].n)?null:OUTFITS[o].rear,B_=B0&&(normLook(look).b==='long'&&!OUTFITS[o].dive?(g,w)=>{g.save();g.translate(-5,0);B0(g,w);g.restore()}:B0),R_=r&&!(OUTFITS[o].flip&&TAILS[r].n==='토끼 꼬리')&&TAILS[r],T=R_&&B_?{tw:R_.tw,x:(g,w)=>{if(/날개$/.test(R_.n)){B_(g,w);R_.x(g,w)}else{R_.x(g,w);B_(g,w)}}}:R_||B_&&{x:B_};if(!T||!s)return s;const m=s.tails||={},rk=r+'o'+o;return m[rk]||={...s,tw:T.tw,...Object.fromEntries(['f','g'].map((k,w)=>[k,s.f.map(im=>{const c=mkc(N,N),g=c.getContext('2d');T.x(g,w);g.drawImage(im,0,0);return c})]))}}
+function sprite(look,art){const r=normLook(look).r,B=SCARVES[normLook(look).n].bell;let s=bodySprite(look,art);if(s&&B)s=belled(s,B);const o=normLook(look).o,q=(art||'').split('#')[1]?.split('.')||[];if(s&&OUTFITS[o].sway&&(q[4]!=='99'||q[8]==='1'))s=swayed(s,OUTFITS[o].sway);const B0=OUTFITS[o].flip&&r&&!/날개$|^토끼 꼬리$/.test(TAILS[r].n)?null:OUTFITS[o].rear,B_=B0&&(normLook(look).b==='long'&&!OUTFITS[o].dive&&!OUTFITS[o].still?(g,w)=>{g.save();g.translate(-5,0);B0(g,w);g.restore()}:B0),R_=r&&!(OUTFITS[o].flip&&TAILS[r].n==='토끼 꼬리')&&TAILS[r],T=R_&&B_?{tw:R_.tw,x:(g,w)=>{if(/날개$/.test(R_.n)){B_(g,w);R_.x(g,w)}else{R_.x(g,w);B_(g,w)}}}:R_||B_&&{x:B_};if(!T||!s)return s;const m=s.tails||={},rk=r+'o'+o;return m[rk]||={...s,tw:T.tw,...Object.fromEntries(['f','g'].map((k,w)=>[k,s.f.map(im=>{const c=mkc(N,N),g=c.getContext('2d');T.x(g,w);g.drawImage(im,0,0);return c})]))}}
 function bodySprite(look,art){
   const l=normLook(look),key=(art||'')+lookKey(l);let s=sprC.get(key);if(s)return s;
   if(!BASE_IMG.short)return null;
   if(art){const [url,code]=art.split('#'),a=artC.get(url);
     if(!a){artC.set(url,'loading');const im=new Image();im.onload=()=>{const c=mkc(N,N),g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;const z=Math.min(1,N/im.width,N/im.height),w=Math.round(im.width*z),h=Math.round(im.height*z);g.drawImage(im,(N-w)>>1,N-h,w,h);artC.set(url,g.getImageData(0,0,N,N));globalThis.onArt?.()};im.src=url}
     if(!a||a==='loading')return{f:framesL(l)};
-    const c=wearArt(a,code||'',l);s={f:[c,c,c,shutEyes(c,l.t?wearArt(a,code||'',{...l,t:0}):c,code)],custom:1};sprC.set(key,s)}
+    const c=wearArt(a,code||'',l);s={f:[c,c,c,shutEyes(c,l.t||SCARVES[l.n].face?wearArt(a,code||'',{...l,t:0,n:SCARVES[l.n].face?0:l.n}):c,code)],custom:1};sprC.set(key,s)}
   else{s={f:framesL(l)};sprC.set(key,s)}
   if(sprC.size>120)sprC.delete(sprC.keys().next().value);
   return s;

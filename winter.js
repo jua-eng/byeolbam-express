@@ -119,3 +119,26 @@ function winBuy(b,c,n){if(winHas(b)||(G.cc||0)<c)return;G.cc-=c;const Z=G.zoo||=
   B.insertBefore(g,B.children[1]||null);const L=Object.keys(ZK),loop=t=>{if(!g.isConnected)return;requestAnimationFrame(loop);for(const v of g.querySelectorAll('canvas')){const q=v.getContext('2d'),b=+v.dataset.b,k=L[Math.floor(t/1500+b*4)%L.length],im=zooArt(k,'sit',Math.floor(t/560)%4,0,b),X=im.box,h=-X.t+(b&1?12:3),w=X.r-X.l+1,z=Math.min(b===2?38/w:76/w,66/h,2);q.imageSmoothingEnabled=false;px(q,0,0,80,72,'#bcd4ee');px(q,0,56,80,16,'#f2f6fd');for(let i=0;i<9;i++)px(q,(i*37+t/60)%80,(i*23+t/38)%70,2,2,'#ffffff');const cx=b===2?58:40;q.drawImage(im,ZX+X.l,ZY-h,w,h+2,cx-w*z/2,66-h*z,w*z,(h+2)*z);if(b===2){const sp=sprite({...G.look,n:SMUF},G.art);if(sp)drawChar(q,sp,21,66,1,t)}}};requestAnimationFrame(loop)}}
 /* 큰 지도에는 썰매장을 한 장으로 그린다. 마을에서는 튜브마다 앞뒤 순서를 지켜 따로 그린다 */
 DRAW.slw=(g,o)=>{if(g.canvas.id!=='mapC')return;const A=slArt(),s=rdAt('sl');g.save();g.translate(-o.x,-o.y);g.drawImage(A.c,A.X0,A.Y0);[0,1,2,3,4,5].map(i=>[slP(i,s),i]).sort((a,b)=>a[0].Y-b[0].Y).forEach(([p,i])=>{for(const f of [0,1])g.drawImage(rdPic((f?'slf':'slb')+i,TAU/4,10,36,24,slTube(SLCL[i],f),s.a*2.4+i),Math.round(p.x)-18,Math.round(p.y)-13)});g.restore()};
+
+/* ---------- 눈꽃 의상실의 눈사람 옷 ---------- 동글동글한 눈덩이 몸에 까만 단추 셋, 빨간 목도리, 옆으로 뻗은 나뭇가지 팔 */
+OUTFITS.push({n:'눈사람 옷',still:1,top:'#f4f8ff',leg:'#f4f8ff',at:0,cost:30,x:g=>{const O='#8199c6',W=[17,21,23,25,25,25,25,23,19];
+  W.forEach((w,i)=>{const x=25-Math.round(w/2),y=39+i;px(g,x-1,y,w+2,1,O);px(g,x,y,w,1,i>6?'#d3e0f4':'#ffffff');px(g,x+w-3,y,3,1,i>5?'#b9cbe8':'#d3e0f4');px(g,x,y,1,1,'#e6eefb')});px(g,17,48,16,1,O);
+  px(g,16,42,2,2,'#e6eefb');
+  px(g,16,38,17,3,'#7c1a28');px(g,16,38,17,2,'#d8434c');px(g,17,38,14,1,'#f0747a');for(const x of [19,24,29])px(g,x,38,1,2,'#ffffff');px(g,17,41,4,4,'#7c1a28');px(g,17,40,3,4,'#d8434c');px(g,17,43,3,1,'#ffffff');
+  for(const y of [41,44]){px(g,24,y,2,2,'#2f3550');px(g,24,y,1,1,'#6c7596')}px(g,24,47,2,1,'#2f3550')},
+  rear:(g,w)=>{const k='#6b4630',l='#946544',u=w?-1:0;for(const m of [0,1]){const X=x=>m?48-x:x;for(let i=0;i<8;i++){px(g,X(11-i),43-Math.round(i*.7)+u,2,2,i<2?k:l);px(g,X(11-i),44-Math.round(i*.7)+u,2,1,k)}px(g,X(6),36+u,1,4,k);px(g,X(3),39+u,2,1,k)}}});
+
+/* ---------- 칭칭 감은 목도리 ---------- 머리 한쪽부터 코와 입까지 큼직하게 둘러서 한쪽 눈만 빼꼼 나온다. face: 얼굴을 가린다(직접 그린 캐릭터의 눈을 찾을 때는 벗기고 본다) */
+const muffC=mkc(50,50);{const g=muffC.getContext('2d'),O='#3f0f1a',D='#7a222b',R='#a3353a',L='#bf5149',T='#e9b09a';
+  const at=(P,y)=>{for(let i=1;i<P.length;i++)if(y<=P[i][0]){const [a,b]=P[i-1],[c,d]=P[i];return b+(d-b)*(y-a)/(c-a)}return P.at(-1)[1]};
+  const LF=[[9,17],[10,14],[12,11],[15,8.6],[19,7],[23,6.4],[25,7.6],[27,6.4],[31,6.4],[32,7.8],[34,6.6],[38,7.4],[40,9],[42,12],[43,15]],RT=[[9,18],[10,20],[12,22],[15,24],[19,25.4],[24,26],[31,26],[32,27],[33,29.5],[34,33],[35,37],[36,40],[39,41],[41,39],[43,35]];
+  const in_=(x,y)=>y>=9&&y<=43&&x>=Math.round(at(LF,y))&&x<=Math.round(at(RT,y));
+  // 휘감은 겹의 경계: 왼쪽 위에서 오른쪽 아래로 늘어지며 돈다 [왼쪽 y, 처진 만큼]
+  const F=[[16,17],[24,13],[32,9]].map(([a,h])=>x=>a+h*Math.sin(clamp((x-6)/34,0,1)*Math.PI/2)**1.35);
+  for(let y=9;y<=43;y++)for(let x=5;x<45;x++){if(!in_(x,y))continue;const edge=!in_(x-1,y)||!in_(x+1,y)||!in_(x,y-1)||!in_(x,y+1),f=F.map(q=>y-q(x)),k=f.filter(v=>v>=0).length,v=k?f[k-1]:9,n=k<3?-f[k]:9;
+    // 겹마다 위쪽 가장자리는 밝은 테, 그 밑은 도톰하게 밝고, 다음 겹 밑으로 들어가는 곳은 그늘
+    let c=k&&v<1?T:n<=1.2?D:k&&v<3.4?L:k===0&&x>at(RT,y)-6&&y<27?L:x<at(LF,y)+2.5||y>40?D:R;if(k<3&&n>2&&n<=3&&x>12&&x<24)c=D;if(y<33&&x===Math.round(at(RT,y))-1&&k<2)c=T;
+    px(g,x,y,1,1,edge?O:c)}
+  // 등 뒤에서 넘어온 한쪽 끝과 술
+  px(g,29,42,8,5,O);px(g,30,42,6,4,R);px(g,30,42,1,4,L);px(g,35,42,1,4,D);px(g,30,44,6,1,T);for(const x of [30,32,34]){px(g,x,46,2,3,O);px(g,x,46,1,2,T)}px(g,29,46,1,2,O);px(g,36,46,1,2,O)}
+SCARVES.push({n:'칭칭 감은 목도리',at:0,cost:18,face:1,x:g=>g.drawImage(muffC,0,0)});
