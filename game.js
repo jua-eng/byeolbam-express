@@ -634,6 +634,12 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyE'&&!e.repeat&&near){e.preventDefault();if(Date.now()<mashT)return;return interact(near)}
   if(e.code==='KeyE'&&!e.repeat&&P.carry&&Date.now()>mashT){e.preventDefault();putDown()}});
 addEventListener('keyup',e=>{if(e.key==='Shift')keys.delete('run');keys.delete(KEYM[e.code])});
+/* 오른쪽 버튼 메뉴가 열려 있는 동안에는 키를 떼도 브라우저가 알려 주지 않아서 캐릭터가 계속 걷는다.
+   게임 화면 위나 걷는 중에는 메뉴를 열지 않고, 글이나 사진 위처럼 메뉴가 필요한 곳에서는 누르고 있던 키를 모두 놓은 것으로 친다 */
+const keysOff=()=>{for(const ms of [0,80,250])setTimeout(()=>dispatchEvent(new Event('blur')),ms)};
+addEventListener('contextmenu',e=>{const t=e.target;if(!on)return;if(!typing(e)&&t.tagName!=='IMG'&&!String(getSelection())&&(t.closest?.('#screen')||keys.size))return e.preventDefault();keysOff()},true);
+/* 파이어폭스는 Shift와 함께 누르면 막아도 메뉴가 열리고, 맥은 Command를 누른 동안 뗀 키를 알려 주지 않는다 */
+addEventListener('pointerdown',e=>{if(e.button===2&&e.shiftKey&&/Firefox/.test(navigator.userAgent))keysOff()},true);addEventListener('keyup',e=>{if(e.key==='Meta')keys.clear()});
 addEventListener('blur',()=>keys.clear());document.addEventListener('focusin',e=>{if(typing(e))keys.clear()});
 for(const b of document.querySelectorAll('.dpad button')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);if(canRise())getUp();if(playable()){P.go=null;keys.add(b.dataset.d)}};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys.delete(b.dataset.d)}
 $('actBtn').onclick=()=>{if(P.mg&&!panel)return mgPress();if(P.tr&&!panel)return trPress();if(P.nol&&!panel)return nolPress();if((P.rid||P.pit||snwIn()||P.kt)&&!panel)return struggle();if(canRise())return getUp();if(P.fish)reel();else if(P.sit?.bath||P.sit?.tub){P.go=null;standUp()}else if(near)interact(near);else if(P.carry)putDown()};$('snowBtn').onclick=()=>P.mg?mgOff():$('snowBtn').textContent==='던지기'?throwBall():toolUse()||throwBall();$('stingBtn').onclick=()=>{if(!panel)sting()};$('eatBtn').onclick=sip;$('dropBtn').onclick=snowDrop;
