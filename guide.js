@@ -14,7 +14,7 @@ function gdClean(){gdTm.forEach(clearTimeout);gdTm=[];const s=gq?.L[gq.i];if(s?.
 function gdStop(){if(!gq)return;gdClean();gq=null;gdCam=null;gdEl.hidden=true;document.body.append(gdEl);S.busy=false}
 function gdEnd(){const e=gq?.end;gdStop();closeDlg();renderUI();e&&e()}
 /* ui: 그 창 안을 설명하는 단계. '이전'으로 돌아오거나 창이 닫혀도 설명하는 동안은 늘 열려 있게 맞춘다 */
-const gdUI=u=>{if(u==='studio'||u==='bag'){if(setDlg.open)setDlg.close();if(panel?.t!==u)open_(u)}else if(u==='set'){if(panel)close_();if(!setDlg.open)$('setBtn').click()}else closeDlg()};
+const gdUI=u=>{if(u==='studio'||u==='bag'){if(setDlg.open)setDlg.close();if(panel?.t!==u)open_(u)}else if(u==='set'){if(panel)close_();if(!setDlg.open)$('setBtn').click()}else if(u==='book'){if(panel)close_();if(setDlg.open)setDlg.close();if(!$('bookDlg').open)bookOpen('dish')}else closeDlg()};
 function gdStep(d){if(!gq)return;gdClean();const was=gq.s?.ui;gq.i+=d;if(gq.i>=gq.L.length)return gdEnd();const s=gq.s=gq.L[gq.i];gq.at=performance.now();gq.view=s.room||null;if(s.ui||was)gdUI(s.ui);if(!s.room&&!s.o)gdCam=null;if(s.o&&!gdCam)gdCam=[P.x,P.y];
   gdT.textContent=typeof s.t==='function'?s.t():s.t;gdC.textContent=gq.name+(gq.L.length>1?` ${gq.i+1}/${gq.L.length}`:'');gdEl.classList.toggle('free',!!(s.wait||s.play));gdEl.classList.toggle('play',!!s.play);S.busy=!s.wait&&!s.play;
   const pv=gq.i||gq.back?[btn('이전',()=>gq.i?gdStep(-1):gq.back(),'gdp')]:[];
@@ -22,7 +22,7 @@ function gdStep(d){if(!gq)return;gdClean();const was=gq.s?.ui;gq.i+=d;if(gq.i>=g
   if(s.ask)gdR.replaceChildren(...pv,...s.ask.map(([t,fn],i)=>btn(t,fn,i===s.ask.length-1?'go':'')));else gdR.replaceChildren(btn('건너뛰기',gdEnd,'gdx'),...pv,nx);
   if(s.on)s.on();const e=gdTg(s)[0];if(e){const b=e.getBoundingClientRect();if(b.top<70||b.bottom>innerHeight-20)e.scrollIntoView({block:b.height>innerHeight*.6?'start':'center',behavior:'smooth'})}else if(s.o||s.room||s.scene){const b=$('screen').getBoundingClientRect();if(b.top<0||b.bottom+190>innerHeight)$('screen').scrollIntoView({block:'start',behavior:'smooth'})}
   if(s.blink)gdTg(s).forEach(e=>e.classList.add('gdblink'));bell(hz(14+gq.i%3*2),0,.035,.25);gdR.lastChild.focus({preventScroll:true})}
-const closeDlg=()=>{if(panel)close_();if(setDlg.open)setDlg.close()};
+const closeDlg=()=>{if(panel)close_();if(setDlg.open)setDlg.close();if($('bookDlg').open)$('bookDlg').close()};
 const gdTg=s=>(s.sel?[].concat(s.sel):[]).flatMap(q=>[...document.querySelectorAll(q)]).filter(e=>e.getClientRects().length);
 /* 칸 안의 물건 자리를 화면 자리로 바꾼다 */
 function gdObj(s){const L=[].concat(s.o).flatMap(k=>objs().filter(o=>o.t===k||o.act===k||o.n===k));if(s.close){const X=gdMan?.x??P.x;s.pick??=L.reduce((a,o,i)=>Math.abs(o.x+o.w/2-X)<Math.abs(L[a].x+L[a].w/2-X)?i:a,0);L.splice(0,L.length,...L.slice(s.pick,s.pick+1))}else L.length=Math.min(L.length,s.n||9);if(!L.length)return null;const x=Math.min(...L.map(o=>o.x)),y=Math.min(...L.map(o=>o.y)),X=Math.max(...L.map(o=>o.x+o.w)),Y=Math.max(...L.map(o=>o.y+o.h));return{x,y,X,Y}}
@@ -77,7 +77,11 @@ const GDUI=[
   {sel:'#you .palnew',if:()=>!isPub(),t:'“이쪽은 친구 칸입니다. 함께 탈 친구가 없으시면 여기 친구 만들기를 눌러 보세요. 이름과 모습을 정해서 친구 캐릭터를 다섯 명까지 만들 수 있습니다.”'},
   {sel:'#you',t:'“만든 친구도, 잠시 접속을 종료한 진짜 친구도 캐릭터가 알아서 열차와 마을을 돌아다닙니다. 앉아서 쉬기도 하고 온천에 몸을 담그기도 하지요. 다가가면 업어 주거나, 같이 다니자고 하거나, 함께 춤출 수도 있습니다.”'},
   {sel:'#mini',t:'“오른쪽에는 미니맵이 있습니다. M 키를 누르거나 지도를 누르면 크게 펼쳐지고, 다른 칸과 마을도 볼 수 있습니다.”'},
-  {sel:'#note',t:'“그 밑에는 할 일과 앨범이 있고, 레시피북, 낚시 도감, 곤충 도감도 여기서 펼칩니다. 새로 찾은 것은 저절로 채워집니다.”'},
+  {sel:'#note',on:()=>gdNote('todo'),off:()=>gdNote(),t:'“그 밑은 수첩입니다. 열차와 마을에서 해 볼 만한 일이 적혀 있고, 하신 일에는 저절로 줄이 그어집니다. 앨범과 도감도 여기서 펼칩니다. 하나씩 펼쳐 보겠습니다.”'},
+  {sel:'#note',on:()=>gdAlbum(),off:()=>gdNote(),t:'“앨범입니다! 창가에서 풍경을 보시면 이런 엽서가 붙습니다. 지금 비어 있는 자리는 제가 견본을 꽂아 두었습니다.”'},
+  {sel:'#noteB',on:()=>gdAlbum(1),off:()=>gdNote(),t:'“그 아래에는 낚은 물고기, 잡은 곤충, 찾은 별자리가 차례로 적힙니다. 찍은 사진과 그린 그림도 이 앨범에 모여서 크게 펼쳐 볼 수 있습니다.”'},
+  {ui:'book',sel:'#bookDlg .bk',on:()=>gdBook(1),t:'“이번에는 레시피북입니다! 수첩에서 ‘레시피북’을 누르면 이렇게 책이 펼쳐지고, 화살표로 책장을 넘깁니다. 위쪽 갈피로는 종류를 고릅니다.”'},
+  {ui:'book',sel:'#bookDlg .bkp:first-of-type .rcp:first-child',on:()=>gdBook(0),t:'“요리마다 들어가는 재료와 먹었을 때의 효과가 적혀 있습니다. 지금 가방에 있는 재료는 초록색으로 보입니다. 낚시 도감과 곤충 도감도 이런 책입니다.”'},
   {sel:'.logc',t:'“화면 아래쪽에 있는 이것은 기록입니다. 잠깐 못 보신 사이에 무슨 일이 있었는지 차례대로 적혀 있습니다.”'},
   {sel:['#ccN','#ccBtn'],blink:1,t:'“한 시간 동안 타고 계시면 접속 코인을 하나 드립니다. 옆의 접속 코인 상점에서 다른 데서는 못 구하는 물건과 바꾸세요. 깜빡이는 곳입니다!”'},
   {sel:['#noticeBtn','#updBtn'],t:'“공지사항이나 새로 바뀐 것이 생기면 이 두 버튼에서 확인하실 수 있습니다. 새 소식이 있으면 점이 붙습니다.”'},
@@ -103,6 +107,14 @@ MENUS.push((m,o)=>gq?.s.menu?gq.s.menu(m,o):m);
 /* 직접 눌러 보는 단계: 돌아다니지는 않고, 누른 뒤에는 차장의 말이 바뀐다. 휴대폰의 조사 버튼도 E와 같다 */
 STEPS.push(()=>{const s=gq?.s;if(!s?.play)return;P.go=null;keys.clear();const t=s.t();if(gdT.textContent!==t)gdT.textContent=t});
 addEventListener('click',e=>{const s=gq?.s;if(!s?.play)return;if(e.target.closest?.('#actBtn')){e.stopImmediatePropagation();s.key()}else if(!e.target.closest?.(`#gd,#eatBtn,${s.sel}`)){e.stopImmediatePropagation();e.preventDefault()}},true);
+/* 수첩 설명: 할 일과 앨범을 차례로 펼치고, 설명이 끝나면 보던 쪽으로 돌려놓는다. 견본 엽서는 화면에만 그린다 */
+let gdTab=null;
+function gdNote(t){if(t)gdTab??=noteTab;else if(gdTab===null)return;noteTab=t||gdTab;if(!t)gdTab=null;noteUI(1)}
+function gdAlbum(low){gdNote('album');const B=$('noteB');
+  B.querySelectorAll('.post figure').forEach((f,i)=>{if(!f.classList.contains('no'))return;const c=f.querySelector('canvas');c.getContext('2d').drawImage(postcard(STOPS[i]),0,0);f.className='gds';f.lastChild.textContent=SCENES[STOPS[i]].n;f.append(el('em','','견본'))});
+  const h=[...B.querySelectorAll('h4')].find(e=>e.textContent===(low?'낚은 물고기':'풍경 엽서'));B.scrollTop+=h?h.getBoundingClientRect().top-B.getBoundingClientRect().top:0}
+/* 레시피북 설명: 첫 장부터 펼쳐 놓고 책장을 한 번 넘겨 보인다 */
+function gdBook(v){Object.assign(bk,{b:'dish',t:'all',p:0});bkDraw();if(v){gdLater(()=>bkTurn(1),2200);gdLater(()=>bkTurn(-1),4200)}}
 /* 가방 설명: 물건 하나를 골라 둔 모습을 보여 준다 */
 const gdPick=v=>{const i=G.bagv.findIndex(k=>k&&k[0]!=='@');bagSel=v&&i>=0?{s:'o',i}:null;bagUI()};
 const gdHasAsk=()=>setParts.length>0&&!!window.ACCT;
