@@ -142,7 +142,7 @@ const GDR={
 /* 마을 설명: 처음 내린 마을에서는 어느 마을에나 있는 것까지, 다음 마을부터는 그 마을에만 있는 것만 들려준다. 줍거나 다 만들어서 지금 없는 물건은 건너뛴다 */
 const gdSp=()=>ITEMS[SPEC[line().k]][0],gdHas=o=>objs().some(q=>[].concat(o).some(k=>q.t===k||q.act===k||q.n===k));
 const GDVI=[
-  {o:'vshop',t:()=>{const V=VIL[line().k];return`“${V.n}입니다! ${V.shop[0]}에서는 이 마을에만 있는 씨앗과 ${josa(ITEMS[V.snack][0],'을','를')} 팝니다. 씨앗은 온실칸 화분에 심으시면 됩니다.”`}},
+  {o:'vshop',t:()=>{const V=VIL[line().k];return`“${V.shop[0]}에서는 이 마을에만 있는 씨앗과 ${josa(ITEMS[V.snack][0],'을','를')} 팝니다. 씨앗은 온실칸 화분에 심으시면 됩니다.”`}},
   {o:'tailor',all:1,t:'“의상실에서는 이 마을에만 있는 옷과 모자를 팝니다. 마을마다 옷이 다르니 꼭 한 번씩 들러 보세요.”'},
   {o:'spec',t:()=>`“이 마을의 특산품은 ${gdSp()}입니다. 여기서 ‘${SPG[line().k].n}’ 놀이를 하면 얻을 수 있고, 잘할수록 많이 드립니다. 세 판이 지나면 다음에 들르실 때까지는 한 판에 하나씩만 나옵니다.”`},
   {o:'pick',close:1,all:1,t:()=>`“바닥에서 반짝이는 것은 주우실 수 있습니다. 들르실 때마다 ${josa(gdSp(),'이','가')} 세 개씩 떨어져 있으니 잊지 말고 챙기세요.”`},
@@ -151,7 +151,8 @@ const GDVI=[
 GDVE=[{o:'adopt',t:()=>`“여기는 펫 분양소입니다. ${VIL[line().k].n}에서는 ${josa(zoTown(line().k).slice(0,4).map(i=>ZK[i][0]).join(', '),'을','를')} 비롯해 동물 ${zoTown(line().k).length}종이 새 가족을 기다립니다. 은화를 내고 이름을 지어 주시면 바로 함께 다닙니다.”`},
   {o:'adopt',all:1,t:'“작은 동물은 머리나 어깨에 올라타고, 큰 동물은 등에 타실 수도 있습니다. 한 번에 한 마리씩 데리고 다니고, 분양소마다 장난감도 팝니다.”'},
   {o:'stsign',all:1,t:'“마을 설명을 다시 듣고 싶으시면 이 역 간판을 눌러 주세요. 다른 마을에도 저마다 놀이기구가 있으니 하나씩 들러 보시지요.”'},
-  {o:'reboard',t:'“마을에 계시는 시간은 정해져 있지 않습니다. 실컷 놀다가 이 승강구로 돌아오세요. 즐거운 시간 되십시오!”'}],
+  {o:'reboard',t:()=>`“${VIL[line().k].n}입니다! 계시는 시간은 정해져 있지 않으니 실컷 놀다가 이 승강구로 돌아오시면 됩니다. 그럼 왼쪽 위부터 차례대로 짚어 드리지요.”`},
+  {scene:1,t:()=>`“오른쪽 아래까지 다 둘러보셨습니다. ${VIL[line().k].n}에서 즐거운 시간 되십시오!”`}],
 GDV=[
   [{o:'slw',t:'“눈꽃 튜브 썰매입니다. 여섯 분까지 함께 탑니다. 화면에 뜨는 화살표대로 방향을 잡으면 점점 빨라지고, 점프대에서 높이 날아오릅니다. 내리실 때는 조금 어지럽습니다.”'},
    {o:'arc',t:'“컬링장에서는 돌을 밀어 과녁 한가운데에 세우고 은화를 받습니다. 혼자서도, 친구와 겨루어도 좋습니다.”'},
@@ -182,7 +183,13 @@ GDV=[
    {o:'kites',t:'“연 가게에서 연을 사서 들고 걸으면 바람을 타고 떠오릅니다. F를 누르면 재주를 넘고, 다른 마을에서도 날릴 수 있습니다.”'},
    {o:'cotm',t:'“솜사탕 기계에서는 막대를 빙글빙글 돌려 솜사탕을 직접 만듭니다. 은화 3닢입니다.”'},
    {o:'pit',close:1,t:'“꽃잎더미 속에는 몸을 숨길 수 있습니다. 숨으면 친구 화면에 이름도 뜨지 않으니 숨바꼭질을 해 보세요.”'}]];
-const gdVil=full=>[...GDVI,...GDV[line().k],...GDVE].filter(s=>(full||!s.all)&&gdHas(s.o)).map(s=>matchMedia('(pointer:coarse)').matches&&typeof s.t==='string'?{...s,t:s.t.replace(/E를 /g,'조사 버튼을 ').replace('F를 누르면 재주를 넘고, ','')}:s);
+/* 설명 순서: 왼쪽 위에서 시작해 오른쪽 아래에서 끝난다. 대각선을 거슬러 올라가는 걸음에는 GDBK만큼 벌점을 주고, 화면이 멀리 튀지 않는 차례를 찾는다 */
+const GDBK=1;
+function gdDiag(L){const A=[],end=[];for(const s of L){const q=s.o&&gdObj(s);if(!q){end.push(s);continue}const x=(q.x+q.X)/2,y=(q.y+q.Y)/2,m=A.find(a=>a.x===x&&a.y===y);m?m.s.push(s):A.push({x,y,s:[s]})}
+  A.sort((a,b)=>a.x+a.y-b.x-b.y);const c=(a,b)=>!a||!b?0:Math.hypot(a.x-b.x,a.y-b.y)+GDBK*Math.max(0,a.x+a.y-b.x-b.y),sum=R=>R.reduce((n,a,i)=>n+(i?c(R[i-1],a):0),0);
+  let R=A,v=sum(R);for(let go_=1;go_;){go_=0;for(let i=1;i<R.length-1;i++)for(let j=i;j<R.length-1;j++)for(const Q of [[...R.slice(0,i),...R.slice(i,j+1).reverse(),...R.slice(j+1)],...[...R.keys()].slice(1,-1).filter(k=>k<i||k>j).map(k=>{const S=R.slice(i,j+1),T=R.filter((_,n)=>n<i||n>j),at=k<i?k:k-(j-i);return[...T.slice(0,at),...S,...T.slice(at)]})]){const w=sum(Q);if(w<v-.01&&Q.at(-1)===A.at(-1)){R=Q;v=w;go_=1}}}
+  return[...R.flatMap(a=>a.s),...end]}
+const gdVil=full=>gdDiag([...GDVI,...GDV[line().k],...GDVE].filter(s=>(full||!s.all)&&(!s.o||gdHas(s.o))).map(s=>matchMedia('(pointer:coarse)').matches&&typeof s.t==='string'?{...s,t:s.t.replace(/E를 /g,'조사 버튼을 ').replace('F를 누르면 재주를 넘고, ','')}:{...s}));
 const GDN=['첫','두','세','네','다섯','여섯','일곱'],gdNth=()=>`마을은 모두 ${GDN[STOPS.length-1]} 곳이고, 여기는 ${GDN[STOPS.indexOf(line().k)]} 번째 마을인 ${VIL[line().k].n}입니다.`;
 const gdK=r=>r==='st'?'st'+line().k:r,GDALL=()=>[...ORDER,...GDV.map((_,i)=>'st'+i)];
 /* 시범들 */
