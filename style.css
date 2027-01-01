@@ -376,6 +376,7 @@ button.sure{background:#8a3348;border-color:#ff9aa8;color:#fff}
 /* 차장의 안내 (guide.js) */
 #gd{position:fixed;inset:0;z-index:60;font:15px/1.6 var(--sans,"IBM Plex Sans KR",sans-serif)}#gd[hidden]{display:none}#gd.free{pointer-events:none}
 .gdh{position:fixed;display:block;border:2px solid var(--gold);border-radius:12px;box-shadow:0 0 0 200vmax rgba(6,10,24,.66),0 0 18px 3px #d9b56d88;pointer-events:none;transition:left .22s,top .22s,width .22s,height .22s}
+#gd.play .gdh{box-shadow:0 0 0 200vmax rgba(6,10,24,.34),0 0 18px 3px #d9b56d88}
 .gdb{position:fixed;left:0;top:0;width:min(460px,calc(100vw - 20px));display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px 12px;align-items:start;background:#101938;color:var(--fg);border:1px solid var(--gold);border-radius:16px;padding:13px 15px;box-shadow:0 14px 40px #000a;pointer-events:auto}
 .gdb canvas{width:64px;height:64px;image-rendering:pixelated;background:#24366b;border-radius:12px}.gdt b{color:var(--gold)}.gdt small{color:var(--dim);margin-left:9px;font-size:12px}.gdt p{margin:3px 0 0;word-break:keep-all;min-height:3.2em}
 .gdb .row{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}.gdb .row button{min-height:42px;padding:8px 18px}.gdb .gdx{margin-right:auto;background:none;border-color:transparent;color:var(--dim)}

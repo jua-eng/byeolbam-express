@@ -1,6 +1,6 @@
 /* ===== 차장의 안내 =====
    열차에 오르면 차장이 따라 들어와 화면 설명을 하고, 칸 설명이 필요한지 물어본 뒤 칸을 하나씩 소개한다. 칸 설명은 그 칸에 처음 들어갔을 때만 나온다.
-   G.gd={on:1 안내 중, 2 건너뛰었거나 거절함(칸과 마을마다 처음 한 번만 묻는다), v:{칸:설명을 들음}, s:{칸:물어봄}, q:2로 이어 갈 수 있는 저장}. 한 단계는 {t:말, sel:화면의 자리, o:칸 안의 물건, room/pan:화면이 훑는 칸, on/off:시범, wait:눌러야 할 버튼} */
+   G.gd={on:1 안내 중, 2 건너뛰었거나 거절함(칸과 마을마다 처음 한 번만 묻는다), v:{칸:설명을 들음}, s:{칸:물어봄}, q:2로 이어 갈 수 있는 저장}. 한 단계는 {t:말, sel:화면의 자리, o:칸 안의 물건, room/pan:화면이 훑는 칸, on/off:시범, wait:눌러야 할 버튼, play:설명하는 동안 직접 눌러 볼 수 있는 단계, key:E나 Q를 눌렀을 때 할 일, menu:상호작용 칸에 띄울 것} */
 let gq=null,gdGo=0,gdTm=[],gdNo=0; // gdGo: 타이틀에서 '튜토리얼 다시 보기'로 들어왔다
 const gdLater=(f,ms)=>gdTm.push(setTimeout(()=>{if(gq)f()},ms));
 const gdEl=el('div'),gdH=el('i'),gdB=el('div','gdb'),gdF=el('canvas'),gdN=el('b','','차장'),gdT=el('p'),gdC=el('small'),gdR=el('div','row');
@@ -8,16 +8,18 @@ gdEl.id='gd';gdEl.hidden=true;gdF.width=gdF.height=50;gdT.setAttribute('aria-liv
 {const d=el('div','gdt');d.append(gdN,gdC,gdT);gdB.append(gdF,d,gdR)}gdH.className='gdh';gdEl.append(gdH,gdB);document.body.append(gdEl);
 
 /* ---------- 진행 ---------- */
-function gdRun(L,end,name){gdStop();L=L.filter(s=>!s.if||s.if());if(!L.length)return end&&end();gq={L,i:-1,end,name,h:null};keys.clear();P.go=null;S.busy=true;gdEl.hidden=false;gdStep(1)}
+/* o.back: 첫 단계에서 ‘이전’을 누르면 할 일, o.at: 시작할 단계(-1이면 마지막) */
+function gdRun(L,end,name,o={}){gdStop();L=L.filter(s=>!s.if||s.if());if(!L.length)return end&&end();gq={L,i:o.at===-1?L.length-2:-1,end,name,back:o.back,h:null};keys.clear();P.go=null;S.busy=true;gdEl.hidden=false;gdStep(1)}
 function gdClean(){gdTm.forEach(clearTimeout);gdTm=[];const s=gq?.L[gq.i];if(s?.off)s.off();document.querySelectorAll('.gdblink').forEach(e=>e.classList.remove('gdblink'))}
 function gdStop(){if(!gq)return;gdClean();gq=null;gdCam=null;gdEl.hidden=true;document.body.append(gdEl);S.busy=false}
 function gdEnd(){const e=gq?.end;gdStop();closeDlg();renderUI();e&&e()}
 /* ui: 그 창 안을 설명하는 단계. '이전'으로 돌아오거나 창이 닫혀도 설명하는 동안은 늘 열려 있게 맞춘다 */
 const gdUI=u=>{if(u==='studio'||u==='bag'){if(setDlg.open)setDlg.close();if(panel?.t!==u)open_(u)}else if(u==='set'){if(panel)close_();if(!setDlg.open)$('setBtn').click()}else closeDlg()};
 function gdStep(d){if(!gq)return;gdClean();const was=gq.s?.ui;gq.i+=d;if(gq.i>=gq.L.length)return gdEnd();const s=gq.s=gq.L[gq.i];gq.at=performance.now();gq.view=s.room||null;if(s.ui||was)gdUI(s.ui);if(!s.room&&!s.o)gdCam=null;if(s.o&&!gdCam)gdCam=[P.x,P.y];
-  gdT.textContent=typeof s.t==='function'?s.t():s.t;gdC.textContent=gq.name+(gq.L.length>1?` ${gq.i+1}/${gq.L.length}`:'');gdEl.classList.toggle('free',!!s.wait);S.busy=!s.wait;
+  gdT.textContent=typeof s.t==='function'?s.t():s.t;gdC.textContent=gq.name+(gq.L.length>1?` ${gq.i+1}/${gq.L.length}`:'');gdEl.classList.toggle('free',!!(s.wait||s.play));gdEl.classList.toggle('play',!!s.play);S.busy=!s.wait&&!s.play;
+  const pv=gq.i||gq.back?[btn('이전',()=>gq.i?gdStep(-1):gq.back(),'gdp')]:[];
   const last=gq.i===gq.L.length-1,nx=btn(s.wait?(s.skip||'대신 눌러 주세요'):last?'알겠어요':'다음',()=>{if(s.wait)return $(s.wait).click();gdStep(1)},s.wait?'':'go');
-  if(s.ask)gdR.replaceChildren(...s.ask.map(([t,fn],i)=>btn(t,fn,i===s.ask.length-1?'go':'')));else gdR.replaceChildren(btn('건너뛰기',gdEnd,'gdx'),...(gq.i&&!s.wait&&!gq.L[gq.i-1].wait&&!gq.L[gq.i-1].on?[btn('이전',()=>gdStep(-1))]:[]),nx);
+  if(s.ask)gdR.replaceChildren(...pv,...s.ask.map(([t,fn],i)=>btn(t,fn,i===s.ask.length-1?'go':'')));else gdR.replaceChildren(btn('건너뛰기',gdEnd,'gdx'),...pv,nx);
   if(s.on)s.on();const e=gdTg(s)[0];if(e){const b=e.getBoundingClientRect();if(b.top<70||b.bottom>innerHeight-20)e.scrollIntoView({block:b.height>innerHeight*.6?'start':'center',behavior:'smooth'})}else if(s.o||s.room||s.scene){const b=$('screen').getBoundingClientRect();if(b.top<0||b.bottom+190>innerHeight)$('screen').scrollIntoView({block:'start',behavior:'smooth'})}
   if(s.blink)gdTg(s).forEach(e=>e.classList.add('gdblink'));bell(hz(14+gq.i%3*2),0,.035,.25);gdR.lastChild.focus({preventScroll:true})}
 const closeDlg=()=>{if(panel)close_();if(setDlg.open)setDlg.close()};
@@ -41,7 +43,7 @@ function gdTick(t){if(gq){const s=gq.s,W=innerWidth,H=innerHeight,dl=document.qu
 {const base=render;render=function(t,dt){gdTick(performance.now());const r=gq?.view;if(!r||r===G.room)return base(t,dt);
   const k=[G.room,OB,P.x,P.y,P.sit,P.lie,near];G.room=r;OB=objs();P.x=-600;P.sit=P.lie=null;near=null;try{base(t,dt)}finally{[G.room,OB,P.x,P.y,P.sit,P.lie,near]=k}}}
 $('gd').addEventListener('click',e=>e.stopPropagation());
-addEventListener('keydown',e=>{if(!gq)return;if(e.target.closest?.('#gd')||gq.s.wait||e.key==='Tab'){if(e.key!=='Escape'){e.stopImmediatePropagation();return}}e.stopImmediatePropagation();if(['Enter',' ','e','E','ㄷ','ArrowRight'].includes(e.key)){e.preventDefault();if(!e.repeat)gdR.lastChild.click()}else if(e.key==='Escape')e.preventDefault()},true);
+addEventListener('keydown',e=>{if(!gq)return;if(e.target.closest?.('#gd')||gq.s.wait||e.key==='Tab'){if(e.key!=='Escape'){e.stopImmediatePropagation();return}}e.stopImmediatePropagation();if(gq.s.key&&['KeyE','KeyQ'].includes(e.code)){e.preventDefault();if(!e.repeat)gq.s.key();return}if(e.key==='ArrowLeft'){e.preventDefault();if(!e.repeat)gdR.querySelector('.gdp')?.click();return}if(['Enter',' ','e','E','ㄷ','ArrowRight'].includes(e.key)){e.preventDefault();if(!e.repeat)gdR.lastChild.click()}else if(e.key==='Escape')e.preventDefault()},true);
 
 /* ---------- 따라다니는 차장 ---------- */
 const gdStand=(x,y,f=1)=>gdMan={room:G.room,x,y,f,walk:false};
@@ -62,12 +64,14 @@ const GDUI=[
   {sel:'#muteBtn',t:'“물건을 쓰거나 장난을 치면 캐릭터가 알아서 한마디씩 합니다. 그 대사가 필요 없으시면 이 버튼으로 끌 수 있습니다.”'},
   {sel:'#cars',t:'“열차 안에 계실 때는 누가 어느 칸에 있는지 여기에 점으로 뜹니다. 금색 점이 손님, 다른 색 점이 친구분입니다.”'},
   {sel:'.route .next',t:()=>`“지금 어느 역에 서 있는지가 여기 뜹니다. 출발하면 다음 역까지 ${RIDE/6e4|0}분 ${RIDE/1e3%60}초쯤 걸리고, 얼마나 남았는지도 이 자리에서 볼 수 있습니다.”`},
-  {sel:'.choices>.card:nth-child(1)',t:'“물건이나 사람 가까이에 가면 할 수 있는 일이 왼쪽 아래 이 칸에 뜹니다. 눌러도 되고, E 키를 누르셔도 됩니다.”'},
+  {sel:'.choices>.card:nth-child(1)',play:1,on:()=>gdSelf(1),off:()=>gdSelf(0),key:()=>gdLift(),menu:()=>P.carry?[]:[[`나를 직접 들쳐멘다${gdTap()?'':' (E)'}`,gdLift]],
+    t:()=>gdMe?.up?P.carry?'“읏차! 손님이 손님을 들쳐메셨습니다. 이렇게 지금 할 수 있는 일에 맞춰서 버튼도 ‘내려놓는다’로 바뀝니다. 친구분 곁에서도 똑같이 하시면 됩니다.”':'“사뿐히 내려놓으셨습니다. 친구분이나 물건 가까이에 가시면 이 칸에 할 수 있는 일이 저절로 뜹니다.”':`“물건이나 사람 가까이에 가면 할 수 있는 일이 왼쪽 아래 이 칸에 뜹니다. 연습 삼아 ‘나를 직접 들쳐멘다’를 ${gdTap()?'눌러 보시겠어요?':'눌러 보시겠어요? E 키를 누르셔도 됩니다.'}”`},
   {sel:'#bag',t:()=>`“여기는 가방입니다. 줍거나 사신 물건이 들어오고, 자주 쓰는 물건은 이 ${BAGN}칸에 늘 보입니다.”`},
   {sel:'#bagBtn',wait:'bagBtn',ok:()=>panel?.t==='bag',t:()=>`“가방은 활짝 열어 볼 수도 있습니다. ${matchMedia('(pointer:coarse)').matches?'':'B 키를 눌러도 열리지요. '}가방 열기를 한번 눌러 보시겠어요?”`},
   {ui:'bag',sel:['.bagout','.bagin'],t:'“금색 칸이 화면에 늘 보이는 겉 칸, 점선 칸이 가방 속입니다. 물건을 누르고 옮길 칸을 누르면 자리가 바뀝니다.”'},
   {ui:'bag',sel:'#panel .baginfo',on:()=>gdPick(1),off:()=>gdPick(0),t:'“물건을 고르면 쓰거나 들 수 있고, 함께 탄 친구가 있으면 ‘건네기’로 선물할 수도 있습니다. 친구 프로필에 있는 ‘선물하기’를 누르셔도 됩니다.”'},
-  {sel:'.choices>.card:nth-child(2)',t:'“아래쪽 가운데는 소지품 칸입니다. 가방에 든 것 중에 지금 쓰거나 먹거나 들 수 있는 물건만 보입니다.”'},
+  {sel:'.choices>.card:nth-child(2)',play:1,on:()=>gdWine(1),off:()=>gdWine(0),key:()=>sip(),menu:m=>P.hold===gdWn?m?.slice(0,1):[],
+    t:()=>!gdWn||gdWn.n<1?'“아래쪽 가운데는 소지품 칸입니다. 지금 쓰거나 먹거나 들 수 있는 물건만 보입니다. 제가 와인 한 잔을 손에 쥐여 드렸으니, 여기서 ‘마시기’를 눌러 맛을 보시겠어요?”':P.hold===gdWn?'“향이 좋지요? 먹을 것과 마실 것은 이렇게 조금씩 나눠 드시게 됩니다. ‘마시기’를 몇 번 더 누르면 잔이 비워집니다.”':'“깨끗이 비우셨군요! 볼이 발그레해지셨습니다. 드시면 온기와 여유, 기운이 차오르고, 다 드신 물건은 칸에서 사라집니다.”'},
   {sel:'.choices>.card:nth-child(3)',t:'“오른쪽은 친구와 함께하는 칸입니다. 춤추기, 하트, 비웃기처럼 친구와 주고받는 몸짓이 모여 있습니다.”'},
   {scene:1,on:gdDance,off:()=>{if(gdMan)gdMan.dance=0;myEmo=null},t:'“예를 들어 춤추기를 누르면, 자, 이렇게! 둘이 함께 추면 마음이 더 편안해집니다. 저도 왕년에는 꽤 췄지요.”'},
   {sel:'#you .palnew',if:()=>!isPub(),t:'“이쪽은 친구 칸입니다. 함께 탈 친구가 없으시면 여기 친구 만들기를 눌러 보세요. 이름과 모습을 정해서 친구 캐릭터를 다섯 명까지 만들 수 있습니다.”'},
@@ -85,6 +89,20 @@ const GDUI=[
   {sel:'#setBtn',wait:'setBtn',ok:()=>setDlg.open,t:'“마지막입니다. 설정을 눌러 주시겠어요?”'},
   {ui:'set',sel:'#setDlg section:first-of-type',t:'“배경 음악과 효과음의 크기는 여기서 따로따로 조절합니다. 끝까지 내리면 꺼집니다.”'},
   {ui:'set',sel:'#setDlg section:has(textarea)',if:()=>gdHasAsk(),t:'“문의하기입니다. 갖고 싶은 의상이나 꾸미기, 바라는 설정, 이상한 점이 있으면 편하게 적어 보내 주세요.”'}];
+/* 상호작용 설명: 나와 똑같이 생긴 사람을 잠깐 세워 두고 직접 들쳐메 보게 한다. 내 화면에서만 보인다 */
+const gdTap=()=>matchMedia('(pointer:coarse)').matches;let gdMe=null,gdWn=null,gdWas=null,gdW0=0;
+{const base=ghosts;ghosts=function(){const a=base();return gdMe?.up?[...a,gdMe]:a}}
+function gdSelf(v){if(!v){if(gdMe?.up){if(P.carry?.g===gdMe)P.carry=null;puff(gdMe.x,gdMe.y-22,'#ffe58a',16)}gdMe=null;renderUI();return}
+  standUp();gdMe={o:{pid:'gdme',name:G.name,info:'',look:G.look,art:G.art,photo:''},room:G.room,x:P.x,y:P.y,f:P.face,path:[],st:'',until:0,goal:'',label:'',dt:0,hold:null,own:true,ver:0,up:0};renderUI()}
+function gdLift(){if(!gdMe)return;if(P.carry?.g===gdMe)return putDown();if(P.carry)return;gdMe.up=1;gdMe.until=Date.now()+9e5;pickUp(gdMe);const b=$('screen').getBoundingClientRect();if(b.top<-60||b.bottom>innerHeight+120)$('screen').scrollIntoView({block:'start',behavior:'smooth'})}
+/* 소지품 설명: 와인 한 잔을 쥐여 준다. 남은 와인은 다음으로 넘어가면 차장이 거둬 간다 */
+function gdWine(v){if(v){gdWas=P.hold?.n?null:P.hold;gdW0=G.items.wine||0;G.items.wine=gdW0+1;P.hold=gdWn={k:'wine',n:0,at:0}}
+  else if(gdWn){if((G.items.wine||0)>gdW0)add('wine',gdW0-G.items.wine);if(P.hold===gdWn||!P.hold)P.hold=gdWas;gdWn=gdWas=null;if(tpW>Date.now()+1500)tpW=Date.now()+1500}
+  pushPresence(1);renderUI()}
+MENUS.push((m,o)=>gq?.s.menu?gq.s.menu(m,o):m);
+/* 직접 눌러 보는 단계: 돌아다니지는 않고, 누른 뒤에는 차장의 말이 바뀐다. 휴대폰의 조사 버튼도 E와 같다 */
+STEPS.push(()=>{const s=gq?.s;if(!s?.play)return;P.go=null;keys.clear();const t=s.t();if(gdT.textContent!==t)gdT.textContent=t});
+addEventListener('click',e=>{const s=gq?.s;if(!s?.play)return;if(e.target.closest?.('#actBtn')){e.stopImmediatePropagation();s.key()}else if(!e.target.closest?.(`#gd,#eatBtn,${s.sel}`)){e.stopImmediatePropagation();e.preventDefault()}},true);
 /* 가방 설명: 물건 하나를 골라 둔 모습을 보여 준다 */
 const gdPick=v=>{const i=G.bagv.findIndex(k=>k&&k[0]!=='@');bagSel=v&&i>=0?{s:'o',i}:null;bagUI()};
 const gdHasAsk=()=>setParts.length>0&&!!window.ACCT;
@@ -92,8 +110,8 @@ const gdHasAsk=()=>setParts.length>0&&!!window.ACCT;
 /* ---------- 칸 둘러보기 ---------- */
 const GDCAR=[['casino','맨 왼쪽은 도박칸입니다. 과일 게임기와 폭죽 룰렛이 있고, 리듬 게임으로 은화를 벌 수 있습니다.'],['onsen','그 옆이 온천칸입니다. 노천탕에 몸을 담그고, 자판기에서 간식을 뽑습니다.'],['cabin','여기는 침대칸입니다. 자고, 편지를 쓰고, 옷을 갈아입습니다. 역에 내리는 문도 이 칸에 있습니다.'],['lounge','전망칸에는 큰 창과 피아노, 망원경, 카드 탁자가 있습니다. 풍경 보기에 가장 좋습니다.'],['dining','식당칸에서는 음식을 주문하거나 직접 요리합니다. 고양이 매점도 있답니다.'],['green','온실칸에서는 화분에 씨앗을 심어 기릅니다. 꿀벌도 함께 삽니다.'],['cab','맨 오른쪽은 제가 일하는 기관실입니다. 달릴 때는 운전하고, 서 있을 때는 차를 마시며 쉽니다. 놀러 오세요.']];
 /* 화면 설명이 끝나면 먼저 어떤 칸들이 있는지만 알려 주고, 원할 때만 한 칸씩 훑는다 */
-function gdAsk(){gdMark();const done=()=>{gdNo=performance.now()+900;gdMan=null};
-  gdRun([{sel:'#cars',t:`“이다음부터는 열차에 대한 설명입니다. 왼쪽 첫 칸부터 ${ORDER.map(rname).join(', ')}이 있습니다. 각각의 칸에 대한 설명이 필요하실까요?”`,ask:[['아니요',()=>{gdStop();closeDlg();done();if(G.gd)G.gd.on=2;gdMute=roomN;save();log('차장이 말했다. “알겠습니다. 다른 칸에 처음 가시면 그때 한 번만 여쭙겠습니다.”');renderUI()}],['네',()=>{gdStop();gdRun(GDTOUR,done,'열차 설명')}]]}],done,'열차 설명')}
+function gdAsk(){gdMark();const done=()=>{gdNo=performance.now()+900;gdMan=null},back=()=>gdRun(GDUI,gdAsk,'화면 설명',{at:-1});
+  gdRun([{sel:'#cars',t:`“이다음부터는 열차에 대한 설명입니다. 왼쪽 첫 칸부터 ${ORDER.map(rname).join(', ')}이 있습니다. 각각의 칸에 대한 설명이 필요하실까요?”`,ask:[['아니요',()=>{gdStop();closeDlg();done();if(G.gd)G.gd.on=2;gdMute=roomN;save();log('차장이 말했다. “알겠습니다. 다른 칸에 처음 가시면 그때 한 번만 여쭙겠습니다.”');renderUI()}],['네',()=>{gdStop();gdRun(GDTOUR,done,'열차 설명',{back:gdAsk})}]]}],done,'열차 설명',{back})}
 const GDTOUR=GDCAR.map(([room,t])=>({room,t:`“${t}”`}));
 
 /* ---------- 칸마다의 설명: 차장은 문 옆에 얌전히 서 있다가, 손님이 말을 걸면 그때 설명한다 ---------- */
@@ -156,7 +174,7 @@ const gdVil=full=>[...GDVI,...GDV[line().k],...GDVE].filter(s=>(full||!s.all)&&g
 const GDN=['첫','두','세','네','다섯','여섯','일곱'],gdNth=()=>`마을은 모두 ${GDN[STOPS.length-1]} 곳이고, 여기는 ${GDN[STOPS.indexOf(line().k)]} 번째 마을인 ${VIL[line().k].n}입니다.`;
 const gdK=r=>r==='st'?'st'+line().k:r,GDALL=()=>[...ORDER,...GDV.map((_,i)=>'st'+i)];
 /* 시범들 */
-function gdEgg(){const f=P.x>300?-1:1;gdMan||gdStand(P.x+60,P.y);Object.assign(gdMan,{egg:1});gdWalk(P.x+f*24,P.y+1,900,()=>{gdMan.f=-f;gdLater(()=>{gdMan.egg=0;eggFx(P.x,P.y-44);clack(.4);emote('ouch')},450)})}
+function gdEgg(){if(P.sit)standUp();const f=P.x>300?-1:1;gdMan||gdStand(P.x+60,P.y);Object.assign(gdMan,{egg:1});gdWalk(P.x+f*24,P.y+1,900,()=>{gdMan.f=-f;gdLater(()=>{gdMan.egg=0;eggFx(P.x,P.y-44);clack(.4);emote('ouch')},450)})}
 /* 던지는 자리와 떨어지는 자리. 손님이 선 쪽의 탕 가장자리로 걸어가고, 뛰지 않고 늘 같은 걸음이다 */
 const GDTH={l:[126,190,218,182],r:[434,190,342,182]},gdPace=(x,y)=>Math.max(260,Math.hypot(x-gdMan.x,y-gdMan.y)/92*1000);let gdSide='l';
 function gdThrow(){standUp();gdSide=P.x<280?'l':'r';const T=GDTH[gdSide],s=T[0]<280?1:-1;if(!gdMan||Math.abs(gdMan.x-P.x)>60||Math.abs(gdMan.y-P.y)>24)gdStand(clamp(P.x-26*s,20,540),P.y,s);

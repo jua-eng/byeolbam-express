@@ -27,7 +27,7 @@ let palUse=[null,0],toUse=[null,0]; // 곁방마다 캐릭터 목록과 살아�
 function palDefs(){const v=pals.length||palDead.length?{l:pals.map(o=>[o.pid,o.name,o.info,o.look,o.made,...(o.lv?[o.lv]:[])]),d:palDead.slice(-12)}:null,z=palBytes(v),tz=q=>q&&q===toUse[0]?toUse[1]:0,r=!v?null:z+tz(artR)+(G.art?.length<3900?G.art.length:0)<3900?artR:z+tz(photoR)+(G.photo?.length<3900?G.photo.length:0)<3900?photoR:null,key=JSON.stringify(v)+(r===artR?'a':r===photoR?'p':'')+!!artR+!!photoR;if(key===palDefKey)return;palDefKey=key;palUse=[r,z];
   for(const q of [artR,photoR])if(q)q.presence({n:q===r?v:null}).catch(()=>{palDefKey=''})}
 const pushArt1=pushArt;pushArt=function(){palDefs();pushArt1()};
-function palPush(){const L=crew.length?ghosts().filter(q=>palSame(q)&&q.own).map(palEnc):[],k=JSON.stringify(L);if(k===palStKey&&palRm)return;
+function palPush(){const L=crew.length?ghosts().filter(q=>palSame(q)&&q.own&&q.o.pid!=='gdme').map(palEnc):[],k=JSON.stringify(L);if(k===palStKey&&palRm)return;
   // 따라다닐 때처럼 자리만 조금씩 바뀌면 더 뜸하게 보낸다
   const lite=JSON.stringify(L.map(e=>[e[0],e[1],e[2],...e.slice(6)])),n=Date.now();if(lite===palLite&&n-palAt<240)return;
   const pic=G.picOut.length>0,r=picR&&!pic?picR:room;if(!r||!L.length&&!palRm){palStKey=k;return}
