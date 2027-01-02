@@ -457,3 +457,5 @@ html{-webkit-tap-highlight-color:transparent}#map{-webkit-user-select:none;user-
 @media(min-width:1181px){.app.gbig{grid-template-columns:246px minmax(0,1fr);grid-template-areas:"main main" "bag side"}.app.gbig #rcol{grid-template-columns:repeat(auto-fit,minmax(262px,1fr))}.lkon .app.gbig{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "side"}}
 #gbox.demo .szh::after{opacity:1;animation:szPulse 1s ease-in-out infinite}@keyframes szPulse{50%{opacity:.35}}
 body:has(#gbox.demo) .wrap{pointer-events:none}#gbox.demo .szh{pointer-events:auto}
+/* 튜토리얼 중 좁은 화면: 차장의 말이 창 아래를 가리므로 맨 아래 버튼까지 끌어 올릴 수 있게 자리를 둔다 */
+@media(max-width:760px){body:has(#gd:not([hidden])) :is(#pB,#setDlg)::after{content:"";display:block;height:230px;grid-column:1/-1}}

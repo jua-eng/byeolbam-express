@@ -9,14 +9,19 @@ gdEl.id='gd';gdEl.hidden=true;gdF.width=gdF.height=50;gdT.setAttribute('aria-liv
 
 /* ---------- 진행 ---------- */
 /* o.back: 첫 단계에서 ‘이전’을 누르면 할 일, o.at: 시작할 단계(-1이면 마지막) */
-function gdRun(L,end,name,o={}){gdStop();L=L.filter(s=>!s.if||s.if());if(!L.length)return end&&end();gq={L,i:o.at===-1?L.length-2:-1,end,name,back:o.back,h:null};keys.clear();P.go=null;S.busy=true;gdEl.hidden=false;gdStep(1)}
+function gdRun(L,end,name,o={}){gdStop();L=L.filter(s=>!s.if||s.if());if(!L.length)return end&&end();gq={L,i:o.at===-1?L.length-2:-1,end,name,back:o.back,pz:false};keys.clear();P.go=null;S.busy=true;gdEl.hidden=false;gdStep(1)}
 function gdClean(){gdTm.forEach(clearTimeout);gdTm=[];const s=gq?.L[gq.i];if(s?.off)s.off();document.querySelectorAll('.gdblink').forEach(e=>e.classList.remove('gdblink'))}
 function gdStop(){if(!gq)return;gdClean();gq=null;gdCam=null;gdEl.hidden=true;document.body.append(gdEl);S.busy=false}
 function gdEnd(){const e=gq?.end;gdStop();closeDlg();renderUI();e&&e()}
 /* ui: 그 창 안을 설명하는 단계. '이전'으로 돌아오거나 창이 닫혀도 설명하는 동안은 늘 열려 있게 맞춘다 */
-const gdUI=u=>{if(u==='studio'||u==='bag'){if(setDlg.open)setDlg.close();if(panel?.t!==u)open_(u)}else if(u==='set'){if(panel)close_();if(!setDlg.open)$('setBtn').click()}else if(u==='book'){if(panel)close_();if(setDlg.open)setDlg.close();if(!$('bookDlg').open)bookOpen('dish')}else closeDlg()};
+const gdUIon=u=>u==='set'?setDlg.open:u==='book'?$('bookDlg').open:panel?.t===u;
+/* 화면의 자리(sel)를 짚는 단계에서는 그 자리의 버튼과 입력칸을 직접 써 볼 수 있다. 다른 곳은 눌리지 않는다.
+   눌러서 다른 창이 열리면(gdPz) 차장은 그 창을 닫을 때까지 물러나 있다 */
+const gdLive=s=>!!s&&!s.wait&&!!s.sel;
+function gdPz(){const s=gq?.s;if(!s||s.wait&&s.ok())return false;const d=[...document.querySelectorAll('dialog[open]')].some(d=>!(s.ui==='set'&&d===setDlg||s.ui==='book'&&d.id==='bookDlg'||s.ui==='studio'&&d.id==='dressDlg'));return d||s.ui==='studio'&&!!draw||!!panel&&panel.t!==s.ui||chatOpen}
+const gdUI=u=>{if(u==='studio'||u==='bag'||u==='coin'){if(setDlg.open)setDlg.close();if(panel?.t!==u)open_(u)}else if(u==='set'){if(panel)close_();if(!setDlg.open)$('setBtn').click()}else if(u==='book'){if(panel)close_();if(setDlg.open)setDlg.close();if(!$('bookDlg').open)bookOpen('dish')}else closeDlg()};
 function gdStep(d){if(!gq)return;gdClean();const was=gq.s?.ui;gq.i+=d;if(gq.i>=gq.L.length)return gdEnd();const s=gq.s=gq.L[gq.i];gq.at=performance.now();gq.view=s.room||null;if(s.ui||was)gdUI(s.ui);if(!s.room&&!s.o)gdCam=null;if(s.o&&!gdCam)gdCam=[P.x,P.y];
-  gdT.textContent=typeof s.t==='function'?s.t():s.t;gdC.textContent=gq.name+(gq.L.length>1?` ${gq.i+1}/${gq.L.length}`:'');gdEl.classList.toggle('free',!!(s.wait||s.play));gdEl.classList.toggle('play',!!s.play);S.busy=!s.wait&&!s.play;
+  gdT.textContent=typeof s.t==='function'?s.t():s.t;gdC.textContent=gq.name+(gq.L.length>1?` ${gq.i+1}/${gq.L.length}`:'');gdEl.classList.toggle('free',!!(s.wait||gdLive(s)));gdEl.classList.toggle('play',!!s.play);S.busy=!s.wait&&!gdLive(s);
   const pv=gq.i||gq.back?[btn('이전',()=>gq.i?gdStep(-1):gq.back(),'gdp')]:[];
   const last=gq.i===gq.L.length-1,nx=btn(s.wait?(s.skip||'대신 눌러 주세요'):last?'알겠어요':'다음',()=>{if(s.wait)return $(s.wait).click();gdStep(1)},s.wait?'':'go');
   if(s.ask)gdR.replaceChildren(...pv,...s.ask.map(([t,fn],i)=>btn(t,fn,i===s.ask.length-1?'go':'')));else gdR.replaceChildren(btn('건너뛰기',gdEnd,'gdx'),...pv,nx);
@@ -29,8 +34,9 @@ function gdObj(s){const L=[].concat(s.o).flatMap(k=>objs().filter(o=>o.t===k||o.
 function gdBox(s){if(s.o){const q=gdObj(s);if(!q)return null;const b=mcv.getBoundingClientRect(),k=cam.s/cam.d,f=(v,c,o)=>o+(v-c)*k;return{l:Math.max(b.left,f(q.x,cam.x,b.left)),t:Math.max(b.top,f(q.y,cam.y,b.top)),r:Math.min(b.right,f(q.X,cam.x,b.left)),b:Math.min(b.bottom,f(q.Y,cam.y,b.top))}}
   if(s.room||s.scene){const b=mcv.getBoundingClientRect();return{l:b.left,t:b.top,r:b.right,b:b.bottom,in:1}}
   const L=gdTg(s).map(e=>e.getBoundingClientRect());return L.length?{l:Math.min(...L.map(b=>b.left)),t:Math.min(...L.map(b=>b.top)),r:Math.max(...L.map(b=>b.right)),b:Math.max(...L.map(b=>b.bottom))}:null}
-function gdTick(t){if(gq){const s=gq.s,W=innerWidth,H=innerHeight,dl=document.querySelector('dialog[open]')||document.body;if(gdEl.parentNode!==dl){dl.append(gdEl);gdR.lastChild?.focus({preventScroll:true})}
+function gdTick(t){if(gq){const s=gq.s,W=innerWidth,H=innerHeight,dl=document.querySelector('dialog[open]')||document.body;if(gdEl.parentNode!==dl&&!gdPz()){dl.append(gdEl);gdR.lastChild?.focus({preventScroll:true})}
   if(!on)return gdStop();
+  const pz=gdPz();if(pz!==gq.pz){gq.pz=pz;if(!pz){gdUI(s.ui);gq.at=performance.now();const e=gdTg(s)[0];if(e)e.scrollIntoView({block:e.offsetHeight>innerHeight*.6?'start':'center',behavior:'smooth'});gdR.lastChild?.focus({preventScroll:true})}gdEl.hidden=pz}if(pz)return;
   // 창밖을 보듯 칸을 왼쪽에서 오른쪽으로 훑는다
   if(s.room){const w=roomW(s.room),u=clamp((t-gq.at-250)/(s.ms||5200),0,1),x=u*w;gdCam=[x,160];if(gdMan)Object.assign(gdMan,{room:s.room,x:clamp(x,24,w-24),y:AIS[s.room]+(s.room==='onsen'?2:10),f:1,walk:u>0&&u<1});if(u>=1&&t-gq.at>(s.ms||5200)+1500)return gdStep(1)}
   else if(s.o){const q=gdObj(s);if(q){const e=.12;gdCam=[gdCam[0]+((q.x+q.X)/2-gdCam[0])*e,gdCam[1]+(clamp((q.y+q.Y)/2+20,0,900)-gdCam[1])*e]}}
@@ -43,7 +49,7 @@ function gdTick(t){if(gq){const s=gq.s,W=innerWidth,H=innerHeight,dl=document.qu
 {const base=render;render=function(t,dt){gdTick(performance.now());const r=gq?.view;if(!r||r===G.room)return base(t,dt);
   const k=[G.room,OB,P.x,P.y,P.sit,P.lie,near];G.room=r;OB=objs();P.x=-600;P.sit=P.lie=null;near=null;try{base(t,dt)}finally{[G.room,OB,P.x,P.y,P.sit,P.lie,near]=k}}}
 $('gd').addEventListener('click',e=>e.stopPropagation());
-addEventListener('keydown',e=>{if(!gq)return;if(e.target.closest?.('#gd')||gq.s.wait||e.key==='Tab'){if(e.key!=='Escape'){e.stopImmediatePropagation();return}}e.stopImmediatePropagation();if(gq.s.key&&['KeyE','KeyQ'].includes(e.code)){e.preventDefault();if(!e.repeat)gq.s.key();return}if(e.key==='ArrowLeft'){e.preventDefault();if(!e.repeat)gdR.querySelector('.gdp')?.click();return}if(['Enter',' ','e','E','ㄷ','ArrowRight'].includes(e.key)){e.preventDefault();if(!e.repeat)gdR.lastChild.click()}else if(e.key==='Escape')e.preventDefault()},true);
+addEventListener('keydown',e=>{if(!gq||gdPz())return;const mine=gdLive(gq.s)&&gdIn(e.target);if(mine&&typing(e))return;if(gq.s.keys?.(e)||mine&&['Enter',' '].includes(e.key)){e.stopImmediatePropagation();return}if(e.target.closest?.('#gd')&&['Enter',' '].includes(e.key)||gq.s.wait&&e.key!=='ArrowLeft'||e.key==='Tab'){if(e.key!=='Escape'){e.stopImmediatePropagation();return}}e.stopImmediatePropagation();if(gq.s.key&&['KeyE','KeyQ'].includes(e.code)){e.preventDefault();if(!e.repeat)gq.s.key();return}if(e.key==='ArrowLeft'){e.preventDefault();if(!e.repeat)gdR.querySelector('.gdp')?.click();return}if(['Enter',' ','e','E','ㄷ','ArrowRight'].includes(e.key)){e.preventDefault();if(!e.repeat)gdR.lastChild.click()}else if(e.key==='Escape')e.preventDefault()},true);
 
 /* ---------- 따라다니는 차장 ---------- */
 const gdStand=(x,y,f=1)=>gdMan={room:G.room,x,y,f,walk:false};
@@ -59,7 +65,7 @@ STEPS.push(()=>{if(gdMan&&!gq&&gdMan.room!==G.room)gdMan=null});
 const gdDance=()=>{if(!gdMan||gdMan.room!==G.room)gdStand(P.x+34,P.y+2,-1);const f=P.x>roomW(G.room)-70?-1:1;Object.assign(gdMan,{x:P.x+f*36,y:P.y+2,f:-f,dance:1});P.face=f;const go_=()=>{emote('dance');[0,.25,.5,.75,1,1.25,1.5].forEach((q,i)=>bell(hz([12,16,19,16,21,19,16][i]),q,.05,.25));gdLater(go_,3300)};go_()};
 const GDUI=[
   {t:'“다 타셨군요! 처음 오신 손님께는 제가 직접 안내해 드립니다. 먼저 화면 보는 법부터 하나씩 짚어 드리지요.”'},
-  {sel:'#gbox',on:()=>szDemo(1),off:()=>szDemo(0),t:()=>szWide.matches?'“이 게임 화면은 크기를 바꿀 수 있습니다. 왼쪽, 오른쪽, 아래쪽 테두리나 아래 모서리를 잡고 끌어 보세요. 두 번 누르면 처음 크기로 돌아갑니다.”':'“이 게임 화면은 높이를 바꿀 수 있습니다. 아래쪽 테두리의 금색 손잡이를 잡고 위아래로 끌어 보세요. 두 번 누르면 처음 크기로 돌아갑니다.”'},
+  {sel:'#gbox',hit:'.szh',on:()=>szDemo(1),off:()=>szDemo(0),t:()=>szWide.matches?'“이 게임 화면은 크기를 바꿀 수 있습니다. 왼쪽, 오른쪽, 아래쪽 테두리나 아래 모서리를 잡고 끌어 보세요. 두 번 누르면 처음 크기로 돌아갑니다.”':'“이 게임 화면은 높이를 바꿀 수 있습니다. 아래쪽 테두리의 금색 손잡이를 잡고 위아래로 끌어 보세요. 두 번 누르면 처음 크기로 돌아갑니다.”'},
   {sel:'#myInfo',t:'“여기에 한마디를 적어 두시면 친구 화면에 있는 손님 프로필에 그대로 뜹니다. 지금 기분이나 약속을 적어 보세요.”'},
   {sel:'#muteBtn',t:'“물건을 쓰거나 장난을 치면 캐릭터가 알아서 한마디씩 합니다. 그 대사가 필요 없으시면 이 버튼으로 끌 수 있습니다.”'},
   {sel:'#cars',t:'“열차 안에 계실 때는 누가 어느 칸에 있는지 여기에 점으로 뜹니다. 금색 점이 손님, 다른 색 점이 친구분입니다.”'},
@@ -84,11 +90,12 @@ const GDUI=[
   {ui:'book',sel:'#bookDlg .bkp:first-of-type .rcp:first-child',on:()=>gdBook(0),t:'“요리마다 들어가는 재료와 먹었을 때의 효과가 적혀 있습니다. 지금 가방에 있는 재료는 초록색으로 보입니다. 낚시 도감과 곤충 도감도 이런 책입니다.”'},
   {sel:'.logc',t:'“화면 아래쪽에 있는 이것은 기록입니다. 잠깐 못 보신 사이에 무슨 일이 있었는지 차례대로 적혀 있습니다.”'},
   {sel:['#ccN','#ccBtn'],blink:1,t:'“한 시간 동안 타고 계시면 접속 코인을 하나 드립니다. 옆의 접속 코인 상점에서 다른 데서는 못 구하는 물건과 바꾸세요. 깜빡이는 곳입니다!”'},
+  {ui:'coin',sel:'#panel',t:'“접속 코인 상점은 이렇게 생겼습니다. 반려동물 산타모자와 목도리, 여러 색 야광봉, 둥실둥실 헬륨 풍선은 여기에서만 구할 수 있습니다. 맨 위에는 다음 코인까지 몇 분 남았는지 나옵니다.”'},
   {sel:['#noticeBtn','#updBtn'],t:'“공지사항이나 새로 바뀐 것이 생기면 이 두 버튼에서 확인하실 수 있습니다. 새 소식이 있으면 점이 붙습니다.”'},
   {sel:'#bgm',t:'“음악이 필요 없을 때는 이 음표 버튼을 누르시면 됩니다. 언제든 다시 켤 수 있습니다.”'},
   {sel:'#studioBtn',wait:'studioBtn',ok:()=>panel?.t==='studio',t:'“이번에는 꾸미기입니다. 여기를 한번 눌러 보시겠어요?”'},
   {ui:'studio',sel:'#panel',t:'“머리와 눈, 모자, 목도리, 꼬리와 날개까지 전부 여기서 고릅니다. 여행하면서 얻은 옷이나 액세서리도 여기에 모이니, 언제 어디서든 갈아입으실 수 있습니다.”'},
-  {ui:'studio',sel:['.studio .gdhat','.studio .pv'],t:'“모자를 쓰고 있으면 방향 버튼으로 한 칸씩 옮길 수 있습니다. 삐딱하게도, 푹 눌러 쓰게도 해 보세요.”'},
+  {ui:'studio',sel:['.studio .gdhat','.studio .pv'],on:()=>gdHat(1),off:()=>gdHat(0),keys:e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();hatMove((e.key==='ArrowRight')-(e.key==='ArrowLeft'),(e.key==='ArrowDown')-(e.key==='ArrowUp'));return 1},t:()=>`“모자는 방향 버튼${gdTap()?'으로':'이나 화살표 키로'} 한 칸씩 옮길 수 있습니다. ${gdHt?'마침 모자가 없으셔서 제가 하나 빌려 드렸습니다. ':''}삐딱하게도, 푹 눌러 쓰게도 지금 직접 해 보세요.”`},
   {ui:'studio',sel:'.studio .gddot',t:'“도트 직접 찍기를 누르면 점을 하나하나 찍어서 세상에 하나뿐인 모습을 만들 수 있습니다.”'},
   {sel:'#setBtn',wait:'setBtn',ok:()=>setDlg.open,t:'“마지막입니다. 설정을 눌러 주시겠어요?”'},
   {ui:'set',sel:'#setDlg section:first-of-type',t:'“배경 음악과 효과음의 크기는 여기서 따로따로 조절합니다. 끝까지 내리면 꺼집니다.”'},
@@ -105,8 +112,9 @@ function gdWine(v){if(v){gdWas=P.hold?.n?null:P.hold;gdW0=G.items.wine||0;G.item
   pushPresence(1);renderUI()}
 MENUS.push((m,o)=>gq?.s.menu?gq.s.menu(m,o):m);
 /* 직접 눌러 보는 단계: 돌아다니지는 않고, 누른 뒤에는 차장의 말이 바뀐다. 휴대폰의 조사 버튼도 E와 같다 */
-STEPS.push(()=>{const s=gq?.s;if(!s?.play)return;P.go=null;keys.clear();const t=s.t();if(gdT.textContent!==t)gdT.textContent=t});
-addEventListener('click',e=>{const s=gq?.s;if(!s?.play)return;if(e.target.closest?.('#actBtn')){e.stopImmediatePropagation();s.key()}else if(!e.target.closest?.(`#gd,#eatBtn,${s.sel}`)){e.stopImmediatePropagation();e.preventDefault()}},true);
+STEPS.push(()=>{const s=gq?.s;if(!gdLive(s)||gdPz())return;P.go=null;keys.clear();if(typeof s.t!=='function')return;const t=s.t();if(gdT.textContent!==t)gdT.textContent=t});
+const gdIn=t=>!!t.closest?.(`#gd,${gq.s.hit||[].concat(gq.s.sel).join()}${gq.s.play?',#actBtn,#eatBtn':''}`);
+for(const k of ['pointerdown','mousedown','click','dblclick'])addEventListener(k,e=>{const s=gq?.s;if(!e.isTrusted||!gdLive(s)||gdPz())return;if(s.key&&e.target.closest?.('#actBtn')){e.stopImmediatePropagation();if(k==='click')s.key()}else if(!gdIn(e.target)){e.stopImmediatePropagation();if(k!=='pointerdown')e.preventDefault()}else if(k==='click'&&!e.target.closest('#gd')){gq.used=s;if(e.detail&&!typing(e))setTimeout(()=>{if(gq&&!gdPz()&&!typing({target:document.activeElement||document.body}))gdR.lastChild?.focus({preventScroll:true})},60)}},true);
 /* 수첩 설명: 할 일과 앨범을 차례로 펼치고, 설명이 끝나면 보던 쪽으로 돌려놓는다. 견본 엽서는 화면에만 그린다 */
 let gdTab=null;
 function gdNote(t){if(t)gdTab??=noteTab;else if(gdTab===null)return;noteTab=t||gdTab;if(!t)gdTab=null;noteUI(1)}
@@ -114,7 +122,10 @@ function gdAlbum(low){gdNote('album');const B=$('noteB');
   B.querySelectorAll('.post figure').forEach((f,i)=>{if(!f.classList.contains('no'))return;const c=f.querySelector('canvas');c.getContext('2d').drawImage(postcard(STOPS[i]),0,0);f.className='gds';f.lastChild.textContent=SCENES[STOPS[i]].n;f.append(el('em','','견본'))});
   const h=[...B.querySelectorAll('h4')].find(e=>e.textContent===(low?'낚은 물고기':'풍경 엽서'));B.scrollTop+=h?h.getBoundingClientRect().top-B.getBoundingClientRect().top:0}
 /* 레시피북 설명: 첫 장부터 펼쳐 놓고 책장을 한 번 넘겨 보인다 */
-function gdBook(v){Object.assign(bk,{b:'dish',t:'all',p:0});bkDraw();if(v){gdLater(()=>bkTurn(1),2200);gdLater(()=>bkTurn(-1),4200)}}
+function gdBook(v){Object.assign(bk,{b:'dish',t:'all',p:0});bkDraw();if(v){gq.used=null;gdLater(()=>gq.used||bkTurn(1),2200);gdLater(()=>gq.used||bkTurn(-1),4200)}}
+/* 꾸미기 설명: 쓴 모자가 없으면 하나 빌려 씌운다. 다른 모자로 바꿔 쓰지 않았으면 넘어갈 때 도로 가져간다 */
+let gdHt=0;
+function gdHat(v){if(v){if(G.look.t)return;const i=HATS.findIndex((q,i)=>i&&owned(q,i,'t'));if(i<1)return;gdHt=i;Object.assign(G.look,{t:i,x:0,y:hatY(i)})}else{if(!gdHt)return;if(G.look.t===gdHt)Object.assign(G.look,{t:0,x:0,y:0});gdHt=0}save();pushArt();if(panel?.t==='studio')studioUI();renderUI()}
 /* 가방 설명: 물건 하나를 골라 둔 모습을 보여 준다 */
 const gdPick=v=>{const i=G.bagv.findIndex(k=>k&&k[0]!=='@');bagSel=v&&i>=0?{s:'o',i}:null;bagUI()};
 const gdHasAsk=()=>setParts.length>0&&!!window.ACCT;
@@ -225,7 +236,7 @@ ACT.gdman=()=>[[`${rname(G.room)} 설명을 듣는다`,()=>gdRoom(G.room)],...(G
 const GDSK=NSK+'gdseen',gdMark=()=>lsSet(GDSK,1),gdDone=()=>!!lsGet(GDSK)||ME.ch.some(p=>{const c=p!==G.pid&&charOf(p);return c&&!c.tut});
 function gdStart(){G.gd={on:1,v:{},q:1};save();if(CARS[G.room]&&!P.sit)gdStand(clamp(P.x+34,24,roomW(G.room)-24),P.y,-1);gdRun(GDUI,gdAsk,'화면 설명')}
 function gdAgain(){gdHi=null;closeTalk();if(P.sit)standUp();gdStart()}
-STEPS.push(()=>{const s=gq?.s;if(s?.wait&&s.ok()){gdStep(1)}else if(s?.ui&&(s.ui==='set'?!setDlg.open:panel?.t!==s.ui))gdUI(s.ui);
+STEPS.push(()=>{const s=gq?.s;if(s?.wait&&s.ok()){gdStep(1)}else if(s?.ui&&!gdPz()&&!gdUIon(s.ui))gdUI(s.ui);
   if(gq||!G.gd?.on||G.tut||isPub()&&G.room==='st'||performance.now()<gdNo||P.carry||P.rid)return;const r=G.room;if(r!=='st'&&!GDR[r]||G.gd.v[gdK(r)]||gdMute===roomN||G.gd.on===2&&G.gd.s?.[gdK(r)]||r==='st'&&line().sub||gdAt===roomN&&(r==='cab'||gdMan))return;gdAt=roomN;gdWait(r)});
 /* 새 손님은 승강장에서 열차에 오르자마자 안내가 이어진다 */
 {const base=boardTrain;boardTrain=async function(){G.gdre=0;G.tut=0;delete G.items.ticket;myTicket=false;go('cabin',470,152);gdStand(510,142,-1);save();await wait(500);await sayW('차장','“어서 오십시오. 여기가 손님들의 침대칸입니다. 저도 같이 타겠습니다.”\n차장이 뒤따라 들어왔다.');log('열차에 올랐다. 차장이 따라 들어왔다.');gdStart()}}
